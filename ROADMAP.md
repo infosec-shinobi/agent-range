@@ -22,7 +22,7 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: C01 — Define switch semantics.** D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: C02 — Build safe control configuration API.** D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -51,12 +51,14 @@ Pick one work ID per session. Read its dependencies, agree on the change, implem
 
 ### C — Interactive sandbox
 
+The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) defines the baseline, switch effects, expected outcomes, and apply/reset rules for C02–C06.
+
 | Status / ID | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| Open · C01 | Define switch semantics | 30–45m | B07 | Service availability vs enforcement vs fault model | Each switch has explicit effect, default and reset behavior |
+| Complete · C01 | Define switch semantics | 30–45m | B07 | Service availability vs enforcement vs fault model | Each switch has explicit effect, default and reset behavior |
 | Open · C02 | Build safe control configuration API | 60–90m | C01 | Allowlisted settings, isolated sandbox and reset | No arbitrary shell commands or Docker socket; defaults secure |
 | Open · C03 | Implement OPA outage scenario | 45–60m | C02 | Controlled dependency fault | Real request returns 503; never interpreted as policy deny |
-| Open · C04 | Implement explicit enforcement bypass demo | 60–90m | C02 | Synthetic-only insecure sandbox mode | Warning shown; actual bypass tested; reset restores enforcement |
+| Open · C04 | Compare policy outcomes | 60–90m | C02 | Fixture-based comparison of enforcing and permissive outcomes | Projection labeled simulated; live delete remains denied; reset clears comparison |
 | Open · C05 | Add toggles and scenario presets | 45–90m | C03,C04 | UI controls with actual backend state | Switches reflect acknowledged state, not optimistic claims |
 | Open · C06 | Integrate sandbox topology | 45–60m | B05,C05,J08 | Validate native SVG topology integration | Real events highlight only supported observations; unobserved paths marked unknown; no second renderer |
 | Open · C07 | Add safe service provisioning design | 45–60m | C01 | Host CLI/allowlisted helper ADR | No unrestricted Docker socket or arbitrary commands; service start/stop deferred until reviewed |
@@ -155,7 +157,7 @@ Normative baseline: [Interactive architecture diagrams as code](docs/architectur
 | Open · J05 | Guided walkthrough adapter | 60–90m | J02,B06 | Lab-specific step model linked to manual sections, shell variants and expected outcomes | Back/Next synchronized with narrative; no browser command execution; educational paths labeled illustrative |
 | Open · J06 | Evidence and control relationship adapter | 60–90m | J01,F01,F03 | Run-scoped assertion/control/enforcement graph with drilldown and provenance | Actual validated results only; not_run/unknown distinct; manifest drift visible; no inferred effectiveness or fabricated edges |
 | Open · J07 | Autopilot execution overlay | 60–90m | J02,B05 | Map structured events to known phases/assertions, run-scoped visual progress | Replay/dedup and run identity preserved; no packet traversal inferred from phase events; observation gaps explicit |
-| Open · J08 | Sandbox topology integration | 60–90m | J02,C05 | Baseline vs acknowledged configuration and observed outcomes | No optimistic enforcement state; simulated paths labeled; deny vs outage vs bypass distinct; fulfills C06 |
+| Open · J08 | Sandbox topology integration | 60–90m | J02,C05 | Baseline vs acknowledged configuration and observed outcomes | No optimistic enforcement state; simulated paths labeled; deny, outage, and comparison distinct; fulfills C06 |
 | Open · J09 | Identity, lifecycle and containment walkthroughs | 60–90m per lab | J05,D07,E06 | Credential issuance, delegation, revocation and lifecycle datasets | Control/data plane distinct; no secrets; expected vs observed separated; reuse renderer |
 | Open · J10 | Free Lab topology and dependency plan | 60–90m | J04,I04 | Planned and deployed environment diagrams | Environment identity and dependency conflicts explicit; read-only visualization; provisioning remains existing safe API |
 | Open · J11 | Framework and threat relationship views | 60–90m | J06,G05 | Versioned mapping and threat/control relationships | Partial mappings and gaps explicit; no compliance inference; attack paths labeled hypothetical |
@@ -234,3 +236,5 @@ J01 closure: The Windows follow-up passed all three remaining checks. Five inval
 J02 closure: Components ships Allowed read, Credential return, and Blocked delete, with whole-path and step views, reset, clear, and keyboard inspection. The denied flow ends at the tool gateway with illustrative HTTP 403 and leaves the protected operation dimmed. Independent Chromium checks passed for the packaged dashboard in both themes at desktop and mobile widths and for the Vite dashboard. Checks covered bounded navigation, return direction, blocked styling, selection precedence, focus restoration, same-ID dataset replacement, and independent diagrams. The production build and TypeScript checks passed, npm audit reported zero findings, and the backend and tools suites passed (54 and 22 tests respectively, one opt-in Docker lifecycle test skipped). J03 is next.
 
 J03 closure: Components ships Play, Pause, and three playback speeds. The default is two seconds per step. Packet motion follows directed SVG paths in declared edge order. Playback stops after the final step’s interval and supports discrete progression with reduced motion. Independent packaged and Vite Chromium verification covered forward and return geometry, the gateway denial, interval boundaries, cancellation, same-ID dataset replacement, instance isolation, unmounting, and reduced-motion changes. TypeScript and the production build passed, npm audit reported zero findings, and the backend and tools suites passed (54 and 22 tests respectively, one opt-in Docker lifecycle test skipped). C01 is next.
+
+C01 closure: Defined the isolated Sandbox baseline, two allowlisted switches, acknowledgment and reset behavior, and expected outcome matrix. Reviewed the Lab 01 manifest, gateway, service observations, and host execution boundary against the contract. C04 uses a synthetic comparison beside the enforcing baseline. C02 is next.

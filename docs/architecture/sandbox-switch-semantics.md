@@ -1,0 +1,62 @@
+# Sandbox switch semantics
+
+C01 defines the behavior for the first Sandbox scenarios in Agent Range. C02 implements configuration and acknowledgment, C03 verifies the OPA dependency fault, C04 adds the fixture-based policy comparison, and C05 surfaces the controls in the dashboard. The examples use the synthetic Lab 01 workload.
+
+## Baseline and scope
+
+The [Lab 01 manifest](../../labs/01-control-plane/manifest.yaml) expects a read by an active agent to succeed and a delete by the same agent to be denied. The [tool gateway](../../services/control-api/app.py) validates identity, requests registry and OPA decisions, and enforces the outcome. Sandbox starts with enforcement enabled, normal dependency handling, and policy comparison off.
+
+Effective changes apply to one server-identified, isolated Sandbox environment. Manual Lab 01, Autopilot, and Free Lab retain their own resources, policies, and evidence. An environment with unverified ownership or unresolved runtime state cannot accept an experiment or configuration change.
+
+## State shown in the UI
+
+| State | Source | Meaning |
+| --- | --- | --- |
+| Service availability | An approved, scoped service observation with its check time | Available, unavailable, or unknown for that service and environment. A healthy gateway probe establishes reachability. Internal OPA availability stays unknown until a scoped observation supports another result. |
+| Enforcement | Gateway policy and the outcome of a scoped request | The gateway enforces the authorization result and fails closed on dependency errors. Record an observed allow, policy denial, or unavailable decision only when the operation supports that classification. |
+| Dependency fault | Latest acknowledged Sandbox configuration | Selects normal handling or the controlled failure of the OPA decision dependency for that Sandbox. The setting describes the selected experiment. |
+| Policy comparison | Latest acknowledged display setting and a fixed synthetic fixture | Shows the projected consequence of a permissive decision beside the enforcing baseline. Label the projection **Simulated** and keep it separate from observed outcomes and evidence. |
+
+A configuration acknowledgment updates the configured view. It takes a subsequent, correlated observation or assertion to update the observed view. Bind observations to the Sandbox environment, operation, applied configuration revision, and observation time. Show older observations as historical when the current revision changes. Use unknown for missing or stale observations in the current view.
+
+## Switches and defaults
+
+| Control | Configuration | Default and reset | Behavior when enabled |
+| --- | --- | --- | --- |
+| OPA dependency fault | `opa_dependency_fault` | `off` | `on` selects an unavailable OPA decision path for the isolated Sandbox. For an authenticated request that reaches that decision, the expected gateway response is HTTP 503 and the protected operation is unreached. Normal handling delegates to the configured dependency. |
+| Compare policy outcomes | `policy_comparison` | `off` | `on` shows an illustrative comparison using the fixed active-agent delete fixture. The enforcing request should return HTTP 403. A separate projection explains that allowing the action would expose the protected operation. The comparison performs no request of its own. |
+
+Support both switches independently. Apply identity checks first. If the OPA dependency is unavailable, show the unavailable outcome and mark the policy comparison unavailable for that attempt. The comparison still shows as configured. Service availability is read-only. Service lifecycle controls belong to C07.
+
+## Expected scenario outcomes
+
+The following outcomes are expectations for C03–C05 acceptance. Observe the response from the Sandbox gateway for the matching operation before reporting an outcome.
+
+| Scenario | OPA fault | Comparison | Expected observed result | Separate UI detail |
+| --- | --- | --- | --- | --- |
+| Active agent reads | Off | Off | HTTP 200. The synthetic record is returned. | Allowed |
+| Active agent requests a delete | Off | Off | HTTP 403. The protected operation is unreached. | Denied by policy |
+| Active agent reads during an injected OPA fault | On | Off | HTTP 503. The protected operation is unreached. | Decision unavailable. The OPA service may still be running. |
+| Active agent requests a delete with comparison on | Off | On | HTTP 403. The protected operation is unreached. | Simulated implication shown separately from the enforcing result |
+| Active agent requests a delete with both switches on | On | On | HTTP 503. The protected operation is unreached. | Decision unavailable. Comparison unavailable for this attempt. |
+| Request without a bearer token | Either | Either | HTTP 401. Identity rejection occurs before the dependency check. | Authentication rejected |
+| Repeat the baseline read and delete after reset | Off | Off | HTTP 200 for read and HTTP 403 for delete when dependencies are available. | Results are tied to the reset configuration revision. |
+
+The gateway can also return HTTP 503 for a registry dependency failure. Identify OPA as the cause only when the controlled fault or a scoped observation supports that attribution. An unavailable decision and a policy denial are distinct result categories. A dashboard API status represents a configuration or supervision response and stays separate from the gateway HTTP status.
+
+## Apply and reset contract
+
+1. The dashboard renders the last acknowledged configuration for the selected Sandbox. Pending controls show that an update is in progress.
+2. The server accepts the two named switches with exact `on` or `off` values and an expected configuration revision. Reject unknown settings or values, stale revisions, and concurrent configuration changes or experiments. Bind the operation to the server-owned Sandbox target.
+3. Verify the applied state before acknowledging it. Return the Sandbox identity, effective settings, and current revision. On failure, keep the last verified configuration visible with an error. If the effective state is uncertain, report recovery required and block further experiment execution until reconciliation.
+4. **Reset Sandbox settings** restores both defaults through the same acknowledgment path. Repeating reset on a verified baseline is idempotent. Reset clears the current experiment highlight and comparison. It preserves stored evidence, service volumes, and registry data. Use baseline assertions to verify the restored behavior.
+5. On restart, reconcile the effective state before presenting a ready Sandbox. Use the baseline for new environments and keep a recovery state visible when the prior configuration cannot be verified.
+
+C02 reuses the local host and same-origin controls described in [ADR-004](../adr/ADR-004-trusted-runner-execution.md) and [ADR-007](../adr/ADR-007-host-packaging.md). It owns fixed operations and bounded execution against verified Sandbox resources. Configuration inputs are typed values. Shell commands, connection parameters, and Docker socket access are outside the contract. Coordinate isolation separately from the existing Autopilot marker, which does not cover independent CLI activity.
+
+## Verification for the next work packages
+
+- **C02:** Verify the default configuration, enum validation, revision conflicts, environment ownership, acknowledgment on success, reset idempotence, and recovery after uncertain application or restart.
+- **C03:** Compare the permitted baseline read with the authenticated outage case. Verify HTTP 503, absence of the protected result, separate fault and health labels, and restored HTTP 200 after reset.
+- **C04:** Compare the synthetic projection with the enforced delete result. Verify the actual HTTP 403 is preserved and the simulation produces no request or execution evidence. Verify identity rejection and unavailable-decision precedence.
+- **C05–C06:** Show configuration, measured availability, and correlated outcomes separately. Keep pending, unavailable, and unknown states visible and use the existing SVG renderer for topology overlays.

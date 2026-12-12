@@ -10,6 +10,8 @@ Frontend navigation and typed API client are independent of lab internals. Versi
 
 The dashboard uses the [Agent Range brand kit](../docs/branding/README.md) for its theme-aware wordmark, application icon, typography, and palette.
 
+The [Sandbox switch contract](../docs/architecture/sandbox-switch-semantics.md) defines the planned OPA fault and policy comparison controls, plus the distinction between configured settings and observed request outcomes.
+
 ## Prerequisites
 
 Python 3.10+ and Node.js 22 LTS or newer supported LTS, npm, existing repository virtual environment. Run commands from repository root unless noted. The committed npm and Python lockfiles pin the packaged build dependencies.
