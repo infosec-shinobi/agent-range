@@ -21,4 +21,35 @@
 .manual-markdown pre {overflow:auto;padding:.75rem;border:1px solid currentColor;border-radius:.4rem;white-space:pre;}
 .manual-markdown code {font-family:monospace;}
 
-.topology{min-width:0}.topology-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topology-controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:6px}.topology-scroll{overflow-x:auto;max-width:100%;margin:16px 0}.topology-scroll svg{display:block;width:100%;min-width:760px;height:auto}.topology svg text{fill:var(--text);font-size:14px}.topology-containers rect{fill:var(--bg);stroke:var(--muted);stroke-dasharray:6 4}.topology-node{cursor:pointer}.topology-node rect{fill:var(--panel);stroke:var(--muted);stroke-width:1.5}.topology-node.active rect,.topology-node:focus rect{stroke:var(--accent);stroke-width:3}.topology-node:focus{outline:none;opacity:1}.topology svg .topology-subtitle{font-size:12px;fill:var(--muted)}.topology-edge{fill:none;stroke:var(--muted);stroke-width:1.6}.topology-edge.return{stroke-dasharray:7 4}.topology-edge.alternate{stroke-dasharray:2 4}.topology-edge.blocked{stroke-dasharray:8 3 2 3}.topology-edge.active{stroke:var(--accent);stroke-width:3}.topology .dim{opacity:.35}.topology-step-markers text{font-weight:700;fill:var(--accent)}.topology-detail{border:1px solid var(--line);padding:14px;border-radius:8px}.topology-legend{color:var(--muted);font-size:12px}
+.topology{min-width:0}.topology-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topology-controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:6px}.topology-scroll{overflow-x:auto;max-width:100%;margin:16px 0}.topology-scroll svg{display:block;width:100%;min-width:760px;height:auto}.topology svg text{fill:var(--text);font-size:14px}.topology-boundary{fill:var(--bg);stroke:var(--muted);stroke-dasharray:6 4}.topology-node{cursor:pointer}.topology-resource{fill:var(--panel);stroke:var(--muted);stroke-width:1.5}.topology-resource.active,.topology-node.active .topology-resource,.topology-node:focus .topology-resource{stroke:var(--accent);stroke-width:3}.topology-node:focus{outline:none;opacity:1}.topology svg .topology-subtitle{font-size:12px;fill:var(--muted)}.topology-edge{fill:none;stroke:var(--muted);stroke-width:1.6}.topology-edge.return{stroke-dasharray:7 4}.topology-edge.alternate{stroke-dasharray:2 4}.topology-edge.blocked{stroke-dasharray:8 3 2 3}.topology-edge.active{stroke:var(--accent);stroke-width:3}.topology .dim{opacity:.35}.topology-step-markers text{font-weight:700;fill:var(--accent)}.topology-detail{border:1px solid var(--line);padding:14px;border-radius:8px}
+
+.topology-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
+.topology-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.topology-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.topology-legend svg {
+  width: 44px;
+  height: 18px;
+  flex: none;
+}
