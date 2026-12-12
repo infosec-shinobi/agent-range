@@ -1,5 +1,7 @@
 # Agent Range brand kit
 
+Version 1.0
+
 **A hands-on lab for AI agent security.**
 
 ![Agent Range brand sheet showing logo variants, app icons, the color palette, typography examples, and placement guidelines](brand-sheet.png)
@@ -8,7 +10,7 @@ Agent Range is an open-source, vendor-neutral project for exploring how AI agent
 
 ## Logo
 
-The Agent Range logo pairs the brand mark with the wordmark. Two angled strokes form the A, endpoint rings evoke connected systems, and a teal crossbar traces a path through the center node.
+The teal network mark is the first **A** in the Agent Range wordmark. Two diagonals and a horizontal crossbar join four hollow nodes at the apex, both feet, and the center. The mark is vertically centered on the capital R, and the remaining letters use outlined Inter.
 
 | Asset | Intended use |
 | --- | --- |
@@ -17,10 +19,11 @@ The Agent Range logo pairs the brand mark with the wordmark. Two angled strokes 
 | [Standalone mark for light backgrounds](assets/agent-range-mark-light.svg) | Avatars, compact navigation, and diagrams |
 | [Standalone mark for dark backgrounds](assets/agent-range-mark-dark.svg) | Compact placement on dark surfaces |
 | [Monochrome mark](assets/agent-range-mark-mono.svg) | One-color print and other limited-color uses |
-| [App icon and favicon](assets/agent-range-app-icon.svg) | Browser tabs, launcher icons, and small square placements |
+| [Dark app icon and favicon](assets/agent-range-app-icon.svg) | Default browser tab and launcher icon on a navy tile |
+| [Light app icon](assets/agent-range-app-icon-light.svg) | Alternate icon on a cloud tile |
 
 - Prefer the full lockup when introducing Agent Range. Use the standalone mark when the name is already visible nearby.
-- Keep at least the outside diameter of one endpoint ring of clear space around the artwork. Start at 140 px wide for the lockup and 24 px for the standalone mark. Use the square app icon at 16 px and 32 px.
+- Keep at least the outside diameter of one endpoint ring of clear space around the artwork. Start at 140 px wide for the lockup and 24 px for the standalone mark. Use the square app icon at 16 px and 32 px. Its slightly heavier strokes help the network shape hold up at those sizes.
 - Keep the proportions and supplied colors. Choose the variant that suits the background and place it on a quiet surface.
 - Use `alt="Agent Range"` when the logo introduces the name. Use empty alt text when adjacent text already names the project.
 - Wordmark lettering is outlined in the SVG files, so it renders without installing a font. The SVGs use no scripts or external resources.
@@ -29,9 +32,9 @@ The Agent Range logo pairs the brand mark with the wordmark. Two angled strokes 
 
 | Color | Hex | Role |
 | --- | --- | --- |
-| Range Ink | `#101938` | Primary wordmark and text on light surfaces, app icon background |
-| Range Teal | `#00796B` | Route and interactive accents on light surfaces |
-| Route Mint | `#00C9AD` | Route and active highlights on dark surfaces |
+| Range Ink | `#101938` | Wordmark lettering and text on light surfaces, dark app icon background |
+| Range Teal | `#00796B` | Network A and interactive accents on light surfaces |
+| Route Mint | `#00C9AD` | Network A and active highlights on dark surfaces |
 | Cloud | `#F3F6FA` | Light canvas and reversed wordmark |
 | Slate | `#4F5F74` | Secondary text on light surfaces |
 

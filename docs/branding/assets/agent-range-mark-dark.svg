@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-  <title id="title">Agent Range brand mark</title>
-  <g fill="none">
-    <path d="M12.5 47.6 32 9 51.5 47.6" stroke="#F3F6FA" stroke-width="5.4" stroke-linejoin="round"/>
-    <g stroke="#F3F6FA" stroke-width="3.7">
-      <circle cx="10" cy="52.5" r="4.6"/>
-      <circle cx="54" cy="52.5" r="4.6"/>
-    </g>
-    <g stroke="#00C9AD" stroke-width="4">
-      <path d="M18.4 36H27.6M36.4 36H45.6" stroke-linecap="round"/>
-      <circle cx="32" cy="36" r="4.7"/>
+  <title id="title">Agent Range network A</title>
+  <g fill="none" stroke="#00C9AD">
+    <path d="M12.180 45.435L29.820 14.965M34.180 14.965L51.820 45.435" stroke-width="4.4"/>
+    <path d="M15.789 39.2H27.65M36.35 39.2H48.211" stroke-width="4.0"/>
+    <g stroke-width="3.5">
+    <circle cx="32" cy="11.2" r="4.85"/>
+    <circle cx="10" cy="49.2" r="4.85"/>
+    <circle cx="54" cy="49.2" r="4.85"/>
+    <circle cx="32" cy="39.2" r="4.85"/>
     </g>
   </g>
 </svg>
