@@ -161,4 +161,21 @@ J01 initial implementation: native SVG Components workspace, typed authored Lab 
 
 J01 validation: Windows manual validation passed all 22 initial checks. The Components legend now sits above the diagram and shows the renderer’s arrow styles, resources, active resources and boundaries. Independent verification passed `npm ci`, the production build with TypeScript checks, `npm audit` (zero findings), all 54 dashboard tests and 22 tools tests (one opt-in Docker lifecycle test skipped). Packaged Chromium checks passed at 360px and 1280px in both themes, including legend placement and wrapping, edge swatches, favicon response, all nine flow steps and keyboard selection. The esbuild install-script notice was nonblocking. Frontend lint and test scripts are absent.
 
-J01 closure: The Windows follow-up passed all three remaining checks. Five invalid fixtures displayed actionable errors. Swapping a dataset with reused IDs cleared the primary flow and inspector. Two diagrams kept independent selection, progress, SVG IDs, arrow markers, and accessibility references. Independent Chromium validation also passed all three checks. The dashboard and temporary validation page use the Agent Range network A at `/assets/agent-range-favicon.svg`. J02 is next.
+J01 closure: The Windows follow-up passed all three remaining checks. Five invalid fixtures displayed actionable errors. Swapping a dataset with reused IDs cleared the primary flow and inspector. Two diagrams kept independent selection, progress, SVG IDs, arrow markers, and accessibility references. Independent Chromium validation also passed all three checks. The dashboard and temporary validation page use the Agent Range network A at `/assets/agent-range-favicon.svg`. J02 is next. Windows validation confirmed the Agent Range icon appeared after the favicon fix.
+
+## J02 — Diagram flow controls
+
+Open **Components** and use **Flow** to select one of the illustrative Lab 01 paths.
+
+| Flow | What to check |
+| --- | --- |
+| Allowed read | Nine steps reach the synthetic record operation. The final step shows expected HTTP 200. |
+| Credential return | Three steps visit the client, Keycloak, and the client again. The dashed return edge points back toward the client. |
+| Blocked delete | Eight steps end at the tool gateway. The dash-dot blocked edge and expected HTTP 403 are shown at the last step. The protected operation stays dimmed. |
+
+- Advance to step 3 of **Allowed read** and select **Whole path**. The selected flow is highlighted and its numbered visits remain visible. Click **Next** to resume at step 4, or toggle **Whole path** off to return to the retained step.
+- Select **Reset** to return to step 1 while keeping the current flow. **Clear** restores the full topology.
+- With a flow active, click a node or focus it and press Enter or Space. Its inspector takes over the highlight. Close the inspector to restore focus to the selected node, then select a flow to confirm the inspector clears.
+- Test Left Arrow, Right Arrow, and Escape from the diagram or its buttons. At narrow widths, the SVG scrolls inside the diagram while the controls wrap.
+
+The paths illustrate expected behavior. J02 checks can run with the dashboard alone because the diagram reads local topology data.

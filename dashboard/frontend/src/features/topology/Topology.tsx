@@ -1,34 +1,259 @@
-import {useId,useState,useRef,useEffect} from 'react';
-import type {TopologyDefinition} from './model';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { bounds, membership, move, orderedContainers, path, validate } from './model';
+import type { TopologyDefinition } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
-import {validate,path,bounds,orderedContainers,membership,move} from './model';
-export default function Topology({data}:{data:TopologyDefinition}){const errors=validate(data);return errors.length?<section className="lab-card" role="alert"><h2>Invalid topology</h2><ul>{errors.map((e,i)=><li key={i}>{e}</li>)}</ul></section>:<Diagram key={data.id} data={data}/>}
-function Diagram({data}:{data:TopologyDefinition}){
- const uid=useId(),[flowId,setFlow]=useState(''),[index,setIndex]=useState(0),[selected,setSelected]=useState('');
- const region=useRef<HTMLDivElement>(null);
- useEffect(()=>{setFlow('');setIndex(0);setSelected('')},[data]);
- const flow=data.flows.find(f=>f.id===flowId),step=flow?.steps[index],node=data.nodes.find(n=>n.id===selected);
- const members=flow?membership(data,flow):undefined;
- const adjacent=new Set(data.edges.filter(e=>e.source===selected||e.target===selected).map(e=>e.id));
- const related=new Set([selected]);for(const e of data.edges)if(adjacent.has(e.id)){related.add(e.source);related.add(e.target)}
- const clear=()=>{setFlow('');setSelected('');setIndex(0)};
- const advance=(d:number)=>{if(flow)setIndex(i=>move(i,d,flow.steps.length))};
- useEffect(()=>{const el=region.current;if(!el||!step)return;const target=Array.from(el.querySelectorAll('[data-node]')).find(n=>n.getAttribute('data-node')===step.nodeId);if(target){const a=target.getBoundingClientRect(),b=el.getBoundingClientRect();if(a.left<b.left||a.right>b.right)el.scrollLeft+=(a.left+a.right-b.left-b.right)/2}},[step]);
- return <section className="lab-card topology" onKeyDown={e=>{if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){clear();e.preventDefault()}else if(flow&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){advance(e.key==='ArrowLeft'?-1:1);e.preventDefault()}}}>
- <h2>{data.title}</h2><p>{data.description}</p>
- <div className="topology-controls"><label>Flow <select value={flowId} onChange={e=>{setFlow(e.target.value);setIndex(0);setSelected('')}}><option value="">All components</option>{data.flows.map(f=><option key={f.id} value={f.id}>{f.title}</option>)}</select></label><button disabled={!flow||index===0} onClick={()=>advance(-1)}>Back</button><button disabled={!flow||index===flow.steps.length-1} onClick={()=>advance(1)}>Next</button><button onClick={clear}>Clear</button></div>
- <TopologyLegend />
- <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
- <svg viewBox={bounds(data)} role="group" aria-labelledby={uid+'title'} aria-describedby={uid+'desc'}>
- <title id={uid+'title'}>{data.title}</title><desc id={uid+'desc'}>{data.description}</desc>
- <TopologyArrow id={uid+'arrow'} />
- <g className="topology-containers">{orderedContainers(data).map(c=><g key={c.id}><rect className="topology-boundary" x={c.x} y={c.y} width={c.width} height={c.height} rx="8"/><text x={c.x+12} y={c.y+20}>{c.title}</text></g>)}</g>
- <g className="topology-edges">{data.edges.map(e=><path key={e.id} d={path(e)} className={`topology-edge ${e.type||'forward'} ${members&&!members.edges.has(e.id)||node&&!adjacent.has(e.id)?'dim':''}`} markerEnd={`url(#${uid}arrow)`}/>)}</g>
- <g className="topology-highlighted-edges" pointerEvents="none">{data.edges.filter(e=>step?.edgeIds.includes(e.id)||adjacent.has(e.id)).map(e=><path key={e.id} d={path(e)} className={`topology-edge active ${e.type||'forward'}`} markerEnd={`url(#${uid}arrow)`}/>)}</g>
- <g className="topology-nodes">{data.nodes.map(n=>{const active=selected===n.id||step?.nodeId===n.id;const choose=()=>{setFlow('');setIndex(0);setSelected(n.id)};return <g key={n.id} data-node={n.id} role="button" tabIndex={0} aria-label={n.title} aria-pressed={active} className={`topology-node ${active?'active':''} ${members&&!members.nodes.has(n.id)||node&&!related.has(n.id)?'dim':''}`} onClick={choose} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}}}><rect className="topology-resource" x={n.x} y={n.y} width={n.width} height={n.height} rx="7"/><text x={n.x+n.width/2} y={n.y+25} textAnchor="middle">{n.title}</text><text className="topology-subtitle" x={n.x+n.width/2} y={n.y+45} textAnchor="middle">{n.subtitle}</text></g>})}</g>
- <g className="topology-step-markers" pointerEvents="none" aria-hidden="true">{flow&&data.nodes.map(n=>{const visits=flow.steps.flatMap((s,i)=>s.nodeId===n.id?[i+1]:[]);return visits.length?<text key={n.id} x={n.x+5} y={n.y-5}>{visits.join(' · ')}</text>:null})}</g>
- </svg></div>
- {step&&<div className="topology-detail" aria-live="polite"><small>Step {index+1} of {flow?.steps.length}</small><h3>{step.title}</h3><p>{step.description}</p></div>}
- {node&&<div className="topology-detail"><h3>{node.title}</h3><p>{node.description}</p><p>{node.group||node.subtitle}</p>{Object.entries(node.metadata||{}).map(([k,v])=><p key={k}>{k}: {v}</p>)}<button onClick={()=>{const target=Array.from(region.current?.querySelectorAll<SVGGElement>('[data-node]')||[]).find(n=>n.getAttribute('data-node')===selected);clear();target?.focus()}}>Close inspector</button></div>}
- </section>
+
+type FlowSelection = { kind: 'flow'; id: string; mode: 'step' | 'whole-path'; index: number };
+type Selection = { kind: 'all' } | { kind: 'node'; id: string } | FlowSelection;
+
+const allComponents: Selection = { kind: 'all' };
+
+function findNode(region: HTMLDivElement | null, nodeId: string) {
+  return Array.from(region?.querySelectorAll<SVGGElement>('[data-node]') ?? [])
+    .find(node => node.dataset.node === nodeId);
+}
+
+export default function Topology({ data }: { data: TopologyDefinition }) {
+  const errors = validate(data);
+  if (errors.length) {
+    return (
+      <section className="lab-card" role="alert">
+        <h2>Invalid topology</h2>
+        <ul>{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>
+      </section>
+    );
+  }
+  return <Diagram key={data.id} data={data} />;
+}
+
+function Diagram({ data }: { data: TopologyDefinition }) {
+  const id = useId();
+  const region = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<{ data: TopologyDefinition; selection: Selection }>({
+    data,
+    selection: allComponents,
+  });
+  const selection = state.data === data ? state.selection : allComponents;
+  if (state.data !== data) {
+    setState({ data, selection: allComponents });
+  }
+
+  const selectedFlow = selection.kind === 'flow' ? selection : undefined;
+  const flow = data.flows.find(candidate => candidate.id === selectedFlow?.id);
+  const index = selectedFlow?.index ?? 0;
+  const wholePath = selectedFlow?.mode === 'whole-path';
+  const step = wholePath ? undefined : flow?.steps[index];
+  const inspected = selection.kind === 'node'
+    ? data.nodes.find(node => node.id === selection.id)
+    : undefined;
+  const members = flow ? membership(data, flow) : undefined;
+  const adjacent = inspected
+    ? data.edges.filter(edge => edge.source === inspected.id || edge.target === inspected.id)
+    : [];
+  const adjacentIds = new Set(adjacent.map(edge => edge.id));
+  const related = new Set(adjacent.flatMap(edge => [edge.source, edge.target]));
+  if (inspected) {
+    related.add(inspected.id);
+  }
+  const highlighted = wholePath ? members?.edges : new Set(step?.edgeIds);
+  const canGoBack = Boolean(flow && index > 0);
+  const canGoNext = Boolean(flow && index < flow.steps.length - 1);
+  const arrowId = id + 'arrow';
+  const arrow = `url(#${arrowId})`;
+
+  const select = (selection: Selection) => setState({ data, selection });
+  const clear = () => select(allComponents);
+
+  const advance = (delta: number) => {
+    if (!flow) return;
+    setState(current => {
+      const selection = current.selection;
+      if (current.data !== data || selection.kind !== 'flow' || selection.id !== flow.id) return current;
+      const next = move(selection.index, delta, flow.steps.length);
+      if (next === selection.index) return current;
+      return { data, selection: { ...selection, mode: 'step', index: next } };
+    });
+  };
+
+  const closeInspector = () => {
+    const button = inspected && findNode(region.current, inspected.id);
+    clear();
+    button?.focus();
+  };
+
+  const handleKey = (event: KeyboardEvent<HTMLElement>) => {
+    const target = event.target;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        (target instanceof Element && target.closest('input, select, textarea, [contenteditable]'))) {
+      return;
+    }
+    if (event.key === 'Escape' && selection.kind !== 'all') {
+      event.preventDefault();
+      if (inspected && target instanceof Element && target.closest('.topology-inspector')) {
+        closeInspector();
+      } else {
+        clear();
+      }
+    } else if (flow && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      advance(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  };
+
+  useEffect(() => {
+    const viewport = region.current;
+    if (!viewport || !step) return;
+    const target = findNode(viewport, step.nodeId);
+    if (!target) return;
+
+    const nodeBounds = target.getBoundingClientRect();
+    const viewportBounds = viewport.getBoundingClientRect();
+    if (nodeBounds.left < viewportBounds.left || nodeBounds.right > viewportBounds.right) {
+      viewport.scrollLeft += (nodeBounds.left + nodeBounds.right - viewportBounds.left - viewportBounds.right) / 2;
+    }
+  }, [step]);
+
+  return (
+    <section className="lab-card topology" onKeyDown={handleKey}>
+      <h2>{data.title}</h2>
+      <p>{data.description}</p>
+      <div className="topology-controls">
+        <label>
+          Flow{' '}
+          <select
+            value={selectedFlow?.id ?? ''}
+            onChange={event => select(event.target.value
+              ? { kind: 'flow', id: event.target.value, mode: 'step', index: 0 }
+              : allComponents)}
+          >
+            <option value="">All components</option>
+            {data.flows.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.title}</option>)}
+          </select>
+        </label>
+        <button disabled={!canGoBack} onClick={() => advance(-1)}>Back</button>
+        <button disabled={!canGoNext} onClick={() => advance(1)}>Next</button>
+        <button
+          disabled={!selectedFlow}
+          aria-pressed={wholePath}
+          onClick={() => selectedFlow && select({ ...selectedFlow, mode: wholePath ? 'step' : 'whole-path' })}
+        >
+          Whole path
+        </button>
+        <button
+          disabled={!selectedFlow}
+          onClick={() => selectedFlow && select({ ...selectedFlow, mode: 'step', index: 0 })}
+        >
+          Reset
+        </button>
+        <button onClick={clear}>Clear</button>
+      </div>
+      <TopologyLegend />
+      <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
+        <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
+          <title id={id + 'title'}>{data.title}</title>
+          <desc id={id + 'desc'}>{data.description}</desc>
+          <TopologyArrow id={arrowId} />
+          <g className="topology-containers">
+            {orderedContainers(data).map(container => (
+              <g key={container.id}>
+                <rect className="topology-boundary" x={container.x} y={container.y} width={container.width} height={container.height} rx="8" />
+                <text x={container.x + 12} y={container.y + 20}>{container.title}</text>
+              </g>
+            ))}
+          </g>
+          <g className="topology-edges">
+            {data.edges.map(edge => {
+              const dimmed = members ? !members.edges.has(edge.id) : inspected && !adjacentIds.has(edge.id);
+              return (
+                <path
+                  key={edge.id}
+                  d={path(edge)}
+                  className={`topology-edge ${edge.type ?? 'forward'}${dimmed ? ' dim' : ''}`}
+                  markerEnd={arrow}
+                />
+              );
+            })}
+          </g>
+          <g className="topology-highlighted-edges" pointerEvents="none" aria-hidden="true">
+            {data.edges.filter(edge => highlighted?.has(edge.id) || adjacentIds.has(edge.id)).map(edge => (
+              <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={arrow} />
+            ))}
+          </g>
+          <g className="topology-nodes">
+            {data.nodes.map(node => {
+              const current = step?.nodeId === node.id;
+              const active = inspected?.id === node.id || current;
+              const inFlow = members?.nodes.has(node.id);
+              const dimmed = members ? !inFlow : inspected && !related.has(node.id);
+              const choose = () => select({ kind: 'node', id: node.id });
+              return (
+                <g
+                  key={node.id}
+                  data-node={node.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={node.title}
+                  aria-pressed={active}
+                  aria-current={current ? 'step' : undefined}
+                  className={`topology-node${active ? ' active' : ''}${inFlow ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
+                  onClick={choose}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      choose();
+                    }
+                  }}
+                >
+                  <rect className="topology-focus-ring" x={node.x - 4} y={node.y - 4} width={node.width + 8} height={node.height + 8} rx="10" />
+                  <rect className="topology-resource" x={node.x} y={node.y} width={node.width} height={node.height} rx="7" />
+                  <text x={node.x + node.width / 2} y={node.y + 25} textAnchor="middle">{node.title}</text>
+                  <text className="topology-subtitle" x={node.x + node.width / 2} y={node.y + 45} textAnchor="middle">{node.subtitle}</text>
+                </g>
+              );
+            })}
+          </g>
+          <g className="topology-step-markers" pointerEvents="none" aria-hidden="true">
+            {flow && data.nodes.map(node => {
+              const visits = flow.steps.flatMap((step, index) => step.nodeId === node.id ? [index] : []);
+              return visits.length > 0 && (
+                <text key={node.id} x={node.x + 5} y={node.y - 7}>
+                  {visits.map((visit, position) => (
+                    <tspan key={visit} className={step && visit === index ? 'current-visit' : undefined}>
+                      {position > 0 && ' · '}{visit + 1}
+                    </tspan>
+                  ))}
+                </text>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {flow && step && (
+          <div className="topology-detail">
+            <small>Step {index + 1} of {flow.steps.length}</small>
+            <h3>{step.title}</h3>
+            {step.description && <p>{step.description}</p>}
+          </div>
+        )}
+        {flow && wholePath && (
+          <div className="topology-detail">
+            <small>Whole path · {flow.steps.length} {flow.steps.length === 1 ? 'step' : 'steps'}</small>
+            <h3>{flow.title}</h3>
+            {flow.description && <p>{flow.description}</p>}
+          </div>
+        )}
+      </div>
+      {inspected && (
+        <div className="topology-detail topology-inspector">
+          <h3>{inspected.title}</h3>
+          {inspected.description && <p>{inspected.description}</p>}
+          <p>{inspected.group ?? inspected.subtitle}</p>
+          {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+          <button onClick={closeInspector}>Close inspector</button>
+        </div>
+      )}
+    </section>
+  );
 }
