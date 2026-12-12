@@ -19,7 +19,7 @@ The teal network mark is the first **A** in the Agent Range wordmark. Two diagon
 | [Standalone mark for light backgrounds](assets/agent-range-mark-light.svg) | Avatars, compact navigation, and diagrams |
 | [Standalone mark for dark backgrounds](assets/agent-range-mark-dark.svg) | Compact placement on dark surfaces |
 | [Monochrome mark](assets/agent-range-mark-mono.svg) | One-color print and other limited-color uses |
-| [Dark app icon and favicon](../../dashboard/frontend/public/assets/favicon.svg) | Default browser tab and launcher icon on a navy tile |
+| [Dark app icon and favicon](../../dashboard/frontend/public/assets/agent-range-favicon.svg) | Default browser tab and launcher icon on a navy tile |
 | [Light app icon](assets/agent-range-app-icon-light.svg) | Alternate icon on a cloud tile |
 
 - Prefer the full lockup when introducing Agent Range. Use the standalone mark when the name is already visible nearby.
