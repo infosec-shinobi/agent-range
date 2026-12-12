@@ -179,3 +179,14 @@ Open **Components** and use **Flow** to select one of the illustrative Lab 01 pa
 - Test Left Arrow, Right Arrow, and Escape from the diagram or its buttons. At narrow widths, the SVG scrolls inside the diagram while the controls wrap.
 
 The paths illustrate expected behavior. J02 checks can run with the dashboard alone because the diagram reads local topology data.
+
+## J03 — Diagram playback
+
+Open **Components**, select a flow, and choose **Play**. The active node and narrative advance together. The moving dot follows the authored path for each step that has an incoming edge.
+
+- **Speed** sets the step interval. **0.5×** gives four seconds, **1×** gives two seconds, and **2×** gives one second. Changing speed during playback starts a fresh interval on the current step.
+- **Pause** keeps the current step and hides the moving dot. **Play** starts that step again. At the final step, **Play** restarts the flow from step one.
+- Back, Next, Reset, Whole path, Clear, and inspecting a node stop playback. Choosing a different flow starts it at step one, ready for manual navigation or Play.
+- Turn on your device or browser’s reduced-motion preference to step through the same narrative on the clock with the packet hidden.
+
+For a quick check, play **Credential return** at **2×** and watch the dot travel to Keycloak and back to the client. **Blocked delete** finishes at the tool gateway with expected HTTP 403. The last step stays visible for a full interval, then playback stops. These are illustrative paths. Run results and evidence are available in **Runs**.

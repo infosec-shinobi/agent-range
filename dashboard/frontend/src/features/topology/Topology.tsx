@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { bounds, membership, move, orderedContainers, path, validate } from './model';
 import type { TopologyDefinition } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
+import { useTopologyPlayback } from './useTopologyPlayback';
 
-type FlowSelection = { kind: 'flow'; id: string; mode: 'step' | 'whole-path'; index: number };
+type FlowSelection = { kind: 'flow'; id: string; mode: 'step' | 'whole-path'; index: number; playing: boolean };
 type Selection = { kind: 'all' } | { kind: 'node'; id: string } | FlowSelection;
 
 const allComponents: Selection = { kind: 'all' };
@@ -30,6 +31,8 @@ export default function Topology({ data }: { data: TopologyDefinition }) {
 function Diagram({ data }: { data: TopologyDefinition }) {
   const id = useId();
   const region = useRef<HTMLDivElement>(null);
+  const packet = useRef<SVGCircleElement>(null);
+  const [stepDuration, setStepDuration] = useState(2000);
   const [state, setState] = useState<{ data: TopologyDefinition; selection: Selection }>({
     data,
     selection: allComponents,
@@ -44,6 +47,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
   const index = selectedFlow?.index ?? 0;
   const wholePath = selectedFlow?.mode === 'whole-path';
   const step = wholePath ? undefined : flow?.steps[index];
+  const playing = selectedFlow?.playing === true;
   const inspected = selection.kind === 'node'
     ? data.nodes.find(node => node.id === selection.id)
     : undefined;
@@ -65,14 +69,37 @@ function Diagram({ data }: { data: TopologyDefinition }) {
   const select = (selection: Selection) => setState({ data, selection });
   const clear = () => select(allComponents);
 
+  const finishStep = useCallback(() => {
+    if (!flow || !selectedFlow?.playing) return;
+    setState(current => {
+      if (current.data !== data || current.selection !== selectedFlow) return current;
+      const atEnd = selectedFlow.index === flow.steps.length - 1;
+      return {
+        data,
+        selection: {
+          ...selectedFlow,
+          index: atEnd ? selectedFlow.index : selectedFlow.index + 1,
+          playing: !atEnd,
+        },
+      };
+    });
+  }, [data, flow, selectedFlow]);
+  useTopologyPlayback(playing ? step : undefined, packet, stepDuration, finishStep);
+
+  const togglePlayback = () => {
+    if (!flow || !selectedFlow) return;
+    const index = !playing && selectedFlow.index === flow.steps.length - 1 ? 0 : selectedFlow.index;
+    select({ ...selectedFlow, mode: 'step', index, playing: !playing });
+  };
+
   const advance = (delta: number) => {
     if (!flow) return;
     setState(current => {
       const selection = current.selection;
       if (current.data !== data || selection.kind !== 'flow' || selection.id !== flow.id) return current;
       const next = move(selection.index, delta, flow.steps.length);
-      if (next === selection.index) return current;
-      return { data, selection: { ...selection, mode: 'step', index: next } };
+      if (next === selection.index && !selection.playing) return current;
+      return { data, selection: { ...selection, mode: 'step', index: next, playing: false } };
     });
   };
 
@@ -124,7 +151,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
           <select
             value={selectedFlow?.id ?? ''}
             onChange={event => select(event.target.value
-              ? { kind: 'flow', id: event.target.value, mode: 'step', index: 0 }
+              ? { kind: 'flow', id: event.target.value, mode: 'step', index: 0, playing: false }
               : allComponents)}
           >
             <option value="">All components</option>
@@ -133,16 +160,29 @@ function Diagram({ data }: { data: TopologyDefinition }) {
         </label>
         <button disabled={!canGoBack} onClick={() => advance(-1)}>Back</button>
         <button disabled={!canGoNext} onClick={() => advance(1)}>Next</button>
+        <button disabled={!flow} onClick={togglePlayback}>{playing ? 'Pause' : 'Play'}</button>
+        <label>
+          Speed{' '}
+          <select
+            value={stepDuration}
+            disabled={!flow}
+            onChange={event => setStepDuration(Number(event.target.value))}
+          >
+            <option value={4000}>0.5×</option>
+            <option value={2000}>1×</option>
+            <option value={1000}>2×</option>
+          </select>
+        </label>
         <button
           disabled={!selectedFlow}
           aria-pressed={wholePath}
-          onClick={() => selectedFlow && select({ ...selectedFlow, mode: wholePath ? 'step' : 'whole-path' })}
+          onClick={() => selectedFlow && select({ ...selectedFlow, mode: wholePath ? 'step' : 'whole-path', playing: false })}
         >
           Whole path
         </button>
         <button
           disabled={!selectedFlow}
-          onClick={() => selectedFlow && select({ ...selectedFlow, mode: 'step', index: 0 })}
+          onClick={() => selectedFlow && select({ ...selectedFlow, mode: 'step', index: 0, playing: false })}
         >
           Reset
         </button>
@@ -168,6 +208,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
               return (
                 <path
                   key={edge.id}
+                  data-edge-id={edge.id}
                   d={path(edge)}
                   className={`topology-edge ${edge.type ?? 'forward'}${dimmed ? ' dim' : ''}`}
                   markerEnd={arrow}
@@ -226,6 +267,9 @@ function Diagram({ data }: { data: TopologyDefinition }) {
                 </text>
               );
             })}
+          </g>
+          <g className="topology-packets" aria-hidden="true" pointerEvents="none">
+            <circle ref={packet} className="topology-packet" r="5" visibility="hidden" />
           </g>
         </svg>
       </div>

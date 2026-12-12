@@ -95,3 +95,8 @@ code, pre {font-family:var(--font-mono);}
 .topology-node:focus-visible .topology-focus-ring { visibility: visible; }
 .topology-edge.blocked.active { stroke: var(--bad); }
 .topology-step-markers .current-visit { text-decoration: underline; }
+
+.topology-packet { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .topology-packet { display: none; }
+}

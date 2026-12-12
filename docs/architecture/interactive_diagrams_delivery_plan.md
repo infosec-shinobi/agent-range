@@ -21,6 +21,12 @@ React 19.1, TypeScript 5.8.3, Vite 6.4.6; main.tsx uses local Page state, native
 - Use three illustrative Lab 01 examples with one SVG renderer. Allowed read reaches the protected operation, Credential return terminates at the originating client, and Blocked delete ends at the tool gateway with an expected HTTP 403.
 - Verify direction and dash styles, repeated visits, parent-first boundaries, keyboard focus, and selection precedence. Include a pair of diagrams and replace one dataset with reused IDs to verify mode, step, and inspector state stay independent.
 
+## J03 playback
+
+- Use one elapsed-time interval per step. During motion, sample SVG path length in the authored edge order and allocate the interval proportionally to the lengths of those segments.
+- Empty, zero-length, or unavailable paths use the same step interval. With reduced motion, advance discretely and retain elapsed time if the preference changes during the step.
+- Verify Play at the final step, the final interval, pause and speed changes, plus cancellation on navigation, inspection, mode changes, dataset replacement, and unmount. Check two active diagram instances to verify isolated timing and markers.
+
 ## Domain separation
 
 Use shared TopologyDefinition as a presentation contract, not a replacement for domain data. Each adapter is a pure projection from a domain-specific typed model plus explicit layout/flow definitions. Keep renderer independent of lab IDs, endpoints, controls, evidence and event schemas. Keep semantic relationship types separate from visual edge styling; evidence links are relationships, not packets. Use stable domain IDs and namespaced view IDs. Preserve source IDs, provenance, timestamps, manifest version and observation status in typed domain records; only safe display metadata reaches renderer. No raw credentials, payloads or arbitrary HTML.
