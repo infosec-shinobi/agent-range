@@ -14,12 +14,12 @@ The teal network mark is the first **A** in the Agent Range wordmark. Two diagon
 
 | Asset | Intended use |
 | --- | --- |
-| [Primary logo for light backgrounds](assets/agent-range-logo-light.svg) | README headers, documentation, slides, and light surfaces |
-| [Primary logo for dark backgrounds](assets/agent-range-logo-dark.svg) | Dark surfaces and presentations |
+| [Primary logo for light backgrounds](../../dashboard/frontend/src/branding/agent-range-logo-light.svg) | README headers, documentation, slides, and light surfaces |
+| [Primary logo for dark backgrounds](../../dashboard/frontend/src/branding/agent-range-logo-dark.svg) | Dark surfaces and presentations |
 | [Standalone mark for light backgrounds](assets/agent-range-mark-light.svg) | Avatars, compact navigation, and diagrams |
 | [Standalone mark for dark backgrounds](assets/agent-range-mark-dark.svg) | Compact placement on dark surfaces |
 | [Monochrome mark](assets/agent-range-mark-mono.svg) | One-color print and other limited-color uses |
-| [Dark app icon and favicon](assets/agent-range-app-icon.svg) | Default browser tab and launcher icon on a navy tile |
+| [Dark app icon and favicon](../../dashboard/frontend/public/assets/favicon.svg) | Default browser tab and launcher icon on a navy tile |
 | [Light app icon](assets/agent-range-app-icon-light.svg) | Alternate icon on a cloud tile |
 
 - Prefer the full lockup when introducing Agent Range. Use the standalone mark when the name is already visible nearby.
@@ -42,7 +42,7 @@ Use Range Teal or Route Mint to indicate focus or the active route. In diagrams,
 
 ## Typography
 
-- **Inter** for headings and body copy when available. Use 700–750 for headlines, 600 for labels, and 400–500 for body text. Use `system-ui, sans-serif` as the fallback. The wordmark is based on Inter.
+- **Inter** for headings and body copy when available. Use 700–750 for headlines, 600 for labels, and 400–500 for body text. Use `system-ui, sans-serif` as the fallback. The wordmark is based on Inter. The dashboard bundles Inter locally under the [SIL Open Font License](../../dashboard/frontend/public/assets/inter-license.txt).
 - **System monospace** for commands, HTTP status codes, and run IDs. Use `ui-monospace, Consolas, monospace` so technical content fits the platform.
 - For example, set “Follow a request” and its explanation in Inter. Set `GET /api/v1/services` and `HTTP 403` in system monospace.
 - Use sentence case for headings and interface labels. Reserve all caps for short status labels.

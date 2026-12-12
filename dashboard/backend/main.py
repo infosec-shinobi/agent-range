@@ -1,4 +1,4 @@
-"""Local playground API with allowlisted execution."""
+"""Local Agent Range API with allowlisted execution."""
 from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -8,7 +8,7 @@ from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
 from dashboard.backend.runs import router as runs_router
 
-app = FastAPI(title="Enterprise Agent Security Playground", version="0.1.0")
+app = FastAPI(title="Agent Range API", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
 app.include_router(router)

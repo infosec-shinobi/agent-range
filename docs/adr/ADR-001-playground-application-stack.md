@@ -1,8 +1,8 @@
-# ADR-001 — Playground application technology stack
+# ADR-001 — Agent Range application stack
 
 - Status: Accepted (existing B01 implementation)
 - Date: 2026-11-24
-- Scope: Enterprise Agent Security Playground
+- Scope: Agent Range dashboard
 - Related work: B01–B07, C01–C07, F01–F03, G01–G06
 
 ## Context

@@ -1,4 +1,4 @@
-# ADR-007 — Host-side packaged playground
+# ADR-007 — Host-side packaging for Agent Range
 
 Status: Accepted; Windows user validation complete.
 

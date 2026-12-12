@@ -1,4 +1,4 @@
-"""Host-only launcher: no socket mounts, no arbitrary command arguments."""
+"""Launch the Agent Range dashboard on the local host."""
 import argparse
 import os
 from pathlib import Path

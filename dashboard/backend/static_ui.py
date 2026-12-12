@@ -13,7 +13,7 @@ def install_ui(app: FastAPI, dist: Path = DIST):
     def index():
         path = dist / "index.html"
         if not path.is_file() or path.is_symlink():
-            raise HTTPException(503, "Frontend not built; run the playground launcher")
+            raise HTTPException(503, "Frontend not built; run the Agent Range launcher")
         return FileResponse(path, media_type="text/html", headers={
             "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
             "Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",

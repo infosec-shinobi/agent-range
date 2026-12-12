@@ -1,6 +1,6 @@
 # Hands-on lab roadmap
 
-See the [development roadmap](../../ROADMAP.md) for the canonical work backlog and playground milestones. New labs will include a machine-readable manifest, real automated assertions, evidence and interactive visualization alongside the manual walkthrough.
+See the [development roadmap](../../ROADMAP.md) for the canonical work backlog and Agent Range milestones. New labs will include a machine-readable manifest, real automated assertions, evidence and interactive visualization alongside the manual walkthrough.
 
 The labs build on Docker Compose incrementally. Lab 01 was completed successfully by a Windows PowerShell user. Lab 02 is an experimental SPIRE server/agent scaffold; Lab 03 is an unverified OpenBao policy/revocation exercise. Neither SPIFFE-to-OpenBao integration nor workload SVID retrieval is yet implemented. See the [cross-platform standard](cross-platform-standard.md).
 

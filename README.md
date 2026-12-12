@@ -1,4 +1,6 @@
-# Enterprise Agent Security
+# Agent Range
+
+![Agent Range — a hands-on lab for AI agent security](docs/branding/assets/agent-range-github-banner.png)
 
 An open-source, vendor-neutral framework for securing AI agents across their entire lifecycle, with practical Docker-based security labs.
 
@@ -6,7 +8,7 @@ An open-source, vendor-neutral framework for securing AI agents across their ent
 
 ## Development roadmap
 
-The project is evolving into an interactive agent security playground with live topology and an evidence scorecard. Four learning modes define the target experience:
+Agent Range is evolving into an interactive workspace with topology diagrams and an evidence scorecard. Four learning modes define the target experience:
 
 - **Manual:** guided cross-platform exercises.
 - **Autopilot:** real automated security assertions with disposable environments and evidence.
@@ -63,12 +65,13 @@ flowchart TB
 
 ## Project structure
 
+- `docs/branding/` — [brand guide, logo variants, and sharing assets](docs/branding/README.md)
 - `docs/architecture/` — lifecycle, planes, trust boundaries, diagrams
 - `docs/controls/` — foundational and advanced control catalog design
 - `docs/labs/` — lab progression and validation requirements
 - `labs/` — Lab 01 user-validated on Windows; [Lab 02 SPIRE](labs/02-spiffe-spire/README.md) experimental scaffold; [Lab 03 OpenBao](labs/03-openbao/README.md) unverified exercise
 - `infrastructure/` — Docker Compose configuration and lab integrations
-- `dashboard/` — [local playground scaffold and startup instructions](dashboard/README.md); Lab 01 execution validated; detailed evidence scorecard and Free Lab planned
+- `dashboard/` — [Agent Range dashboard and startup instructions](dashboard/README.md); Lab 01 execution validated; detailed evidence scorecard and Free Lab planned
 
 ## First milestone
 

@@ -1,16 +1,18 @@
-# Playground — B07
+# Agent Range dashboard
 
-Local development shell with B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution; B06 exact-ID evidence reads and manual guides; no framework mappings or historical enumeration yet. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
+Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution; B06 exact-ID evidence reads and manual guides; no framework mappings or historical enumeration yet. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
 
 ## Architecture
 
-See [ADR-001 — Playground application technology stack](../docs/adr/ADR-001-playground-application-stack.md) for the decision, alternatives and tradeoffs.
+See [ADR-001 — Agent Range application stack](../docs/adr/ADR-001-playground-application-stack.md) for the decision, alternatives and tradeoffs.
 
 Frontend navigation and typed API client are independent of lab internals. Versioned /api/v1 routes expose health and capabilities. The B02 backend discovers manifests via existing validators. B03 probes allowlisted services. B04 invokes the trusted host runner with a persistent dashboard lock. B05 streams structured observations; B06 displays detailed evidence; F01 will extend evidence indexing. B07 handles packaging; no new Compose services in B01. Canonical control IDs remain in docs/controls/controls.json; G01 defines versioned external mapping packs, G04 projects evidence, G05 adds framework selection. No framework compliance inference. Proposed modules are not implemented yet.
 
+The dashboard uses the [Agent Range brand kit](../docs/branding/README.md) for its theme-aware wordmark, application icon, typography, and palette.
+
 ## Prerequisites
 
-Python 3.10+ and Node.js 22 LTS or newer supported LTS, npm, existing repository virtual environment. Run commands from repository root unless noted. Direct dependencies pinned; npm generates a lockfile on first install, which should be reviewed and committed for reproducible npm ci later. Transitive Python dependencies not locked yet. No security audit or runtime verification performed by author.
+Python 3.10+ and Node.js 22 LTS or newer supported LTS, npm, existing repository virtual environment. Run commands from repository root unless noted. The committed npm and Python lockfiles pin the packaged build dependencies.
 
 ## PowerShell — terminal 1
 ```powershell
@@ -33,7 +35,7 @@ git pull origin main
 node --version
 npm --version
 cd dashboard/frontend
-npm install
+npm ci
 npm run build
 npm run dev
 ```

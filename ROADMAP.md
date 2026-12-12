@@ -1,8 +1,8 @@
-# Enterprise Agent Security — development roadmap
+# Agent Range development roadmap
 
 ## Vision
 
-An interactive, local-first enterprise agent security playground with a vendor-neutral lifecycle framework, control catalog and ten hands-on labs. Four learning modes: manual (guided Bash and Windows PowerShell 5.1/7+ exercises), autopilot (real automated tests), sandbox (controlled security experiments), and Free Lab (persistent, independently configurable infrastructure for open-ended experimentation). No LLM required for core labs.
+Agent Range is a local-first lab for AI agent security with a vendor-neutral lifecycle framework, control catalog and ten hands-on labs. Four learning modes: manual (guided Bash and Windows PowerShell 5.1/7+ exercises), autopilot (real automated tests), sandbox (controlled security experiments), and Free Lab (persistent, independently configurable infrastructure for open-ended experimentation). No LLM required for core labs.
 
 ## Current baseline
 
@@ -10,7 +10,7 @@ An interactive, local-first enterprise agent security playground with a vendor-n
 - [x] Initial architecture and 30-control catalog published.
 - [x] Lab 02 SPIRE bootstrap scaffold and Lab 03 OpenBao exercise published; execution unverified, SVID issuance and trust integration incomplete.
 - [x] Lab 01 automated lifecycle and persistent JSON evidence validated by a Windows PowerShell user.
-- [x] Playground shell and API validated by a Windows PowerShell user.
+- [x] Dashboard shell and API validated by a Windows PowerShell user.
 - [x] Read-only manifest discovery and dynamic lab cards validated on Windows.
 - [x] Host-side service observations validated on Windows, including optional OpenBao.
 - [x] Lab 01 trusted execution UI validated by user (B04).
@@ -37,7 +37,7 @@ Pick one work ID per session. Read its dependencies, agree on the change, implem
 | Complete · A05 | Add evidence format and CLI | 45–60m | A04 | JSON results and CLI exit codes | Expected and actual status, timestamps, run ID and failure reason recorded |
 | Complete · A06 | Add regression tests | 45–90m | A05 | Unit tests and opt-in Compose integration test | Unit tests pass; integration result recorded separately |
 
-### B — Playground MVP
+### B — Agent Range dashboard MVP
 
 | Status / ID | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
@@ -179,7 +179,7 @@ Recommended sequence: B07 closure → J01 → J02 → C01–C05 (J03/J05 can be 
 
 | Session | Work ID | Outcome | Next action |
 | --- | --- | --- | --- |
-| Roadmap revision | Planning | Playground direction and backlog established | A01 |
+| Roadmap revision | Planning | Dashboard direction and backlog established | A01 |
 | A01 implementation | A01 | Schema, validator, fixtures and instructions published; execution pending | Validate both fixtures locally |
 | A01 validation | A01 | User confirmed Windows PowerShell valid fixture accepted and invalid fixture rejected with exit 1; other platforms untested | A02 |
 | A02 implementation | A02 | Five ordered scenarios and catalog mappings published; local schema validation pending | Validate Lab 01 manifest |
