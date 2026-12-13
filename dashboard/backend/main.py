@@ -7,6 +7,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
 from dashboard.backend.runs import router as runs_router
+from dashboard.backend.sandbox import router as sandbox_router
 
 app = FastAPI(title="Agent Range API", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
@@ -14,6 +15,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 app.include_router(router)
 app.include_router(services_router)
 app.include_router(runs_router)
+app.include_router(sandbox_router)
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"

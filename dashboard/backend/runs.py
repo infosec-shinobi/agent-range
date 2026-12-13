@@ -9,6 +9,7 @@ import threading
 import time
 from fastapi.responses import StreamingResponse
 from dashboard.backend.events import Journal
+from dashboard.backend.local_requests import ORIGINS, is_local_json_action
 from dashboard.backend.results import load_report, project_report, safe_reason, ResultView
 import uuid
 from datetime import datetime, timezone
@@ -21,8 +22,6 @@ from tools import evidence
 
 ADAPTERS = {"lab-01": ROOT / "tools/run_lab01.py"}
 TIMEOUT = 1000
-ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173",
-           "http://127.0.0.1:8090", "http://localhost:8090"}
 router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
 def now():
@@ -191,9 +190,7 @@ def get_run(run_id: str, response: Response):
 
 @router.post("", response_model=Run, status_code=202)
 def start_run(body: Start, request: Request, response: Response):
-    if (request.headers.get("origin") not in ORIGINS or
-        request.headers.get("x-eas-action") != "start-run" or
-        request.headers.get("content-type","").split(";")[0].strip().lower() != "application/json"):
+    if not is_local_json_action(request, "start-run"):
         raise HTTPException(403,"Execution request rejected")
     response.headers["Cache-Control"]="no-store"
     try:

@@ -192,3 +192,29 @@ Open **Components**, select a flow, and choose **Play**. The active node and nar
 - Turn on your device or browser’s reduced-motion preference to step through the same narrative on the clock with the packet hidden.
 
 For a quick check, play **Credential return** at **2×** and watch the dot travel to Keycloak and back to the client. **Blocked delete** finishes at the tool gateway with expected HTTP 403. The last step stays visible for a full interval, then playback stops. These are illustrative paths. Run results and evidence are available in **Runs**.
+
+## C02 — Sandbox configuration API
+
+With the local backend running, read the default settings and try apply and reset from PowerShell.
+
+```powershell
+$SandboxConfig = 'http://127.0.0.1:8090/api/v1/sandbox/config'
+$SandboxCurrent = Invoke-RestMethod $SandboxConfig
+$SandboxCurrent
+
+$SandboxUpdate = @{
+    expected_revision = $SandboxCurrent.revision
+    settings = @{ opa_dependency_fault = 'on'; policy_comparison = 'off' }
+} | ConvertTo-Json
+$SandboxApplied = Invoke-RestMethod $SandboxConfig -Method Put -ContentType 'application/json' `
+    -Headers @{ Origin = 'http://127.0.0.1:8090'; 'X-EAS-Action' = 'configure-sandbox' } `
+    -Body $SandboxUpdate
+$SandboxApplied
+
+$SandboxReset = @{ expected_revision = $SandboxApplied.revision } | ConvertTo-Json
+Invoke-RestMethod "$SandboxConfig/reset" -Method Post -ContentType 'application/json' `
+    -Headers @{ Origin = 'http://127.0.0.1:8090'; 'X-EAS-Action' = 'reset-sandbox' } `
+    -Body $SandboxReset
+```
+
+The apply response shows the committed settings and revision, with runtime availability reported separately. Reset returns both switches to `off`. Try the old revision again and expect HTTP 409 after a change. Restart the backend and read the configuration again to verify persistence.

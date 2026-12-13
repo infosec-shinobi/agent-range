@@ -54,6 +54,20 @@ The gateway can also return HTTP 503 for a registry dependency failure. Identify
 
 C02 reuses the local host and same-origin controls described in [ADR-004](../adr/ADR-004-trusted-runner-execution.md) and [ADR-007](../adr/ADR-007-host-packaging.md). It owns fixed operations and bounded execution against verified Sandbox resources. Configuration inputs are typed values. Shell commands, connection parameters, and Docker socket access are outside the contract. Coordinate isolation separately from the existing Autopilot marker, which does not cover independent CLI activity.
 
+## C02 configuration API
+
+C02 verifies the settings in a dedicated local SQLite database at `data/sandbox/configuration.sqlite3`. The server owns the `lab-01-sandbox` configuration namespace. A successful response acknowledges the committed configuration revision. `runtime_status` is `unavailable` in C02. C03 connects the settings to a scoped experiment and verifies the gateway outcome.
+
+| Method and route | JSON body | Required action header for writes |
+| --- | --- | --- |
+| `GET /api/v1/sandbox/config` | — | — |
+| `PUT /api/v1/sandbox/config` | `expected_revision` and `settings` with both switch values | `X-EAS-Action: configure-sandbox` |
+| `POST /api/v1/sandbox/config/reset` | `expected_revision` | `X-EAS-Action: reset-sandbox` |
+
+Writes require an exact local dashboard origin and the JSON content type. A new store starts at revision zero. A successful change increments the revision, and requests that already match the verified state keep the current revision. A stale write returns HTTP 409 with the current configuration. A busy database returns HTTP 409. Unverified storage returns HTTP 503 with `configuration_status: recovery_required` and the last verified revision and settings when available in the current process.
+
+The configuration transaction is scoped to the Sandbox store. Future Sandbox experiments must coordinate with configuration writes and bind observation records to the applied revision.
+
 ## Verification for the next work packages
 
 - **C02:** Verify the default configuration, enum validation, revision conflicts, environment ownership, acknowledgment on success, reset idempotence, and recovery after uncertain application or restart.
