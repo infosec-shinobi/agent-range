@@ -1,18 +1,26 @@
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import sqlite3
 import tempfile
+from threading import Event
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from dashboard.backend.main import app
 from dashboard.backend.sandbox import ConfigurationStore
+from dashboard.backend.sandbox_gateway import exercise
+from tools.validate_manifest import load_manifest, ROOT
 
 CONFIG = "/api/v1/sandbox/config"
+EXPERIMENTS = "/api/v1/sandbox/experiments"
 ORIGIN = "http://127.0.0.1:5173"
 UPDATE_HEADERS = {"Origin": ORIGIN, "X-EAS-Action": "configure-sandbox"}
+EXPERIMENT_HEADERS = {"Origin": ORIGIN, "X-EAS-Action": "run-sandbox"}
 RESET_HEADERS = {"Origin": ORIGIN, "X-EAS-Action": "reset-sandbox"}
 DEFAULTS = {"opa_dependency_fault": "off", "policy_comparison": "off"}
 BOTH_ON = {"opa_dependency_fault": "on", "policy_comparison": "on"}
@@ -49,7 +57,7 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(self.configuration(), {
             "environment_id": "lab-01-sandbox",
             "configuration_status": "verified",
-            "runtime_status": "unavailable",
+            "runtime_status": "fixture_ready",
             "revision": 0,
             "settings": DEFAULTS,
         })
@@ -143,7 +151,7 @@ class SandboxTests(unittest.TestCase):
         for response in (self.client.get(CONFIG), self.update(1), self.reset(1)):
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json()["detail"]["configuration"],
-                             {**applied, "configuration_status": "recovery_required"})
+                             {**applied, "configuration_status": "recovery_required", "runtime_status": "unavailable"})
         with patch("dashboard.backend.sandbox.store", ConfigurationStore(self.data)):
             response = self.client.get(CONFIG)
             self.assertEqual(response.status_code, 503)
@@ -185,3 +193,114 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(self.reset(1).status_code, 200)
         self.assertEqual(stored.read_text(encoding="utf-8"), "prior evidence")
         self.assertEqual(lock.read_text(encoding="utf-8"), "autopilot marker")
+
+    def experiment(self, revision, scenario="active-read"):
+        return self.client.post(EXPERIMENTS, headers=EXPERIMENT_HEADERS,
+                                json={"expected_revision": revision, "scenario": scenario})
+
+    def test_gateway_baseline_and_policy_denial_match_lab_manifest(self):
+        manifest = load_manifest(ROOT / "labs/01-control-plane/manifest.yaml")
+        statuses = {scenario["id"]: scenario["expected"]["http_status"]
+                    for scenario in manifest["scenarios"]}
+        for scenario, outcome, reached in (
+            ("active-read", "allowed", True),
+            ("active-delete", "policy_denied", False),
+        ):
+            with self.subTest(scenario=scenario):
+                response = self.experiment(0, scenario)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["cache-control"], "no-store")
+                observation = response.json()
+                self.assertEqual(observation["gateway_http_status"], statuses[scenario])
+                self.assertEqual(observation["outcome"], outcome)
+                self.assertEqual(observation["protected_operation_reached"], reached)
+                self.assertEqual(observation["assertion"], "pass")
+                self.assertFalse(observation["opa_fault_reached"])
+                self.assertEqual(observation["opa_availability"], "unknown")
+                self.assertEqual(observation["gateway_source"], "isolated_fixture")
+                self.assertNotIn("record_id", observation)
+
+    def test_opa_fault_takes_precedence_and_reset_restores_baseline(self):
+        self.assertEqual(self.update(0).json()["revision"], 1)
+        for scenario in ("active-read", "active-delete"):
+            with self.subTest(scenario=scenario):
+                response = self.experiment(1, scenario)
+                self.assertEqual(response.status_code, 200)
+                observation = response.json()
+                self.assertEqual(observation["configuration_revision"], 1)
+                self.assertEqual(observation["environment_id"], "lab-01-sandbox")
+                self.assertRegex(observation["operation_id"], "^[a-f0-9]{32}$")
+                self.assertEqual(observation["gateway_http_status"], 503)
+                self.assertEqual(observation["expected_http_status"], 503)
+                self.assertTrue(observation["opa_fault_configured"])
+                self.assertTrue(observation["opa_fault_reached"])
+                self.assertFalse(observation["protected_operation_reached"])
+                self.assertEqual(observation["outcome"], "decision_unavailable")
+                self.assertEqual(observation["assertion"], "pass")
+                self.assertEqual(observation["opa_availability"], "unknown")
+        self.assertEqual(self.reset(1).json()["revision"], 2)
+        restored = self.experiment(2).json()
+        self.assertEqual(restored["gateway_http_status"], 200)
+        self.assertEqual(restored["configuration_revision"], 2)
+        self.assertFalse(restored["opa_fault_reached"])
+
+    def test_unrelated_gateway_503_is_not_attributed_to_opa(self):
+        failure = HTTPException(503, "Fixture failure before policy")
+        self.assertEqual(self.update(0).status_code, 200)
+        with patch("dashboard.backend.sandbox_gateway.enforce_record", side_effect=failure):
+            observation = self.experiment(1).json()
+        self.assertEqual(observation["gateway_http_status"], 503)
+        self.assertEqual(observation["outcome"], "unknown")
+        self.assertEqual(observation["assertion"], "fail")
+        self.assertFalse(observation["opa_fault_reached"])
+
+    def test_experiments_reject_untrusted_requests_and_extra_target_fields(self):
+        payload = {"expected_revision": 0, "scenario": "active-read"}
+        for headers in ({}, UPDATE_HEADERS, {**EXPERIMENT_HEADERS, "Origin": "null"}):
+            response = self.client.post(EXPERIMENTS, headers=headers, json=payload)
+            self.assertEqual(response.status_code, 403)
+        for modified in ({**payload, "target": "manual-lab"}, {**payload, "scenario": "other"}):
+            response = self.client.post(EXPERIMENTS, headers=EXPERIMENT_HEADERS, json=modified)
+            self.assertEqual(response.status_code, 422)
+        self.assertFalse(self.store.directory.exists())
+
+    def test_stale_or_unverified_configuration_prevents_experiment(self):
+        self.update(0)
+        with patch("dashboard.backend.sandbox.exercise") as run:
+            self.assertEqual(self.experiment(0).status_code, 409)
+            self.store.path.rename(self.store.path.with_suffix(".backup"))
+            response = self.experiment(1)
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["detail"]["configuration"]["runtime_status"], "unavailable")
+            run.assert_not_called()
+
+    def test_experiment_serializes_configuration_and_releases_revision(self):
+        entered = Event()
+        release = Event()
+
+        async def held_experiment(*args, **kwargs):
+            entered.set()
+            await asyncio.to_thread(release.wait, 2)
+            return await exercise(*args, **kwargs)
+
+        with patch("dashboard.backend.sandbox.exercise", side_effect=held_experiment):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pending = pool.submit(self.experiment, 0)
+                try:
+                    self.assertTrue(entered.wait(1))
+                    self.assertEqual(self.update(0).status_code, 409)
+                    self.assertEqual(self.reset(0).status_code, 409)
+                    self.assertEqual(self.experiment(0).status_code, 409)
+                    self.assertEqual(self.configuration()["revision"], 0)
+                finally:
+                    release.set()
+                self.assertEqual(pending.result(timeout=3).json()["assertion"], "pass")
+        self.assertEqual(self.update(0).status_code, 200)
+
+    def test_supervisor_timeout_releases_experiment_lock(self):
+        with patch("dashboard.backend.sandbox.exercise", side_effect=asyncio.TimeoutError):
+            response = self.experiment(0)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "Sandbox experiment did not complete")
+        self.assertEqual(self.configuration()["configuration_status"], "verified")
+        self.assertEqual(self.update(0).status_code, 200)

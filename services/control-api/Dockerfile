@@ -1,8 +1,9 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements.txt .
+COPY services/control-api/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py .
+COPY services/control-api/app.py .
+COPY agent_range_gateway.py .
 # Educational lab: run as root to initialize the named SQLite volume.
 # Production deployments must use a provisioned writable directory and non-root UID.
 EXPOSE 8000

@@ -56,7 +56,7 @@ C02 reuses the local host and same-origin controls described in [ADR-004](../adr
 
 ## C02 configuration API
 
-C02 verifies the settings in a dedicated local SQLite database at `data/sandbox/configuration.sqlite3`. The server owns the `lab-01-sandbox` configuration namespace. A successful response acknowledges the committed configuration revision. `runtime_status` is `unavailable` in C02. C03 connects the settings to a scoped experiment and verifies the gateway outcome.
+C02 verifies the settings in a dedicated local SQLite database at `data/sandbox/configuration.sqlite3`. The server owns the `lab-01-sandbox` configuration namespace. A successful response acknowledges the committed configuration revision. C03 reports `runtime_status: fixture_ready` when the acknowledged configuration can drive the isolated experiment. A recovery response reports `runtime_status: unavailable`.
 
 | Method and route | JSON body | Required action header for writes |
 | --- | --- | --- |
@@ -66,7 +66,15 @@ C02 verifies the settings in a dedicated local SQLite database at `data/sandbox/
 
 Writes require an exact local dashboard origin and the JSON content type. A new store starts at revision zero. A successful change increments the revision, and requests that already match the verified state keep the current revision. A stale write returns HTTP 409 with the current configuration. A busy database returns HTTP 409. Unverified storage returns HTTP 503 with `configuration_status: recovery_required` and the last verified revision and settings when available in the current process.
 
-The configuration transaction is scoped to the Sandbox store. Future Sandbox experiments must coordinate with configuration writes and bind observation records to the applied revision.
+The configuration transaction is scoped to the Sandbox store. C03 uses the same lock for experiments, configuration writes, and reset.
+
+## C03 OPA dependency fault
+
+`POST /api/v1/sandbox/experiments` accepts `expected_revision` and `scenario` (`active-read` or `active-delete`). It requires JSON, an exact local dashboard origin, and `X-EAS-Action: run-sandbox`. A completed experiment returns HTTP 200 with one observation, including the gateway HTTP status, expected status, assertion, scope and revision. A rejected or timed-out experiment returns the corresponding dashboard API error and does not provide a gateway observation.
+
+The isolated fixture sends an in-process HTTP request through the same enforcement handler as Lab 01. Fixed identity, registry, and OPA decision fixtures provide the baseline. With the fault enabled, the OPA transport raises a connection error at the decision call, and the gateway returns HTTP 503. The observation records whether the OPA fault was reached and whether the protected operation was reached. It reports OPA service health as unknown and labels the gateway source `isolated_fixture`. The service-based Lab 01 environment uses its configured Keycloak, registry, and OPA endpoints.
+
+The observation is returned for the selected fixed scenario. It stays separate from Autopilot evidence. C04 adds the policy comparison projection.
 
 ## Verification for the next work packages
 

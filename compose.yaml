@@ -20,7 +20,9 @@ services:
     volumes:
       - ./policies:/policy:ro
   registry:
-    build: ./services/control-api
+    build:
+      context: .
+      dockerfile: services/control-api/Dockerfile
     environment:
       MODE: registry
       DB_PATH: /data/registry.db
@@ -30,7 +32,9 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
   gateway:
-    build: ./services/control-api
+    build:
+      context: .
+      dockerfile: services/control-api/Dockerfile
     environment:
       MODE: gateway
       REGISTRY_URL: http://registry:8000

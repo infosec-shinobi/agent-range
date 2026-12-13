@@ -1,5 +1,6 @@
 """Host-owned Sandbox configuration and revision acknowledgments."""
-from contextlib import closing
+import asyncio
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 from threading import Lock
@@ -10,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from dashboard.backend.local_requests import ORIGINS, is_local_json_action
 from dashboard.backend.results import linked
+from dashboard.backend.sandbox_gateway import Observation, Scenario, exercise
 from tools.validate_manifest import ROOT
 
 ENVIRONMENT_ID = "lab-01-sandbox"
@@ -17,7 +19,7 @@ MAX_REVISION = (2**53) - 1
 Revision = Annotated[int, Field(strict=True, ge=0, le=MAX_REVISION)]
 Switch = Literal["on", "off"]
 NO_STORE = {"Cache-Control": "no-store"}
-router = APIRouter(prefix="/api/v1/sandbox/config", tags=["sandbox"])
+router = APIRouter(prefix="/api/v1/sandbox", tags=["sandbox"])
 
 
 class Settings(BaseModel):
@@ -38,11 +40,15 @@ class UpdateRequest(ResetRequest):
     settings: Settings
 
 
+class ExperimentRequest(ResetRequest):
+    scenario: Scenario
+
+
 class Configuration(BaseModel):
     model_config = ConfigDict(frozen=True)
     environment_id: Literal["lab-01-sandbox"] = ENVIRONMENT_ID
     configuration_status: Literal["verified", "recovery_required"] = "verified"
-    runtime_status: Literal["unavailable"] = "unavailable"
+    runtime_status: Literal["fixture_ready", "unavailable"] = "fixture_ready"
     revision: Revision | None
     settings: Settings | None
 
@@ -114,7 +120,7 @@ class ConfigurationStore:
     def recovery(self) -> Configuration:
         with self.cache_guard:
             last = self.last_verified or Configuration(revision=None, settings=None)
-            return last.model_copy(update={"configuration_status": "recovery_required"})
+            return last.model_copy(update={"configuration_status": "recovery_required", "runtime_status": "unavailable"})
 
     def configuration(self) -> Configuration:
         self._ensure_storage()
@@ -123,7 +129,8 @@ class ConfigurationStore:
         self._remember(snapshot)
         return snapshot
 
-    def apply(self, expected_revision: int, settings: Settings) -> Configuration:
+    @contextmanager
+    def locked_revision(self, expected_revision: int):
         self._ensure_storage()
         with closing(self._connect("rw")) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -131,6 +138,10 @@ class ConfigurationStore:
             self._remember(current)
             if current.revision != expected_revision:
                 raise ConfigurationConflict(current)
+            yield connection, current
+
+    def apply(self, expected_revision: int, settings: Settings) -> Configuration:
+        with self.locked_revision(expected_revision) as (connection, current):
             if current.settings == settings:
                 return current
             revision = expected_revision + 1
@@ -165,7 +176,7 @@ def _storage_error(error: Exception) -> HTTPException:
     )
 
 
-@router.get("", response_model=Configuration)
+@router.get("/config", response_model=Configuration)
 def get_configuration(request: Request, response: Response):
     origin = request.headers.get("origin")
     if origin is not None and origin not in ORIGINS:
@@ -183,26 +194,53 @@ def _require_local_action(request: Request):
         raise HTTPException(403, "Sandbox configuration request rejected", headers=NO_STORE)
 
 
+def _conflict_error(error: ConfigurationConflict) -> HTTPException:
+    return HTTPException(
+        409,
+        detail={"reason": "Sandbox configuration revision changed",
+                "configuration": error.configuration.model_dump()},
+        headers=NO_STORE,
+    )
+
+
 def _apply(response: Response, revision: int, settings: Settings):
     response.headers.update(NO_STORE)
     try:
         return store.apply(revision, settings)
     except ConfigurationConflict as error:
-        raise HTTPException(
-            409,
-            detail={"reason": "Sandbox configuration revision changed",
-                    "configuration": error.configuration.model_dump()},
-            headers=NO_STORE,
-        ) from None
+        raise _conflict_error(error) from None
     except (OSError, sqlite3.Error, ValueError) as error:
         raise _storage_error(error) from None
 
 
-@router.put("", response_model=Configuration, dependencies=[Depends(_require_local_action)])
+@router.put("/config", response_model=Configuration, dependencies=[Depends(_require_local_action)])
 def update_configuration(body: UpdateRequest, response: Response):
     return _apply(response, body.expected_revision, body.settings)
 
 
-@router.post("/reset", response_model=Configuration, dependencies=[Depends(_require_local_action)])
+@router.post("/config/reset", response_model=Configuration, dependencies=[Depends(_require_local_action)])
 def reset_configuration(body: ResetRequest, response: Response):
     return _apply(response, body.expected_revision, DEFAULTS)
+
+
+def _require_experiment_action(request: Request):
+    if not is_local_json_action(request, "run-sandbox"):
+        raise HTTPException(403, "Sandbox experiment request rejected", headers=NO_STORE)
+
+
+@router.post("/experiments", response_model=Observation, dependencies=[Depends(_require_experiment_action)])
+async def run_experiment(body: ExperimentRequest, response: Response):
+    response.headers.update(NO_STORE)
+    try:
+        with store.locked_revision(body.expected_revision) as (_, current):
+            return await asyncio.wait_for(
+                exercise(current.environment_id, body.expected_revision, body.scenario,
+                         fault=current.settings.opa_dependency_fault == "on"),
+                timeout=3,
+            )
+    except ConfigurationConflict as error:
+        raise _conflict_error(error) from None
+    except asyncio.TimeoutError:
+        raise HTTPException(503, "Sandbox experiment did not complete", headers=NO_STORE) from None
+    except (OSError, sqlite3.Error, ValueError) as error:
+        raise _storage_error(error) from None

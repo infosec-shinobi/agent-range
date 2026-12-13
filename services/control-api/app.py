@@ -1,8 +1,9 @@
-import os, sqlite3, json, time, uuid, logging
+import os, sqlite3, logging
 from fastapi import FastAPI, HTTPException, Header, Request
 import httpx
 import jwt
 from jwt import PyJWKClient
+from agent_range_gateway import enforce_record
 
 app = FastAPI(title="Agent Security Control Plane Demo")
 logging.basicConfig(level=logging.INFO)
@@ -56,35 +57,20 @@ def lookup(agent_id: str):
     if not row: raise HTTPException(404, "Not registered")
     return {"agent_id": agent_id, "owner": row[0], "lifecycle": row[1]}
 
+def authenticate_agent(token):
+    jwks = PyJWKClient(os.environ["JWKS_URL"])
+    signing_key = jwks.get_signing_key_from_jwt(token)
+    claims = jwt.decode(token, signing_key.key, algorithms=["RS256"],
+                        audience=os.environ["EXPECTED_AUDIENCE"], issuer=os.environ["EXPECTED_ISSUER"])
+    return claims.get("azp")
+
+
 @app.api_route("/tools/records/{record_id}", methods=["GET", "DELETE"])
 async def tool(record_id: str, request: Request, authorization: str | None = Header(None)):
-    if MODE != "gateway": raise HTTPException(404)
-    trace_id = str(uuid.uuid4())
-    if not authorization or not authorization.startswith("Bearer "): raise HTTPException(401, "Missing bearer token")
-    token = authorization[7:]
-    try:
-        jwks = PyJWKClient(os.environ["JWKS_URL"])
-        signing_key = jwks.get_signing_key_from_jwt(token)
-        claims = jwt.decode(token, signing_key.key, algorithms=["RS256"], audience=os.environ["EXPECTED_AUDIENCE"], issuer=os.environ["EXPECTED_ISSUER"])
-        agent_id = claims.get("azp")
-        if not agent_id: raise ValueError("No client identity")
-    except Exception as exc:
-        logging.warning("authentication_failed trace_id=%s reason=%s", trace_id, type(exc).__name__)
-        raise HTTPException(401, "Invalid token")
-    action = "records:read" if request.method == "GET" else "records:delete"
-    try:
-        async with httpx.AsyncClient(timeout=3.0) as client:
-            r = await client.get(f'{os.environ["REGISTRY_URL"]}/internal/agents/{agent_id}')
-            if r.status_code != 404:
-                r.raise_for_status()
-            registered = r.status_code == 200
-            lifecycle = r.json()["lifecycle"] if registered else "unknown"
-            decision = await client.post(os.environ["OPA_URL"], json={"input":{"identity_valid":True,"registered":registered,"lifecycle":lifecycle,"action":action,"resource":"synthetic-customer-records"}})
-            decision.raise_for_status()
-            allowed = decision.json().get("result") is True
-    except Exception as exc:
-        logging.error("policy_dependency_failure trace_id=%s error=%s",trace_id,type(exc).__name__)
-        raise HTTPException(503, "Authorization unavailable; denied")
-    logging.info("audit=%s",json.dumps({"trace_id":trace_id,"agent_id":agent_id,"action":action,"record_id":record_id,"lifecycle":lifecycle,"allowed":allowed,"timestamp":int(time.time())}))
-    if not allowed: raise HTTPException(403, "Denied by policy")
-    return {"record_id":record_id,"customer":"Synthetic Customer","classification":"DEMO","trace_id":trace_id}
+    if MODE != "gateway":
+        raise HTTPException(404)
+    async with httpx.AsyncClient(timeout=3.0, trust_env=False) as client:
+        return await enforce_record(
+            record_id, request.method, authorization, authenticate=authenticate_agent, client=client,
+            registry_url=os.getenv("REGISTRY_URL", ""), opa_url=os.getenv("OPA_URL", ""),
+        )

@@ -218,3 +218,26 @@ Invoke-RestMethod "$SandboxConfig/reset" -Method Post -ContentType 'application/
 ```
 
 The apply response shows the committed settings and revision, with runtime availability reported separately. Reset returns both switches to `off`. Try the old revision again and expect HTTP 409 after a change. Restart the backend and read the configuration again to verify persistence.
+
+## C03 — OPA dependency fault experiment
+
+Start with both Sandbox switches off. With the local backend running, use the C02 commands to read, apply, and reset the configuration. At each state, run this PowerShell command with the current acknowledged revision.
+
+```powershell
+$SandboxConfig = 'http://127.0.0.1:8090/api/v1/sandbox/config'
+$SandboxRevision = (Invoke-RestMethod $SandboxConfig).revision
+$SandboxRun = @{ expected_revision = $SandboxRevision; scenario = 'active-read' } | ConvertTo-Json
+Invoke-RestMethod 'http://127.0.0.1:8090/api/v1/sandbox/experiments' -Method Post `
+    -ContentType 'application/json' `
+    -Headers @{ Origin = 'http://127.0.0.1:8090'; 'X-EAS-Action' = 'run-sandbox' } `
+    -Body $SandboxRun
+```
+
+| Configuration | Scenario | Gateway status | Outcome |
+| --- | --- | --- | --- |
+| OPA fault off | `active-read` | 200 | `allowed` |
+| OPA fault off | `active-delete` | 403 | `policy_denied` |
+| OPA fault on | `active-read` | 503 | `decision_unavailable` |
+| After reset | `active-read` | 200 | `allowed` |
+
+For each completed experiment, expect the dashboard endpoint to return HTTP 200 with the actual gateway status in `gateway_http_status`. During the outage, expect `opa_fault_reached: true`, `protected_operation_reached: false`, and `opa_availability: unknown`. The experiment runs the shared gateway handler with Sandbox fixtures and needs only the local dashboard backend.
