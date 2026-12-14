@@ -58,3 +58,11 @@ Each mapped scenario includes the `latest_attempt` from the most recently finali
 The response reports `control_effectiveness: not_assessed`. Coverage describes the saved assertions and their manifest scope. The response contains no file paths or raw diagnostics.
 
 The dashboard reads its own `data/evidence` directory and only considers exact lowercase run filenames. Discovery ignores unrelated files, isolates invalid reports, and defers a running dashboard attempt until the manager confirms its evidence. The response counts matching, mismatched, invalid, and pending reports. Limits are 4,096 directory entries, 512 candidate reports, 1,000,000 bytes per report, and 16,000,000 total scan bytes. An archive that exceeds an overall limit returns HTTP 503 to avoid presenting a partial sample as current coverage. The scan leaves the reports in place.
+
+## F03 — Historical index and export
+
+`GET /api/v1/evidence` lists validated run summaries from the bounded F01 archive. It accepts `lab_id`, `outcome`, `from_date`, `to_date`, `limit`, and `cursor`. Date filters apply to report completion and include both endpoint days in UTC. The default page size is 20, and the API accepts 1–50. Results sort by completion time and then by run ID, both descending. Use `next_cursor` with the same filters for the next page. The cursor continues before that timestamp and ID, so a newly saved report above the current page cannot shift the next page. **Refresh history** starts again at the newest report.
+
+Valid reports with a different manifest are visible and marked in history. Invalid and unconfirmed reports are counted and excluded. Discovery uses the F01 archive limits and returns HTTP 503 when the archive is too large. The exact-ID endpoint remains available for individual validated reports.
+
+`GET /api/v1/evidence/{run_id}/export?format=json` and `format=markdown` download one validated run by its exact ID. JSON uses the versioned evidence projection, including the recorded manifest hash, per-assertion provenance and expected and actual HTTP statuses. Markdown presents the summary and assertion table. Both carry the manifest comparison and unassessed control-effectiveness status. Diagnostics use the existing allowlist. Exports contain no raw paths, payloads, credentials, or mutable catalog labels.

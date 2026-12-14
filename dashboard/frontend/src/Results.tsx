@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { assertionOutcomes, getRunEvidence, type RunEvidence } from './api';
 
-export default function Results({ runId, initiallyExpanded = false }: { runId: string; initiallyExpanded?: boolean }) {
+export default function Results({ runId, initiallyExpanded = false, timeZone }: {
+  runId: string;
+  initiallyExpanded?: boolean;
+  timeZone?: 'UTC';
+}) {
   const [view, setView] = useState<RunEvidence | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -29,7 +33,11 @@ export default function Results({ runId, initiallyExpanded = false }: { runId: s
       {view && <span className={`evidence-status ${view.outcome}`}>
         {view.outcome.toUpperCase()} · {view.scenarios.filter(scenario => scenario.outcome === 'pass').length}/{view.scenarios.length} passed
       </span>}
-      <small className="evidence-id">Run {runId}{view && ` · ${new Date(view.finished_at).toLocaleString()}`}</small>
+      <small className="evidence-id">
+        Run {runId}{view && <> · <time dateTime={view.finished_at}>
+          {new Date(view.finished_at).toLocaleString(undefined, timeZone ? { timeZone, timeZoneName: 'short' } : undefined)}
+        </time></>}
+      </small>
     </summary>
     <button onClick={() => setAttempt(current => current + 1)}>Refresh evidence</button>
     {error ? <p role="alert">Evidence unavailable or invalid. Inspect the local report.</p> : !view ? <p role="status">Loading evidence…</p> : <>

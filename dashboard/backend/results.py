@@ -51,6 +51,7 @@ class ResultView(BaseModel):
     started_at: str
     finished_at: str
     duration_ms: int
+    manifest_sha256: str | None
     manifest_matches: bool
     scenarios: list[Assertion]
     controls: list[Control]
@@ -120,7 +121,7 @@ def project_report(report, contract: ResultContract | None = None):
             raise ValueError("Scenario mapping mismatch")
     # Current catalog labels are contextual, not a historical catalog snapshot.
     return ResultView(**{k: report[k] for k in (
-        "run_id", "lab_id", "outcome", "exit_code", "cleanup", "started_at", "finished_at", "duration_ms")},
+        "run_id", "lab_id", "outcome", "exit_code", "cleanup", "started_at", "finished_at", "duration_ms", "manifest_sha256")},
         reason=safe_reason(report["reason"]), manifest_matches=matches,
         scenarios=[Assertion(**{**s, "reason": safe_reason(s["reason"])}) for s in rows],
         controls=[contract.controls[c] for c in sorted({c for s in rows for c in s["controls"]})])

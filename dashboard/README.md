@@ -1,6 +1,6 @@
 # Agent Range dashboard
 
-Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution; B06 exact-ID evidence reads and manual guides; no framework mappings or historical enumeration yet. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
+Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution; B06 exact-ID evidence reads and manual guides; F02 control coverage; and F03 historical evidence browsing and export. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
 
 ## Architecture
 
@@ -305,3 +305,9 @@ Open **Controls** from the navigation or Overview. Search by control ID or name,
 To validate the view with your existing results, choose **REG-01** and open **View run evidence** on its unregistered-read scenario. A passing result should show expected and actual HTTP 403. The evidence panel should identify the same run. Choose **REG-02** to check that an unmapped control remains **Untested**. A fresh archive shows all 30 controls as Untested. **Refresh coverage** reloads the snapshot after a run.
 
 The source counts flag reports from another manifest version, invalid evidence, and reports awaiting runner confirmation. Coverage describes the validated lab assertions. Control effectiveness remains unassessed.
+
+## F03 — Historical Evidence workspace
+
+Open **Evidence** to see saved runs, newest first. Filter by lab, outcome, or an inclusive UTC completion date range. Choose a run ID to open its assertions. **Download JSON** and **Download Markdown** export the same validated run with its manifest hash, assertion results, and control IDs. Downloads use the projected evidence with allowlisted diagnostics.
+
+For a quick validation, open two different run IDs and check that each shows its own results and manifest match status. Download both formats for one run and verify the ID in the filename and contents. Restart the dashboard and confirm those runs still appear. If you have more than 20 reports, check **Next** and **Previous**. The **Runs** workspace continues to show the latest dashboard run. [History API and export format](../docs/labs/evidence-format.md#f03--historical-index-and-export)

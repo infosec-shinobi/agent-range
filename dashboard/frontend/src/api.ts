@@ -217,7 +217,7 @@ export async function runSandboxExperiment(
 
 export const assertionOutcomes = ['pass', 'fail', 'error', 'not_run'] as const;
 export type AssertionOutcome = typeof assertionOutcomes[number];
-type RunOutcome = Exclude<AssertionOutcome, 'not_run'>;
+export type RunOutcome = Exclude<AssertionOutcome, 'not_run'>;
 
 type EvidenceAssertion = {
   scenario: string;
@@ -335,4 +335,74 @@ export async function getControlCoverage(signal: AbortSignal): Promise<CoverageV
   }
   if (!coverageView(value)) throw new CoverageError('The control coverage response could not be verified.');
   return value;
+}
+
+export type HistoryFilters = {
+  lab_id: string;
+  outcome: RunOutcome | '';
+  from_date: string;
+  to_date: string;
+};
+
+export type SavedRun = {
+  run_id: string;
+  lab_id: string;
+  outcome: RunOutcome;
+  finished_at: string;
+  manifest_matches: boolean;
+  passed_assertions: number;
+  total_assertions: number;
+};
+
+export type EvidencePage = {
+  runs: SavedRun[];
+  lab_ids: string[];
+  matching_reports: number;
+  invalid_reports: number;
+  pending_reports: number;
+  next_cursor: string | null;
+};
+
+const savedRun = (value: unknown): value is SavedRun =>
+  obj(value) && runId(value.run_id) && typeof value.lab_id === 'string' && runOutcome(value.outcome) &&
+  timestamp(value.finished_at) && typeof value.manifest_matches === 'boolean' &&
+  natural(value.passed_assertions) && natural(value.total_assertions) && value.passed_assertions <= value.total_assertions;
+
+const evidencePage = (value: unknown): value is EvidencePage =>
+  obj(value) && value.schema_version === 1 && strings(value.lab_ids) &&
+  Array.isArray(value.runs) && value.runs.every(savedRun) &&
+  new Set(value.runs.map(run => run.run_id)).size === value.runs.length &&
+  natural(value.matching_reports) && natural(value.invalid_reports) && natural(value.pending_reports) &&
+  (value.next_cursor === null || (typeof value.next_cursor === 'string' && value.next_cursor.length <= 96));
+
+export class EvidenceHistoryError extends Error {}
+
+export async function getEvidencePage(filters: HistoryFilters, cursor: string | null, signal: AbortSignal): Promise<EvidencePage> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value);
+  }
+  if (cursor) params.set('cursor', cursor);
+  const response = await fetch(`/api/v1/evidence?${params}`, { signal, cache: 'no-store' });
+  const value: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 503 && obj(value) && value.detail === 'Evidence archive exceeds the scan limits') {
+      throw new EvidenceHistoryError('The local archive exceeds the evidence scan limits.');
+    }
+    throw new EvidenceHistoryError('Saved run evidence is unavailable.');
+  }
+  if (!evidencePage(value)) throw new EvidenceHistoryError('The evidence list could not be verified.');
+  return value;
+}
+
+export type EvidenceFormat = 'json' | 'markdown';
+
+export async function getEvidenceExport(id: string, format: EvidenceFormat, signal: AbortSignal): Promise<Blob> {
+  if (!runId(id)) throw new Error('Invalid run ID');
+  const response = await fetch(`/api/v1/evidence/${id}/export?format=${format}`, { signal, cache: 'no-store' });
+  const type = format === 'json' ? 'application/json' : 'text/markdown';
+  if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== type) {
+    throw new Error('Evidence export unavailable');
+  }
+  return response.blob();
 }

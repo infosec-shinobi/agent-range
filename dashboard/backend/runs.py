@@ -237,15 +237,18 @@ def run_evidence(run_id: str, request: Request, response: Response):
     origin = request.headers.get("origin")
     if origin is not None and origin not in ORIGINS:
         raise HTTPException(403, "Origin rejected")
-    snapshot = manager.snapshot()
-    latest = snapshot.latest
+    return read_run_evidence(manager, run_id)
+
+
+def read_run_evidence(current_manager: Manager, run_id: str) -> ResultView:
+    latest = current_manager.snapshot().latest
     if latest and latest.run_id == run_id:
         if latest.status == "running":
             raise HTTPException(409, "Run still executing")
         if not latest.evidence_path:
             raise HTTPException(404, "Validated evidence unavailable")
     try:
-        report = load_report(manager.directory, run_id)
+        report = load_report(current_manager.directory, run_id)
         if latest and latest.run_id == run_id and report["exit_code"] != latest.exit_code:
             raise ValueError("Evidence exit code mismatch")
         return project_report(report)
