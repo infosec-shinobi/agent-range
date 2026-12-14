@@ -61,6 +61,10 @@ def linked(path):
     return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
 
 def load_report(directory, run_id):
+    return read_report(directory, run_id)[0]
+
+
+def read_report(directory, run_id):
     if not re.fullmatch(RUN_ID_PATTERN, run_id):
         raise FileNotFoundError("Unknown run")
     directory = Path(directory)
@@ -80,7 +84,7 @@ def load_report(directory, run_id):
     evidence.validate(report)
     if (report["run_id"],report["lab_id"],report["project"]) != (run_id,"lab-01","eas-a04-"+run_id):
         raise ValueError("Evidence identity mismatch")
-    return report
+    return report, raw
 
 @dataclass(frozen=True)
 class ResultContract:

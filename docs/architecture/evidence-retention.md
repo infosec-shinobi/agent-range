@@ -14,7 +14,7 @@ Retention is a global Agent Range setting. The settings database lives at `data/
 
 `GET /api/v1/settings` returns `schema_version`, `revision`, and `evidence_retention`. A missing database starts at revision zero. `PUT /api/v1/settings` accepts the complete retention policy and `expected_revision`. It uses the existing localhost Origin, JSON content type, and `X-EAS-Action: configure-settings`. Boolean fields are strict. Limits accept positive integers or `null`. A committed change increments the revision. Saving identical settings at the current revision is idempotent. A stale revision returns HTTP 409 with the current snapshot. Invalid input returns HTTP 422. Unreadable or unsupported settings storage returns HTTP 503.
 
-F07 saves preferences only. It runs independently of the Lab 01 runner, Sandbox, and evidence archive. Automatic enforcement will require a preview and activation when the retention engine is available. Upgrading from F07 with `enabled: true` alone carries forward the saved preference.
+Saving preferences records a policy revision. Automatic enforcement requires a separate preview and activation of that revision. An enabled preference saved during F07 carries forward without automatic activation.
 
 ## F08 retention engine
 
@@ -23,6 +23,21 @@ F07 saves preferences only. It runs independently of the Lab 01 runner, Sandbox,
 - Run automatic cleanup after a dashboard-managed run has finalized its evidence and confirmed cleanup. This keeps policy application out of the runner's assertion and cleanup paths. Manual cleanup can also cover reports from CLI runs.
 - Use the same selection rules for preview, manual cleanup, and automatic cleanup. Require confirmation against a current preview before manual removal. Recheck the revision, pins, and candidate file identity before deleting. Preserve run evidence if the application cannot establish that a candidate is eligible. Record actual removals and errors as retention audit entries without raw report data.
 - The archive discovery bounds from F01 remain independent of the policy. A retention preview must account for incomplete discovery explicitly. Changing the count does not raise the archive scan limits. Coverage recalculates from the remaining evidence. Downloads already saved outside the archive remain available.
+
+### Local API
+
+| Method and path | Body | Local action header |
+| --- | --- | --- |
+| `GET /api/v1/retention/preview` | — | — |
+| `PUT /api/v1/retention/pins/{run_id}` | `{"pinned": true}` or `{"pinned": false}` | `pin-evidence` |
+| `POST /api/v1/retention/activate` | `{"preview_token": "..."}` | `activate-retention` |
+| `POST /api/v1/retention/cleanup` | `{"preview_token": "..."}` | `cleanup-evidence` |
+
+Writes require the existing local Origin and JSON checks. The preview counts validated reports and bytes, lists pinned IDs, and identifies candidates and protections by exact run ID. When a dashboard run or recovery marker blocks cleanup, the preview omits the confirmation token. The token binds the policy revision, pins, and validated archive. Changes to a reviewed plan return HTTP 409. Activation requires the `enabled` preference and records the approved revision. Saving a changed policy expires its activation. Activation leaves the files in place. Explicit manual cleanup can use a confirmed preview while automatic retention is disabled.
+
+Cleanup uses the dashboard's cross-process marker and locks settings writes during the operation. A still-present report from the latest dashboard run and reports with unconfirmed cleanup are protected. The scanner can inspect more than 512 candidate reports within the existing 4,096-entry and 16 MB overall scan budgets. This lets retention reduce archives that exceed the history report-count limit. A scan beyond either overall budget returns HTTP 503 and leaves the archive untouched.
+
+`data/retention-audit.jsonl` records removal attempts and outcomes. The engine writes a `started` entry before unlinking a report and records a `removed` or `error` result. Cleanup returns exact removed and failed IDs. If the audit file cannot be written, cleanup stops and sets `audit_incomplete` in the result. After an interruption, a `started` entry without a terminal entry identifies an attempt whose file state should be checked. Audit entries contain IDs and status codes, with no report payloads or file paths. The local data directory remains within the existing trusted host boundary.
 
 ## F09 settings and evidence workflow
 

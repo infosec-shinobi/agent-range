@@ -1,16 +1,20 @@
 """Bounded discovery of validated local run reports."""
-from dataclasses import dataclass
+from __future__ import annotations
+from dataclasses import dataclass, field
 from datetime import datetime
+import hashlib
 from pathlib import Path
 import os
 import re
+from typing import TYPE_CHECKING
 
 from jsonschema import ValidationError
 
 from dashboard.backend.results import (
-    MAX_BYTES, RUN_ID_PATTERN, ResultContract, ResultView, linked, load_report, project_report,
+    MAX_BYTES, RUN_ID_PATTERN, ResultContract, ResultView, linked, read_report, project_report,
 )
-from dashboard.backend.runs import Manager
+if TYPE_CHECKING:
+    from dashboard.backend.runs import Manager, Run
 
 MAX_DIRECTORY_ENTRIES = 4096
 MAX_REPORTS = 512
@@ -27,14 +31,27 @@ class ArchiveLimit(Exception):
     pass
 
 
+def file_identity(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink
+
+
+@dataclass(frozen=True)
+class ReportSource:
+    identity: tuple[int, ...]
+    digest: str
+    size: int
+    link_count: int
+
+
 @dataclass
 class EvidenceArchive:
     reports: list[ResultView]
     invalid_reports: int = 0
     pending_reports: int = 0
+    sources: dict[str, ReportSource] = field(default_factory=dict)
 
 
-def candidate_ids(directory: Path) -> list[str]:
+def candidate_ids(directory: Path, *, retention: bool = False) -> list[str]:
     parent = directory / "evidence"
     if linked(directory) or linked(parent):
         raise ValueError("Linked evidence directory rejected")
@@ -46,7 +63,7 @@ def candidate_ids(directory: Path) -> list[str]:
                     raise ArchiveLimit
                 if match := REPORT_NAME.fullmatch(entry.name):
                     run_ids.append(match[1])
-                    if len(run_ids) > MAX_REPORTS:
+                    if not retention and len(run_ids) > MAX_REPORTS:
                         raise ArchiveLimit
     except FileNotFoundError:
         return []
@@ -76,10 +93,13 @@ def validate_assertion_results(view: ResultView) -> None:
 
 
 def read_archive(manager: Manager, contract: ResultContract) -> EvidenceArchive:
-    directory = manager.directory
-    run_ids = candidate_ids(directory)
+    run_ids = candidate_ids(manager.directory)
     # Files may appear before the manager has accepted the runner's exit status.
-    latest = manager.snapshot().latest
+    return inspect_archive(manager.directory, contract, run_ids, manager.snapshot().latest)
+
+
+def inspect_archive(directory: Path, contract: ResultContract, run_ids: list[str],
+                    latest: Run | None, *, fingerprints: bool = False) -> EvidenceArchive:
     archive = EvidenceArchive(reports=[])
     total_bytes = 0
     for run_id in run_ids:
@@ -92,17 +112,23 @@ def read_archive(manager: Manager, contract: ResultContract) -> EvidenceArchive:
             continue
         try:
             path = directory / "evidence" / (run_id + ".json")
-            size = path.lstat().st_size
-            if size > MAX_BYTES:
+            stat = path.lstat()
+            if stat.st_size > MAX_BYTES:
                 raise ValueError("Oversized evidence")
-            total_bytes += size
+            total_bytes += stat.st_size
             if total_bytes > MAX_ARCHIVE_BYTES:
                 raise ArchiveLimit
-            report = load_report(directory, run_id)
+            report, raw = read_report(directory, run_id)
             if current and report["exit_code"] != current.exit_code:
                 raise ValueError("Evidence exit code mismatch")
             view = project_report(report, contract)
             validate_assertion_results(view)
+            if fingerprints:
+                identity = file_identity(stat)
+                if file_identity(path.lstat()) != identity:
+                    raise ValueError("Evidence changed during scan")
+                archive.sources[run_id] = ReportSource(identity, hashlib.sha256(raw).hexdigest(),
+                                                       len(raw), stat.st_nlink)
             archive.reports.append(view)
         except (OSError, ValueError, ValidationError, KeyError, TypeError, RecursionError):
             archive.invalid_reports += 1

@@ -23,13 +23,14 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Controls workspace displays coverage and opens exact-run evidence from scenario drilldowns (F02).
 - [x] Historical Evidence workspace lists validated saved runs and exports JSON and Markdown (F03).
 - [x] Global evidence-retention preferences persist across dashboard restarts (F07).
+- [x] Evidence retention previews, pins, guarded cleanup, and audit records verified (F08).
 - [ ] Free Lab and remaining labs not implemented.
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: F08 — Evidence retention engine.** Complete F08 and F09 before returning to J06, the evidence diagram. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: F09 — Add Settings and retention controls.** Expose the F08 workflow in the dashboard before returning to J06, the evidence diagram. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -106,7 +107,7 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 | Open · F05 | CI and release checklist | 60–90m | A06,F04 | CI, dependency checks and release notes | Tests run in CI; limitations documented |
 | Open · F06 | Architecture and catalog review | 60–90m | F02 | Updated diagrams and advanced control backlog | Implemented vs proposed components clearly distinguished |
 | Complete · F07 | Persist global application settings | 45–60m | B07,F03 | Revisioned local settings API and evidence-retention defaults | Defaults leave retention disabled; acknowledged settings survive restart; stale and invalid writes are rejected |
-| Open · F08 | Build evidence retention engine | 60–90m | F07,F03 | Count and age policy, pinning, guarded preview and removal, and audit entries | Protect active and opted-in preserved reports, keep validated ownership checks, and verify exact-ID deletion using disposable reports |
+| Complete · F08 | Build evidence retention engine | 60–90m | F07,F03 | Count and age policy, persistent pins, revision-bound preview and activation, guarded cleanup, and audit records | Stale previews and active or unverified runs are excluded; verified exact-ID deletion and preservation using disposable reports |
 | Open · F09 | Add Settings and retention controls | 60–90m | F08 | Policy editor, storage totals, pinning UI, and preview with activation and manual cleanup | Preview identifies candidate runs and protections; settings edits, activation, and confirmed cleanup show separate outcomes |
 
 The [evidence retention design](docs/architecture/evidence-retention.md) defines the F07 settings contract and the F08–F09 rollout before J06.
@@ -270,3 +271,5 @@ F02 closure: Published the Controls scorecard with coverage totals, source count
 F03 closure: Added saved-run history with lab, outcome, and inclusive UTC date filters. The evidence drilldown and JSON/Markdown downloads use exact run IDs and validated projections. Tests covered cursor ordering, concurrent insertion, invalid evidence, manifest drift, read-only API boundaries, and sanitized exports. Chromium verified both downloads, filters, pagination, themes, narrow layouts, error recovery, and Controls evidence reuse in packaged and Vite modes. Saved history remained visible after a local dashboard restart. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 118 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J06 is next.
 
 F07 closure: Added the versioned Settings API and global retention preferences. SQLite persists acknowledged changes with revision checks. Retention defaults to disabled, with a 500-run target, no age limit, and failure and pin protection. Tests covered strict input validation, concurrent and stale updates, rollback, local request guards, and settings storage failures. Local packaged HTTP verification confirmed settings persistence after restart and byte-for-byte preservation of existing evidence. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 127 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F08 is next.
+
+F08 closure: Added the local retention preview, persistent pins, revision-bound automatic activation, confirmed manual cleanup, and removal audit records. The runner marker serializes cleanup with dashboard runs. Validation covered expired and over-count reports, protections, stale previews, linked or changed files, recovery, archive limits, audit failures, and an interrupted batch. Local HTTP smoke tests with disposable reports and a simulated runner verified restart persistence and manual and post-run automatic cleanup. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 140 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F09 is next.

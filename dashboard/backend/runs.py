@@ -1,4 +1,5 @@
 """Trusted local runner adapter; no arbitrary command or output API."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,7 @@ import time
 from fastapi.responses import StreamingResponse
 from dashboard.backend.events import Journal
 from dashboard.backend.local_requests import ORIGINS, is_local_json_action
-from dashboard.backend.results import load_report, project_report, safe_reason, ResultView
+from dashboard.backend.results import linked, load_report, project_report, safe_reason, ResultView
 import uuid
 from datetime import datetime, timezone
 from typing import Literal
@@ -83,21 +84,38 @@ class Manager:
             return Snapshot(supported_labs=list(ADAPTERS), blocked=self.marker.exists(),
                             latest=self.latest)
 
+    def _claim_marker(self, payload):
+        self.directory.mkdir(parents=True, exist_ok=True)
+        try:
+            with self.marker.open("x", encoding="utf-8") as marker:
+                json.dump(payload, marker)
+                marker.flush()
+                os.fsync(marker.fileno())
+        except FileExistsError:
+            raise Busy from None
+
+    @contextmanager
+    def retention_guard(self):
+        with self.guard:
+            if linked(self.directory):
+                raise ValueError("Linked run state directory")
+            latest = self.latest
+            if latest and (latest.status == "running" or latest.recovery_required):
+                raise Busy
+            self._claim_marker({"operation": "evidence-retention"})
+        try:
+            yield latest
+        finally:
+            self.marker.unlink()
+
     def start(self, lab_id):
         if lab_id not in ADAPTERS:
             raise KeyError(lab_id)
         with self.guard:
-            self.directory.mkdir(parents=True, exist_ok=True)
             run_id = uuid.uuid4().hex
             run = Run(run_id=run_id, lab_id=lab_id, project="eas-a04-"+run_id,
                       status="running", started_at=now(), reason="Runner accepted")
-            try:
-                with self.marker.open("x", encoding="utf-8") as f:
-                    json.dump({"run_id":run_id,"project":run.project},f)
-                    f.flush()
-                    os.fsync(f.fileno())
-            except FileExistsError:
-                raise Busy from None
+            self._claim_marker({"run_id": run_id, "project": run.project})
             self.latest = run
             self.journal = Journal(run_id)
             self.journal.append('accepted')
@@ -164,14 +182,21 @@ class Manager:
         except (OSError, ValueError, ValidationError, subprocess.SubprocessError, KeyError, TypeError, RecursionError):
             pass
         finally:
-            with self.guard:
+            finished_at = now()
+            try:
                 if not updates["recovery_required"]:
-                    try:
-                        self.marker.unlink()
-                    except OSError:
-                        updates.update(status="error",reason="Run lock could not be released",recovery_required=True)
-                self.latest = run.model_copy(update={**updates,"exit_code":code,"finished_at":now()})
-                self.journal.finish(self.latest.status, self.latest.recovery_required)
+                    from dashboard.backend.retention import after_completed_run
+                    completed = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
+                    after_completed_run(self.directory, completed)
+            finally:
+                with self.guard:
+                    if not updates["recovery_required"]:
+                        try:
+                            self.marker.unlink()
+                        except OSError:
+                            updates.update(status="error", reason="Run lock could not be released", recovery_required=True)
+                    self.latest = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
+                    self.journal.finish(self.latest.status, self.latest.recovery_required)
 
 manager = Manager()
 

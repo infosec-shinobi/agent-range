@@ -1,5 +1,5 @@
 """Versioned local application settings."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 from typing import Annotated, Literal
@@ -89,20 +89,47 @@ class SettingsStore:
             raise ValueError("Settings snapshot missing or ambiguous")
         return SettingsSnapshot.model_validate_json(rows[0][1]), True
 
-    def read(self) -> SettingsSnapshot:
+    @contextmanager
+    def database(self, *, write: bool = False):
         self._check_paths()
-        if not self.path.exists():
+        if not write and not self.path.exists():
+            yield None
+            return
+        if write:
+            self.directory.mkdir(parents=True, exist_ok=True)
+        with closing(self._connect("rwc" if write else "ro")) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield connection
+
+    @staticmethod
+    def save_snapshot(connection, snapshot, initialized):
+        if not initialized:
+            connection.execute("""
+                CREATE TABLE application_settings (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    snapshot TEXT NOT NULL
+                )
+            """)
+            connection.execute("PRAGMA user_version = 1")
+        connection.execute("""
+            INSERT INTO application_settings (id, snapshot) VALUES (1, ?)
+            ON CONFLICT (id) DO UPDATE SET snapshot = excluded.snapshot
+        """, (snapshot.model_dump_json(),))
+
+    def snapshot(self, connection, *, initialize: bool = False) -> SettingsSnapshot:
+        if connection is None:
             return DEFAULTS
-        with closing(self._connect("ro")) as connection:
-            connection.execute("BEGIN")
-            current, _ = self._read(connection)
-            return current
+        current, initialized = self._read(connection)
+        if initialize and not initialized:
+            self.save_snapshot(connection, current, initialized)
+        return current
+
+    def read(self) -> SettingsSnapshot:
+        with self.database() as connection:
+            return self.snapshot(connection)
 
     def update(self, request: UpdateSettings) -> SettingsSnapshot:
-        self._check_paths()
-        self.directory.mkdir(parents=True, exist_ok=True)
-        with closing(self._connect("rwc")) as connection, connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self.database(write=True) as connection:
             current, initialized = self._read(connection)
             if current.revision != request.expected_revision:
                 raise SettingsConflict(current)
@@ -113,18 +140,7 @@ class SettingsStore:
                 revision=current.revision + 1,
                 evidence_retention=request.evidence_retention,
             )
-            if not initialized:
-                connection.execute("""
-                    CREATE TABLE application_settings (
-                        id INTEGER PRIMARY KEY CHECK (id = 1),
-                        snapshot TEXT NOT NULL
-                    )
-                """)
-                connection.execute("PRAGMA user_version = 1")
-            connection.execute("""
-                INSERT INTO application_settings (id, snapshot) VALUES (1, ?)
-                ON CONFLICT (id) DO UPDATE SET snapshot = excluded.snapshot
-            """, (next_snapshot.model_dump_json(),))
+            self.save_snapshot(connection, next_snapshot, initialized)
         return next_snapshot
 
 

@@ -130,6 +130,8 @@ API POST /api/v1/runs accepts only JSON {"lab_id":"lab-01"} with Origin http://1
 
 Do not delete data/dashboard-run.lock while any runner or Compose operation is active. Stop the dashboard after verifying the worker is no longer active, inspect the marker for the exact project and confirm local Docker context. Check runner/Compose processes and Docker resources. If uncertain, leave the lock in place. Only after confirming no in-flight operations remain, use docker compose -f compose.yaml -p <recorded-project> down -v for that exact disposable eas-a04-UUID project (never default project). Verify no matching containers, volumes or networks remain. Then remove only data/dashboard-run.lock and restart dashboard. Do not automatically retry or delete evidence. Forced termination may leave descendants; this is manual recovery, not a cleanup guarantee.
 
+An evidence retention marker contains `"operation": "evidence-retention"`. It covers report maintenance. If it remains after an interruption, verify that the dashboard maintenance operation has stopped and inspect `data/retention-audit.jsonl` for interrupted attempts before removing that marker.
+
 ## Planned Free Lab mode
 
 Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. It depends on reviewed provisioning (C07), environment isolation and monitoring contracts (I01/H01), and MVP packaging (B07). Native service interfaces and a dedicated experiment container support custom scripts without an arbitrary host command API. Free Lab is not implemented yet.
@@ -314,7 +316,7 @@ For a quick validation, open two different run IDs and check that each shows its
 
 ## F07 — Application settings for evidence retention
 
-The dashboard stores the retention policy in `data/settings.sqlite3`. Defaults are disabled, a 500-run target, unlimited age, and protection for failed, errored, and pinned runs. The F07 API saves these preferences without applying cleanup. [Retention design and API contract](../docs/architecture/evidence-retention.md)
+The dashboard stores the retention policy in `data/settings.sqlite3`. Defaults are disabled, a 500-run target, unlimited age, and protection for failed, errored, and pinned runs. The settings API saves these preferences separately from preview and activation. [Retention design and API contract](../docs/architecture/evidence-retention.md)
 
 With the dashboard running, read and save a run-count preference in PowerShell. Restart the dashboard and query the API again to check the saved revision and count.
 
@@ -330,3 +332,15 @@ Invoke-RestMethod $SettingsUrl -Method Put -ContentType 'application/json' `
     -Headers @{ Origin = 'http://127.0.0.1:8090'; 'X-EAS-Action' = 'configure-settings' } `
     -Body $body
 ```
+
+## F08 — Evidence retention engine
+
+Read the preview before applying a retention policy. This request is read-only and reports the exact candidates and protections.
+
+```powershell
+$preview = Invoke-RestMethod 'http://127.0.0.1:8090/api/v1/retention/preview'
+$preview.candidates | Format-Table run_id, finished_at, outcome, reasons
+$preview.protected | Format-Table run_id, outcome, protections
+```
+
+Pins persist alongside settings. Confirmed manual cleanup applies the reviewed candidate list. Automatic cleanup requires activation of the saved policy revision and runs after a dashboard-managed run has finalized its evidence. For validation, use disposable reports and verify the removed IDs in the Evidence workspace and audit log. [Retention API and safeguards](../docs/architecture/evidence-retention.md#f08-retention-engine)
