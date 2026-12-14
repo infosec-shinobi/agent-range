@@ -62,3 +62,148 @@ export async function startRun(lab_id:string,signal:AbortSignal):Promise<Run>{
  if(!run(v))throw new Error('Invalid start response');
  return v;
 }
+
+export type SandboxSwitch = 'on' | 'off';
+export type SandboxSettings = {
+  opa_dependency_fault: SandboxSwitch;
+  policy_comparison: SandboxSwitch;
+};
+type SandboxScope = 'lab-01-sandbox';
+export type SandboxConfiguration = {
+  environment_id: SandboxScope;
+} & (
+  { configuration_status: 'verified'; runtime_status: 'fixture_ready'; revision: number; settings: SandboxSettings } |
+  { configuration_status: 'recovery_required'; runtime_status: 'unavailable'; revision: number | null; settings: SandboxSettings | null }
+);
+export type SandboxScenario = 'active-read' | 'active-delete';
+const sandboxOutcomes = ['allowed', 'policy_denied', 'decision_unavailable', 'authentication_rejected', 'unknown'] as const;
+export type SandboxObservation = {
+  environment_id: SandboxScope;
+  operation_id: string;
+  configuration_revision: number;
+  scenario: SandboxScenario;
+  gateway_source: 'isolated_fixture';
+  outcome: typeof sandboxOutcomes[number];
+  expected_http_status: number;
+  gateway_http_status: number;
+  assertion: 'pass' | 'fail';
+  protected_operation_reached: boolean;
+  opa_fault_configured: boolean;
+  opa_fault_reached: boolean;
+  opa_availability: 'unknown';
+  observed_at: string;
+  policy_comparison:
+    { status: 'disabled' | 'not_applicable' | 'unavailable' } |
+    { status: 'simulated'; projected_outcome: 'protected_operation_would_be_reachable' };
+};
+
+const sandboxPath = '/api/v1/sandbox';
+const sandboxRevision = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+const sandboxSwitch = (v: unknown): v is SandboxSwitch => v === 'on' || v === 'off';
+const sandboxSettings = (v: unknown): v is SandboxSettings =>
+  obj(v) && sandboxSwitch(v.opa_dependency_fault) && sandboxSwitch(v.policy_comparison);
+const sandboxConfiguration = (v: unknown): v is SandboxConfiguration =>
+  obj(v) && v.environment_id === 'lab-01-sandbox' && (
+    (v.configuration_status === 'verified' && v.runtime_status === 'fixture_ready' &&
+      sandboxRevision(v.revision) && sandboxSettings(v.settings)) ||
+    (v.configuration_status === 'recovery_required' && v.runtime_status === 'unavailable' &&
+      ((v.revision === null && v.settings === null) || (sandboxRevision(v.revision) && sandboxSettings(v.settings))))
+  );
+const httpStatus = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 100 && v <= 599;
+const sandboxObservation = (v: unknown): v is SandboxObservation =>
+  obj(v) && v.environment_id === 'lab-01-sandbox' && v.gateway_source === 'isolated_fixture' &&
+  sandboxRevision(v.configuration_revision) && (v.scenario === 'active-read' || v.scenario === 'active-delete') &&
+  typeof v.operation_id === 'string' && /^[a-f0-9]{32}$/.test(v.operation_id) &&
+  sandboxOutcomes.some(outcome => outcome === v.outcome) &&
+  httpStatus(v.expected_http_status) && httpStatus(v.gateway_http_status) &&
+  (v.assertion === 'pass' || v.assertion === 'fail') &&
+  typeof v.protected_operation_reached === 'boolean' &&
+  typeof v.opa_fault_configured === 'boolean' && typeof v.opa_fault_reached === 'boolean' &&
+  v.opa_availability === 'unknown' && typeof v.observed_at === 'string' && Number.isFinite(Date.parse(v.observed_at)) &&
+  obj(v.policy_comparison) && (
+    v.policy_comparison.status === 'disabled' || v.policy_comparison.status === 'not_applicable' ||
+    v.policy_comparison.status === 'unavailable' || (v.policy_comparison.status === 'simulated' &&
+      v.policy_comparison.projected_outcome === 'protected_operation_would_be_reachable')
+  );
+
+export class SandboxRequestError extends Error {
+  constructor(message: string, readonly configuration?: SandboxConfiguration, readonly busy = false) {
+    super(message);
+  }
+}
+
+async function sandboxRequest(path: string, init: RequestInit): Promise<unknown> {
+  const response = await fetch(sandboxPath + path, { ...init, cache: 'no-store' });
+  const payload: unknown = await response.json().catch(() => null);
+  if (response.ok) return payload;
+  const detail = obj(payload) ? payload.detail : undefined;
+  if (obj(detail) && sandboxConfiguration(detail.configuration)) {
+    if (response.status === 503 && detail.configuration.configuration_status === 'recovery_required') {
+      throw new SandboxRequestError('Sandbox configuration needs recovery.', detail.configuration);
+    }
+    if (response.status === 409 && detail.configuration.configuration_status === 'verified') {
+      throw new SandboxRequestError('The Sandbox revision changed. Review the latest settings and try again.', detail.configuration);
+    }
+  }
+  if (response.status === 409 && detail === 'Sandbox configuration busy') {
+    throw new SandboxRequestError('Sandbox is busy. Try again shortly.', undefined, true);
+  }
+  throw new SandboxRequestError(`Sandbox request failed (HTTP ${response.status}).`);
+}
+
+function sandboxAction(method: 'PUT' | 'POST', action: string, body: object, signal: AbortSignal): RequestInit {
+  return {
+    method, signal,
+    headers: { 'Content-Type': 'application/json', 'X-EAS-Action': action },
+    body: JSON.stringify(body),
+  };
+}
+
+async function readSandboxConfiguration(path: string, init: RequestInit) {
+  const result = await sandboxRequest(path, init);
+  if (!sandboxConfiguration(result) || result.configuration_status !== 'verified') {
+    throw new SandboxRequestError('The Sandbox configuration response could not be verified.');
+  }
+  return result;
+}
+
+export function getSandboxConfiguration(signal: AbortSignal) {
+  return readSandboxConfiguration('/config', { signal });
+}
+
+export function sameSandboxSettings(a: SandboxSettings, b: SandboxSettings): boolean {
+  return a.opa_dependency_fault === b.opa_dependency_fault && a.policy_comparison === b.policy_comparison;
+}
+
+export async function changeSandboxConfiguration(
+  current: Extract<SandboxConfiguration, { configuration_status: 'verified' }>,
+  settings: SandboxSettings | null,
+  signal: AbortSignal,
+) {
+  const revision = { expected_revision: current.revision };
+  const result = settings
+    ? await readSandboxConfiguration('/config', sandboxAction('PUT', 'configure-sandbox', { ...revision, settings }, signal))
+    : await readSandboxConfiguration('/config/reset', sandboxAction('POST', 'reset-sandbox', revision, signal));
+  const desired = settings ?? { opa_dependency_fault: 'off', policy_comparison: 'off' };
+  const expectedRevision = current.revision + (sameSandboxSettings(current.settings, desired) ? 0 : 1);
+  if (result.revision !== expectedRevision || !sameSandboxSettings(result.settings, desired)) {
+    throw new SandboxRequestError('The response did not acknowledge the requested settings.');
+  }
+  return result;
+}
+
+export async function runSandboxExperiment(
+  current: Extract<SandboxConfiguration, { configuration_status: 'verified' }>,
+  scenario: SandboxScenario,
+  signal: AbortSignal,
+): Promise<SandboxObservation> {
+  const result = await sandboxRequest('/experiments', sandboxAction('POST', 'run-sandbox', {
+    expected_revision: current.revision, scenario,
+  }, signal));
+  if (!sandboxObservation(result) || result.configuration_revision !== current.revision || result.scenario !== scenario ||
+    result.opa_fault_configured !== (current.settings.opa_dependency_fault === 'on') ||
+    (result.policy_comparison.status === 'disabled') !== (current.settings.policy_comparison === 'off')) {
+    throw new SandboxRequestError('The observation could not be matched to the requested experiment.');
+  }
+  return result;
+}

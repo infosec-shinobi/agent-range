@@ -97,3 +97,9 @@ Reset returns the comparison setting to off. A new experiment at the acknowledge
 - **C03:** Compare the permitted baseline read with the authenticated outage case. Verify HTTP 503, absence of the protected result, separate fault and health labels, and restored HTTP 200 after reset.
 - **C04:** Compare the synthetic projection with the enforced delete result. Verify the actual HTTP 403 is preserved and the simulation produces no request or execution evidence. Verify identity rejection and unavailable-decision precedence.
 - **C05–C06:** Show configuration, measured availability, and correlated outcomes separately. Keep pending, unavailable, and unknown states visible and use the existing SVG renderer for topology overlays.
+
+## C05 dashboard behavior
+
+The configuration card shows the server's acknowledged revision and applied settings beside the editable draft settings. Presets select draft settings and a request scenario. Apply and reset send the acknowledged revision; Run is available once the draft matches the applied settings. A conflict returns the newer verified revision for the user to review. An uncertain configuration acknowledgment requires a successful reload before further changes or experiments. A recovery response keeps the last verified settings visible when available and disables writes and experiment execution.
+
+An observed result belongs to its environment, revision, selected scenario, and operation. The workspace clears the result when the scenario or applied revision changes, when another experiment starts, and after a successful reset even at the same revision. It shows the expected and observed gateway statuses, the assertion, whether the configured fault and protected operation were reached, and the separately labeled policy projection.

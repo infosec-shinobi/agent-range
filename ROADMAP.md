@@ -16,13 +16,14 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Lab 01 trusted execution UI validated by user (B04).
 - [x] B05 live events and both themes validated by user.
 - [x] B06 results and manual mode validated, including UI refinements.
+- [x] Sandbox presets, acknowledged settings, reset, and fixture observations validated in the browser (C05).
 - [ ] Historical evidence browser, Free Lab and remaining labs not implemented.
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: C05 — Add toggles and scenario presets.** D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: J08/C06 — Integrate Sandbox topology.** D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -59,7 +60,7 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 | Complete · C02 | Build safe control configuration API | 60–90m | C01 | Allowlisted settings, isolated sandbox and reset | No arbitrary shell commands or Docker socket; defaults secure |
 | Complete · C03 | Implement OPA outage scenario | 45–60m | C02 | Isolated gateway request with a controlled OPA transport fault | Gateway returns 503 for the fault, 403 for policy denial, and 200 after reset |
 | Complete · C04 | Compare policy outcomes | 60–90m | C03 | Fixture-based comparison of enforcing and permissive outcomes | Projection labeled simulated; gateway delete remains denied; reset clears comparison |
-| Open · C05 | Add toggles and scenario presets | 45–90m | C03,C04 | UI controls with actual backend state | Switches reflect acknowledged state, not optimistic claims |
+| Complete · C05 | Add toggles and scenario presets | 45–90m | C03,C04 | Sandbox presets, draft switches, reset, and revision-bound observations | Applied state follows server acknowledgments and writes pause during recovery |
 | Open · C06 | Integrate sandbox topology | 45–60m | B05,C05,J08 | Validate native SVG topology integration | Real events highlight only supported observations; unobserved paths marked unknown; no second renderer |
 | Open · C07 | Add safe service provisioning design | 45–60m | C01 | Host CLI/allowlisted helper ADR | No unrestricted Docker socket or arbitrary commands; service start/stop deferred until reviewed |
 
@@ -244,3 +245,5 @@ C02 closure: Added a host-local Sandbox configuration API with an allowlisted pa
 C03 closure: Connected the acknowledged Sandbox revision to a bounded experiment through the shared gateway handler. The isolated fixtures returned HTTP 200 for baseline read, 403 for policy denial, 503 for the injected OPA transport failure, and 200 for read after reset. Verified distinct outcomes, attribution, scoped locking, and rejected stale or unverified revisions. The backend and tools suites passed, with the opt-in Docker lifecycle test skipped. The Lab 01 service was checked with pinned dependencies and staged build inputs. Container build and live OPA integration remain unverified in this environment. C04 is next.
 
 C04 closure: Added a revision-bound policy projection for a verified gateway denial of the fixed delete scenario. The observation preserves HTTP 403 and the protected operation stays unreached. Authentication rejection, an unavailable decision, and unverified outcomes suppress the projection. Verified separation from gateway execution and Autopilot evidence, allowed-read handling, stale revisions, and reset. The backend and tools suites and local HTTP smoke test passed, with one opt-in Docker lifecycle test skipped. C05 is next.
+
+C05 closure: Enabled the Sandbox workspace with three scenario presets, separate draft and applied settings, explicit apply and reset, and revision-bound gateway results. Chromium verified packaged and development mode, baseline read, policy denial, simulated comparison, outage, delayed and missing acknowledgments, stale-tab reconciliation, reset, recovery, both themes, and a narrow viewport. The production build and TypeScript check passed, npm audit reported zero vulnerabilities, and 97 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J08 implements Sandbox topology next and C06 verifies its observed and simulated paths.

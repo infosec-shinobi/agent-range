@@ -100,3 +100,19 @@ code, pre {font-family:var(--font-mono);}
 @media (prefers-reduced-motion: reduce) {
   .topology-packet { display: none; }
 }
+
+.sandbox-heading { flex-wrap: wrap; margin-top: 0; }
+.sandbox-fieldset { border: 0; padding: 0; margin: 16px 0; min-width: 0; }
+.sandbox-fieldset legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.sandbox-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sandbox-actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sandbox select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 8px; border-radius: 8px; }
+.sandbox button:disabled { cursor: default; }
+.sandbox-switches { display: grid; gap: 8px; }
+.sandbox-switches > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.sandbox-switches input { accent-color: var(--accent); }
+.sandbox-switches span, .sandbox-facts dt { color: var(--muted); }
+.sandbox-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr)); gap: 12px 16px; }
+.sandbox-facts dd { margin: 4px 0 0; font-weight: 600; }
+.sandbox-error { color: var(--bad); }
+.sandbox [role="status"]:empty { margin: 0; }

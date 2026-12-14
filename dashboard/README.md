@@ -10,7 +10,7 @@ Frontend navigation and typed API client are independent of lab internals. Versi
 
 The dashboard uses the [Agent Range brand kit](../docs/branding/README.md) for its theme-aware wordmark, application icon, typography, and palette.
 
-The [Sandbox switch contract](../docs/architecture/sandbox-switch-semantics.md) defines the planned OPA fault and policy comparison controls, plus the distinction between configured settings and observed request outcomes.
+The [Sandbox switch contract](../docs/architecture/sandbox-switch-semantics.md) defines the OPA fault and policy comparison controls, plus the distinction between configured settings and observed request outcomes.
 
 ## Prerequisites
 
@@ -250,3 +250,18 @@ Use the C02 PowerShell apply command with `opa_dependency_fault = 'off'` and `po
 - `policy_comparison.status` should be `simulated` and `projected_outcome` should be `protected_operation_would_be_reachable`.
 - With both settings on, repeat the delete at the new revision. The gateway returns 503 with `decision_unavailable` and the comparison is `unavailable`.
 - Reset, then repeat the delete at the reset revision. The gateway returns 403 and the comparison is `disabled`.
+
+## C05 — Sandbox workspace
+
+Open **Sandbox** in the dashboard. The configuration card shows the backend's acknowledged revision and applied switch settings. Presets stage the switch settings and choose a request scenario. Select **Apply settings** if the draft differs from the applied settings, then select **Run experiment**.
+
+| Check | Expected result |
+| --- | --- |
+| Reset Sandbox settings, then run Baseline read | Gateway HTTP 200, Allowed, assertion PASS |
+| Select OPA outage | The draft fault switch is on and the applied value stays off. Run is disabled until you apply the draft. |
+| Apply OPA outage, then run | Gateway HTTP 503, Decision unavailable, assertion PASS. The configured fault was reached and live OPA availability is Unknown. |
+| Select Compare delete policy, apply, then run | Gateway HTTP 403, Policy denied, assertion PASS. The permissive outcome is labeled a simulated projection and the observed protected operation was unreached. |
+| Reset Sandbox settings | Both applied switches are off, the scenario returns to active-agent read, and the observation clears. Run again for HTTP 200. |
+| Open two dashboard tabs. Apply a change in one tab, then try to run from the older revision in the other. | The stale run is rejected. The second tab shows the latest acknowledged settings and asks you to review them before retrying. |
+
+Run the same checks in either theme. These experiments use the shared gateway with an isolated fixture and need only the local dashboard backend. Use **Services** for live infrastructure checks and **Runs** for Autopilot evidence.
