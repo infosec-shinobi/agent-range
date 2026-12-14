@@ -1,6 +1,6 @@
 # Interactive diagrams delivery plan
 
-The [interactive diagrams specification](interactive_diagrams_as_code.md) remains normative. This plan stages delivery; it does not waive later requirements or describe implemented functionality.
+The [interactive diagrams specification](interactive_diagrams_as_code.md) remains normative. This plan stages delivery and records integration conventions for each iteration.
 
 ## Existing frontend integration
 
@@ -33,6 +33,12 @@ The walkthrough model binds ordered instruction steps to stable `<!-- walkthroug
 
 Labs and Runs share the manual fetch and Markdown renderer. The guided view controls the selected instruction and shell while the reusable SVG renders the step's authored highlights. Several commands can belong to one instruction and a step can highlight several paths. The SVG represents an illustration and displays neither run evidence nor packet playback in this view.
 
+## J06 saved evidence relationships
+
+The Evidence workspace projects each validated saved run into three columns for assertions, canonical controls, and enforcement points. The adapter takes assertion mappings from that run and uses current catalog records for control descriptions and enforcement references. It supplies safe display metadata to the shared SVG renderer. The panel displays the exact run ID, recorded manifest hash, and current match status above the diagram.
+
+The renderer highlights upstream and downstream paths from the selected record without following unrelated branches. Distinct legend entries identify saved mappings and catalog references. The inspector shows expected and actual HTTP results, recorded completion time, and the status of each assertion. **Not run** and **Unknown** remain distinct. Runtime state and control effectiveness stay unknown or unassessed. The diagram supports keyboard selection and horizontal scrolling on narrow screens, and the assertion table stays available.
+
 ## Domain separation
 
 Use shared TopologyDefinition as a presentation contract, not a replacement for domain data. Each adapter is a pure projection from a domain-specific typed model plus explicit layout/flow definitions. Keep renderer independent of lab IDs, endpoints, controls, evidence and event schemas. Keep semantic relationship types separate from visual edge styling; evidence links are relationships, not packets. Use stable domain IDs and namespaced view IDs. Preserve source IDs, provenance, timestamps, manifest version and observation status in typed domain records; only safe display metadata reaches renderer. No raw credentials, payloads or arbitrary HTML.
@@ -52,4 +58,4 @@ Later link native tools only through approved local endpoint directory; never op
 
 ## Scheduling
 
-J01–J03 foundation, J04 components, J05 walkthroughs, J06 evidence, J07 Autopilot, J08 Sandbox (C06 acceptance), J09 identity/lifecycle/IR, J10 Free Lab, J11 framework/threat, J12 comparisons and regression. See ROADMAP for dependencies. Start J01 after B07 closure; do not block all Sandbox work on animation. Keep future changes small and record actual validation. This planning change does not implement or run the frontend.
+J01–J03 foundation, J04 components, J05 walkthroughs, J06 evidence, J07 Autopilot, J08 Sandbox (C06 acceptance), J09 identity/lifecycle/IR, J10 Free Lab, J11 framework/threat, J12 comparisons and regression. See [ROADMAP](../../ROADMAP.md) for dependencies, completion status, and validation.

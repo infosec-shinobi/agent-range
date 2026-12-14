@@ -1,7 +1,8 @@
 export type Point=[number,number];
-export type EdgeType='forward'|'return'|'blocked'|'alternate';
+export type RelationshipType = 'mapping' | 'catalog';
+export type EdgeType='forward'|'return'|'blocked'|'alternate'|RelationshipType;
 type Rect={id:string;x:number;y:number;width:number;height:number;title:string;subtitle?:string};
-export type Node=Rect & {description?:string;group?:string;containerId?:string;metadata?:Record<string,string>};
+export type Node=Rect & {description?:string;group?:string;containerId?:string;metadata?:Record<string,string>;tone?:'positive'|'negative'|'warning'|'muted'};
 export type Container=Rect & {parentId?:string};
 export type Edge={id:string;source:string;target:string;points:Point[];type?:EdgeType};
 export type Step={nodeId:string;edgeIds:string[];title:string;description?:string};
@@ -45,3 +46,26 @@ export type TopologyHighlight = {
   nodeIds: readonly string[];
   edgeIds: readonly string[];
 };
+
+export function isRelationship(type: EdgeType | undefined): type is RelationshipType {
+  return type === 'mapping' || type === 'catalog';
+}
+
+export function relationshipPath(edges: Edge[], nodeId: string): Edge[] {
+  const selected = new Set<Edge>();
+  for (const [from, to] of [['source', 'target'], ['target', 'source']] as const) {
+    const pending = [nodeId];
+    const visited = new Set(pending);
+    for (const id of pending) {
+      for (const edge of edges) {
+        if (!isRelationship(edge.type) || edge[from] !== id) continue;
+        selected.add(edge);
+        if (!visited.has(edge[to])) {
+          visited.add(edge[to]);
+          pending.push(edge[to]);
+        }
+      }
+    }
+  }
+  return [...selected];
+}

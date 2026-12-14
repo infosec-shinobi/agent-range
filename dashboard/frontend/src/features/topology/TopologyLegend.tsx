@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { topologyStatuses, type EdgeType } from './model';
+import { topologyStatuses, type EdgeType, type RelationshipType } from './model';
 
-const edgeLabels: Record<EdgeType, string> = {
+const edgeLabels: Record<Exclude<EdgeType, RelationshipType>, string> = {
   forward: 'Forward',
   return: 'Return',
   alternate: 'Alternate',
@@ -18,9 +18,14 @@ export function TopologyArrow({ id }: { id: string }) {
   );
 }
 
-export default function TopologyLegend({ observations }: { observations: boolean }) {
+const relationshipLabels: Record<RelationshipType, string> = {
+  mapping: 'Recorded control mapping',
+  catalog: 'Current catalog link',
+};
+
+export default function TopologyLegend({ observations, relationships }: { observations: boolean; relationships: boolean }) {
   const id = useId();
-  const labels = observations ? topologyStatuses : edgeLabels;
+  const labels = relationships ? relationshipLabels : observations ? topologyStatuses : edgeLabels;
 
   return (
     <div className="topology-legend" role="group" aria-labelledby={`${id}-title`}>
@@ -31,12 +36,12 @@ export default function TopologyLegend({ observations }: { observations: boolean
           return (
             <li key={type}>
               <svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">
-                <TopologyArrow id={arrowId} />
+                {!relationships && <TopologyArrow id={arrowId} />}
                 <path
                   className={`topology-edge ${observations ? '' : type}`}
                   data-observation={observations ? type : undefined}
                   d="M2 9 H42"
-                  markerEnd={`url(#${arrowId})`}
+                  markerEnd={relationships ? undefined : `url(#${arrowId})`}
                 />
               </svg>
               {label}
@@ -55,12 +60,12 @@ export default function TopologyLegend({ observations }: { observations: boolean
           </svg>
           Active resource
         </li>}
-        <li>
+        {!relationships && <li>
           <svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">
             <rect className="topology-boundary" x="9" y="2" width="26" height="14" rx="4" />
           </svg>
           Boundary
-        </li>
+        </li>}
       </ul>
     </div>
   );

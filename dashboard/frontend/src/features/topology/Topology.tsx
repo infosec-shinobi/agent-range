@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import {
-  bounds, membership, move, orderedContainers, path, topologyStatuses, validate,
+  bounds, isRelationship, membership, move, orderedContainers, path, relationshipPath, topologyStatuses, validate,
   type TopologyDefinition, type TopologyHighlight, type TopologyOverlay,
 } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
@@ -60,8 +60,10 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
     ? data.nodes.find(node => node.id === selection.id)
     : undefined;
   const members = flow ? membership(data, flow) : undefined;
+  const relationships = data.edges.some(edge => isRelationship(edge.type));
   const adjacent = inspected
-    ? data.edges.filter(edge => edge.source === inspected.id || edge.target === inspected.id)
+    ? relationships ? relationshipPath(data.edges, inspected.id)
+      : data.edges.filter(edge => edge.source === inspected.id || edge.target === inspected.id)
     : [];
   const adjacentIds = new Set(adjacent.map(edge => edge.id));
   const related = new Set(adjacent.flatMap(edge => [edge.source, edge.target]));
@@ -198,7 +200,7 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
         </button>
         <button onClick={clear}>Clear</button>
       </div>}
-      <TopologyLegend observations={!!overlay} />
+      <TopologyLegend observations={!!overlay} relationships={relationships} />
       <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
         <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
           <title id={id + 'title'}>{data.title}</title>
@@ -224,14 +226,14 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
                   data-observation={status}
                   d={path(edge)}
                   className={`topology-edge ${edge.type ?? 'forward'}${dimmed ? ' dim' : ''}`}
-                  markerEnd={arrow}
+                  markerEnd={isRelationship(edge.type) ? undefined : arrow}
                 />
               );
             })}
           </g>
           <g className="topology-highlighted-edges" pointerEvents="none" aria-hidden="true">
             {!overlay && data.edges.filter(edge => highlighted?.has(edge.id) || (!highlight && adjacentIds.has(edge.id))).map(edge => (
-              <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={arrow} />
+              <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={isRelationship(edge.type) ? undefined : arrow} />
             ))}
           </g>
           <g className="topology-nodes">
@@ -252,8 +254,9 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
                   role="button"
                   tabIndex={0}
                   aria-label={node.title}
-                  aria-description={overlay ? subtitle : inHighlight ? 'Highlighted for this step' : undefined}
+                  aria-description={overlay || relationships ? subtitle : inHighlight ? 'Highlighted for this step' : undefined}
                   data-observation={status}
+                  data-tone={node.tone}
                   aria-pressed={active}
                   aria-current={current ? 'step' : undefined}
                   className={`topology-node${active ? ' active' : ''}${inFlow || inHighlight ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
@@ -308,16 +311,18 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
           </div>
         )}
       </div>
-      {inspected && (
-        <div className="topology-detail topology-inspector">
-          <h3>{inspected.title}</h3>
-          {inspected.description && <p>{inspected.description}</p>}
-          <p>{inspected.group ?? inspected.subtitle}</p>
-          {overlay && <p>Observation · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
-          {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
-          <button onClick={closeInspector}>Close inspector</button>
-        </div>
-      )}
+      <div aria-live="polite">
+        {inspected && (
+          <div className="topology-detail topology-inspector">
+            <h3>{inspected.title}</h3>
+            {inspected.description && <p>{inspected.description}</p>}
+            <p>{inspected.group ?? inspected.subtitle}</p>
+            {overlay && <p>Observation · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
+            {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+            <button onClick={closeInspector}>Close inspector</button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

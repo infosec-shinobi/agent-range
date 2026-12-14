@@ -304,3 +304,22 @@ code, pre {font-family:var(--font-mono);}
 .retention-danger { border-color: var(--bad); color: var(--bad); font-weight: 600; }
 .retention-error { color: var(--bad); }
 .retention-settings button:disabled { cursor: default; }
+
+.relationship-provenance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  margin: 10px 0;
+  gap: 8px 12px;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.relationship-provenance dt { color: var(--muted); }
+.relationship-provenance dd { margin: 2px 0 0; }
+.evidence-relationships > .topology { margin-bottom: 0; }
+.evidence-relationships .topology-scroll svg { min-width: 860px; }
+.topology-edge.catalog { stroke-dasharray: 5 4; }
+.topology-edge.mapping.active, .topology-edge.catalog.active { stroke-width: 2.5; }
+.topology-node[data-tone="positive"] .topology-resource { stroke: var(--good); }
+.topology-node[data-tone="negative"] .topology-resource { stroke: var(--bad); }
+.topology-node[data-tone="warning"] .topology-resource { stroke: var(--warning); }
+.topology-node[data-tone="muted"] .topology-resource { stroke-dasharray: 5 3; }

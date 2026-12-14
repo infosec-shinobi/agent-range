@@ -226,10 +226,12 @@ type EvidenceAssertion = {
   expected: number;
   actual: number | null;
   reason: string;
+  finished_at?: string | null;
 };
 
 export type RunEvidence = {
   run_id: string;
+  lab_id?: string;
   outcome: RunOutcome;
   exit_code: number;
   cleanup: 'success' | 'error' | 'not_required';
@@ -237,6 +239,7 @@ export type RunEvidence = {
   duration_ms: number;
   finished_at: string;
   manifest_matches: boolean;
+  manifest_sha256?: string | null;
   scenarios: EvidenceAssertion[];
   controls: Control[];
   control_effectiveness: 'not_assessed';
@@ -250,14 +253,18 @@ const natural = (value: unknown): value is number => typeof value === 'number' &
 
 const evidenceAssertion = (value: unknown): value is EvidenceAssertion =>
   obj(value) && fields(value, ['scenario', 'reason']) && strings(value.controls) &&
-  outcomeOf(value.outcome) && httpStatus(value.expected) && (value.actual === null || httpStatus(value.actual));
+  outcomeOf(value.outcome) && httpStatus(value.expected) && (value.actual === null || httpStatus(value.actual)) &&
+  (value.finished_at == null || timestamp(value.finished_at));
 
 const runEvidence = (value: unknown): value is RunEvidence =>
   obj(value) && value.schema_version === 1 && runId(value.run_id) && runOutcome(value.outcome) &&
   (value.exit_code === 0 || value.exit_code === 1 || value.exit_code === 2) &&
   (value.cleanup === 'success' || value.cleanup === 'error' || value.cleanup === 'not_required') &&
   typeof value.reason === 'string' && natural(value.duration_ms) && timestamp(value.finished_at) &&
-  typeof value.manifest_matches === 'boolean' && value.control_effectiveness === 'not_assessed' &&
+  (value.lab_id === undefined || typeof value.lab_id === 'string') &&
+  typeof value.manifest_matches === 'boolean' &&
+  (value.manifest_sha256 == null || (typeof value.manifest_sha256 === 'string' && /^[0-9a-f]{64}$/.test(value.manifest_sha256))) &&
+  value.control_effectiveness === 'not_assessed' &&
   Array.isArray(value.scenarios) && value.scenarios.every(evidenceAssertion) &&
   Array.isArray(value.controls) && value.controls.every(control);
 

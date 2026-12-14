@@ -114,7 +114,7 @@ function HistoryRun({ run, expanded, toggle }: { run: SavedRun; expanded: boolea
         <ExportActions runId={run.run_id} />
       </div>
       {pinError && <p role="alert">The pin change could not be confirmed. Refresh history before trying again.</p>}
-      <Results runId={run.run_id} initiallyExpanded timeZone="UTC" />
+      <Results runId={run.run_id} initiallyExpanded timeZone="UTC" showRelationships />
     </div>}
   </li>;
 }

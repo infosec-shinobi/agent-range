@@ -314,6 +314,14 @@ Open **Evidence** to see saved runs, newest first. Filter by lab, outcome, or an
 
 For a quick validation, open two different run IDs and check that each shows its own results and manifest match status. Download both formats for one run and verify the ID in the filename and contents. Restart the dashboard and confirm those runs still appear. If you have more than 20 reports, check **Next** and **Previous**. The **Runs** workspace continues to show the latest dashboard run. [History API and export format](../docs/labs/evidence-format.md#f03--historical-index-and-export)
 
+## J06 — Saved-run relationship diagram
+
+Open **Evidence**, choose a saved run ID, and expand **Relationship diagram**. Select an assertion, control, or enforcement point to highlight its connected records and open the inspector. Press **Escape** or close the inspector to restore the full diagram.
+
+For Lab 01, select `unregistered-read` and verify its recorded links to **REG-01** and **AUTH-04** against the assertion table. Use the legend to distinguish stored assertion-to-control mappings from current catalog enforcement references. Compare two saved runs to verify the run ID, manifest hash, and results update together. If a historical run has a different manifest, check for the drift label and compare its mappings with its JSON download. Skipped assertions display **Not run**, and an executed assertion without a recorded HTTP result displays **Unknown** for actual HTTP.
+
+[Diagram delivery plan](../docs/architecture/interactive_diagrams_delivery_plan.md#j06-saved-evidence-relationships)
+
 ## F07 — Application settings for evidence retention
 
 The dashboard stores the retention policy in `data/settings.sqlite3`. Defaults are disabled, a 500-run target, unlimited age, and protection for failed, errored, and pinned runs. The settings API saves these preferences separately from preview and activation. [Retention design and API contract](../docs/architecture/evidence-retention.md)

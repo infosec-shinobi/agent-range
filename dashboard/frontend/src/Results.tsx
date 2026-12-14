@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { assertionOutcomes, getRunEvidence, type RunEvidence } from './api';
+import EvidenceRelationships from './features/evidence/EvidenceRelationships';
 
-export default function Results({ runId, initiallyExpanded = false, timeZone }: {
+export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false }: {
   runId: string;
   initiallyExpanded?: boolean;
   timeZone?: 'UTC';
+  showRelationships?: boolean;
 }) {
   const [view, setView] = useState<RunEvidence | null>(null);
   const [error, setError] = useState(false);
@@ -62,6 +64,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone }: 
           </tbody>
         </table>
       </div>
+      {showRelationships && <EvidenceRelationships key={view.run_id} evidence={view} />}
       <details>
         <summary>Canonical control context ({view.controls.length} mapped)</summary>
         {view.controls.map(control => <div key={control.id} className="control-detail">

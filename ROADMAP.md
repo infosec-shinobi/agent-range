@@ -25,13 +25,14 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Global evidence-retention preferences persist across dashboard restarts (F07).
 - [x] Evidence retention previews, pins, guarded cleanup, and audit records verified (F08).
 - [x] Settings and Evidence expose retention policy, preview, pinning, and confirmed cleanup (F09).
+- [x] Saved evidence visualizes assertion, canonical control, and enforcement relationships with run and manifest provenance (J06).
 - [ ] Free Lab and remaining labs not implemented.
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: J06 — Evidence and control relationship adapter.** Connect validated assertions, canonical controls, and enforcement points in the Evidence workspace. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: J07 — Autopilot execution overlay.** Show observed phase and assertion progress for the active run using the B05 event stream. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -169,7 +170,7 @@ Normative baseline: [Interactive architecture diagrams as code](docs/architectur
 | Complete · J03 | Playback and packet animation | 60–90m | J02 | Configurable play/pause, SVG path sampling, reduced-motion support | Elapsed-time animation, final step stops, cancellation on all transitions/unmount, no stale state on dataset replacement |
 | Open · J04 | Components and service observation adapter | 60–90m | J01,H01 | Component catalog topology, dependency and trust-boundary views, observed status overlays, approved local UI links | Planned vs deployed vs observed distinct; unknown/stale explicit; no arbitrary URL probing or automatic external requests |
 | Complete · J05 | Guided walkthrough adapter | 60–90m | J02,B06 | Nine Lab 01 steps with linked Bash/PowerShell instructions and illustrative SVG highlights in Labs and Runs | Back/Next keeps instructions, expected outcomes, and highlights synchronized; commands are displayed for manual execution |
-| Open · J06 | Evidence and control relationship adapter | 60–90m | J01,F01,F03 | Run-scoped assertion/control/enforcement graph with drilldown and provenance | Actual validated results only; not_run/unknown distinct; manifest drift visible; no inferred effectiveness or fabricated edges |
+| Complete · J06 | Evidence and control relationship adapter | 60–90m | J01,F01,F03 | Run-scoped assertion/control/enforcement graph with drilldown and provenance | Actual validated results only; not_run/unknown distinct; manifest drift visible; no inferred effectiveness or fabricated edges |
 | Open · J07 | Autopilot execution overlay | 60–90m | J02,B05 | Map structured events to known phases/assertions, run-scoped visual progress | Replay/dedup and run identity preserved; no packet traversal inferred from phase events; observation gaps explicit |
 | Complete · J08 | Sandbox topology integration | 60–90m | J02,C05 | Baseline versus acknowledged configuration and revision-bound observation overlays | Only observed fixture activity is highlighted as observed; deny, outage, and simulated reachability are distinct; fulfills C06 |
 | Open · J09 | Identity, lifecycle and containment walkthroughs | 60–90m per lab | J05,D07,E06 | Credential issuance, delegation, revocation and lifecycle datasets | Control/data plane distinct; no secrets; expected vs observed separated; reuse renderer |
@@ -276,3 +277,5 @@ F07 closure: Added the versioned Settings API and global retention preferences. 
 F08 closure: Added the local retention preview, persistent pins, revision-bound automatic activation, confirmed manual cleanup, and removal audit records. The runner marker serializes cleanup with dashboard runs. Validation covered expired and over-count reports, protections, stale previews, linked or changed files, recovery, archive limits, audit failures, and an interrupted batch. Local HTTP smoke tests with disposable reports and a simulated runner verified restart persistence and manual and post-run automatic cleanup. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 140 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F09 is next.
 
 F09 closure: Added the Settings workspace for the saved retention policy, storage totals, preview, revision activation, and confirmed manual cleanup. Saved runs can be pinned in Evidence. Chromium verified defaults and validation, keyboard confirmation, cross-tab stale preview rejection, the run busy guard, exact reviewed removals, persistence of acknowledged outcomes when preview refresh fails, both themes, narrow scrolling, and packaged and Vite modes. Tests used disposable reports. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 141 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J06 is next.
+
+J06 closure: Added a relationship diagram to each saved run in Evidence. It uses the run’s recorded assertion mappings, labels enforcement references from the current control catalog, and displays the recorded manifest hash and match status. Chromium verified run switching, manifest drift, skipped and unknown results, keyboard drilldown, both themes, narrow scrolling, and continued use of exports and other diagrams in packaged and Vite modes. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 141 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J07 is next.
