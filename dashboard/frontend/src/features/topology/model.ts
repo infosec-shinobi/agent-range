@@ -40,3 +40,8 @@ export type TopologyOverlay = {
   nodes: Partial<Record<string, { status: TopologyStatus; label: string }>>;
   edges: Partial<Record<string, TopologyStatus>>;
 };
+
+export type TopologyHighlight = {
+  nodeIds: readonly string[];
+  edgeIds: readonly string[];
+};

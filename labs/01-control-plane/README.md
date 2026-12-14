@@ -10,6 +10,8 @@ Docker Engine/Desktop with Compose v2; Bash + curl + Python 3 on Linux/macOS, or
 
 ### Step 1 — Start the environment
 
+<!-- walkthrough:start -->
+
 **Bash (Linux/macOS)**
 
 ```bash
@@ -27,6 +29,8 @@ docker compose ps -a
 Wait for Keycloak to become healthy. All four services (`keycloak`, `registry`, `gateway`, `opa`) must be running. A missing OPA container means authorization requests will fail closed with 503. Inspect `docker compose logs opa` if needed.
 
 ### Step 2 — Obtain a Keycloak client credentials token
+
+<!-- walkthrough:credentials -->
 
 **Bash (Linux/macOS)**
 
@@ -54,6 +58,8 @@ Expected: nonzero token length. Do not paste the JWT into issues or public logs.
 
 ### Step 3 — Test an unregistered agent
 
+<!-- walkthrough:unregistered -->
+
 **Bash**
 
 ```bash
@@ -69,6 +75,8 @@ curl.exe -i -H "Authorization: Bearer $TOKEN" 'http://localhost:8001/tools/recor
 Expected gateway HTTP **403** (unregistered). HTTP 503 indicates a registry or OPA dependency problem, not a passing policy test. A 401 indicates token verification failed.
 
 ### Step 4 — Register the agent (draft state)
+
+<!-- walkthrough:register -->
 
 **Bash**
 
@@ -88,6 +96,8 @@ Expected: registration HTTP **200**, state `draft`; tool request HTTP **403**. I
 
 ### Step 5 — Activate (simplified approval simulation)
 
+<!-- walkthrough:activate -->
+
 **Bash**
 
 ```bash
@@ -103,6 +113,8 @@ curl.exe -i -X POST -H 'X-Lab-Admin-Key: local-demo-admin-key' 'http://localhost
 Expected: HTTP **200**, state `active`. This is **not** a real multi-party approval workflow.
 
 ### Step 6 — Allow read; deny delete
+
+<!-- walkthrough:actions -->
 
 **Bash**
 
@@ -122,6 +134,8 @@ Expected: read HTTP **200**, delete HTTP **403**. If token expired, repeat Step 
 
 ### Step 7 — Suspend the agent and retry with the same token
 
+<!-- walkthrough:suspend -->
+
 **Bash**
 
 ```bash
@@ -140,6 +154,8 @@ Expected: suspension HTTP **200**, subsequent read HTTP **403**. The test demons
 
 ### Step 8 — Inspect audit and dependency logs
 
+<!-- walkthrough:audit -->
+
 **Bash**
 
 ```bash
@@ -157,6 +173,8 @@ docker compose logs --tail=100 opa registry
 Expected: gateway `audit=` records for successfully evaluated requests. Authentication failures and dependency failures may use different log records.
 
 ### Step 9 — Reset (deletes all lab registry data)
+
+<!-- walkthrough:reset -->
 
 **Bash**
 

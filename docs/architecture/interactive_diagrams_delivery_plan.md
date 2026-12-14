@@ -27,6 +27,12 @@ React 19.1, TypeScript 5.8.3, Vite 6.4.6; main.tsx uses local Page state, native
 - Empty, zero-length, or unavailable paths use the same step interval. With reduced motion, advance discretely and retain elapsed time if the preference changes during the step.
 - Verify Play at the final step, the final interval, pause and speed changes, plus cancellation on navigation, inspection, mode changes, dataset replacement, and unmount. Check two active diagram instances to verify isolated timing and markers.
 
+## J05 guided walkthrough
+
+The walkthrough model binds ordered instruction steps to stable `<!-- walkthrough:section-id -->` markers in the lab manual and to node and edge IDs in its topology. Keep each marker directly after a level-three step heading, with the Bash and PowerShell fences inside that section. Step titles, explanations, and illustrative highlights belong in the walkthrough model. Commands and detailed expectations belong in the manual. If a marker or requested shell block is missing, the guided view displays an unavailable message and the full manual remains accessible.
+
+Labs and Runs share the manual fetch and Markdown renderer. The guided view controls the selected instruction and shell while the reusable SVG renders the step's authored highlights. Several commands can belong to one instruction and a step can highlight several paths. The SVG represents an illustration and displays neither run evidence nor packet playback in this view.
+
 ## Domain separation
 
 Use shared TopologyDefinition as a presentation contract, not a replacement for domain data. Each adapter is a pure projection from a domain-specific typed model plus explicit layout/flow definitions. Keep renderer independent of lab IDs, endpoints, controls, evidence and event schemas. Keep semantic relationship types separate from visual edge styling; evidence links are relationships, not packets. Use stable domain IDs and namespaced view IDs. Preserve source IDs, provenance, timestamps, manifest version and observation status in typed domain records; only safe display metadata reaches renderer. No raw credentials, payloads or arbitrary HTML.

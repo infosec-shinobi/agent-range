@@ -279,3 +279,9 @@ Run the C05 checks and watch **Sandbox topology** below the experiment. Inspect 
 | OPA outage | The request to OPA is Unavailable, the gateway shows HTTP 503, and the policy return path is Unknown. |
 
 Changing a draft setting leaves the acknowledged settings and observed paths tied to the previous revision until Apply succeeds. A changed revision clears the overlay until you run again. The diagram shows activity inside the isolated fixture. Use **Services** for live infrastructure health.
+
+## J05 — Guided Lab 01 walkthrough
+
+In **Labs** or **Runs**, open **Guided walkthrough** under Manual mode. Choose **Bash** or **PowerShell**, then use **Back** and **Next** to move through all nine steps. Each step shows its commands and expected outcome from the original manual and highlights the relevant components. Run the selected commands in your own terminal. The SVG is an illustration of the current step.
+
+For a quick check, step from obtaining a credential to testing an unregistered agent. The highlight should move from Keycloak to the gateway, registry, and policy path. At **Allow read and deny delete**, the guide should show expected HTTP 200 for the read and HTTP 403 for the delete. Switch shells and check that only the selected command block appears. **Open Bash / PowerShell guide** shows the full manual with prerequisites and troubleshooting.

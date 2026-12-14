@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import {
   bounds, membership, move, orderedContainers, path, topologyStatuses, validate,
-  type TopologyDefinition, type TopologyOverlay,
+  type TopologyDefinition, type TopologyHighlight, type TopologyOverlay,
 } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
 import { useTopologyPlayback } from './useTopologyPlayback';
@@ -17,9 +17,13 @@ function findNode(region: HTMLDivElement | null, nodeId: string) {
     .find(node => node.dataset.node === nodeId);
 }
 
-type TopologyProps = { data: TopologyDefinition; overlay?: TopologyOverlay };
+type TopologyProps = {
+  data: TopologyDefinition;
+  overlay?: TopologyOverlay;
+  highlight?: TopologyHighlight;
+};
 
-export default function Topology({ data, overlay }: TopologyProps) {
+export default function Topology({ data, overlay, highlight }: TopologyProps) {
   const errors = validate(data);
   if (errors.length) {
     return (
@@ -29,10 +33,10 @@ export default function Topology({ data, overlay }: TopologyProps) {
       </section>
     );
   }
-  return <Diagram key={data.id} data={data} overlay={overlay} />;
+  return <Diagram key={data.id} data={data} overlay={overlay} highlight={highlight} />;
 }
 
-function Diagram({ data, overlay }: TopologyProps) {
+function Diagram({ data, overlay, highlight }: TopologyProps) {
   const id = useId();
   const region = useRef<HTMLDivElement>(null);
   const packet = useRef<SVGCircleElement>(null);
@@ -64,7 +68,8 @@ function Diagram({ data, overlay }: TopologyProps) {
   if (inspected) {
     related.add(inspected.id);
   }
-  const highlighted = wholePath ? members?.edges : new Set(step?.edgeIds);
+  const highlighted = highlight ? new Set(highlight.edgeIds) : wholePath ? members?.edges : new Set(step?.edgeIds);
+  const scrollTarget = step?.nodeId ?? highlight?.nodeIds[0];
   const canGoBack = Boolean(flow && index > 0);
   const canGoNext = Boolean(flow && index < flow.steps.length - 1);
   const arrowId = id + 'arrow';
@@ -134,8 +139,8 @@ function Diagram({ data, overlay }: TopologyProps) {
 
   useEffect(() => {
     const viewport = region.current;
-    if (!viewport || !step) return;
-    const target = findNode(viewport, step.nodeId);
+    if (!viewport || !scrollTarget) return;
+    const target = findNode(viewport, scrollTarget);
     if (!target) return;
 
     const nodeBounds = target.getBoundingClientRect();
@@ -143,7 +148,7 @@ function Diagram({ data, overlay }: TopologyProps) {
     if (nodeBounds.left < viewportBounds.left || nodeBounds.right > viewportBounds.right) {
       viewport.scrollLeft += (nodeBounds.left + nodeBounds.right - viewportBounds.left - viewportBounds.right) / 2;
     }
-  }, [step]);
+  }, [step, scrollTarget]);
 
   return (
     <section className="lab-card topology" onKeyDown={handleKey}>
@@ -209,7 +214,8 @@ function Diagram({ data, overlay }: TopologyProps) {
           </g>
           <g className="topology-edges">
             {data.edges.map(edge => {
-              const dimmed = !overlay && (members ? !members.edges.has(edge.id) : inspected && !adjacentIds.has(edge.id));
+              const dimmed = !overlay && (highlight ? !highlighted?.has(edge.id)
+                : members ? !members.edges.has(edge.id) : inspected && !adjacentIds.has(edge.id));
               const status = overlay ? overlay.edges[edge.id] ?? 'unknown' : undefined;
               return (
                 <path
@@ -224,7 +230,7 @@ function Diagram({ data, overlay }: TopologyProps) {
             })}
           </g>
           <g className="topology-highlighted-edges" pointerEvents="none" aria-hidden="true">
-            {!overlay && data.edges.filter(edge => highlighted?.has(edge.id) || adjacentIds.has(edge.id)).map(edge => (
+            {!overlay && data.edges.filter(edge => highlighted?.has(edge.id) || (!highlight && adjacentIds.has(edge.id))).map(edge => (
               <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={arrow} />
             ))}
           </g>
@@ -233,7 +239,8 @@ function Diagram({ data, overlay }: TopologyProps) {
               const current = step?.nodeId === node.id;
               const active = inspected?.id === node.id || current;
               const inFlow = members?.nodes.has(node.id);
-              const dimmed = !overlay && (members ? !inFlow : inspected && !related.has(node.id));
+              const inHighlight = highlight?.nodeIds.includes(node.id);
+              const dimmed = !overlay && (highlight ? !inHighlight : members ? !inFlow : inspected && !related.has(node.id));
               const annotation = overlay?.nodes[node.id];
               const status = overlay ? annotation?.status ?? 'unknown' : undefined;
               const subtitle = overlay ? annotation?.label ?? topologyStatuses.unknown : node.subtitle;
@@ -245,11 +252,11 @@ function Diagram({ data, overlay }: TopologyProps) {
                   role="button"
                   tabIndex={0}
                   aria-label={node.title}
-                  aria-description={overlay ? subtitle : undefined}
+                  aria-description={overlay ? subtitle : inHighlight ? 'Highlighted for this step' : undefined}
                   data-observation={status}
                   aria-pressed={active}
                   aria-current={current ? 'step' : undefined}
-                  className={`topology-node${active ? ' active' : ''}${inFlow ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
+                  className={`topology-node${active ? ' active' : ''}${inFlow || inHighlight ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
                   onClick={choose}
                   onKeyDown={event => {
                     if (event.key === 'Enter' || event.key === ' ') {

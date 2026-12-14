@@ -130,3 +130,9 @@ code, pre {font-family:var(--font-mono);}
 .topology-node[data-observation="unavailable"] .topology-resource { stroke: var(--warning); }
 .topology-node[data-observation="unknown"] .topology-resource,
 .topology-node[data-observation="not-reached"] .topology-resource { stroke: var(--muted); stroke-dasharray: 4 4; }
+
+.manual-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.walkthrough { margin-top: 16px; }
+.walkthrough h4 { margin-bottom: 6px; }
+.walkthrough-instructions { max-height: none; padding: 0; }
+.walkthrough .topology-controls button:disabled { cursor: default; }
