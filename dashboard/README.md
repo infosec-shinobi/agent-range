@@ -311,3 +311,22 @@ The source counts flag reports from another manifest version, invalid evidence, 
 Open **Evidence** to see saved runs, newest first. Filter by lab, outcome, or an inclusive UTC completion date range. Choose a run ID to open its assertions. **Download JSON** and **Download Markdown** export the same validated run with its manifest hash, assertion results, and control IDs. Downloads use the projected evidence with allowlisted diagnostics.
 
 For a quick validation, open two different run IDs and check that each shows its own results and manifest match status. Download both formats for one run and verify the ID in the filename and contents. Restart the dashboard and confirm those runs still appear. If you have more than 20 reports, check **Next** and **Previous**. The **Runs** workspace continues to show the latest dashboard run. [History API and export format](../docs/labs/evidence-format.md#f03--historical-index-and-export)
+
+## F07 — Application settings for evidence retention
+
+The dashboard stores the retention policy in `data/settings.sqlite3`. Defaults are disabled, a 500-run target, unlimited age, and protection for failed, errored, and pinned runs. The F07 API saves these preferences without applying cleanup. [Retention design and API contract](../docs/architecture/evidence-retention.md)
+
+With the dashboard running, read and save a run-count preference in PowerShell. Restart the dashboard and query the API again to check the saved revision and count.
+
+```powershell
+$SettingsUrl = 'http://127.0.0.1:8090/api/v1/settings'
+$current = Invoke-RestMethod $SettingsUrl
+$current.evidence_retention.max_saved_runs = 250
+$body = @{
+    expected_revision = $current.revision
+    evidence_retention = $current.evidence_retention
+} | ConvertTo-Json -Depth 4
+Invoke-RestMethod $SettingsUrl -Method Put -ContentType 'application/json' `
+    -Headers @{ Origin = 'http://127.0.0.1:8090'; 'X-EAS-Action' = 'configure-settings' } `
+    -Body $body
+```

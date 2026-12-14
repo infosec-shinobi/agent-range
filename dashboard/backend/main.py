@@ -10,6 +10,7 @@ from dashboard.backend.control_coverage import router as controls_router
 from dashboard.backend.evidence_history import router as evidence_router
 from dashboard.backend.runs import router as runs_router
 from dashboard.backend.sandbox import router as sandbox_router
+from dashboard.backend.settings import router as settings_router
 
 app = FastAPI(title="Agent Range API", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
@@ -20,6 +21,7 @@ app.include_router(runs_router)
 app.include_router(controls_router)
 app.include_router(evidence_router)
 app.include_router(sandbox_router)
+app.include_router(settings_router)
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"

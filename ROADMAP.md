@@ -22,13 +22,14 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Validated Lab 01 results aggregate into the native control catalog with separate latest attempts and results (F01).
 - [x] Controls workspace displays coverage and opens exact-run evidence from scenario drilldowns (F02).
 - [x] Historical Evidence workspace lists validated saved runs and exports JSON and Markdown (F03).
+- [x] Global evidence-retention preferences persist across dashboard restarts (F07).
 - [ ] Free Lab and remaining labs not implemented.
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: J06 — Evidence and control relationship adapter.** Connect saved assertions, canonical controls, and enforcement points in the Evidence workspace. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: F08 — Evidence retention engine.** Complete F08 and F09 before returning to J06, the evidence diagram. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -104,6 +105,11 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 | Open · F04 | Cross-platform validation | 60–90m | B07 | Windows/Linux/macOS test matrix | Actual platform results recorded; untested combinations labeled |
 | Open · F05 | CI and release checklist | 60–90m | A06,F04 | CI, dependency checks and release notes | Tests run in CI; limitations documented |
 | Open · F06 | Architecture and catalog review | 60–90m | F02 | Updated diagrams and advanced control backlog | Implemented vs proposed components clearly distinguished |
+| Complete · F07 | Persist global application settings | 45–60m | B07,F03 | Revisioned local settings API and evidence-retention defaults | Defaults leave retention disabled; acknowledged settings survive restart; stale and invalid writes are rejected |
+| Open · F08 | Build evidence retention engine | 60–90m | F07,F03 | Count and age policy, pinning, guarded preview and removal, and audit entries | Protect active and opted-in preserved reports, keep validated ownership checks, and verify exact-ID deletion using disposable reports |
+| Open · F09 | Add Settings and retention controls | 60–90m | F08 | Policy editor, storage totals, pinning UI, and preview with activation and manual cleanup | Preview identifies candidate runs and protections; settings edits, activation, and confirmed cleanup show separate outcomes |
+
+The [evidence retention design](docs/architecture/evidence-retention.md) defines the F07 settings contract and the F08–F09 rollout before J06.
 
 ### G — Framework alignment and assurance
 
@@ -262,3 +268,5 @@ F01 closure: Added a read-only coverage API for all 30 canonical controls using 
 F02 closure: Published the Controls scorecard with coverage totals, source counts, search, and coverage filtering. The drilldown shows scenario IDs, expected and actual HTTP statuses, timestamps, and exact-run evidence, with earlier results visible when the latest attempt is inconclusive. Chromium verified empty and mixed archives, error and retry states, evidence identity, keyboard and mobile scrolling, both themes, packaged and Vite development modes, and existing Runs evidence during polling. The production build and TypeScript check passed, npm audit found zero vulnerabilities, and 110 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F03 is next.
 
 F03 closure: Added saved-run history with lab, outcome, and inclusive UTC date filters. The evidence drilldown and JSON/Markdown downloads use exact run IDs and validated projections. Tests covered cursor ordering, concurrent insertion, invalid evidence, manifest drift, read-only API boundaries, and sanitized exports. Chromium verified both downloads, filters, pagination, themes, narrow layouts, error recovery, and Controls evidence reuse in packaged and Vite modes. Saved history remained visible after a local dashboard restart. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 118 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J06 is next.
+
+F07 closure: Added the versioned Settings API and global retention preferences. SQLite persists acknowledged changes with revision checks. Retention defaults to disabled, with a 500-run target, no age limit, and failure and pin protection. Tests covered strict input validation, concurrent and stale updates, rollback, local request guards, and settings storage failures. Local packaged HTTP verification confirmed settings persistence after restart and byte-for-byte preservation of existing evidence. The production build and TypeScript passed, npm audit found zero vulnerabilities, and 127 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F08 is next.
