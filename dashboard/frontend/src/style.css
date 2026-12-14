@@ -52,6 +52,7 @@
 [data-theme="dark"] .evidence-status.not_run {color:#cbd5e1;}
 .evidence-table-wrap,.manual-markdown {overflow:auto;}
 .evidence-table,.manual-markdown table {border-collapse:collapse;width:100%;font-size:.85rem;}
+.evidence-table { min-width: 31rem; overflow-wrap: normal; }
 .evidence-table th,.evidence-table td,.manual-markdown th,.manual-markdown td {text-align:left;padding:.45rem .55rem;border-bottom:1px solid currentColor;vertical-align:top;}
 .manual-markdown {max-height:65vh;padding:.5rem;overflow-wrap:anywhere;}
 .manual-markdown pre {overflow:auto;padding:.75rem;border:1px solid currentColor;border-radius:.4rem;white-space:pre;}
@@ -136,3 +137,87 @@ code, pre {font-family:var(--font-mono);}
 .walkthrough h4 { margin-bottom: 6px; }
 .walkthrough-instructions { max-height: none; padding: 0; }
 .walkthrough .topology-controls button:disabled { cursor: default; }
+
+.scorecard-heading { flex-wrap: wrap; }
+.scorecard-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.scorecard-overview > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.scorecard-overview dt { font-size: .875rem; }
+.scorecard-overview dd { font-weight: 650; font-size: 1.5rem; margin: 4px 0 0; }
+.scorecard [data-coverage="assertions_passed"] { color: var(--good); }
+.scorecard [data-coverage="assertion_failed"], .scorecard-error { color: var(--bad); }
+.scorecard [data-coverage="incomplete"] { color: var(--warning); }
+.scorecard [data-coverage="untested"] { color: var(--muted); }
+.scorecard-sources, .scorecard-filters { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.scorecard-filters { margin-top: 16px; }
+.scorecard-filters > div { display: grid; gap: 6px; font-size: .875rem; min-width: 0; }
+.scorecard-filters input, .scorecard-filters select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  min-width: 0;
+  width: 100%;
+}
+.scorecard-table-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
+.scorecard-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .875rem; }
+.scorecard-table > thead > tr > th, .scorecard-table > tbody > tr > :is(th, td) {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.scorecard-table thead { color: var(--muted); }
+.scorecard-table > tbody > tr:last-child > * { border-bottom: 0; }
+.scorecard-table > thead > tr > :first-child { width: 52%; }
+.scorecard-table > thead > tr > :last-child { width: 72px; }
+.scorecard-table > thead > tr > :last-child,
+.scorecard-table > tbody > tr[data-control] > :last-child { text-align: center; }
+.scorecard-disclosure {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px;
+  text-align: left;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.scorecard-caret, .scorecard-table tr[data-selected] .scorecard-disclosure code { color: var(--accent); }
+.scorecard-coverage { font-weight: 600; }
+.scorecard-detail-row > td { background: var(--bg); }
+.scorecard-detail { padding: 4px 12px 12px; overflow-wrap: anywhere; }
+.scorecard-scenario { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.scorecard-scenario h3 { margin: 0 0 4px; font-size: 1rem; }
+.scorecard-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.scorecard-reference p { margin-block: 2px; }
+.scorecard-run-evidence { flex: 0 0 100%; min-width: 0; }
+.scorecard-run-evidence .evidence-panel { margin: 4px 0 0; }
+@media (max-width: 600px) {
+  .scorecard-table > thead > tr > th, .scorecard-table > tbody > tr > :is(th, td) { padding: 6px; }
+  .scorecard-table > thead > tr > :last-child { width: 48px; }
+  .scorecard-disclosure { grid-template-columns: auto minmax(0, 1fr); gap: 2px 5px; }
+  .scorecard-disclosure span:last-child { grid-column: 2; }
+  .scorecard-detail { padding-inline: 6px; }
+}

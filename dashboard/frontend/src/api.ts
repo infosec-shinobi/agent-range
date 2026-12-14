@@ -214,3 +214,125 @@ export async function runSandboxExperiment(
   }
   return result;
 }
+
+export const assertionOutcomes = ['pass', 'fail', 'error', 'not_run'] as const;
+export type AssertionOutcome = typeof assertionOutcomes[number];
+type RunOutcome = Exclude<AssertionOutcome, 'not_run'>;
+
+type EvidenceAssertion = {
+  scenario: string;
+  controls: string[];
+  outcome: AssertionOutcome;
+  expected: number;
+  actual: number | null;
+  reason: string;
+};
+
+export type RunEvidence = {
+  run_id: string;
+  outcome: RunOutcome;
+  exit_code: number;
+  cleanup: 'success' | 'error' | 'not_required';
+  reason: string;
+  duration_ms: number;
+  finished_at: string;
+  manifest_matches: boolean;
+  scenarios: EvidenceAssertion[];
+  controls: Control[];
+  control_effectiveness: 'not_assessed';
+};
+
+const outcomeOf = (value: unknown): value is AssertionOutcome => assertionOutcomes.some(outcome => outcome === value);
+const runOutcome = (value: unknown): value is RunOutcome => value === 'pass' || value === 'fail' || value === 'error';
+const runId = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
+const timestamp = (value: unknown): value is string => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const natural = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
+const evidenceAssertion = (value: unknown): value is EvidenceAssertion =>
+  obj(value) && fields(value, ['scenario', 'reason']) && strings(value.controls) &&
+  outcomeOf(value.outcome) && httpStatus(value.expected) && (value.actual === null || httpStatus(value.actual));
+
+const runEvidence = (value: unknown): value is RunEvidence =>
+  obj(value) && value.schema_version === 1 && runId(value.run_id) && runOutcome(value.outcome) &&
+  (value.exit_code === 0 || value.exit_code === 1 || value.exit_code === 2) &&
+  (value.cleanup === 'success' || value.cleanup === 'error' || value.cleanup === 'not_required') &&
+  typeof value.reason === 'string' && natural(value.duration_ms) && timestamp(value.finished_at) &&
+  typeof value.manifest_matches === 'boolean' && value.control_effectiveness === 'not_assessed' &&
+  Array.isArray(value.scenarios) && value.scenarios.every(evidenceAssertion) &&
+  Array.isArray(value.controls) && value.controls.every(control);
+
+export async function getRunEvidence(id: string, signal: AbortSignal): Promise<RunEvidence> {
+  if (!runId(id)) throw new Error('Invalid run ID');
+  const response = await fetch(`/api/v1/runs/${id}/evidence`, { signal, cache: 'no-store' });
+  if (!response.ok) throw new Error('Run evidence unavailable');
+  const value: unknown = await response.json();
+  if (!runEvidence(value) || value.run_id !== id) throw new Error('Invalid run evidence');
+  return value;
+}
+
+export const coverageStates = ['assertions_passed', 'assertion_failed', 'incomplete', 'untested'] as const;
+export type CoverageState = typeof coverageStates[number];
+
+export type AssertionReference = {
+  run_id: string;
+  outcome: AssertionOutcome;
+  expected: number;
+  actual: number | null;
+  finished_at: string | null;
+  recorded_at: string;
+};
+
+type ScenarioCoverage = {
+  lab_id: string;
+  scenario_id: string;
+  title: string;
+  expected_http_status: number;
+  latest_attempt: AssertionReference | null;
+  latest_result: AssertionReference | null;
+};
+
+export type ControlCoverage = Control & { coverage: CoverageState; scenarios: ScenarioCoverage[] };
+export type CoverageView = {
+  matching_reports: number;
+  manifest_mismatch_reports: number;
+  invalid_reports: number;
+  pending_reports: number;
+  controls: ControlCoverage[];
+};
+
+const assertionReference = (value: unknown): value is AssertionReference =>
+  obj(value) && runId(value.run_id) && outcomeOf(value.outcome) && httpStatus(value.expected) &&
+  (value.actual === null || httpStatus(value.actual)) && (value.finished_at === null || timestamp(value.finished_at)) &&
+  timestamp(value.recorded_at);
+
+const scenarioCoverage = (value: unknown): value is ScenarioCoverage =>
+  obj(value) && fields(value, ['lab_id', 'scenario_id', 'title']) && httpStatus(value.expected_http_status) &&
+  (value.latest_attempt === null || assertionReference(value.latest_attempt)) &&
+  (value.latest_result === null || (assertionReference(value.latest_result) &&
+    (value.latest_result.outcome === 'pass' || value.latest_result.outcome === 'fail')));
+
+const controlCoverage = (value: unknown): value is ControlCoverage =>
+  obj(value) && coverageStates.some(state => state === value.coverage) &&
+  Array.isArray(value.scenarios) && value.scenarios.every(scenarioCoverage) && control(value);
+
+const coverageView = (value: unknown): value is CoverageView =>
+  obj(value) && value.schema_version === 1 && value.control_effectiveness === 'not_assessed' &&
+  natural(value.matching_reports) && natural(value.manifest_mismatch_reports) &&
+  natural(value.invalid_reports) && natural(value.pending_reports) &&
+  Array.isArray(value.controls) && value.controls.every(controlCoverage) &&
+  new Set(value.controls.map(item => item.id)).size === value.controls.length;
+
+export class CoverageError extends Error {}
+
+export async function getControlCoverage(signal: AbortSignal): Promise<CoverageView> {
+  const response = await fetch('/api/v1/controls', { signal, cache: 'no-store' });
+  const value: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 503 && obj(value) && value.detail === 'Evidence archive exceeds the coverage scan limits') {
+      throw new CoverageError('The local archive exceeds the coverage scan limits.');
+    }
+    throw new CoverageError('Control coverage is unavailable.');
+  }
+  if (!coverageView(value)) throw new CoverageError('The control coverage response could not be verified.');
+  return value;
+}
