@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from dashboard.backend.local_requests import ORIGINS, is_local_json_action
 from dashboard.backend.results import linked
-from dashboard.backend.sandbox_gateway import Observation, Scenario, exercise
+from dashboard.backend.sandbox_gateway import Observation, Scenario, compare_policy, exercise
 from tools.validate_manifest import ROOT
 
 ENVIRONMENT_ID = "lab-01-sandbox"
@@ -233,11 +233,13 @@ async def run_experiment(body: ExperimentRequest, response: Response):
     response.headers.update(NO_STORE)
     try:
         with store.locked_revision(body.expected_revision) as (_, current):
-            return await asyncio.wait_for(
+            observed = await asyncio.wait_for(
                 exercise(current.environment_id, body.expected_revision, body.scenario,
                          fault=current.settings.opa_dependency_fault == "on"),
                 timeout=3,
             )
+            comparison = compare_policy(observed, enabled=current.settings.policy_comparison == "on")
+            return observed.model_copy(update={"policy_comparison": comparison})
     except ConfigurationConflict as error:
         raise _conflict_error(error) from None
     except asyncio.TimeoutError:

@@ -2,22 +2,34 @@
 from datetime import datetime, timezone
 import json
 import secrets
-from typing import Literal
+from typing import Annotated, Literal
 import uuid
 
 from fastapi import FastAPI, Header, Request
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agent_range_gateway import enforce_record
 
 Scenario = Literal["active-read", "active-delete"]
-Outcome = Literal["allowed", "policy_denied", "decision_unavailable", "unknown"]
+Outcome = Literal["allowed", "policy_denied", "decision_unavailable", "authentication_rejected", "unknown"]
 REGISTRY = "http://registry.sandbox.invalid"
 OPA = "http://opa.sandbox.invalid/v1/data/agent/authz/allow"
 GATEWAY = "http://gateway.sandbox.invalid"
 RECORD = "synthetic"
 SCENARIOS = {"active-read": ("GET", 200), "active-delete": ("DELETE", 403)}
+
+
+class ComparisonStatus(BaseModel):
+    status: Literal["disabled", "not_applicable", "unavailable"]
+
+
+class SimulatedComparison(BaseModel):
+    status: Literal["simulated"] = "simulated"
+    projected_outcome: Literal["protected_operation_would_be_reachable"] = "protected_operation_would_be_reachable"
+
+
+PolicyComparison = Annotated[ComparisonStatus | SimulatedComparison, Field(discriminator="status")]
 
 
 class Observation(BaseModel):
@@ -35,6 +47,20 @@ class Observation(BaseModel):
     opa_fault_reached: bool
     opa_availability: Literal["unknown"] = "unknown"
     observed_at: datetime
+    policy_comparison: PolicyComparison = ComparisonStatus(status="disabled")
+
+
+def compare_policy(observation: Observation, enabled: bool) -> PolicyComparison:
+    """Project the fixed comparison from an already-enforced observation."""
+    if not enabled:
+        return ComparisonStatus(status="disabled")
+    if observation.assertion != "pass" or observation.outcome == "decision_unavailable":
+        return ComparisonStatus(status="unavailable")
+    if observation.scenario != "active-delete":
+        return ComparisonStatus(status="not_applicable")
+    if observation.outcome == "policy_denied" and not observation.protected_operation_reached:
+        return SimulatedComparison()
+    return ComparisonStatus(status="unavailable")
 
 
 async def exercise(environment_id: str, revision: int, scenario: Scenario, fault: bool) -> Observation:
@@ -89,6 +115,8 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
         outcome = "policy_denied"
     elif status == 503 and fault_reached:
         outcome = "decision_unavailable"
+    elif status == 401 and policy_result is None and not fault_reached:
+        outcome = "authentication_rejected"
     return Observation(
         environment_id=environment_id, operation_id=uuid.uuid4().hex,
         configuration_revision=revision, scenario=scenario, outcome=outcome,

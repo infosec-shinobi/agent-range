@@ -241,3 +241,12 @@ Invoke-RestMethod 'http://127.0.0.1:8090/api/v1/sandbox/experiments' -Method Pos
 | After reset | `active-read` | 200 | `allowed` |
 
 For each completed experiment, expect the dashboard endpoint to return HTTP 200 with the actual gateway status in `gateway_http_status`. During the outage, expect `opa_fault_reached: true`, `protected_operation_reached: false`, and `opa_availability: unknown`. The experiment runs the shared gateway handler with Sandbox fixtures and needs only the local dashboard backend.
+
+## C04 — Policy outcome comparison
+
+Use the C02 PowerShell apply command with `opa_dependency_fault = 'off'` and `policy_comparison = 'on'`. Then run the C03 experiment with `scenario = 'active-delete'` and the acknowledged revision.
+
+- The gateway result should show `gateway_http_status = 403`, `outcome = policy_denied`, and `protected_operation_reached = false`.
+- `policy_comparison.status` should be `simulated` and `projected_outcome` should be `protected_operation_would_be_reachable`.
+- With both settings on, repeat the delete at the new revision. The gateway returns 503 with `decision_unavailable` and the comparison is `unavailable`.
+- Reset, then repeat the delete at the reset revision. The gateway returns 403 and the comparison is `disabled`.

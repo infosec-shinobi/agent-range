@@ -11,6 +11,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from agent_range_gateway import enforce_record
 from dashboard.backend.main import app
 from dashboard.backend.sandbox import ConfigurationStore
 from dashboard.backend.sandbox_gateway import exercise
@@ -24,6 +25,7 @@ EXPERIMENT_HEADERS = {"Origin": ORIGIN, "X-EAS-Action": "run-sandbox"}
 RESET_HEADERS = {"Origin": ORIGIN, "X-EAS-Action": "reset-sandbox"}
 DEFAULTS = {"opa_dependency_fault": "off", "policy_comparison": "off"}
 BOTH_ON = {"opa_dependency_fault": "on", "policy_comparison": "on"}
+COMPARE_ON = {**DEFAULTS, "policy_comparison": "on"}
 
 
 class SandboxTests(unittest.TestCase):
@@ -219,6 +221,7 @@ class SandboxTests(unittest.TestCase):
                 self.assertEqual(observation["opa_availability"], "unknown")
                 self.assertEqual(observation["gateway_source"], "isolated_fixture")
                 self.assertNotIn("record_id", observation)
+                self.assertEqual(observation["policy_comparison"], {"status": "disabled"})
 
     def test_opa_fault_takes_precedence_and_reset_restores_baseline(self):
         self.assertEqual(self.update(0).json()["revision"], 1)
@@ -236,6 +239,7 @@ class SandboxTests(unittest.TestCase):
                 self.assertTrue(observation["opa_fault_reached"])
                 self.assertFalse(observation["protected_operation_reached"])
                 self.assertEqual(observation["outcome"], "decision_unavailable")
+                self.assertEqual(observation["policy_comparison"], {"status": "unavailable"})
                 self.assertEqual(observation["assertion"], "pass")
                 self.assertEqual(observation["opa_availability"], "unknown")
         self.assertEqual(self.reset(1).json()["revision"], 2)
@@ -251,6 +255,7 @@ class SandboxTests(unittest.TestCase):
             observation = self.experiment(1).json()
         self.assertEqual(observation["gateway_http_status"], 503)
         self.assertEqual(observation["outcome"], "unknown")
+        self.assertEqual(observation["policy_comparison"], {"status": "unavailable"})
         self.assertEqual(observation["assertion"], "fail")
         self.assertFalse(observation["opa_fault_reached"])
 
@@ -304,3 +309,52 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"], "Sandbox experiment did not complete")
         self.assertEqual(self.configuration()["configuration_status"], "verified")
         self.assertEqual(self.update(0).status_code, 200)
+
+    def test_policy_comparison_projects_one_confirmed_denial(self):
+        self.assertEqual(self.update(0, COMPARE_ON).status_code, 200)
+        module = "dashboard.backend.sandbox_gateway.enforce_record"
+        with patch(module, wraps=enforce_record) as gateway:
+            observed = self.experiment(1, "active-delete")
+            self.assertEqual(observed.status_code, 200)
+            gateway.assert_awaited_once()
+
+        result = observed.json()
+        self.assertEqual(result["configuration_revision"], 1)
+        self.assertEqual(result["gateway_http_status"], 403)
+        self.assertEqual(result["outcome"], "policy_denied")
+        self.assertEqual(result["assertion"], "pass")
+        self.assertFalse(result["protected_operation_reached"])
+        self.assertEqual(result["policy_comparison"], {
+            "status": "simulated",
+            "projected_outcome": "protected_operation_would_be_reachable",
+        })
+        self.assertFalse((self.data / "evidence").exists())
+
+        read = self.experiment(1, "active-read").json()
+        self.assertEqual(read["gateway_http_status"], 200)
+        self.assertEqual(read["policy_comparison"], {"status": "not_applicable"})
+
+    def test_identity_rejection_takes_precedence_over_fault_and_comparison(self):
+        async def reject_fixture(record_id, method, authorization, **kwargs):
+            return await enforce_record(record_id, method, "Bearer rejected-fixture", **kwargs)
+
+        self.assertEqual(self.update(0).status_code, 200)
+        with patch("dashboard.backend.sandbox_gateway.enforce_record", side_effect=reject_fixture):
+            result = self.experiment(1, "active-delete").json()
+
+        self.assertEqual(result["gateway_http_status"], 401)
+        self.assertEqual(result["outcome"], "authentication_rejected")
+        self.assertEqual(result["assertion"], "fail")
+        self.assertTrue(result["opa_fault_configured"])
+        self.assertFalse(result["opa_fault_reached"])
+        self.assertFalse(result["protected_operation_reached"])
+        self.assertEqual(result["policy_comparison"], {"status": "unavailable"})
+
+    def test_reset_disables_comparison_at_the_new_revision(self):
+        self.assertEqual(self.update(0, COMPARE_ON).status_code, 200)
+        self.assertEqual(self.experiment(1, "active-delete").json()["policy_comparison"]["status"], "simulated")
+        self.assertEqual(self.reset(1).json()["settings"], DEFAULTS)
+        self.assertEqual(self.experiment(1, "active-delete").status_code, 409)
+        result = self.experiment(2, "active-delete").json()
+        self.assertEqual(result["gateway_http_status"], 403)
+        self.assertEqual(result["policy_comparison"], {"status": "disabled"})

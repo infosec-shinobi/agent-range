@@ -74,7 +74,22 @@ The configuration transaction is scoped to the Sandbox store. C03 uses the same 
 
 The isolated fixture sends an in-process HTTP request through the same enforcement handler as Lab 01. Fixed identity, registry, and OPA decision fixtures provide the baseline. With the fault enabled, the OPA transport raises a connection error at the decision call, and the gateway returns HTTP 503. The observation records whether the OPA fault was reached and whether the protected operation was reached. It reports OPA service health as unknown and labels the gateway source `isolated_fixture`. The service-based Lab 01 environment uses its configured Keycloak, registry, and OPA endpoints.
 
-The observation is returned for the selected fixed scenario. It stays separate from Autopilot evidence. C04 adds the policy comparison projection.
+The observation is returned for the selected fixed scenario. It stays separate from Autopilot evidence.
+
+## C04 policy comparison
+
+The experiment response includes a `policy_comparison` object alongside the gateway observation. The dashboard can render its status as follows.
+
+| Status | Meaning |
+| --- | --- |
+| `disabled` | The acknowledged comparison setting is off. |
+| `not_applicable` | The comparison setting is on and the verified scenario is an allowed read. |
+| `unavailable` | The decision dependency failed, authentication was rejected, or the gateway outcome could not be verified. |
+| `simulated` | The fixed active-agent delete produced a verified HTTP 403. `projected_outcome` is `protected_operation_would_be_reachable` under the permissive fixture. |
+
+The projection is derived after the gateway responds. It uses the same acknowledged configuration revision as the observation. In the simulated case, the observed status remains HTTP 403, the outcome remains `policy_denied`, and `protected_operation_reached` is false. The simulated object contains a qualitative projection. Record actual status and enforcement only from the gateway fields.
+
+Reset returns the comparison setting to off. A new experiment at the acknowledged reset revision returns `disabled`. Historical observations keep their original revision and status.
 
 ## Verification for the next work packages
 
