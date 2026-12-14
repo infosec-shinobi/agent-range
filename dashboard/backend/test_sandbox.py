@@ -204,9 +204,9 @@ class SandboxTests(unittest.TestCase):
         manifest = load_manifest(ROOT / "labs/01-control-plane/manifest.yaml")
         statuses = {scenario["id"]: scenario["expected"]["http_status"]
                     for scenario in manifest["scenarios"]}
-        for scenario, outcome, reached in (
-            ("active-read", "allowed", True),
-            ("active-delete", "policy_denied", False),
+        for scenario, outcome, reached, decision in (
+            ("active-read", "allowed", True, "allow"),
+            ("active-delete", "policy_denied", False, "deny"),
         ):
             with self.subTest(scenario=scenario):
                 response = self.experiment(0, scenario)
@@ -220,6 +220,9 @@ class SandboxTests(unittest.TestCase):
                 self.assertFalse(observation["opa_fault_reached"])
                 self.assertEqual(observation["opa_availability"], "unknown")
                 self.assertEqual(observation["gateway_source"], "isolated_fixture")
+                self.assertEqual(observation["fixture_observations"], {
+                    "registry_responded": True, "policy_decision": decision,
+                })
                 self.assertNotIn("record_id", observation)
                 self.assertEqual(observation["policy_comparison"], {"status": "disabled"})
 
@@ -239,6 +242,9 @@ class SandboxTests(unittest.TestCase):
                 self.assertTrue(observation["opa_fault_reached"])
                 self.assertFalse(observation["protected_operation_reached"])
                 self.assertEqual(observation["outcome"], "decision_unavailable")
+                self.assertEqual(observation["fixture_observations"], {
+                    "registry_responded": True, "policy_decision": None,
+                })
                 self.assertEqual(observation["policy_comparison"], {"status": "unavailable"})
                 self.assertEqual(observation["assertion"], "pass")
                 self.assertEqual(observation["opa_availability"], "unknown")
@@ -258,6 +264,21 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(observation["policy_comparison"], {"status": "unavailable"})
         self.assertEqual(observation["assertion"], "fail")
         self.assertFalse(observation["opa_fault_reached"])
+        self.assertEqual(observation["fixture_observations"], {
+            "registry_responded": False, "policy_decision": None,
+        })
+
+    def test_partial_fixture_observations_survive_an_unrelated_gateway_error(self):
+        async def fail_after_registry(record_id, method, authorization, *, client, registry_url, **kwargs):
+            await client.get(f"{registry_url}/internal/agents/agent-demo")
+            raise HTTPException(503, "Fixture failure after registry")
+
+        with patch("dashboard.backend.sandbox_gateway.enforce_record", side_effect=fail_after_registry):
+            result = self.experiment(0).json()
+
+        self.assertEqual(result["outcome"], "unknown")
+        self.assertEqual(result["fixture_observations"], {"registry_responded": True, "policy_decision": None})
+        self.assertFalse(result["opa_fault_reached"])
 
     def test_experiments_reject_untrusted_requests_and_extra_target_fields(self):
         payload = {"expected_revision": 0, "scenario": "active-read"}
@@ -344,6 +365,7 @@ class SandboxTests(unittest.TestCase):
 
         self.assertEqual(result["gateway_http_status"], 401)
         self.assertEqual(result["outcome"], "authentication_rejected")
+        self.assertEqual(result["fixture_observations"], {"registry_responded": False, "policy_decision": None})
         self.assertEqual(result["assertion"], "fail")
         self.assertTrue(result["opa_fault_configured"])
         self.assertFalse(result["opa_fault_reached"])

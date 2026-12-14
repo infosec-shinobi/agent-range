@@ -96,10 +96,16 @@ Reset returns the comparison setting to off. A new experiment at the acknowledge
 - **C02:** Verify the default configuration, enum validation, revision conflicts, environment ownership, acknowledgment on success, reset idempotence, and recovery after uncertain application or restart.
 - **C03:** Compare the permitted baseline read with the authenticated outage case. Verify HTTP 503, absence of the protected result, separate fault and health labels, and restored HTTP 200 after reset.
 - **C04:** Compare the synthetic projection with the enforced delete result. Verify the actual HTTP 403 is preserved and the simulation produces no request or execution evidence. Verify identity rejection and unavailable-decision precedence.
-- **C05–C06:** Show configuration, measured availability, and correlated outcomes separately. Keep pending, unavailable, and unknown states visible and use the existing SVG renderer for topology overlays.
+- **C05–C06:** Verify baseline and acknowledged settings, separate live health from fixture observations, and confirm that deny, fault, and simulated paths render distinctly in the shared SVG renderer.
 
 ## C05 dashboard behavior
 
 The configuration card shows the server's acknowledged revision and applied settings beside the editable draft settings. Presets select draft settings and a request scenario. Apply and reset send the acknowledged revision; Run is available once the draft matches the applied settings. A conflict returns the newer verified revision for the user to review. An uncertain configuration acknowledgment requires a successful reload before further changes or experiments. A recovery response keeps the last verified settings visible when available and disables writes and experiment execution.
 
 An observed result belongs to its environment, revision, selected scenario, and operation. The workspace clears the result when the scenario or applied revision changes, when another experiment starts, and after a successful reset even at the same revision. It shows the expected and observed gateway statuses, the assertion, whether the configured fault and protected operation were reached, and the separately labeled policy projection.
+
+## J08/C06 topology
+
+The Sandbox adapter maps the existing experiment response to the shared topology renderer. The response includes `fixture_observations.registry_responded` when the registry fixture produced its response and `fixture_observations.policy_decision` with `allow`, `deny`, or `null` when there was no decision. These fields describe activity within the fixture at the response's environment, operation, and revision. Older responses without these fields leave the corresponding edges unknown. The existing fault observation marks the attempted OPA request as unavailable. Policy return edges remain unknown when the fault interrupts the decision. Keycloak stays unknown because the fixture authenticates inside the gateway.
+
+The overlay starts with unknown paths. Draft changes affect the controls. Only a correlated experiment response highlights the graph. A confirmed comparison marks the record edge as simulated while preserving the observed denial and the record node's **Not reached** state. The configuration card lists the baseline and applied values, and the result card retains the original gateway status and assertion. Each run replaces the overlay. Scenario changes, a new applied revision, or reset clear the previous highlights.

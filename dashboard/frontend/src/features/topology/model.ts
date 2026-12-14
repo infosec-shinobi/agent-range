@@ -23,3 +23,20 @@ export function bounds(t:TopologyDefinition){const p:Point[]=[[0,0]];for(const n
 export function orderedContainers(t:TopologyDefinition){const result:Container[]=[];const seen=new Set<string>();function visit(c:Container){if(seen.has(c.id))return;const p=t.containers.find(n=>n.id===c.parentId);if(p)visit(p);seen.add(c.id);result.push(c)}t.containers.forEach(visit);return result}
 export function membership(t:TopologyDefinition,f:Flow){const edges=new Set(f.steps.flatMap(s=>s.edgeIds)),nodes=new Set(f.steps.map(s=>s.nodeId));for(const e of t.edges)if(edges.has(e.id)){nodes.add(e.source);nodes.add(e.target)}return {edges,nodes}}
 export function move(index:number,delta:number,length:number){return Math.max(0,Math.min(length-1,index+delta))}
+
+export const topologyStatuses = {
+  observed: 'Observed',
+  denied: 'Denied',
+  unavailable: 'Unavailable',
+  'not-reached': 'Not reached',
+  simulated: 'Simulated',
+  unknown: 'Unknown',
+} as const;
+
+export type TopologyStatus = keyof typeof topologyStatuses;
+
+export type TopologyOverlay = {
+  summary: string;
+  nodes: Partial<Record<string, { status: TopologyStatus; label: string }>>;
+  edges: Partial<Record<string, TopologyStatus>>;
+};

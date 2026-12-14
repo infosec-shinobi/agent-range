@@ -32,6 +32,11 @@ class SimulatedComparison(BaseModel):
 PolicyComparison = Annotated[ComparisonStatus | SimulatedComparison, Field(discriminator="status")]
 
 
+class FixtureObservations(BaseModel):
+    registry_responded: bool
+    policy_decision: Literal["allow", "deny"] | None
+
+
 class Observation(BaseModel):
     environment_id: str
     operation_id: str
@@ -47,6 +52,7 @@ class Observation(BaseModel):
     opa_fault_reached: bool
     opa_availability: Literal["unknown"] = "unknown"
     observed_at: datetime
+    fixture_observations: FixtureObservations
     policy_comparison: PolicyComparison = ComparisonStatus(status="disabled")
 
 
@@ -68,7 +74,8 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
     expected = 503 if fault else baseline_status
     token = secrets.token_urlsafe()
     fault_reached = False
-    policy_result: bool | None = None
+    registry_responded = False
+    policy_decision: Literal["allow", "deny"] | None = None
 
     def authenticate(candidate: str) -> str:
         if not secrets.compare_digest(candidate, token):
@@ -76,9 +83,10 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
         return "agent-demo"
 
     def dependency(request: httpx.Request) -> httpx.Response:
-        nonlocal fault_reached, policy_result
+        nonlocal fault_reached, registry_responded, policy_decision
         url = str(request.url)
         if request.method == "GET" and url == f"{REGISTRY}/internal/agents/agent-demo":
+            registry_responded = True
             return httpx.Response(200, json={"lifecycle": "active"})
         if request.method == "POST" and url == OPA:
             if fault:
@@ -86,11 +94,12 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
                 raise httpx.ConnectError("Sandbox OPA decision path unavailable", request=request)
             payload = json.loads(request.content)["input"]
             # The decision fixture mirrors the single allow case in the Lab 01 policy.
-            policy_result = payload == {
+            allowed = payload == {
                 "identity_valid": True, "registered": True, "lifecycle": "active",
                 "action": "records:read", "resource": "synthetic-customer-records",
             }
-            return httpx.Response(200, json={"result": policy_result})
+            policy_decision = "allow" if allowed else "deny"
+            return httpx.Response(200, json={"result": allowed})
         raise httpx.ConnectError("Unknown Sandbox dependency", request=request)
 
     gateway = FastAPI(openapi_url=None)
@@ -109,13 +118,13 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
     record = response.json() if status == 200 else None
     reached = isinstance(record, dict) and record.get("record_id") == RECORD
     outcome: Outcome = "unknown"
-    if reached and policy_result is True:
+    if reached and policy_decision == "allow":
         outcome = "allowed"
-    elif status == 403 and policy_result is False:
+    elif status == 403 and policy_decision == "deny":
         outcome = "policy_denied"
     elif status == 503 and fault_reached:
         outcome = "decision_unavailable"
-    elif status == 401 and policy_result is None and not fault_reached:
+    elif status == 401 and policy_decision is None and not fault_reached:
         outcome = "authentication_rejected"
     return Observation(
         environment_id=environment_id, operation_id=uuid.uuid4().hex,
@@ -124,4 +133,7 @@ async def exercise(environment_id: str, revision: int, scenario: Scenario, fault
         assertion="pass" if status == expected and outcome != "unknown" else "fail",
         protected_operation_reached=reached, opa_fault_configured=fault, opa_fault_reached=fault_reached,
         observed_at=datetime.now(timezone.utc),
+        fixture_observations=FixtureObservations(
+            registry_responded=registry_responded, policy_decision=policy_decision,
+        ),
     )

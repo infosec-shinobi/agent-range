@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  changeSandboxConfiguration, getSandboxConfiguration, runSandboxExperiment, sameSandboxSettings, SandboxRequestError,
+  changeSandboxConfiguration, getSandboxConfiguration, runSandboxExperiment, sameSandboxSettings, sandboxBaseline, SandboxRequestError,
   type SandboxConfiguration, type SandboxObservation, type SandboxScenario, type SandboxSettings,
 } from './api';
+import Topology from './features/topology/Topology';
+import { sandboxDiagram, sandboxOverlay } from './features/sandbox/topology';
 
 const switches: { key: keyof SandboxSettings; label: string }[] = [
   { key: 'opa_dependency_fault', label: 'OPA dependency fault' },
@@ -13,7 +15,7 @@ const scenarios: Record<SandboxScenario, string> = {
   'active-delete': 'Active agent delete',
 };
 const presets: { label: string; settings: SandboxSettings; scenario: SandboxScenario }[] = [
-  { label: 'Baseline read', settings: { opa_dependency_fault: 'off', policy_comparison: 'off' }, scenario: 'active-read' },
+  { label: 'Baseline read', settings: sandboxBaseline, scenario: 'active-read' },
   { label: 'OPA outage', settings: { opa_dependency_fault: 'on', policy_comparison: 'off' }, scenario: 'active-read' },
   { label: 'Compare delete policy', settings: { opa_dependency_fault: 'off', policy_comparison: 'on' }, scenario: 'active-delete' },
 ];
@@ -194,7 +196,8 @@ export default function Sandbox() {
                 setDraft({ ...draft, [key]: event.currentTarget.checked ? 'on' : 'off' });
                 setNotice('');
               }} /> {label}</label>
-              <span>{verified ? 'Applied' : 'Last verified'}{configuration.settings?.[key] === 'on' ? ' · On' : ' · Off'}</span>
+              <span>{verified ? 'Applied' : 'Last verified'} · {configuration.settings?.[key] === 'on' ? 'On' : 'Off'}</span>
+              <span>Baseline · {sandboxBaseline[key] === 'on' ? 'On' : 'Off'}</span>
             </div>)}
           </div>
         </fieldset>
@@ -222,5 +225,6 @@ export default function Sandbox() {
       <p role="status">{activity ? progress[activity] : notice}</p>
     </article>
     {verified && result && <ExperimentOutcome result={result} />}
+    <Topology key={result?.operation_id ?? 'idle'} data={sandboxDiagram} overlay={sandboxOverlay(verified, result)} />
   </section>;
 }

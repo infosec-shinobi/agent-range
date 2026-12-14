@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { bounds, membership, move, orderedContainers, path, validate } from './model';
-import type { TopologyDefinition } from './model';
+import {
+  bounds, membership, move, orderedContainers, path, topologyStatuses, validate,
+  type TopologyDefinition, type TopologyOverlay,
+} from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
 import { useTopologyPlayback } from './useTopologyPlayback';
 
@@ -15,7 +17,9 @@ function findNode(region: HTMLDivElement | null, nodeId: string) {
     .find(node => node.dataset.node === nodeId);
 }
 
-export default function Topology({ data }: { data: TopologyDefinition }) {
+type TopologyProps = { data: TopologyDefinition; overlay?: TopologyOverlay };
+
+export default function Topology({ data, overlay }: TopologyProps) {
   const errors = validate(data);
   if (errors.length) {
     return (
@@ -25,10 +29,10 @@ export default function Topology({ data }: { data: TopologyDefinition }) {
       </section>
     );
   }
-  return <Diagram key={data.id} data={data} />;
+  return <Diagram key={data.id} data={data} overlay={overlay} />;
 }
 
-function Diagram({ data }: { data: TopologyDefinition }) {
+function Diagram({ data, overlay }: TopologyProps) {
   const id = useId();
   const region = useRef<HTMLDivElement>(null);
   const packet = useRef<SVGCircleElement>(null);
@@ -145,7 +149,8 @@ function Diagram({ data }: { data: TopologyDefinition }) {
     <section className="lab-card topology" onKeyDown={handleKey}>
       <h2>{data.title}</h2>
       <p>{data.description}</p>
-      <div className="topology-controls">
+      {overlay && <p>{overlay.summary}</p>}
+      {data.flows.length > 0 && <div className="topology-controls">
         <label>
           Flow{' '}
           <select
@@ -187,8 +192,8 @@ function Diagram({ data }: { data: TopologyDefinition }) {
           Reset
         </button>
         <button onClick={clear}>Clear</button>
-      </div>
-      <TopologyLegend />
+      </div>}
+      <TopologyLegend observations={!!overlay} />
       <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
         <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
           <title id={id + 'title'}>{data.title}</title>
@@ -204,11 +209,13 @@ function Diagram({ data }: { data: TopologyDefinition }) {
           </g>
           <g className="topology-edges">
             {data.edges.map(edge => {
-              const dimmed = members ? !members.edges.has(edge.id) : inspected && !adjacentIds.has(edge.id);
+              const dimmed = !overlay && (members ? !members.edges.has(edge.id) : inspected && !adjacentIds.has(edge.id));
+              const status = overlay ? overlay.edges[edge.id] ?? 'unknown' : undefined;
               return (
                 <path
                   key={edge.id}
                   data-edge-id={edge.id}
+                  data-observation={status}
                   d={path(edge)}
                   className={`topology-edge ${edge.type ?? 'forward'}${dimmed ? ' dim' : ''}`}
                   markerEnd={arrow}
@@ -217,7 +224,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
             })}
           </g>
           <g className="topology-highlighted-edges" pointerEvents="none" aria-hidden="true">
-            {data.edges.filter(edge => highlighted?.has(edge.id) || adjacentIds.has(edge.id)).map(edge => (
+            {!overlay && data.edges.filter(edge => highlighted?.has(edge.id) || adjacentIds.has(edge.id)).map(edge => (
               <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={arrow} />
             ))}
           </g>
@@ -226,7 +233,10 @@ function Diagram({ data }: { data: TopologyDefinition }) {
               const current = step?.nodeId === node.id;
               const active = inspected?.id === node.id || current;
               const inFlow = members?.nodes.has(node.id);
-              const dimmed = members ? !inFlow : inspected && !related.has(node.id);
+              const dimmed = !overlay && (members ? !inFlow : inspected && !related.has(node.id));
+              const annotation = overlay?.nodes[node.id];
+              const status = overlay ? annotation?.status ?? 'unknown' : undefined;
+              const subtitle = overlay ? annotation?.label ?? topologyStatuses.unknown : node.subtitle;
               const choose = () => select({ kind: 'node', id: node.id });
               return (
                 <g
@@ -235,6 +245,8 @@ function Diagram({ data }: { data: TopologyDefinition }) {
                   role="button"
                   tabIndex={0}
                   aria-label={node.title}
+                  aria-description={overlay ? subtitle : undefined}
+                  data-observation={status}
                   aria-pressed={active}
                   aria-current={current ? 'step' : undefined}
                   className={`topology-node${active ? ' active' : ''}${inFlow ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
@@ -249,7 +261,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
                   <rect className="topology-focus-ring" x={node.x - 4} y={node.y - 4} width={node.width + 8} height={node.height + 8} rx="10" />
                   <rect className="topology-resource" x={node.x} y={node.y} width={node.width} height={node.height} rx="7" />
                   <text x={node.x + node.width / 2} y={node.y + 25} textAnchor="middle">{node.title}</text>
-                  <text className="topology-subtitle" x={node.x + node.width / 2} y={node.y + 45} textAnchor="middle">{node.subtitle}</text>
+                  <text className="topology-subtitle" x={node.x + node.width / 2} y={node.y + 45} textAnchor="middle">{subtitle}</text>
                 </g>
               );
             })}
@@ -268,9 +280,9 @@ function Diagram({ data }: { data: TopologyDefinition }) {
               );
             })}
           </g>
-          <g className="topology-packets" aria-hidden="true" pointerEvents="none">
+          {data.flows.length > 0 && <g className="topology-packets" aria-hidden="true" pointerEvents="none">
             <circle ref={packet} className="topology-packet" r="5" visibility="hidden" />
-          </g>
+          </g>}
         </svg>
       </div>
       <div aria-live="polite" aria-atomic="true">
@@ -294,6 +306,7 @@ function Diagram({ data }: { data: TopologyDefinition }) {
           <h3>{inspected.title}</h3>
           {inspected.description && <p>{inspected.description}</p>}
           <p>{inspected.group ?? inspected.subtitle}</p>
+          {overlay && <p>Observation · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
           {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
           <button onClick={closeInspector}>Close inspector</button>
         </div>

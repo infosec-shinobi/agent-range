@@ -265,3 +265,17 @@ Open **Sandbox** in the dashboard. The configuration card shows the backend's ac
 | Open two dashboard tabs. Apply a change in one tab, then try to run from the older revision in the other. | The stale run is rejected. The second tab shows the latest acknowledged settings and asks you to review them before retrying. |
 
 Run the same checks in either theme. These experiments use the shared gateway with an isolated fixture and need only the local dashboard backend. Use **Services** for live infrastructure checks and **Runs** for Autopilot evidence.
+
+## J08/C06 — Sandbox topology
+
+Run the C05 checks and watch **Sandbox topology** below the experiment. Inspect a node by clicking it or focusing it and pressing Enter. Close the inspector with Escape.
+
+| Scenario | What to check in the diagram |
+| --- | --- |
+| Before a run or after reset | Paths are Unknown. The configuration card shows baseline and applied settings. |
+| Baseline read | The request, registry response, allow decision, and record operation are observed. Keycloak stays Unknown. |
+| Delete with comparison off | The gateway shows HTTP 403 and the record operation is Not reached. |
+| Compare delete policy | The denial stays highlighted. The dotted projection points toward the record operation, which remains Not reached in the observed result. |
+| OPA outage | The request to OPA is Unavailable, the gateway shows HTTP 503, and the policy return path is Unknown. |
+
+Changing a draft setting leaves the acknowledged settings and observed paths tied to the previous revision until Apply succeeds. A changed revision clears the overlay until you run again. The diagram shows activity inside the isolated fixture. Use **Services** for live infrastructure health.

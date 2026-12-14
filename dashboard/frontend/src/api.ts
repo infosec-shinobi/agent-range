@@ -68,6 +68,7 @@ export type SandboxSettings = {
   opa_dependency_fault: SandboxSwitch;
   policy_comparison: SandboxSwitch;
 };
+export const sandboxBaseline: SandboxSettings = { opa_dependency_fault: 'off', policy_comparison: 'off' };
 type SandboxScope = 'lab-01-sandbox';
 export type SandboxConfiguration = {
   environment_id: SandboxScope;
@@ -75,6 +76,7 @@ export type SandboxConfiguration = {
   { configuration_status: 'verified'; runtime_status: 'fixture_ready'; revision: number; settings: SandboxSettings } |
   { configuration_status: 'recovery_required'; runtime_status: 'unavailable'; revision: number | null; settings: SandboxSettings | null }
 );
+export type VerifiedSandboxConfiguration = Extract<SandboxConfiguration, { configuration_status: 'verified' }>;
 export type SandboxScenario = 'active-read' | 'active-delete';
 const sandboxOutcomes = ['allowed', 'policy_denied', 'decision_unavailable', 'authentication_rejected', 'unknown'] as const;
 export type SandboxObservation = {
@@ -92,6 +94,7 @@ export type SandboxObservation = {
   opa_fault_reached: boolean;
   opa_availability: 'unknown';
   observed_at: string;
+  fixture_observations?: { registry_responded: boolean; policy_decision: 'allow' | 'deny' | null };
   policy_comparison:
     { status: 'disabled' | 'not_applicable' | 'unavailable' } |
     { status: 'simulated'; projected_outcome: 'protected_operation_would_be_reachable' };
@@ -120,6 +123,10 @@ const sandboxObservation = (v: unknown): v is SandboxObservation =>
   typeof v.protected_operation_reached === 'boolean' &&
   typeof v.opa_fault_configured === 'boolean' && typeof v.opa_fault_reached === 'boolean' &&
   v.opa_availability === 'unknown' && typeof v.observed_at === 'string' && Number.isFinite(Date.parse(v.observed_at)) &&
+  (v.fixture_observations === undefined || (obj(v.fixture_observations) &&
+    typeof v.fixture_observations.registry_responded === 'boolean' &&
+    (v.fixture_observations.policy_decision === null || v.fixture_observations.policy_decision === 'allow' ||
+      v.fixture_observations.policy_decision === 'deny'))) &&
   obj(v.policy_comparison) && (
     v.policy_comparison.status === 'disabled' || v.policy_comparison.status === 'not_applicable' ||
     v.policy_comparison.status === 'unavailable' || (v.policy_comparison.status === 'simulated' &&
@@ -176,7 +183,7 @@ export function sameSandboxSettings(a: SandboxSettings, b: SandboxSettings): boo
 }
 
 export async function changeSandboxConfiguration(
-  current: Extract<SandboxConfiguration, { configuration_status: 'verified' }>,
+  current: VerifiedSandboxConfiguration,
   settings: SandboxSettings | null,
   signal: AbortSignal,
 ) {
@@ -184,7 +191,7 @@ export async function changeSandboxConfiguration(
   const result = settings
     ? await readSandboxConfiguration('/config', sandboxAction('PUT', 'configure-sandbox', { ...revision, settings }, signal))
     : await readSandboxConfiguration('/config/reset', sandboxAction('POST', 'reset-sandbox', revision, signal));
-  const desired = settings ?? { opa_dependency_fault: 'off', policy_comparison: 'off' };
+  const desired = settings ?? sandboxBaseline;
   const expectedRevision = current.revision + (sameSandboxSettings(current.settings, desired) ? 0 : 1);
   if (result.revision !== expectedRevision || !sameSandboxSettings(result.settings, desired)) {
     throw new SandboxRequestError('The response did not acknowledge the requested settings.');
@@ -193,7 +200,7 @@ export async function changeSandboxConfiguration(
 }
 
 export async function runSandboxExperiment(
-  current: Extract<SandboxConfiguration, { configuration_status: 'verified' }>,
+  current: VerifiedSandboxConfiguration,
   scenario: SandboxScenario,
   signal: AbortSignal,
 ): Promise<SandboxObservation> {
