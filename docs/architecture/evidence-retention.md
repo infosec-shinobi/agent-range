@@ -41,4 +41,6 @@ Cleanup uses the dashboard's cross-process marker and locks settings writes duri
 
 ## F09 settings and evidence workflow
 
-Use a Settings workspace for the global policy, report count and storage used, protection totals, preview, activation, and manual cleanup. Offer pinning from the historical Evidence workspace and show it in retention previews. Clearly identify which runs qualify for removal and why. Continue using exact run IDs and the validated evidence view for drilldown.
+Settings displays the saved policy revision, validated archive size, pin totals, and cleanup candidates with reasons and protections. It provides separate actions for saving a policy, activating automatic cleanup, and confirming manual cleanup. A changed preview must be refreshed before confirmation. An acknowledged cleanup result stays visible if the subsequent archive refresh fails.
+
+The Evidence history response includes `pinned` for each run. A `null` value means pin storage is unavailable, and the run is still available to inspect or export. Expand a run to pin or unpin its exact ID.

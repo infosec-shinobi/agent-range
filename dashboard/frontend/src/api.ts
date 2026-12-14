@@ -352,6 +352,7 @@ export type SavedRun = {
   manifest_matches: boolean;
   passed_assertions: number;
   total_assertions: number;
+  pinned?: boolean | null;
 };
 
 export type EvidencePage = {
@@ -366,7 +367,8 @@ export type EvidencePage = {
 const savedRun = (value: unknown): value is SavedRun =>
   obj(value) && runId(value.run_id) && typeof value.lab_id === 'string' && runOutcome(value.outcome) &&
   timestamp(value.finished_at) && typeof value.manifest_matches === 'boolean' &&
-  natural(value.passed_assertions) && natural(value.total_assertions) && value.passed_assertions <= value.total_assertions;
+  natural(value.passed_assertions) && natural(value.total_assertions) && value.passed_assertions <= value.total_assertions &&
+  (value.pinned == null || typeof value.pinned === 'boolean');
 
 const evidencePage = (value: unknown): value is EvidencePage =>
   obj(value) && value.schema_version === 1 && strings(value.lab_ids) &&

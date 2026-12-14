@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from yaml import YAMLError
 
 from dashboard.backend import runs
+from dashboard.backend.retention import pinned_run_ids
 from dashboard.backend.evidence_archive import (
     ArchiveLimit, read_archive, recorded_time, validate_assertion_results,
 )
@@ -37,6 +38,7 @@ class RunSummary(BaseModel):
     manifest_matches: bool
     passed_assertions: int
     total_assertions: int
+    pinned: bool | None = None
 
 
 class EvidencePage(BaseModel):
@@ -73,8 +75,9 @@ def evidence_history(
         before = parse_cursor(cursor) if cursor is not None else None
     except ValueError:
         raise HTTPException(400, "Invalid pagination cursor", headers=NO_STORE) from None
+    manager = runs.manager
     try:
-        archive = read_archive(runs.manager, load_result_contract())
+        archive = read_archive(manager, load_result_contract())
     except ArchiveLimit:
         raise HTTPException(503, "Evidence archive exceeds the scan limits", headers=NO_STORE) from None
     except (OSError, ValueError, TypeError, KeyError, RecursionError, YAMLError):
@@ -96,6 +99,7 @@ def evidence_history(
     if len(page) > limit:
         at, run_id = page[limit - 1][0]
         next_cursor = f"{at.isoformat()}|{run_id}"
+    pins = pinned_run_ids(manager.directory)
     return EvidencePage(
         runs=[
             RunSummary(
@@ -103,6 +107,7 @@ def evidence_history(
                 finished_at=report.finished_at, manifest_matches=report.manifest_matches,
                 passed_assertions=sum(row.outcome == "pass" for row in report.scenarios),
                 total_assertions=len(report.scenarios),
+                pinned=None if pins is None else report.run_id in pins,
             ) for _, report in page[:limit]
         ],
         lab_ids=sorted(runs.ADAPTERS),

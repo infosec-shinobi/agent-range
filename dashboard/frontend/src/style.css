@@ -260,3 +260,47 @@ code, pre {font-family:var(--font-mono);}
   .history-row { grid-template-columns: minmax(0, 1fr); }
   .history-disclosure { padding-left: 0; }
 }
+
+.retention-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.retention-panels > .lab-card { margin: 0; min-width: 0; }
+.retention-settings .lab-heading { flex-wrap: wrap; }
+.retention-settings h3 { margin-top: 0; }
+.retention-policy fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.retention-limits { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.retention-limits label { display: grid; gap: 6px; flex: 1 1 135px; font-size: .875rem; min-width: 0; }
+.retention-limits input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.retention-check { display: flex; align-items: baseline; gap: 8px; margin-block: 10px; }
+.retention-check input { accent-color: var(--accent); }
+.retention-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.retention-preview-heading { justify-content: space-between; margin-top: 0; }
+.retention-preview-heading h3 { margin: 0; }
+.retention-storage dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.retention-storage dt { color: var(--muted); font-size: .875rem; }
+.retention-storage dd { margin: 2px 0 0; font-weight: 650; }
+.retention-table-wrap { overflow: auto; margin-top: 14px; }
+.retention-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .875rem; }
+.retention-table caption { text-align: left; font-weight: 650; padding-bottom: 6px; }
+.retention-table :is(td, th) { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.retention-table th code { overflow-wrap: normal; }
+.pin-label { display: inline-block; margin-left: 6px; color: var(--accent); font-size: .8rem; }
+.retention-confirmation, .retention-result { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.retention-danger { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.retention-error { color: var(--bad); }
+.retention-settings button:disabled { cursor: default; }

@@ -344,3 +344,11 @@ $preview.protected | Format-Table run_id, outcome, protections
 ```
 
 Pins persist alongside settings. Confirmed manual cleanup applies the reviewed candidate list. Automatic cleanup requires activation of the saved policy revision and runs after a dashboard-managed run has finalized its evidence. For validation, use disposable reports and verify the removed IDs in the Evidence workspace and audit log. [Retention API and safeguards](../docs/architecture/evidence-retention.md#f08-retention-engine)
+
+## F09 — Retention controls
+
+Open **Settings** to set the run target, maximum age, and protections. Leave either limit blank for unlimited retention by that criterion. **Save policy** records the revision. To schedule cleanup after future dashboard runs, enable the automatic preference, save the policy, and choose **Review automatic activation** followed by **Activate automatic cleanup**.
+
+The storage card shows report count, validated bytes, pins, and protected candidates. The preview lists the exact run IDs with their eligibility and protections. For manual cleanup, review the list and choose **Review manual cleanup**, then confirm the displayed removal count. Refresh the preview if settings, pins, or reports changed in another tab.
+
+In **Evidence**, expand a saved run and choose **Pin run** or **Unpin run**. Pins protect evidence when **Preserve pinned runs** is enabled. For a cleanup walkthrough, use disposable reports and check the removed IDs against the preview and audit log. [Retention safeguards](../docs/architecture/evidence-retention.md)

@@ -100,6 +100,17 @@ def metadata(connection) -> tuple[int | None, set[str]]:
     return active[0] if active else None, pins
 
 
+def pinned_run_ids(directory: Path) -> set[str] | None:
+    store = SettingsStore(directory)
+    try:
+        with store.database() as connection:
+            store.snapshot(connection)
+            _, pins = metadata(connection)
+            return pins
+    except (OSError, sqlite3.Error, ValueError):
+        return None
+
+
 def initialize_metadata(store: SettingsStore, connection) -> None:
     store.snapshot(connection, initialize=True)
     connection.execute("""

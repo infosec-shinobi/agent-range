@@ -4,6 +4,7 @@ import {
   type EvidenceFormat, type EvidencePage, type HistoryFilters, type SavedRun,
 } from './api';
 import Results from './Results';
+import { pinEvidence } from './retentionApi';
 
 const emptyFilters: HistoryFilters = { lab_id: '', outcome: '', from_date: '', to_date: '' };
 type PageRequest = { filters: HistoryFilters; cursors: [null, ...string[]] };
@@ -60,11 +61,43 @@ function ExportActions({ runId }: { runId: string }) {
 
 function HistoryRun({ run, expanded, toggle }: { run: SavedRun; expanded: boolean; toggle: () => void }) {
   const detailId = useId();
+  const pinRequest = useRef<AbortController | null>(null);
+  const [pinned, setPinned] = useState(run.pinned ?? null);
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinError, setPinError] = useState(false);
+
+  useEffect(() => () => {
+    const active = pinRequest.current;
+    pinRequest.current = null;
+    active?.abort();
+  }, []);
+
+  async function changePin() {
+    if (pinned === null || pinRequest.current) return;
+    const controller = new AbortController();
+    pinRequest.current = controller;
+    setPinError(false);
+    setPinBusy(true);
+    try {
+      await pinEvidence(run.run_id, !pinned, controller.signal);
+      controller.signal.throwIfAborted();
+      setPinned(!pinned);
+    } catch {
+      if (pinRequest.current === controller) setPinError(true);
+    } finally {
+      if (pinRequest.current === controller) {
+        pinRequest.current = null;
+        setPinBusy(false);
+      }
+    }
+  }
+
   return <li className="lab-card history-run" data-run={run.run_id}>
     <div className="history-row">
       <button className="history-disclosure" aria-expanded={expanded} aria-controls={expanded ? detailId : undefined}
         onClick={toggle}>
         <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> Run <code>{run.run_id}</code>
+        {pinned && <span className="pin-label">Pinned</span>}
       </button>
       <span><b className={`evidence-status ${run.outcome}`}>{run.outcome.toUpperCase()}</b> · {run.passed_assertions}/{run.total_assertions} passed</span>
       <span>{run.lab_id.toUpperCase()} · <time dateTime={run.finished_at}>
@@ -75,7 +108,12 @@ function HistoryRun({ run, expanded, toggle }: { run: SavedRun; expanded: boolea
       </span>
     </div>
     {expanded && <div id={detailId} className="history-detail">
-      <ExportActions runId={run.run_id} />
+      <div className="history-actions">
+        {pinned === null ? <span>Pin status unavailable</span> : <button disabled={pinBusy}
+          onClick={() => void changePin()}>{pinBusy ? 'Saving pin…' : pinned ? 'Unpin run' : 'Pin run'}</button>}
+        <ExportActions runId={run.run_id} />
+      </div>
+      {pinError && <p role="alert">The pin change could not be confirmed. Refresh history before trying again.</p>}
       <Results runId={run.run_id} initiallyExpanded timeZone="UTC" />
     </div>}
   </li>;

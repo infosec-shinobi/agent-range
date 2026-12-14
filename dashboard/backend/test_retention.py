@@ -122,6 +122,20 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual(self.candidates(self.preview()), [OLDER])
         self.assertEqual(self.pin(run_id="missing").status_code, 404)
 
+    def test_history_reports_pins_without_requiring_a_retention_scan(self):
+        self.save()
+        self.save(NEWER, at=NEWER_TIME)
+        self.assertEqual(self.pin().status_code, 200)
+        history = self.client.get("/api/v1/evidence")
+        self.assertEqual(history.status_code, 200)
+        self.assertEqual({item["run_id"]: item["pinned"] for item in history.json()["runs"]},
+                         {OLDER: True, NEWER: False})
+
+        (self.data / "settings.sqlite3").write_bytes(b"unreadable")
+        history = self.client.get("/api/v1/evidence")
+        self.assertEqual(history.status_code, 200)
+        self.assertTrue(all(item["pinned"] is None for item in history.json()["runs"]))
+
     def test_age_limit_and_protections(self):
         failed = self.save(outcomes=["fail"])
         errored = self.save(NEWER, outcomes=[], at=NEWER_TIME)
