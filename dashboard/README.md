@@ -6,7 +6,7 @@ Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 h
 
 See [ADR-001 — Agent Range application stack](../docs/adr/ADR-001-playground-application-stack.md) for the decision, alternatives and tradeoffs.
 
-Frontend navigation and typed API client are independent of lab internals. Versioned /api/v1 routes expose health and capabilities. The B02 backend discovers manifests via existing validators. B03 probes allowlisted services. B04 invokes the trusted host runner with a persistent dashboard lock. B05 streams structured observations; B06 displays detailed evidence; F01 will extend evidence indexing. B07 handles packaging; no new Compose services in B01. Canonical control IDs remain in docs/controls/controls.json; G01 defines versioned external mapping packs, G04 projects evidence, G05 adds framework selection. No framework compliance inference. Proposed modules are not implemented yet.
+Frontend navigation and typed API client are independent of lab internals. Versioned /api/v1 routes expose health and capabilities. The B02 backend discovers manifests via existing validators. B03 probes allowlisted services. B04 invokes the trusted host runner with a persistent dashboard lock. B05 streams structured observations; B06 displays detailed evidence; F01 aggregates validated Lab 01 assertions by canonical control. B07 handles packaging; no new Compose services in B01. Canonical control IDs remain in docs/controls/controls.json; G01 defines versioned external mapping packs, G04 projects evidence, G05 adds framework selection. No framework compliance inference. Proposed modules are not implemented yet.
 
 The dashboard uses the [Agent Range brand kit](../docs/branding/README.md) for its theme-aware wordmark, application icon, typography, and palette.
 
@@ -285,3 +285,15 @@ Changing a draft setting leaves the acknowledged settings and observed paths tie
 In **Labs** or **Runs**, open **Guided walkthrough** under Manual mode. Choose **Bash** or **PowerShell**, then use **Back** and **Next** to move through all nine steps. Each step shows its commands and expected outcome from the original manual and highlights the relevant components. Run the selected commands in your own terminal. The SVG is an illustration of the current step.
 
 For a quick check, step from obtaining a credential to testing an unregistered agent. The highlight should move from Keycloak to the gateway, registry, and policy path. At **Allow read and deny delete**, the guide should show expected HTTP 200 for the read and HTTP 403 for the delete. Switch shells and check that only the selected command block appears. **Open Bash / PowerShell guide** shows the full manual with prerequisites and troubleshooting.
+
+## F01 — Control evidence API
+
+With the dashboard running, query the local read-only endpoint in PowerShell.
+
+```powershell
+$coverage = Invoke-RestMethod http://127.0.0.1:8090/api/v1/controls
+$coverage.controls | Select-Object id, name, coverage
+$coverage.controls | Where-Object id -eq REG-01 | ConvertTo-Json -Depth 8
+```
+
+In Bash, use `curl -fsS http://127.0.0.1:8090/api/v1/controls`. The endpoint shows all 30 canonical controls, mapped Lab 01 scenarios, and run IDs for their latest validated attempt and conclusive result. A fresh archive shows every control as `untested`. After a successful run against the current manifest, six controls show `assertions_passed`. The corresponding report remains available at `/api/v1/runs/{run_id}/evidence`. [Coverage rules](../docs/labs/evidence-format.md#f01--control-coverage)

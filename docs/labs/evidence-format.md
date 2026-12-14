@@ -41,3 +41,20 @@ echo $?
 ```
 
 Use an existing manual Compose project for blocked-port test; confirm its ports are bound. Expected seven unit tests, successful report (five passes, cleanup success), blocked report (five not_run, cleanup not_required, exit 2). Use exact printed evidence path if running other tests concurrently. Validation complete (user-reported Windows PowerShell): all seven unit tests and all 12 A05 acceptance checks passed. Successful run returned exit 0 and persisted metadata, expected/actual statuses, control mappings and successful cleanup; report CLI displayed results. Occupied-port run returned exit 2 and persisted five not_run scenarios. Separate evidence files retained and excluded from Git. Live assertion mismatch, injected dependency failure, cleanup failure, persistence failure, forced termination and Linux/macOS remain unverified.
+
+## F01 — Control coverage
+
+`GET /api/v1/controls` projects validated Lab 01 reports onto the current manifest and canonical catalog. The manifest SHA-256 identifies the contract used. Only matching reports with the exact scenario IDs, mappings, and expected statuses contribute to current coverage. Mismatched reports are counted separately and remain available through the existing exact-ID evidence view where valid.
+
+Each mapped scenario includes the `latest_attempt` from the most recently finalized compatible report and the `latest_result` that contains a conclusive pass or fail. Ordering uses the report's timezone-aware completion time and the run ID as a tie-breaker. Attempt and result include the original assertion outcome, gateway statuses, and associated run outcome. An `error` or `not_run` attempt can supersede a conclusive result for current coverage while the earlier result remains visible. A cleanup error belongs to the run, and any completed assertions retain their own outcomes.
+
+| Coverage | Meaning |
+| --- | --- |
+| `untested` | No mapped scenario has a conclusive result in the compatible archive. Unmapped controls also use this state. |
+| `incomplete` | At least one mapped scenario has a conclusive result, some latest attempts are unresolved, and no latest attempt failed. |
+| `assertions_passed` | Every mapped scenario's latest validated attempt passed. |
+| `assertion_failed` | At least one mapped scenario's latest validated attempt failed. |
+
+The response reports `control_effectiveness: not_assessed`. Coverage describes the saved assertions and their manifest scope. The response contains no file paths or raw diagnostics.
+
+The dashboard reads its own `data/evidence` directory and only considers exact lowercase run filenames. Discovery ignores unrelated files, isolates invalid reports, and defers a running dashboard attempt until the manager confirms its evidence. The response counts matching, mismatched, invalid, and pending reports. Limits are 4,096 directory entries, 512 candidate reports, 1,000,000 bytes per report, and 16,000,000 total scan bytes. An archive that exceeds an overall limit returns HTTP 503 to avoid presenting a partial sample as current coverage. The scan leaves the reports in place.

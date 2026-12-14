@@ -1,4 +1,5 @@
 """Read-only, projected Lab 01 evidence; never return raw diagnostics."""
+from dataclasses import dataclass
 import hashlib
 import json
 import re
@@ -6,10 +7,11 @@ from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel
 from tools import evidence
-from tools.validate_manifest import ROOT, load_manifest
-from dashboard.backend.labs import Control
+from tools.validate_manifest import ROOT, parse_manifest
+from dashboard.backend.labs import Control, Scenario
 
 MAX_BYTES = 1000000
+RUN_ID_PATTERN = r"[a-f0-9]{32}"
 MANIFEST = ROOT / "labs/01-control-plane/manifest.yaml"
 SAFE_REASONS = {
     "All assertions passed", "Security assertion mismatch", "Scenario execution error",
@@ -58,7 +60,7 @@ def linked(path):
     return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
 
 def load_report(directory, run_id):
-    if not re.fullmatch(r"[a-f0-9]{32}", run_id):
+    if not re.fullmatch(RUN_ID_PATTERN, run_id):
         raise FileNotFoundError("Unknown run")
     directory = Path(directory)
     parent = directory / "evidence"
@@ -79,27 +81,46 @@ def load_report(directory, run_id):
         raise ValueError("Evidence identity mismatch")
     return report
 
-def project_report(report):
-    manifest = load_manifest(MANIFEST)
-    contract = {s["id"]:s for s in manifest["scenarios"]}
-    catalog = json.loads((ROOT/"docs/controls/controls.json").read_text(encoding="utf-8"))["controls"]
-    controls = {c["id"]:Control(**c) for c in catalog}
-    if len(controls)!=len(catalog):
+@dataclass(frozen=True)
+class ResultContract:
+    manifest_sha256: str
+    scenarios: dict[str, Scenario]
+    controls: dict[str, Control]
+
+
+def load_result_contract() -> ResultContract:
+    raw = MANIFEST.read_bytes()
+    manifest = parse_manifest(raw.decode("utf-8"))
+    catalog = json.loads((ROOT / "docs/controls/controls.json").read_text(encoding="utf-8"))["controls"]
+    controls = {c["id"]: Control(**c) for c in catalog}
+    if len(controls) != len(catalog):
         raise ValueError("Duplicate controls")
-    matches = report["manifest_sha256"] == hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+    return ResultContract(
+        manifest_sha256=hashlib.sha256(raw).hexdigest(),
+        scenarios={s["id"]: Scenario(**s) for s in manifest["scenarios"]},
+        controls=controls,
+    )
+
+
+def project_report(report, contract: ResultContract | None = None):
+    if contract is None:
+        contract = load_result_contract()
+    matches = report["manifest_sha256"] == contract.manifest_sha256
     rows = report["scenarios"]
     ids = [s["scenario"] for s in rows]
-    if len(ids)!=len(set(ids)) or any(i not in contract for i in ids):
+    if len(ids) != len(set(ids)) or any(i not in contract.scenarios for i in ids):
         raise ValueError("Unknown or duplicate scenarios")
-    if matches and ids != list(contract):
+    if matches and ids != list(contract.scenarios):
         raise ValueError("Incomplete scenario contract")
-    for s in rows:
-        if any(c not in controls for c in s["controls"]):
+    for row in rows:
+        if any(c not in contract.controls for c in row["controls"]):
             raise ValueError("Unknown controls")
-        if matches and (s["controls"]!=contract[s["scenario"]]["controls"] or s["expected"]!=contract[s["scenario"]]["expected"]["http_status"]):
+        scenario = contract.scenarios[row["scenario"]]
+        if matches and (row["controls"] != scenario.controls or row["expected"] != scenario.expected.http_status):
             raise ValueError("Scenario mapping mismatch")
     # Current catalog labels are contextual, not a historical catalog snapshot.
-    return ResultView(**{k:report[k] for k in ("run_id","lab_id","outcome","exit_code","cleanup","started_at","finished_at","duration_ms")},
+    return ResultView(**{k: report[k] for k in (
+        "run_id", "lab_id", "outcome", "exit_code", "cleanup", "started_at", "finished_at", "duration_ms")},
         reason=safe_reason(report["reason"]), manifest_matches=matches,
-        scenarios=[Assertion(**{**s,"reason":safe_reason(s["reason"])}) for s in rows],
-        controls=[controls[c] for c in sorted({c for s in rows for c in s["controls"]})])
+        scenarios=[Assertion(**{**s, "reason": safe_reason(s["reason"])}) for s in rows],
+        controls=[contract.controls[c] for c in sorted({c for s in rows for c in s["controls"]})])

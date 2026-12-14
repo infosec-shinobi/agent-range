@@ -47,8 +47,7 @@ def validate(data):
             raise ValueError("Unknown controls: " + ", ".join(sorted(unknown)))
 
 
-def load_manifest(path):
-    raw = path.read_text(encoding="utf-8")
+def parse_manifest(raw):
     if len(raw) > 100_000:
         raise ValueError("Manifest exceeds size limit")
     # Reject aliases/anchors to keep this simple data format bounded.
@@ -57,6 +56,10 @@ def load_manifest(path):
     data = yaml.load(raw, Loader=UniqueLoader)
     validate(data)
     return data
+
+
+def load_manifest(path):
+    return parse_manifest(path.read_text(encoding="utf-8"))
 
 
 def main():

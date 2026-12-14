@@ -19,13 +19,14 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Sandbox presets, acknowledged settings, reset, and fixture observations validated in the browser (C05).
 - [x] Sandbox topology verified against isolated fixture observations, including deny, outage, and simulation (J08/C06).
 - [x] Guided Lab 01 walkthrough verified with both manual shell variants and illustrative topology highlights (J05).
+- [x] Validated Lab 01 results aggregate into the native control catalog with separate latest attempts and results (F01).
 - [ ] Historical evidence browser, Free Lab and remaining labs not implemented.
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: F01 — Map test results to the control catalog.** This starts the evidence work needed for the scorecard, historical browsing, and the evidence diagram. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: F02 — Build the control scorecard.** Use the F01 coverage API for the Controls workspace and link scenario results to their run evidence. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -95,7 +96,7 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 
 | Status / ID | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| Open · F01 | Map test results to control catalog | 45–60m | A05 | Evidence aggregation rules | Untested controls remain untested; no inferred pass |
+| Complete · F01 | Map test results to control catalog | 45–60m | A05 | Read-only coverage API with bounded report validation, current manifest matching, and assertion provenance | Missing or unexecuted assertions remain untested or incomplete; assertion outcomes stay distinct from control effectiveness |
 | Open · F02 | Build control scorecard | 60–90m | F01,B07 | Control drilldown and coverage view | Latest result, test ID and timestamp visible |
 | Open · F03 | Browse and export historical evidence | 60–90m | F01,F02 | Bounded paginated run index, filters, detail reuse, JSON and Markdown export | Historical runs survive restart; filter by lab/outcome/date; exact run identity; invalid evidence isolated; no arbitrary paths or sensitive values in export |
 | Open · F04 | Cross-platform validation | 60–90m | B07 | Windows/Linux/macOS test matrix | Actual platform results recorded; untested combinations labeled |
@@ -253,3 +254,5 @@ C05 closure: Enabled the Sandbox workspace with three scenario presets, separate
 J08/C06 closure: Reused the Components SVG renderer for Sandbox fixture observations. Baseline and applied settings are visible, and the overlay tracks the acknowledged revision. Registry and policy highlights follow the fixture checkpoints. Outage leaves the policy return unknown, and simulated reachability keeps the observed 403 and unreached record operation visible. Chromium verified packaged and development mode, partial and older responses, delayed acknowledgments, stale revisions and reset, keyboard interaction, both themes, narrow scrolling, and Components playback with reduced motion. The production build and TypeScript check passed, npm audit reported zero vulnerabilities, and 98 backend and tools tests passed with one opt-in Docker lifecycle test skipped. J05 is next.
 
 J05 closure: Added the nine-step Lab 01 walkthrough in Labs and Runs. One manual supplies both shell variants and expected outcomes. Each step drives illustrative highlights in the shared SVG renderer. Chromium verified all nine steps in both shells, navigation boundaries, full-manual access, missing-section and API recovery, keyboard inspection, both themes, narrow scrolling, existing Components navigation, and packaged and Vite development modes. The production build and TypeScript check passed, npm audit reported zero vulnerabilities, and 98 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F01 is next for evidence tracking.
+
+F01 closure: Added a read-only coverage API for all 30 canonical controls using bounded validation of stored Lab 01 reports. Latest attempts and conclusive results retain their run IDs and timestamps. Manifest drift, unexecuted assertions, and invalid evidence cannot establish a current pass. Verified empty and mixed archives, limits, origin and host checks, exact-ID evidence compatibility, and unchanged coverage over a local HTTP restart. The full 512-report smoke scan returned complete coverage. Production build and TypeScript passed, npm audit found zero vulnerabilities, and 110 backend and tools tests passed with one opt-in Docker lifecycle test skipped. F02 is next.
