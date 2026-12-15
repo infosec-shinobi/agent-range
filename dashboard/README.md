@@ -130,7 +130,7 @@ API POST /api/v1/runs accepts only JSON {"lab_id":"lab-01"} with Origin http://1
 
 Autopilot keeps the execution lock when cleanup cannot be verified. An occupied port, unreachable Docker Engine, or invalid Compose configuration detected before provisioning leaves all five assertions **Not run**. The lock releases after the dashboard validates the report. A Docker context inspection error detected before runner launch releases the lock without a report.
 
-Use these PowerShell checks from the repository root if the lock persists:
+When execution is locked and no run is shown as active, **Recovery instructions** in Autopilot links to the PowerShell checks below. Run them from the repository root if the lock persists.
 
 1. Confirm the runner and its Docker Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Read the marker and verify its run ID and disposable project match the failed run. For an `"operation": "evidence-retention"` marker, verify that the maintenance operation has stopped and review `data/retention-audit.jsonl` for an interrupted attempt.
 2. For a run marker, verify Docker Desktop is ready and the selected **local** Docker context is the same one the failed run used. Keep the lock in place if you cannot confirm runner termination, the context, or the project's identity.

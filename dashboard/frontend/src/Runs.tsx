@@ -39,7 +39,13 @@ export default function Runs(){
    <button disabled={starting||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes('lab-01')} onClick={()=>void start()}>{starting?'Submitting…':'Run Lab 01'}</button>
    {snapshot?.blocked&&<p role="status">{latest?.status==='running'?'Lab execution in progress.'
      :latest?.recovery_required?'Execution is paused until manual recovery is complete.'
-     :'Execution is locked. If no run or evidence maintenance is active, inspect data/dashboard-run.lock.'}</p>}
+     :'Execution is locked. A previous run or evidence maintenance may need attention.'}</p>}
+   {snapshot?.blocked&&latest?.status!=='running'&&<details>
+    <summary>Recovery instructions</summary>
+    <p>Start Docker Desktop and confirm the runner, Compose, and any evidence maintenance have stopped. Then stop the dashboard and inspect <code>data/dashboard-run.lock</code>.</p>
+    <p>For an Autopilot lock, verify that the exact project in the marker has no containers, networks, or volumes in the original local Docker context before removing the marker. Keep the saved evidence.</p>
+    <a href="https://github.com/infosec-shinobi/agent-range/blob/main/dashboard/README.md#recover-an-autopilot-run-with-unconfirmed-cleanup" target="_blank" rel="noopener noreferrer">Open the PowerShell recovery guide</a>
+   </details>}
   </article>
   {error&&<p role="alert">{error}</p>}
   {!snapshot&&!error&&<p role="status">Checking run status…</p>}
@@ -50,7 +56,6 @@ export default function Runs(){
    {latest.finished_at&&<p>Finished: {new Date(latest.finished_at).toLocaleString()}</p>}
    {latest.exit_code!==null&&<p>Exit code: {latest.exit_code}</p>}
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
-   {latest.recovery_required&&<p role="alert">Verify that the runner and Compose have stopped and that cleanup for this exact project has succeeded before removing the execution lock.</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
   {latest&&latest.status!=='running'&&latest.evidence_path&&<Results key={"evidence-"+latest.run_id} runId={latest.run_id}/>}
