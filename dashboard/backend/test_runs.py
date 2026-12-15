@@ -28,9 +28,9 @@ class RunTests(unittest.TestCase):
             time.sleep(.01)
         self.fail("Worker did not finish")
 
-    def report(self, run, code=2, cleanup="not_required", mismatch=False):
+    def report(self, run, code=2, cleanup="not_required", mismatch=False, reason="Execution incomplete"):
         report=evidence.new_run(run.run_id,run.project)
-        report["cleanup"]=cleanup
+        report.update(cleanup=cleanup, reason=reason)
         evidence.finish(report,code,time.monotonic())
         if mismatch:
             report["project"]="other"
@@ -74,9 +74,44 @@ class RunTests(unittest.TestCase):
         self.assertTrue(self.wait(m).recovery_required)
 
     def test_cleanup_error_blocks(self):
-        m=Manager(self.directory,lambda r:self.report(r,cleanup="error"))
-        m.start("lab-01")
-        self.assertTrue(self.wait(m).recovery_required)
+        reason = "Compose startup and cleanup failed"
+        m = Manager(self.directory, lambda run: self.report(run, cleanup="error", reason=reason))
+        run = m.start("lab-01")
+        row = self.wait(m)
+        self.assertTrue(row.recovery_required)
+        self.assertTrue(Manager(self.directory).snapshot().blocked)
+        self.assertEqual(row.reason, "Cleanup not confirmed. " + reason)
+        self.assertEqual(row.evidence_path, "data/evidence/" + run.run_id + ".json")
+        with self.assertRaises(Busy):
+            m.start("lab-01")
+
+    def test_preflight_errors_unlock(self):
+        for cleanup, reason in (
+            ("not_required", "Docker Engine unavailable in the selected local context"),
+            ("not_required", "Compose configuration check failed"),
+            ("success", "Compose startup failed"),
+        ):
+            with self.subTest(reason=reason):
+                m = Manager(self.directory, lambda run: self.report(run, cleanup=cleanup, reason=reason))
+                m.start("lab-01")
+                row = self.wait(m)
+                self.assertEqual((row.status, row.reason), ("error", reason))
+                self.assertFalse(row.recovery_required)
+                self.assertFalse(m.snapshot().blocked)
+
+    def test_context_error_unlocks_before_launch(self):
+        with (
+            patch("dashboard.backend.runs.local_environment", side_effect=OSError("synthetic-secret")),
+            patch("dashboard.backend.runs.subprocess.Popen") as child,
+        ):
+            m = Manager(self.directory)
+            m.start("lab-01")
+            row = self.wait(m)
+            child.assert_not_called()
+        self.assertEqual(row.reason, "Local Docker context unavailable or unsupported")
+        self.assertIsNone(row.evidence_path)
+        self.assertFalse(row.recovery_required)
+        self.assertFalse(m.snapshot().blocked)
 
     def test_timeout_blocks(self):
         def launch(r):

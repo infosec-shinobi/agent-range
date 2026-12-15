@@ -52,6 +52,10 @@ class Snapshot(BaseModel):
 class Busy(Exception):
     pass
 
+class RunnerNotStarted(Exception):
+    pass
+
+
 def local_environment():
     # Host administrator owns Docker configuration. Pin the inspected local context.
     env = os.environ.copy()
@@ -128,7 +132,10 @@ class Manager:
             return run
 
     def execute(self, run):
-        env = local_environment()
+        try:
+            env = local_environment()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            raise RunnerNotStarted("Local Docker context unavailable or unsupported") from None
         path = self.directory / ("events-"+run.run_id+".jsonl")
         with path.open("xb"):
             pass
@@ -173,10 +180,12 @@ class Manager:
                 raise ValueError("Evidence mismatch")
             updates["evidence_path"] = "data/evidence/"+run.run_id+".json"
             if report["cleanup"] not in ("success","not_required"):
-                updates["reason"] = "Cleanup not confirmed; manual recovery required"
-                raise ValueError("Cleanup not confirmed")
+                updates["reason"] = "Cleanup not confirmed. " + safe_reason(report["reason"])
+                return
             updates.update(status=report["outcome"], reason=safe_reason(report["reason"]),
                            recovery_required=False)
+        except RunnerNotStarted as exc:
+            updates.update(reason=str(exc), recovery_required=False)
         except subprocess.TimeoutExpired:
             updates["reason"] = "Runner deadline exceeded; inspect disposable project"
         except (OSError, ValueError, ValidationError, subprocess.SubprocessError, KeyError, TypeError, RecursionError):
@@ -184,7 +193,7 @@ class Manager:
         finally:
             finished_at = now()
             try:
-                if not updates["recovery_required"]:
+                if not updates["recovery_required"] and updates.get("evidence_path"):
                     from dashboard.backend.retention import after_completed_run
                     completed = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
                     after_completed_run(self.directory, completed)

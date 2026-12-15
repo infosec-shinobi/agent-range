@@ -67,3 +67,4 @@ Label planned, illustrative, and observed material where the distinction matters
 | --- | --- | --- |
 | [GitHub banner](assets/agent-range-github-banner.png) | 1280 × 640 px | Repository social preview, README banner, and link cards |
 | [Profile image](assets/agent-range-profile.png) | 512 × 512 px | Square or circular avatars and social profiles |
+| [Learning modes graphic](assets/agent-range-learning-modes.svg) | 720 × 360 px | GitHub README overview of the four modes |

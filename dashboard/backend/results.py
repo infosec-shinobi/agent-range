@@ -16,6 +16,8 @@ MANIFEST = ROOT / "labs/01-control-plane/manifest.yaml"
 SAFE_REASONS = {
     "All assertions passed", "Security assertion mismatch", "Scenario execution error",
     "Execution incomplete", "Cleanup failed", "Interrupted",
+    "Docker Engine unavailable in the selected local context",
+    "Compose configuration check failed", "Compose startup failed", "Compose startup and cleanup failed",
     "Manifest, HTTP or Compose operation failed", "Service readiness timed out",
     "Fresh registry required", "Registry state verification failed",
     "Unexpected Lab 01 scenario contract", "Registry transition failed: draft",

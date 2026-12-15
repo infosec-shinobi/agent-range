@@ -37,8 +37,9 @@ export default function Runs(){
    <small>LAB-01 · AUTOPILOT</small><h2>Registry, identity, authorization and suspension</h2>
    <p>Runs the existing five security assertions in a disposable Compose project. Stop conflicting lab services first. Do not run CLI or manual Compose concurrently.</p>
    <button disabled={starting||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes('lab-01')} onClick={()=>void start()}>{starting?'Submitting…':'Run Lab 01'}</button>
-   {snapshot?.blocked&&<p role="status">Execution locked: active run or manual recovery required.</p>}
-   {snapshot?.blocked&&!latest&&<p>Previous execution state unknown. Inspect data/dashboard-run.lock before recovery.</p>}
+   {snapshot?.blocked&&<p role="status">{latest?.status==='running'?'Lab execution in progress.'
+     :latest?.recovery_required?'Execution is paused until manual recovery is complete.'
+     :'Execution is locked. If no run or evidence maintenance is active, inspect data/dashboard-run.lock.'}</p>}
   </article>
   {error&&<p role="alert">{error}</p>}
   {!snapshot&&!error&&<p role="status">Checking run status…</p>}
@@ -49,7 +50,7 @@ export default function Runs(){
    {latest.finished_at&&<p>Finished: {new Date(latest.finished_at).toLocaleString()}</p>}
    {latest.exit_code!==null&&<p>Exit code: {latest.exit_code}</p>}
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
-   {latest.recovery_required&&<p role="alert">Manual recovery required. Do not remove the lock until runner termination and scoped cleanup are verified.</p>}
+   {latest.recovery_required&&<p role="alert">Verify that the runner and Compose have stopped and that cleanup for this exact project has succeeded before removing the execution lock.</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
   {latest&&latest.status!=='running'&&latest.evidence_path&&<Results key={"evidence-"+latest.run_id} runId={latest.run_id}/>}

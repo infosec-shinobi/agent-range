@@ -36,6 +36,21 @@ def compose(project, *args, timeout=600):
     )
 
 
+def check_docker(project):
+    try:
+        subprocess.run(
+            ["docker", "info", "--format", "{{.ServerVersion}}"],
+            cwd=ROOT, timeout=10, check=True,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise RunnerError("Docker Engine unavailable in the selected local context") from None
+    try:
+        compose(project, "config", "--quiet", timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        raise RunnerError("Compose configuration check failed") from None
+
+
 def require_state(client, state):
     response = client.get(REGISTRY + "/internal/agents/agent-demo")
     if state is None:
@@ -127,10 +142,14 @@ def main():
                 sock.settimeout(1)
                 if sock.connect_ex(("127.0.0.1", port)) == 0:
                     raise RunnerError("Host port occupied: " + str(port))
+        check_docker(project)
         print("Disposable project: " + project, flush=True)
         emitter.emit("provisioning")
         started = True
-        compose(project, "up", "--build", "-d")
+        try:
+            compose(project, "up", "--build", "-d")
+        except (OSError, subprocess.SubprocessError):
+            raise RunnerError("Compose startup failed") from None
         with HttpRunner() as runner:
             ready(runner)
             emitter.emit("services_ready")
@@ -163,7 +182,10 @@ def main():
                 print("Cleanup failed; inspect project: " + project)
                 run["cleanup"] = "error"
                 emitter.emit("cleanup_failed")
-                run["reason"] = "Cleanup failed"
+                if run["reason"] == "Compose startup failed":
+                    run["reason"] = "Compose startup and cleanup failed"
+                else:
+                    run["reason"] = "Cleanup failed"
                 code = 2
         evidence.finish(run, code, clock)
         try:

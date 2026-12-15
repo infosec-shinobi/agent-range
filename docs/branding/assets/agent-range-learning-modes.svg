@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="title description">
+  <title id="title">Agent Range learning modes</title>
+  <desc id="description">Manual, Autopilot, and Sandbox are operational for Lab 01. Free Lab is planned.</desc>
+  <style>
+    text { font-family: Inter, system-ui, sans-serif; }
+    .title { fill: #F3F6FA; font-size: 22px; font-weight: 700; }
+    .description { fill: #C5CFE0; font-size: 16px; }
+    .status { font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .icon { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect x="1" y="1" width="718" height="358" rx="20" fill="#101938" stroke="#34435D" stroke-width="2"/>
+  <path d="M20 90h680M20 180h680M20 270h680" stroke="#34435D"/>
+
+  <g transform="translate(0 0)">
+    <rect x="24" y="25" width="40" height="40" rx="10" fill="#143E49"/>
+    <g class="icon" color="#00C9AD" transform="translate(32 33)">
+      <path d="M12 6C9 3 5 3 2 4v14c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2v14"/>
+    </g>
+    <text class="title" x="80" y="39">Manual · Learn</text>
+    <text class="description" x="80" y="63">Guided Bash and PowerShell exercises</text>
+    <rect x="574" y="31" width="122" height="28" rx="14" fill="#143E49"/>
+    <text class="status" x="635" y="50" fill="#83E6D0">Operational</text>
+  </g>
+
+  <g transform="translate(0 90)">
+    <rect x="24" y="25" width="40" height="40" rx="10" fill="#143E49"/>
+    <g class="icon" color="#00C9AD" transform="translate(32 33)">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M10 8v8l6-4z"/>
+    </g>
+    <text class="title" x="80" y="39">Autopilot · Validate</text>
+    <text class="description" x="80" y="63">Automated assertions, timelines, and saved evidence</text>
+    <rect x="574" y="31" width="122" height="28" rx="14" fill="#143E49"/>
+    <text class="status" x="635" y="50" fill="#83E6D0">Operational</text>
+  </g>
+
+  <g transform="translate(0 180)">
+    <rect x="24" y="25" width="40" height="40" rx="10" fill="#143E49"/>
+    <g class="icon" color="#00C9AD" transform="translate(32 33)">
+      <path d="M9 3h6m-5 0v7l-6 8a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-8V3M8 15h8"/>
+    </g>
+    <text class="title" x="80" y="39">Sandbox · Experiment</text>
+    <text class="description" x="80" y="63">Dependency faults and policy comparisons</text>
+    <rect x="574" y="31" width="122" height="28" rx="14" fill="#143E49"/>
+    <text class="status" x="635" y="50" fill="#83E6D0">Operational</text>
+  </g>
+
+  <g transform="translate(0 270)">
+    <rect x="24" y="25" width="40" height="40" rx="10" fill="#24324D"/>
+    <g class="icon" color="#C5CFE0" transform="translate(32 33)">
+      <path d="M8 3h8v8H8zM3 13h8v8H3zM13 13h8v8h-8z"/>
+    </g>
+    <text class="title" x="80" y="39">Free Lab · Build</text>
+    <text class="description" x="80" y="63">Persistent environments for your own experiments</text>
+    <rect x="574" y="31" width="122" height="28" rx="14" fill="#24324D"/>
+    <text class="status" x="635" y="50" fill="#C5CFE0">Planned</text>
+  </g>
+</svg>

@@ -122,15 +122,40 @@ Bash:
 .venv/bin/python -m unittest dashboard.backend.test_api dashboard.backend.test_labs dashboard.backend.test_services dashboard.backend.test_runs -v
 ```
 
-Expect 33 tests, optional symlink skip. Build and start frontend. Ensure local Docker context and ports 8000/8001/8081 free, no concurrent CLI or Compose operations. Stop existing Lab 01 services only if safe; do not delete volumes. Open Runs, click Run Lab 01 and confirm. Observe running then pass, exit 0, evidence path. Refresh or navigate away and back during execution; run continues. Verify duplicate POST returns 409 while active. Verify evidence using existing report CLI and scoped project resource checks. Repeat with a new run ID. Start existing Lab 01 manually, then submit a run: expect error exit 2, evidence with not_required cleanup and occupied-port reason; original environment preserved. Restore original state. Run original tools regression. B04 validated by user on 2026-11-25. Individual acceptance results, exact test/skip counts and platform were not restated; author did not independently execute validation. B05 is next.
+Expect 33 tests, optional symlink skip. Build and start frontend. Ensure local Docker context and ports 8000/8001/8081 free, no concurrent CLI or Compose operations. Stop existing Lab 01 services only if safe; do not delete volumes. Open **Autopilot**, click Run Lab 01 and confirm. Observe running then pass, exit 0, evidence path. Refresh or navigate away and back during execution; run continues. Verify duplicate POST returns 409 while active. Verify evidence using existing report CLI and scoped project resource checks. Repeat with a new run ID. Start existing Lab 01 manually, then submit a run: expect error exit 2, evidence with not_required cleanup and occupied-port reason; original environment preserved. Restore original state. Run original tools regression. B04 validated by user on 2026-11-25. Individual acceptance results, exact test/skip counts and platform were not restated; author did not independently execute validation. B05 is next.
 
 API POST /api/v1/runs accepts only JSON {"lab_id":"lab-01"} with Origin http://127.0.0.1:5173 and X-EAS-Action: start-run (other exact local development origins in ADR implementation). GET /api/v1/runs returns latest and lock state; GET /api/v1/runs/{id} returns latest matching ID. No raw logs or cancellation; B05 adds structured events. Browser disconnect does not cancel. Latest status is not durable; evidence is.
 
-### Recovery (only if lock persists)
+### Recover an Autopilot run with unconfirmed cleanup
 
-Do not delete data/dashboard-run.lock while any runner or Compose operation is active. Stop the dashboard after verifying the worker is no longer active, inspect the marker for the exact project and confirm local Docker context. Check runner/Compose processes and Docker resources. If uncertain, leave the lock in place. Only after confirming no in-flight operations remain, use docker compose -f compose.yaml -p <recorded-project> down -v for that exact disposable eas-a04-UUID project (never default project). Verify no matching containers, volumes or networks remain. Then remove only data/dashboard-run.lock and restart dashboard. Do not automatically retry or delete evidence. Forced termination may leave descendants; this is manual recovery, not a cleanup guarantee.
+Autopilot keeps the execution lock when cleanup cannot be verified. An occupied port, unreachable Docker Engine, or invalid Compose configuration detected before provisioning leaves all five assertions **Not run**. The lock releases after the dashboard validates the report. A Docker context inspection error detected before runner launch releases the lock without a report.
 
-An evidence retention marker contains `"operation": "evidence-retention"`. It covers report maintenance. If it remains after an interruption, verify that the dashboard maintenance operation has stopped and inspect `data/retention-audit.jsonl` for interrupted attempts before removing that marker.
+Use these PowerShell checks from the repository root if the lock persists:
+
+1. Confirm the runner and its Docker Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Read the marker and verify its run ID and disposable project match the failed run. For an `"operation": "evidence-retention"` marker, verify that the maintenance operation has stopped and review `data/retention-audit.jsonl` for an interrupted attempt.
+2. For a run marker, verify Docker Desktop is ready and the selected **local** Docker context is the same one the failed run used. Keep the lock in place if you cannot confirm runner termination, the context, or the project's identity.
+
+   ```powershell
+   $run = Get-Content .\data\dashboard-run.lock -Raw | ConvertFrom-Json
+   $run | Select-Object run_id, project
+   $context = docker context show
+   docker context inspect $context --format '{{.Endpoints.docker.Host}}'
+   docker --context $context info --format '{{.ServerVersion}}'
+   ```
+
+3. Inspect resources for the exact project. Each Docker command must succeed. Empty output from successful commands means no matching resources remain.
+
+   ```powershell
+   if ($run.run_id -cnotmatch '^[a-f0-9]{32}$' -or $run.project -cne "eas-a04-$($run.run_id)") {
+       throw 'The marker does not identify a disposable lab run.'
+   }
+   $label = "label=com.docker.compose.project=$($run.project)"
+   docker --context $context ps --all --quiet --filter $label
+   docker --context $context network ls --quiet --filter $label
+   docker --context $context volume ls --quiet --filter $label
+   ```
+
+4. If resources remain and you confirmed they belong to that disposable run, clean up that project with `docker --context $context compose -f compose.yaml -p $run.project down --volumes`. Repeat the resource checks. After all three succeed and return no IDs, remove only the marker with `Remove-Item -LiteralPath .\data\dashboard-run.lock`. Restart the dashboard and refresh Autopilot. Keep the saved evidence report for diagnosis.
 
 ## Planned Free Lab mode
 
@@ -138,13 +163,13 @@ Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configura
 
 ## B05 — Structured operation events
 
-See [ADR-005](../docs/adr/ADR-005-structured-operation-events.md). Run the B04 application test command with dashboard.backend.test_events appended (40 tests expected, optional symlink skip). Run original tools regression and npm run build. Start single-worker API and frontend as above. With lab ports free, start Lab 01 from Runs. Observe accepted, manifest validation, provisioning, readiness/authentication, five assertion events, cleanup, evidence saved and terminal outcome. Verify sequence IDs increase, no credentials or raw logs, and final status matches validated evidence. Navigate away and back or reload during execution: replay from beginning, no duplicate sequence IDs, no new execution. For a completed run, use curl.exe (PowerShell) or curl (Bash) -N -H "Last-Event-ID: 3" http://127.0.0.1:8090/api/v1/runs/<run-id>/events; expect only IDs greater than 3 and terminal close. Invalid cursor 400, unknown run 404. Repeat occupied-port test: no invented readiness or assertions, terminal error, original infrastructure preserved. Verify lock release and scoped cleanup on successful run. User confirmed 17 of 18 acceptance checks passed on 2026-11-25: dashboard and tools regression, frontend build, live events, assertion results, ordered SSE replay and reconnect, invalid cursor rejection, browser independence, evidence agreement, lock release, scoped cleanup and occupied-port protection. Original tools suite reported 22 tests and one skip; discrepancy from expected 23 remains unreconciled. Light/dark timeline verification outstanding, carried into B06. No independent execution by author.
+See [ADR-005](../docs/adr/ADR-005-structured-operation-events.md). Run the B04 application test command with dashboard.backend.test_events appended (40 tests expected, optional symlink skip). Run original tools regression and npm run build. Start single-worker API and frontend as above. With lab ports free, start Lab 01 from **Autopilot**. Observe accepted, manifest validation, provisioning, readiness/authentication, five assertion events, cleanup, evidence saved and terminal outcome. Verify sequence IDs increase, no credentials or raw logs, and final status matches validated evidence. Navigate away and back or reload during execution: replay from beginning, no duplicate sequence IDs, no new execution. For a completed run, use curl.exe (PowerShell) or curl (Bash) -N -H "Last-Event-ID: 3" http://127.0.0.1:8090/api/v1/runs/<run-id>/events; expect only IDs greater than 3 and terminal close. Invalid cursor 400, unknown run 404. Repeat occupied-port test: no invented readiness or assertions, terminal error, original infrastructure preserved. Verify lock release and scoped cleanup on successful run. User confirmed 17 of 18 acceptance checks passed on 2026-11-25: dashboard and tools regression, frontend build, live events, assertion results, ordered SSE replay and reconnect, invalid cursor rejection, browser independence, evidence agreement, lock release, scoped cleanup and occupied-port protection. Original tools suite reported 22 tests and one skip; discrepancy from expected 23 remains unreconciled. Light/dark timeline verification outstanding, carried into B06. No independent execution by author.
 
 Event journal is latest-run only and memory resident; restart loses replay, not evidence. Spool is bounded to 32 KiB / 128 runner observations and removed after supervision; abnormal termination can leave ignored files. Eight simultaneous SSE streams maximum. Heartbeats approximately every 10 seconds. REST polling remains authoritative. Sandbox and Free Lab adapters are planned, not implemented. No new dependencies.
 
 ## B06 — Results and manual mode
 
-See [ADR-006](../docs/adr/ADR-006-read-only-evidence.md). Append dashboard.backend.test_results to the B05 application test command (49 tests expected, optional symlink skip). Run original tools regression (user previously reported 22 tests, one skip; discrepancy from 23 expected remains open) and frontend build. Start dashboard as before. Execute Lab 01 with ports free; verify five passing assertions, six mapped controls, safe reasons, manifest match and successful cleanup. Compare with CLI evidence. GET /api/v1/runs/{run_id}/evidence exposes a projected report, not raw content. Known active run returns 409, missing ID 404, malformed evidence 422. Historical exact-ID reads supported; no listing. Open manual guide in Labs and Runs; check Bash and PowerShell variants, safety warnings and escaped text. Do not execute manual operations while Autopilot runs. Repeat occupied-port test using only an existing safe lab environment; verify accurate reason, five not_run assertions and no claimed effectiveness. Check timeline and results in both themes, SSE replay and cleanup regression. B06 validation complete (user-reported).
+See [ADR-006](../docs/adr/ADR-006-read-only-evidence.md). Append dashboard.backend.test_results to the B05 application test command (49 tests expected, optional symlink skip). Run original tools regression (user previously reported 22 tests, one skip; discrepancy from 23 expected remains open) and frontend build. Start dashboard as before. Execute Lab 01 with ports free; verify five passing assertions, six mapped controls, safe reasons, manifest match and successful cleanup. Compare with CLI evidence. GET /api/v1/runs/{run_id}/evidence exposes a projected report, not raw content. Known active run returns 409, missing ID 404, malformed evidence 422. Historical exact-ID reads supported; no listing. Open manual guide in **Labs** and **Autopilot**; check Bash and PowerShell variants, safety warnings and escaped text. Do not execute manual operations while Autopilot runs. Repeat occupied-port test using only an existing safe lab environment; verify accurate reason, five not_run assertions and no claimed effectiveness. Check timeline and results in both themes, SSE replay and cleanup regression. B06 validation complete (user-reported).
 
 
 B06 follow-up (2026-11-30): User confirmed all 22 original acceptance criteria, including lock/spool removal and B05 theme verification. UI refinement remains pending validation: duplicate sibling React keys corrected with distinct evidence/timeline prefixes; evidence collapsed by default with run ID, finish time, compact table and outcome colors; manual rendered using pinned react-markdown 10.1.0 and remark-gfm 4.0.1, raw HTML skipped, links inert and images suppressed. Run npm install and npm run build; verify one evidence panel across polling and successive runs, collapse state, both themes and rendered manual. Lockfile generation and independent build validation remain outstanding. Refinement subsequently validated; B06 complete.
@@ -193,7 +218,7 @@ Open **Components**, select a flow, and choose **Play**. The active node and nar
 - Back, Next, Reset, Whole path, Clear, and inspecting a node stop playback. Choosing a different flow starts it at step one, ready for manual navigation or Play.
 - Turn on your device or browser’s reduced-motion preference to step through the same narrative on the clock with the packet hidden.
 
-For a quick check, play **Credential return** at **2×** and watch the dot travel to Keycloak and back to the client. **Blocked delete** finishes at the tool gateway with expected HTTP 403. The last step stays visible for a full interval, then playback stops. These are illustrative paths. Run results and evidence are available in **Runs**.
+For a quick check, play **Credential return** at **2×** and watch the dot travel to Keycloak and back to the client. **Blocked delete** finishes at the tool gateway with expected HTTP 403. The last step stays visible for a full interval, then playback stops. These are illustrative paths. Run results and evidence are available in **Autopilot**.
 
 ## C02 — Sandbox configuration API
 
@@ -266,7 +291,7 @@ Open **Sandbox** in the dashboard. The configuration card shows the backend's ac
 | Reset Sandbox settings | Both applied switches are off, the scenario returns to active-agent read, and the observation clears. Run again for HTTP 200. |
 | Open two dashboard tabs. Apply a change in one tab, then try to run from the older revision in the other. | The stale run is rejected. The second tab shows the latest acknowledged settings and asks you to review them before retrying. |
 
-Run the same checks in either theme. These experiments use the shared gateway with an isolated fixture and need only the local dashboard backend. Use **Services** for live infrastructure checks and **Runs** for Autopilot evidence.
+Run the same checks in either theme. These experiments use the shared gateway with an isolated fixture and need only the local dashboard backend. Use **Services** for live infrastructure checks and **Evidence** for saved Autopilot results.
 
 ## J08/C06 — Sandbox topology
 
@@ -284,7 +309,7 @@ Changing a draft setting leaves the acknowledged settings and observed paths tie
 
 ## J05 — Guided Lab 01 walkthrough
 
-In **Labs** or **Runs**, open **Guided walkthrough** under Manual mode. Choose **Bash** or **PowerShell**, then use **Back** and **Next** to move through all nine steps. Each step shows its commands and expected outcome from the original manual and highlights the relevant components. Run the selected commands in your own terminal. The SVG is an illustration of the current step.
+In **Labs** or **Autopilot**, open **Guided walkthrough** under Manual mode. Choose **Bash** or **PowerShell**, then use **Back** and **Next** to move through all nine steps. Each step shows its commands and expected outcome from the original manual and highlights the relevant components. Run the selected commands in your own terminal. The SVG is an illustration of the current step.
 
 For a quick check, step from obtaining a credential to testing an unregistered agent. The highlight should move from Keycloak to the gateway, registry, and policy path. At **Allow read and deny delete**, the guide should show expected HTTP 200 for the read and HTTP 403 for the delete. Switch shells and check that only the selected command block appears. **Open Bash / PowerShell guide** shows the full manual with prerequisites and troubleshooting.
 
@@ -312,7 +337,7 @@ The source counts flag reports from another manifest version, invalid evidence, 
 
 Open **Evidence** to see saved runs, newest first. Filter by lab, outcome, or an inclusive UTC completion date range. Choose a run ID to open its assertions. **Download JSON** and **Download Markdown** export the same validated run with its manifest hash, assertion results, and control IDs. Downloads use the projected evidence with allowlisted diagnostics.
 
-For a quick validation, open two different run IDs and check that each shows its own results and manifest match status. Download both formats for one run and verify the ID in the filename and contents. Restart the dashboard and confirm those runs still appear. If you have more than 20 reports, check **Next** and **Previous**. The **Runs** workspace continues to show the latest dashboard run. [History API and export format](../docs/labs/evidence-format.md#f03--historical-index-and-export)
+For a quick validation, open two different run IDs and check that each shows its own results and manifest match status. Download both formats for one run and verify the ID in the filename and contents. Restart the dashboard and confirm those runs still appear. If you have more than 20 reports, check **Next** and **Previous**. The **Autopilot** workspace continues to show the latest dashboard run. [History API and export format](../docs/labs/evidence-format.md#f03--historical-index-and-export)
 
 ## J06 — Saved-run relationship diagram
 

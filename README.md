@@ -4,18 +4,15 @@
 
 An open-source, vendor-neutral framework for securing AI agents across their entire lifecycle, with practical Docker-based security labs.
 
-> **Status:** Early foundation / architecture draft. No production-readiness claims. Labs use synthetic data and isolated environments.
+Lab 01 is available in the local dashboard. It uses synthetic data and isolated lab environments.
 
-## Development roadmap
+## Learning modes
 
-Agent Range is evolving into an interactive workspace with topology diagrams and an evidence scorecard. Four learning modes define the target experience:
+![Manual for guided Bash and PowerShell exercises, Autopilot for automated assertions and saved evidence, and Sandbox for dependency faults and policy comparisons are operational for Lab 01. Free Lab, for persistent custom experiments, is planned.](docs/branding/assets/agent-range-learning-modes.svg)
 
-- **Manual:** guided cross-platform exercises.
-- **Autopilot:** real automated security assertions with disposable environments and evidence.
-- **Sandbox:** controlled security experiments and failure scenarios (planned).
-- **Free Lab:** persistent, independently configurable infrastructure for custom agents, tools, policies and open-ended experiments (planned; Phase I).
+[Start the dashboard](dashboard/README.md#b07--packaged-host-startup) · [Follow the Lab 01 walkthrough](dashboard/README.md#j05--guided-lab-01-walkthrough) · [View the roadmap](ROADMAP.md)
 
- See the [incremental development roadmap](ROADMAP.md) for small work packages, dependencies, acceptance criteria and the next recommended task. All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md).
+All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md).
 
 ## Two views of agent security
 

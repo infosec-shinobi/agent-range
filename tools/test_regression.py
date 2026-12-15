@@ -143,37 +143,75 @@ class LifecycleTests(unittest.TestCase):
 
 class MainTests(unittest.TestCase):
     def execute(self, fault):
-        with patch("sys.argv", ["run_lab01.py"]), patch("socket.socket") as sock, patch.object(lab,"compose") as compose, patch.object(lab,"HttpRunner"), patch.object(lab,"ready"), patch.object(lab,"run_scenarios",return_value=1), patch.object(evidence,"save",return_value=Path("mock.json")) as save, contextlib.redirect_stdout(io.StringIO()):
+        compose_error = subprocess.CalledProcessError(1, ["docker"], stderr="synthetic-secret")
+        with (
+            patch("sys.argv", ["run_lab01.py"]),
+            patch("socket.socket") as sock,
+            patch.object(lab.subprocess, "run") as docker,
+            patch.object(lab, "compose") as compose,
+            patch.object(lab, "HttpRunner"),
+            patch.object(lab, "ready"),
+            patch.object(lab, "run_scenarios", return_value=1),
+            patch.object(evidence, "save", return_value=Path("mock.json")) as save,
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
             sock.return_value.__enter__.return_value.connect_ex.return_value = 0 if fault == "occupied" else 1
+            if fault == "engine":
+                docker.side_effect = compose_error
+            if fault == "config":
+                compose.side_effect = compose_error
             if fault == "startup":
-                compose.side_effect = [subprocess.CalledProcessError(1,["docker"]),None]
+                compose.side_effect = [None, compose_error, None]
+            if fault == "startup_and_cleanup":
+                compose.side_effect = [None, compose_error, compose_error]
             if fault == "cleanup":
-                compose.side_effect = [None,subprocess.CalledProcessError(1,["docker"])]
+                compose.side_effect = [None, None, compose_error]
             if fault == "save":
                 save.side_effect = OSError("synthetic-secret")
             code = lab.main()
             run = save.call_args.args[0]
-            if fault == "occupied":
+            if fault in ("occupied", "engine"):
                 compose.assert_not_called()
-                self.assertEqual(run["cleanup"],"not_required")
             else:
-                project = compose.call_args_list[0].args[0]
+                project = run["project"]
                 self.assertTrue(project.startswith("eas-a04-"))
-                compose.assert_called_with(project,"down","-v",timeout=120)
+                self.assertEqual(compose.call_args_list[0].args, (project, "config", "--quiet"))
+                if fault == "config":
+                    compose.assert_called_once()
+                else:
+                    compose.assert_called_with(project, "down", "-v", timeout=120)
+            if fault == "occupied":
+                docker.assert_not_called()
+            self.assertNotIn("synthetic-secret", json.dumps(run) + output.getvalue())
             return code, run
 
     def test_occupied(self):
         code, run = self.execute("occupied")
-        self.assertEqual(code,2)
-        self.assertTrue(all(s["outcome"]=="not_run" for s in run["scenarios"]))
+        self.assertEqual((code, run["cleanup"]), (2, "not_required"))
+        self.assertTrue(all(s["outcome"] == "not_run" for s in run["scenarios"]))
+
+    def test_preflight_fails_before_provisioning(self):
+        for fault, reason in (
+            ("engine", "Docker Engine unavailable in the selected local context"),
+            ("config", "Compose configuration check failed"),
+        ):
+            with self.subTest(fault=fault):
+                code, run = self.execute(fault)
+                self.assertEqual((code, run["cleanup"], run["reason"]), (2, "not_required", reason))
+                self.assertTrue(all(s["outcome"] == "not_run" for s in run["scenarios"]))
 
     def test_startup_cleanup(self):
         code, run = self.execute("startup")
-        self.assertEqual((code,run["cleanup"]),(2,"success"))
+        self.assertEqual((code, run["cleanup"], run["reason"]), (2, "success", "Compose startup failed"))
 
     def test_cleanup_failure(self):
-        code, run = self.execute("cleanup")
-        self.assertEqual((code,run["cleanup"]),(2,"error"))
+        for fault, reason in (
+            ("cleanup", "Cleanup failed"),
+            ("startup_and_cleanup", "Compose startup and cleanup failed"),
+        ):
+            with self.subTest(fault=fault):
+                code, run = self.execute(fault)
+                self.assertEqual((code, run["cleanup"], run["reason"]), (2, "error", reason))
 
     def test_persistence_failure(self):
         code, _ = self.execute("save")
