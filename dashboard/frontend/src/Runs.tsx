@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react';
-import Timeline from './Timeline';
+import ExecutionProgress from './features/autopilot/ExecutionProgress';
 import Results from './Results';
 import Manual from './Manual';
-import {clearExecutionLock,getRuns,startRun,type RunSnapshot} from './api';
+import {clearExecutionLock,getRuns,startRun,type Run, type RunEvidence, type RunSnapshot} from './api';
 
 const recoveryGuide='https://github.com/infosec-shinobi/agent-range/blob/main/dashboard/README.md';
 
@@ -20,14 +20,14 @@ export default function Runs(){
    controller=new AbortController();
    const timeout=window.setTimeout(()=>controller.abort(),4000);
    try{const v=await getRuns(controller.signal);if(active){setSnapshot(v);setError('')}}
-   catch{if(active){setSnapshot(null);setError('Run status unavailable; refresh before starting again.')}}
+   catch{if(active)setError('Run status unavailable. Refresh before starting or recovering a run.')}
    finally{window.clearTimeout(timeout);if(active)timer=window.setTimeout(poll,2000)}
   }
   void poll();
   return ()=>{active=false;controller?.abort();window.clearTimeout(timer)};
  },[attempt]);
  async function start(){
-  if(starting||!snapshot||snapshot.blocked)return;
+  if(starting||error||!snapshot||snapshot.blocked)return;
   if(!window.confirm('Start disposable Lab 01? Ensure ports 8000, 8001 and 8081 are free and no other lab is executing.'))return;
   setStarting(true);setError('');setRecoveryError('');setRecoveryMessage('');
   const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),5000);
@@ -37,7 +37,7 @@ export default function Runs(){
  }
  async function recover(){
   const runId=snapshot?.lock_recovery_run_id;
-  if(!runId||recovering)return;
+  if(!runId||recovering||error)return;
   setRecovering(true);setRecoveryError('');setRecoveryMessage('');
   const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),40000);
   try{
@@ -55,11 +55,11 @@ export default function Runs(){
   <article className="lab-card">
    <small>LAB-01 · AUTOPILOT</small><h2>Registry, identity, authorization and suspension</h2>
    <p>Runs the existing five security assertions in a disposable Compose project. Stop conflicting lab services first. Do not run CLI or manual Compose concurrently.</p>
-   <button disabled={starting||recovering||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes('lab-01')} onClick={()=>void start()}>{starting?'Submitting…':'Run Lab 01'}</button>
+   <button disabled={starting||recovering||!!error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes('lab-01')} onClick={()=>void start()}>{starting?'Submitting…':'Run Lab 01'}</button>
    {snapshot?.blocked&&<p role="status">{latest?.status==='running'?'Lab execution in progress.'
      :latest?.recovery_required?'Execution is paused until recovery is complete.'
      :'Execution is locked. A previous run or evidence maintenance may need attention.'}</p>}
-   {snapshot?.lock_recovery_run_id&&<button disabled={recovering} onClick={()=>void recover()}>{recovering?'Checking Docker…':'Clear execution lock'}</button>}
+   {snapshot?.lock_recovery_run_id&&<button disabled={recovering||!!error} onClick={()=>void recover()}>{recovering?'Checking Docker…':'Clear execution lock'}</button>}
    {recoveryError&&<p role="alert">{recoveryError}</p>}
    {recoveryMessage&&<p role="status">{recoveryMessage}</p>}
    {snapshot?.blocked&&latest?.status!=='running'&&<details>
@@ -80,8 +80,16 @@ export default function Runs(){
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
-  {latest&&latest.status!=='running'&&latest.evidence_path&&<Results key={"evidence-"+latest.run_id} runId={latest.run_id}/>}
+  {latest&&<RunProgress key={latest.run_id} run={latest}/>}
   <Manual labId="lab-01"/>
-  {latest&&<Timeline key={"timeline-"+latest.run_id} runId={latest.run_id}/>}
  </section>
+}
+
+
+function RunProgress({run}:{run:Run}){
+ const [evidence,setEvidence]=useState<RunEvidence|null>(null);
+ return <>
+  {run.lab_id==='lab-01'&&<ExecutionProgress run={run} evidence={evidence}/>}
+  {run.status!=='running'&&run.evidence_path&&<Results runId={run.run_id} onEvidence={setEvidence}/>}
+ </>;
 }

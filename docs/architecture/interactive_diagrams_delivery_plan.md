@@ -31,13 +31,19 @@ React 19.1, TypeScript 5.8.3, Vite 6.4.6; main.tsx uses local Page state, native
 
 The walkthrough model binds ordered instruction steps to stable `<!-- walkthrough:section-id -->` markers in the lab manual and to node and edge IDs in its topology. Keep each marker directly after a level-three step heading, with the Bash and PowerShell fences inside that section. Step titles, explanations, and illustrative highlights belong in the walkthrough model. Commands and detailed expectations belong in the manual. If a marker or requested shell block is missing, the guided view displays an unavailable message and the full manual remains accessible.
 
-Labs and Runs share the manual fetch and Markdown renderer. The guided view controls the selected instruction and shell while the reusable SVG renders the step's authored highlights. Several commands can belong to one instruction and a step can highlight several paths. The SVG represents an illustration and displays neither run evidence nor packet playback in this view.
+Labs and Autopilot share the manual fetch and Markdown renderer. The guided view controls the selected instruction and shell while the reusable SVG renders the step's authored highlights. Several commands can belong to one instruction and a step can highlight several paths. The SVG represents an illustration and displays neither run evidence nor packet playback in this view.
 
 ## J06 saved evidence relationships
 
 The Evidence workspace projects each validated saved run into three columns for assertions, canonical controls, and enforcement points. The adapter takes assertion mappings from that run and uses current catalog records for control descriptions and enforcement references. It supplies safe display metadata to the shared SVG renderer. The panel displays the exact run ID, recorded manifest hash, and current match status above the diagram.
 
 The renderer highlights upstream and downstream paths from the selected record without following unrelated branches. Distinct legend entries identify saved mappings and catalog references. The inspector shows expected and actual HTTP results, recorded completion time, and the status of each assertion. **Not run** and **Unknown** remain distinct. Runtime state and control effectiveness stay unknown or unassessed. The diagram supports keyboard selection and horizontal scrolling on narrow screens, and the assertion table stays available.
+
+## J07 Autopilot execution progress
+
+Autopilot uses one run-scoped B05 event subscription for the phase projection, the service diagram, and the raw timeline. The client verifies schema version, run identity, mode, sequence continuity, and assertion fields before accepting an observation. EventSource resumes from its last ID after a temporary disconnect. Duplicate rows are discarded, and an invalid or interrupted stream retains the observations already received until the user replays. A new run creates a separate subscription and view.
+
+The Lab 01 adapter maps readiness to health checks for the registry and gateway, authentication to token acquisition from Keycloak, and an assertion with an HTTP status to a gateway response. Every edge remains unknown as observed traffic. The checkpoint cards report runner milestones, while the assertion table switches from reported events to the same validated report shown in Evidence details when available. Only explicit evidence can label an assertion **NOT RUN**.
 
 ## Domain separation
 

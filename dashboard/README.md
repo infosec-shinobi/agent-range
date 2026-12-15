@@ -197,6 +197,14 @@ J01 validation: Windows manual validation passed all 22 initial checks. The Comp
 
 J01 closure: The Windows follow-up passed all three remaining checks. Five invalid fixtures displayed actionable errors. Swapping a dataset with reused IDs cleared the primary flow and inspector. Two diagrams kept independent selection, progress, SVG IDs, arrow markers, and accessibility references. Independent Chromium validation also passed all three checks. The dashboard and temporary validation page use the Agent Range network A at `/assets/agent-range-favicon.svg`. J02 is next. Windows validation confirmed the Agent Range icon appeared after the favicon fix.
 
+## J07 — Autopilot execution progress
+
+In **Autopilot**, start Lab 01 with Docker running and the lab ports free. Watch **Execution progress** for the six checkpoints and five assertion rows. Expand **Service observations** to inspect the gateway, registry, and Keycloak checks as they arrive. The diagram leaves OPA and the protected operation unknown because the execution stream has no independent observations for them. Its lines show the logical architecture.
+
+- During the run, expand **Execution timeline** to inspect event sequence numbers. Reload the page and return to **Autopilot** to check that the same run replays without duplicates.
+- A successful run shows five passes with actual HTTP statuses of 403, 403, 200, 403, and 403 in manifest order. Once the exact-run evidence loads, the assertion table uses its outcomes and HTTP values. **NOT RUN** comes from validated evidence. A missing observation stays **Unknown** when the run ends or the stream reports a gap.
+- Start another run and check that the previous run's observations clear. The in-memory event journal covers the latest run and resets with the dashboard. Saved reports remain browsable in **Evidence**. If Autopilot reports an invalid or unavailable stream, **Replay execution events** opens a fresh subscription.
+
 ## J02 — Diagram flow controls
 
 Open **Components** and use **Flow** to select one of the illustrative Lab 01 paths.

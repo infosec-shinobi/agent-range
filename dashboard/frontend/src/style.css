@@ -323,3 +323,27 @@ code, pre {font-family:var(--font-mono);}
 .topology-node[data-tone="negative"] .topology-resource { stroke: var(--bad); }
 .topology-node[data-tone="warning"] .topology-resource { stroke: var(--warning); }
 .topology-node[data-tone="muted"] .topology-resource { stroke-dasharray: 5 3; }
+
+.autopilot-checkpoints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.autopilot-checkpoints li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--line);
+  border-radius: 6px;
+}
+.autopilot-checkpoints [data-state="observed"] { border-inline-start-color: var(--accent); }
+.autopilot-checkpoints [data-state="error"] { border-inline-start-color: var(--bad); }
+.autopilot-checkpoints span { color: var(--muted); font-size: .85rem; }
+.autopilot-assertions th[scope="row"] { font-weight: 500; }
+.autopilot-progress details > .topology { margin-bottom: 0; }
+.autopilot-timeline li p { margin-top: 0; }

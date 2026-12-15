@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { assertionOutcomes, getRunEvidence, type RunEvidence } from './api';
 import EvidenceRelationships from './features/evidence/EvidenceRelationships';
 
-export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false }: {
+export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false, onEvidence }: {
   runId: string;
   initiallyExpanded?: boolean;
   timeZone?: 'UTC';
   showRelationships?: boolean;
+  onEvidence?: (view: RunEvidence | null) => void;
 }) {
   const [view, setView] = useState<RunEvidence | null>(null);
   const [error, setError] = useState(false);
@@ -16,10 +17,15 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
     const controller = new AbortController();
     let active = true;
     setView(null);
+    onEvidence?.(null);
     setError(false);
     const timer = window.setTimeout(() => controller.abort(), 5000);
     getRunEvidence(runId, controller.signal)
-      .then(result => { if (active) setView(result); })
+      .then(result => {
+        if (!active) return;
+        setView(result);
+        onEvidence?.(result);
+      })
       .catch(() => { if (active) setError(true); })
       .finally(() => window.clearTimeout(timer));
     return () => {
@@ -27,7 +33,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [runId, attempt]);
+  }, [runId, attempt, onEvidence]);
 
   return <details className="lab-card evidence-panel" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>
