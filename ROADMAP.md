@@ -33,7 +33,7 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: C07 — Safe service provisioning design.** Define the host-side provisioning boundary and allowlisted operations required by the Free Lab service catalog. I01 can use the completed H01 observation contract for environment scope and lifecycle. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: I01 — Free Lab architecture and isolation.** Define persistent environment identity, ownership, lifecycle, and port allocation using the H01 observation and C07 provisioning contracts. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -72,7 +72,7 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 | Complete · C04 | Compare policy outcomes | 60–90m | C03 | Fixture-based comparison of enforcing and permissive outcomes | Projection labeled simulated; gateway delete remains denied; reset clears comparison |
 | Complete · C05 | Add toggles and scenario presets | 45–90m | C03,C04 | Sandbox presets, draft switches, reset, and revision-bound observations | Applied state follows server acknowledgments and writes pause during recovery |
 | Complete · C06 | Integrate sandbox topology | 45–60m | B05,C05,J08 | Validate native SVG topology integration | Fixture checkpoints highlight supported observations; unobserved paths stay unknown in the shared renderer |
-| Open · C07 | Add safe service provisioning design | 45–60m | C01 | Host CLI/allowlisted helper ADR | No unrestricted Docker socket or arbitrary commands; service start/stop deferred until reviewed |
+| Complete · C07 | Add safe service provisioning design | 45–60m | C01 | [ADR-009](docs/adr/ADR-009-safe-service-provisioning.md) defines a fixed host helper, scoped operations, and recovery | Catalog-based operations, verified project ownership, and volume-preserving Stop and Resume. I03 implements the reviewed lifecycle. |
 
 ### D — Identity and credentials
 
@@ -158,7 +158,7 @@ Free Lab is a fourth learning mode, not a guided scenario or an automated assert
 
 Use separate owned Compose projects, networks and volumes; resolve fixed-port conflicts before concurrent environments are allowed. Initially reject conflicting deployments rather than assume isolation. Persist environment metadata and reconcile after restart. Stop preserves data; reset/delete requires explicit confirmation and scoped cleanup. Keep localhost-only defaults, synthetic data, bounded allowlisted provisioning, no unrestricted Docker socket or arbitrary browser shell. User-authored code runs in a dedicated experiment environment or user-managed tooling, not the privileged dashboard process. Do not infer control effectiveness from health or free-form activity; automated assertions remain separately identified evidence.
 
-Finish B05–B07 first; coordinate I01 with H01 and I02 with C07. Deliver basic Free Lab through I03–I05 before all ten guided labs are complete. I06–I09 expand the experience as monitoring and service adapters mature. Estimates are timeboxes; split larger tasks as needed.
+Use [ADR-008](docs/adr/ADR-008-service-observation-contract.md) for environment-scoped monitoring and [ADR-009](docs/adr/ADR-009-safe-service-provisioning.md) for the host provisioning boundary in I01–I04. Deliver basic Free Lab through I03–I05 before all ten guided labs are complete. I06–I09 expand the experience as monitoring and service adapters mature. Estimates are timeboxes; split larger tasks as needed.
 
 ### J — Interactive diagrams as code
 
@@ -286,3 +286,5 @@ Windows acceptance follow-up: The user reported that all prior validation checks
 J07 closure: Autopilot now displays phase checkpoints, assertion progress, and a service overlay from one run-scoped subscription. The final assertion table uses the exact validated evidence, including explicit unexecuted assertions. Chromium checked staged updates, reconnect cursors, deduplication, wrong-run rejection, exact-run switching, observation gaps, themes, and narrow scrolling with fixture events through the real SSE route and focused stream fault fixtures. Packaged and Vite modes passed. TypeScript, the production build, and 149 dashboard and tools tests passed. npm audit reported zero vulnerabilities. The opt-in Docker lifecycle test was skipped. H01 is next.
 
 H01 closure: ADR-008 covers all seven services declared in the three Compose definitions and records their current and planned probe methods. The proposed project collector keeps OPA and SPIRE checks internal with a scoped snapshot handoff. Source review verified the pinned OPA, SPIRE, and OpenBao health references. Implementation and live validation are H02 deliverables. The production build and npm audit passed. The existing Settings concurrency test failed once on the first regression run and passed on rerun. The full rerun and tools suite yielded 149 passes and one opt-in Docker skip. C07 is next.
+
+C07 closure: ADR-009 selects a fixed host helper and defines approved operations, verified Engine and project ownership, port reservations, durable coordination with Autopilot, and recovery. Reviewed the current launcher, runner, three Compose definitions, and published Compose lifecycle and scoping semantics. The production build and npm audit passed. The backend and tools suites yielded 149 passes and one opt-in Docker skip. Implementation and live lifecycle validation are I03 deliverables. I01 is next.
