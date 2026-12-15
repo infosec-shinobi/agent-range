@@ -33,7 +33,7 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: H01 — Multi-method monitoring contract.** Define how each supported service reports its deployment and observation state. This also supports the Free Lab architecture in I01. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: C07 — Safe service provisioning design.** Define the host-side provisioning boundary and allowlisted operations required by the Free Lab service catalog. I01 can use the completed H01 observation contract for environment scope and lifecycle. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -132,13 +132,13 @@ Start G01/G02 alongside or after the GUI MVP; do not block B01. Pin published fr
 
 | Status / ID | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| Open · H01 | Define multi-method monitoring contract | 45–60m | B03 | Probe adapters, deployment state and coverage inventory | Every deployed service has an explicit observation strategy; disabled, unknown, stale and unavailable distinguished |
+| Complete · H01 | Define multi-method monitoring contract | 45–60m | B03 | [ADR-008](docs/adr/ADR-008-service-observation-contract.md) with probe adapters, deployment state, and seven-service coverage inventory | Declared services have a scoped observation strategy and distinct disabled, unknown, stale, and unavailable states |
 | Open · H02 | Monitor internal services | 60–90m | H01,B07,D01 | Restricted internal collector and native health adapters | OPA and SPIRE server/agent observed without publishing ports or unrestricted Docker socket; outage/recovery tested |
 | Open · H03 | Define model gateway provider contract | 45–60m | B03 | ADR, validated local configuration and capability matrix | none, LiteLLM and Bifrost selectable; provider-specific differences explicit; no LLM required for core labs |
 | Open · H04 | Implement LiteLLM and Bifrost profiles | 60–90m per provider | H03,B07 | Pinned optional Compose profiles, adapters and synthetic upstream | Each provider independently validated; health, routing, authorization and telemetry assertions separated; secrets excluded from evidence |
 | Open · H05 | Integrate monitoring coverage and gateway selection | 60–90m | H02,H04,C07 | UI coverage, selected provider and observed deployment state | Safe allowlisted selection and explicit restart/apply workflow; no arbitrary targets; all enabled services have tested probes |
 
-H01 and H03 may be designed alongside MVP work. Coordinate H02 with B07 packaging and D01; integrate monitoring for every new service as it is introduced. H04/H05 do not block core no-LLM labs. Provider endpoint and capability details must be verified against pinned releases before implementation. No permanent unknown-by-design state for enabled supported services; transient unknown remains valid.
+H03 may be designed alongside MVP work. Follow ADR-008 for H02 and coordinate the SPIRE checks with D01; integrate monitoring for every new service as it is introduced. H04/H05 do not block core no-LLM labs. Provider endpoint and capability details must be verified against pinned releases before implementation. No permanent unknown-by-design state for enabled supported services; transient unknown remains valid.
 
 ### I — Free Lab and custom experimentation
 
@@ -284,3 +284,5 @@ J06 closure: Added a relationship diagram to each saved run in Evidence. It uses
 Windows acceptance follow-up: The user reported that all prior validation checks passed. During acceptance, starting Docker Desktop and clearing the original marker after exact-project verification restored Lab 01 execution. The dashboard now checks Docker before provisioning and offers verified lock recovery while it can confirm the runner already exited.
 
 J07 closure: Autopilot now displays phase checkpoints, assertion progress, and a service overlay from one run-scoped subscription. The final assertion table uses the exact validated evidence, including explicit unexecuted assertions. Chromium checked staged updates, reconnect cursors, deduplication, wrong-run rejection, exact-run switching, observation gaps, themes, and narrow scrolling with fixture events through the real SSE route and focused stream fault fixtures. Packaged and Vite modes passed. TypeScript, the production build, and 149 dashboard and tools tests passed. npm audit reported zero vulnerabilities. The opt-in Docker lifecycle test was skipped. H01 is next.
+
+H01 closure: ADR-008 covers all seven services declared in the three Compose definitions and records their current and planned probe methods. The proposed project collector keeps OPA and SPIRE checks internal with a scoped snapshot handoff. Source review verified the pinned OPA, SPIRE, and OpenBao health references. Implementation and live validation are H02 deliverables. The production build and npm audit passed. The existing Settings concurrency test failed once on the first regression run and passed on rerun. The full rerun and tools suite yielded 149 passes and one opt-in Docker skip. C07 is next.
