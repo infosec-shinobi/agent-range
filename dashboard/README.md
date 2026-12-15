@@ -166,7 +166,7 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 ## Planned Free Lab mode
 
-Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. I01 defines environment isolation and I03 implements the lifecycle on the packaged host dashboard. Native service interfaces and a dedicated experiment container support custom scripts without an arbitrary host command API. Free Lab is not implemented yet.
+Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. The [Free Lab environment design in ADR-010](../docs/adr/ADR-010-free-lab-environments.md) defines isolation, persistent identity, and port reservations. I03 implements the lifecycle on the packaged host dashboard. Native service interfaces and a dedicated experiment container support custom scripts without an arbitrary host command API. Free Lab is not implemented yet.
 
 ## B05 — Structured operation events
 

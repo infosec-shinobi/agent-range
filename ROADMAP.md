@@ -33,7 +33,7 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task: I01 — Free Lab architecture and isolation.** Define persistent environment identity, ownership, lifecycle, and port allocation using the H01 observation and C07 provisioning contracts. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task: I02 — Service catalog and dependency resolution.** Define the versioned catalog and planner for the first validated Free Lab service set, including dependencies and loopback port reservations. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -144,7 +144,7 @@ H03 may be designed alongside MVP work. Follow ADR-008 for H02 and coordinate th
 
 | Status / ID | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| Open · I01 | Define Free Lab architecture and isolation | 45–60m | B04,H01 | Environment lifecycle and isolation ADR | Persistent experiments distinct from disposable runs; port conflicts, trust boundaries, ownership and recovery defined |
+| Complete · I01 | Define Free Lab architecture and isolation | 45–60m | B04,H01,C07 | [ADR-010](docs/adr/ADR-010-free-lab-environments.md) defines environment identity, lifecycle, and isolation | Scoped ownership, port allocation, and recovery defined for persistent environments |
 | Open · I02 | Service catalog and dependency resolution | 60–90m | I01,C07 | Versioned allowlisted catalog and dependency planner | Valid selections resolve deterministically; missing dependencies and conflicts rejected; only validated service adapters enabled |
 | Open · I03 | Persistent environment provisioning and lifecycle | 60–90m | I02,B07 | Restricted host provisioning and durable environment state | Create, start, stop and resume without losing volumes; reconcile actual state; no interference with autopilot |
 | Open · I04 | Free Lab configuration workspace | 60–90m | I03 | Service selector, presets, deployment plan and lifecycle UI | Explicit apply; actual state and errors visible; no arbitrary commands or targets |
@@ -158,7 +158,7 @@ Free Lab is a fourth learning mode, not a guided scenario or an automated assert
 
 Use separate owned Compose projects, networks and volumes; resolve fixed-port conflicts before concurrent environments are allowed. Initially reject conflicting deployments rather than assume isolation. Persist environment metadata and reconcile after restart. Stop preserves data; reset/delete requires explicit confirmation and scoped cleanup. Keep localhost-only defaults, synthetic data, bounded allowlisted provisioning, no unrestricted Docker socket or arbitrary browser shell. User-authored code runs in a dedicated experiment environment or user-managed tooling, not the privileged dashboard process. Do not infer control effectiveness from health or free-form activity; automated assertions remain separately identified evidence.
 
-Use [ADR-008](docs/adr/ADR-008-service-observation-contract.md) for environment-scoped monitoring and [ADR-009](docs/adr/ADR-009-safe-service-provisioning.md) for the host provisioning boundary in I01–I04. Deliver basic Free Lab through I03–I05 before all ten guided labs are complete. I06–I09 expand the experience as monitoring and service adapters mature. Estimates are timeboxes; split larger tasks as needed.
+Use [ADR-010](docs/adr/ADR-010-free-lab-environments.md) for environment state and port allocation, [ADR-008](docs/adr/ADR-008-service-observation-contract.md) for monitoring, and [ADR-009](docs/adr/ADR-009-safe-service-provisioning.md) for the host provisioning boundary. Deliver basic Free Lab through I03–I05 before all ten guided labs are complete. I06–I09 expand the experience as monitoring and service adapters mature. Estimates are timeboxes; split larger tasks as needed.
 
 ### J — Interactive diagrams as code
 
@@ -288,3 +288,5 @@ J07 closure: Autopilot now displays phase checkpoints, assertion progress, and a
 H01 closure: ADR-008 covers all seven services declared in the three Compose definitions and records their current and planned probe methods. The proposed project collector keeps OPA and SPIRE checks internal with a scoped snapshot handoff. Source review verified the pinned OPA, SPIRE, and OpenBao health references. Implementation and live validation are H02 deliverables. The production build and npm audit passed. The existing Settings concurrency test failed once on the first regression run and passed on rerun. The full rerun and tools suite yielded 149 passes and one opt-in Docker skip. C07 is next.
 
 C07 closure: ADR-009 selects a fixed host helper and defines approved operations, verified Engine and project ownership, port reservations, durable coordination with Autopilot, and recovery. Reviewed the current launcher, runner, three Compose definitions, and published Compose lifecycle and scoping semantics. The production build and npm audit passed. The backend and tools suites yielded 149 passes and one opt-in Docker skip. Implementation and live lifecycle validation are I03 deliverables. I01 is next.
+
+I01 closure: ADR-010 defines persistent Free Lab identity and ownership, the deployment lifecycle, the initial loopback port pool, network and workload boundaries, and recovery. Checked the port policy against existing Compose and dashboard bindings and reviewed Docker networking and loopback publication guidance. The minimum engine baseline applies to Free Lab adapters that publish ports. The production build and npm audit passed. The backend and tools suites yielded 149 passes and one opt-in Docker skip. I02 is next for catalog and plan resolution.
