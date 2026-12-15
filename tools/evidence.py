@@ -14,6 +14,9 @@ else:
 
 SCHEMA = ROOT / "schemas/run-evidence.schema.json"
 OUTPUT = ROOT / "data" / "evidence"
+CLEANUP_COMMAND_ERROR = "Compose cleanup returned an error"
+STARTUP_AND_CLEANUP_COMMAND_ERROR = "Compose startup and cleanup returned errors"
+COMPLETED_CLEANUP_ERRORS = {CLEANUP_COMMAND_ERROR, STARTUP_AND_CLEANUP_COMMAND_ERROR}
 
 def now():
     return datetime.now(timezone.utc).isoformat()

@@ -128,6 +128,7 @@ def main():
     run = evidence.new_run(run_id, project)
     clock = time.monotonic()
     started = False
+    provisioning_returned = False
     code = 2
     try:
         manifest_path = ROOT / "labs/01-control-plane/manifest.yaml"
@@ -148,7 +149,11 @@ def main():
         started = True
         try:
             compose(project, "up", "--build", "-d")
-        except (OSError, subprocess.SubprocessError):
+            provisioning_returned = True
+        except (OSError, subprocess.SubprocessError) as exc:
+            # A normal Compose error can leave a partial project. A timeout
+            # or interrupted command can also leave a live Compose child.
+            provisioning_returned = isinstance(exc, subprocess.CalledProcessError) and exc.returncode == 1
             raise RunnerError("Compose startup failed") from None
         with HttpRunner() as runner:
             ready(runner)
@@ -165,6 +170,7 @@ def main():
         run["reason"] = "Manifest, HTTP or Compose operation failed"
         print("ERROR: " + run["reason"])
     except KeyboardInterrupt:
+        provisioning_returned = False
         code = 2
         run["reason"] = "Interrupted"
         print("Interrupted")
@@ -178,11 +184,14 @@ def main():
                 run["cleanup"] = "success"
                 emitter.emit("cleanup_succeeded")
                 print("Cleanup complete: " + project)
-            except (OSError, subprocess.SubprocessError, KeyboardInterrupt):
+            except (OSError, subprocess.SubprocessError, KeyboardInterrupt) as exc:
                 print("Cleanup failed; inspect project: " + project)
                 run["cleanup"] = "error"
                 emitter.emit("cleanup_failed")
-                if run["reason"] == "Compose startup failed":
+                if provisioning_returned and isinstance(exc, subprocess.CalledProcessError) and exc.returncode == 1:
+                    run["reason"] = (evidence.STARTUP_AND_CLEANUP_COMMAND_ERROR
+                                     if run["reason"] == "Compose startup failed" else evidence.CLEANUP_COMMAND_ERROR)
+                elif run["reason"] == "Compose startup failed":
                     run["reason"] = "Compose startup and cleanup failed"
                 else:
                     run["reason"] = "Cleanup failed"

@@ -8,10 +8,12 @@ from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from dashboard.backend.main import app
-from dashboard.backend.runs import Manager, Busy, local_environment
+from dashboard.backend.runs import Busy, DockerEngine, Manager, RecoveryBlocked, RunnerExit, local_environment
 from tools import evidence
 
 HEADERS={"Origin":"http://127.0.0.1:5173","X-EAS-Action":"start-run"}
+RECOVERY_HEADERS = {**HEADERS, "X-EAS-Action": "clear-execution-lock"}
+ENGINE = DockerEngine("desktop-linux", "test-engine-id")
 
 class RunTests(unittest.TestCase):
     def setUp(self):
@@ -84,6 +86,102 @@ class RunTests(unittest.TestCase):
         self.assertEqual(row.evidence_path, "data/evidence/" + run.run_id + ".json")
         with self.assertRaises(Busy):
             m.start("lab-01")
+
+    def recoverable_run(self, reason=evidence.STARTUP_AND_CLEANUP_COMMAND_ERROR):
+        def launch(run):
+            code = self.report(run, cleanup="error", reason=reason)
+            return RunnerExit(code, ENGINE)
+        manager = Manager(self.directory, launch)
+        run = manager.start("lab-01")
+        self.wait(manager)
+        return manager, run
+
+    def test_clear_execution_lock(self):
+        manager, run = self.recoverable_run()
+        report = self.directory / "evidence" / (run.run_id + ".json")
+        original = report.read_bytes()
+        self.assertEqual(manager.snapshot().lock_recovery_run_id, run.run_id)
+        with (
+            patch("dashboard.backend.runs.local_environment", return_value={"DOCKER_CONTEXT": ENGINE.context}),
+            patch("dashboard.backend.runs.docker_query", side_effect=[ENGINE.server_id, "", "", "", ENGINE.server_id]) as docker,
+        ):
+            result = manager.clear_execution_lock(run.run_id)
+        commands = [call.args[1:] for call in docker.call_args_list]
+        label = "label=com.docker.compose.project=" + run.project
+        self.assertEqual(commands[1:-1], [
+            ("ps", "--all", "--quiet", "--filter", label),
+            ("network", "ls", "--quiet", "--filter", label),
+            ("volume", "ls", "--quiet", "--filter", label),
+        ])
+        self.assertEqual(result.latest.status, "error")
+        self.assertFalse(result.blocked)
+        self.assertFalse(result.latest.recovery_required)
+        self.assertIsNone(result.lock_recovery_run_id)
+        self.assertEqual(report.read_bytes(), original)
+        manager.start("lab-01")
+        self.wait(manager)
+
+    def test_recovery_requires_same_engine_and_empty_project(self):
+        manager, run = self.recoverable_run()
+        for output, expected in (
+            (["different-engine-id"], "Switch to the local Docker Engine"),
+            ([ENGINE.server_id, "container-id"], "Docker resources still exist"),
+            ([ENGINE.server_id, "", "network-id"], "Docker resources still exist"),
+            ([ENGINE.server_id, "", "", "volume-id"], "Docker resources still exist"),
+            ([ENGINE.server_id, "", "", "", "different-engine-id"], "Docker Engine changed"),
+            ([subprocess.CalledProcessError(1, ["docker"])], "Docker verification failed"),
+        ):
+            with (
+                self.subTest(expected=expected),
+                patch("dashboard.backend.runs.local_environment", return_value={"DOCKER_CONTEXT": ENGINE.context}),
+                patch("dashboard.backend.runs.docker_query", side_effect=output),
+            ):
+                with self.assertRaisesRegex(RecoveryBlocked, expected):
+                    manager.clear_execution_lock(run.run_id)
+                self.assertTrue(manager.snapshot().blocked)
+
+    def test_recovery_rejects_replaced_marker(self):
+        manager, run = self.recoverable_run()
+        commands = iter([ENGINE.server_id, "", "", "", ENGINE.server_id])
+        def replace_during_checks(*_args, **_kwargs):
+            value = next(commands)
+            if value == "":
+                manager.marker.write_text('{"operation":"evidence-retention"}', encoding="utf-8")
+            return value
+        with (
+            patch("dashboard.backend.runs.local_environment", return_value={"DOCKER_CONTEXT": ENGINE.context}),
+            patch("dashboard.backend.runs.docker_query", side_effect=replace_during_checks),
+            self.assertRaisesRegex(RecoveryBlocked, "lock changed"),
+        ):
+            manager.clear_execution_lock(run.run_id)
+        self.assertEqual(json.loads(manager.marker.read_bytes()), {"operation": "evidence-retention"})
+
+    def test_recovery_requires_observed_normal_exit(self):
+        manager, run = self.recoverable_run(reason="Cleanup failed")
+        restarted = Manager(self.directory)
+        for target in (manager, restarted):
+            self.assertIsNone(target.snapshot().lock_recovery_run_id)
+            with self.assertRaisesRegex(RecoveryBlocked, "manual recovery"):
+                target.clear_execution_lock(run.run_id)
+            self.assertTrue(target.snapshot().blocked)
+
+    def test_recovery_api_guards_and_stale_run_id(self):
+        manager, run = self.recoverable_run()
+        body = {"run_id": run.run_id}
+        with patch("dashboard.backend.runs.manager", manager), TestClient(app) as client:
+            self.assertEqual(client.post("/api/v1/runs/recovery", json=body).status_code, 403)
+            self.assertEqual(client.post("/api/v1/runs/recovery", json={**body, "force": True},
+                                         headers=RECOVERY_HEADERS).status_code, 422)
+            self.assertEqual(client.post("/api/v1/runs/recovery", json={"run_id": "0" * 32},
+                                         headers=RECOVERY_HEADERS).status_code, 409)
+            with (
+                patch("dashboard.backend.runs.local_environment", return_value={"DOCKER_CONTEXT": ENGINE.context}),
+                patch("dashboard.backend.runs.docker_query",
+                      side_effect=[ENGINE.server_id, "", "", "", ENGINE.server_id]),
+            ):
+                response = client.post("/api/v1/runs/recovery", json=body, headers=RECOVERY_HEADERS)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.json()["blocked"])
 
     def test_preflight_errors_unlock(self):
         for cleanup, reason in (

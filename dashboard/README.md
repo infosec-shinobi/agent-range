@@ -130,32 +130,37 @@ API POST /api/v1/runs accepts only JSON {"lab_id":"lab-01"} with Origin http://1
 
 Autopilot keeps the execution lock when cleanup cannot be verified. An occupied port, unreachable Docker Engine, or invalid Compose configuration detected before provisioning leaves all five assertions **Not run**. The lock releases after the dashboard validates the report. A Docker context inspection error detected before runner launch releases the lock without a report.
 
-When execution is locked and no run is shown as active, **Recovery instructions** in Autopilot links to the PowerShell checks below. Run them from the repository root if the lock persists.
+With the same dashboard still running, choose **Clear execution lock** in Autopilot if it appears. The dashboard offers it after observing the runner exit and receiving a validated report that Compose returned a cleanup error. It checks the original local Docker Engine for containers, networks, and volumes labeled with the exact disposable project. When all three checks are empty, the dashboard removes the marker and enables **Run Lab 01**. Saved evidence remains available.
 
-1. Confirm the runner and its Docker Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Read the marker and verify its run ID and disposable project match the failed run. For an `"operation": "evidence-retention"` marker, verify that the maintenance operation has stopped and review `data/retention-audit.jsonl` for an interrupted attempt.
-2. For a run marker, verify Docker Desktop is ready and the selected **local** Docker context is the same one the failed run used. Keep the lock in place if you cannot confirm runner termination, the context, or the project's identity.
+If resources remain, keep the dashboard running, [inspect the disposable project](#inspect-the-disposable-project), clean up the verified resources, and select **Clear execution lock** again. Reloading the page keeps the option available while the original dashboard process is running.
 
-   ```powershell
-   $run = Get-Content .\data\dashboard-run.lock -Raw | ConvertFrom-Json
-   $run | Select-Object run_id, project
-   $context = docker context show
-   docker context inspect $context --format '{{.Endpoints.docker.Host}}'
-   docker --context $context info --format '{{.ServerVersion}}'
-   ```
+For older markers, dashboard restarts, interrupted or timed-out commands, and unknown runner state, confirm the runner and its Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Follow the project checks below and remove the marker only after all three commands succeed and return no IDs. For an evidence maintenance marker with `"operation": "evidence-retention"`, verify the maintenance operation has stopped and review `data/retention-audit.jsonl` before removing its marker.
 
-3. Inspect resources for the exact project. Each Docker command must succeed. Empty output from successful commands means no matching resources remain.
+#### Inspect the disposable project
 
-   ```powershell
-   if ($run.run_id -cnotmatch '^[a-f0-9]{32}$' -or $run.project -cne "eas-a04-$($run.run_id)") {
-       throw 'The marker does not identify a disposable lab run.'
-   }
-   $label = "label=com.docker.compose.project=$($run.project)"
-   docker --context $context ps --all --quiet --filter $label
-   docker --context $context network ls --quiet --filter $label
-   docker --context $context volume ls --quiet --filter $label
-   ```
+Run these checks in PowerShell from the repository root. Verify the marker matches the failed run and that the selected **local** Docker context is the same one the failed run used.
 
-4. If resources remain and you confirmed they belong to that disposable run, clean up that project with `docker --context $context compose -f compose.yaml -p $run.project down --volumes`. Repeat the resource checks. After all three succeed and return no IDs, remove only the marker with `Remove-Item -LiteralPath .\data\dashboard-run.lock`. Restart the dashboard and refresh Autopilot. Keep the saved evidence report for diagnosis.
+```powershell
+$run = Get-Content .\data\dashboard-run.lock -Raw | ConvertFrom-Json
+$run | Select-Object run_id, project
+$context = docker context show
+docker context inspect $context --format '{{.Endpoints.docker.Host}}'
+docker --context $context info --format '{{.ServerVersion}}'
+```
+
+Only an exact `eas-a04-<run_id>` project is eligible for these checks. Each Docker command must succeed. Empty output from successful commands means no matching resources remain.
+
+```powershell
+if ($run.run_id -cnotmatch '^[a-f0-9]{32}$' -or $run.project -cne "eas-a04-$($run.run_id)") {
+    throw 'The marker does not identify a disposable lab run.'
+}
+$label = "label=com.docker.compose.project=$($run.project)"
+docker --context $context ps --all --quiet --filter $label
+docker --context $context network ls --quiet --filter $label
+docker --context $context volume ls --quiet --filter $label
+```
+
+If resources remain and you confirmed they belong to that disposable run, clean up that project with `docker --context $context compose -f compose.yaml -p $run.project down --volumes`. Repeat the checks. If the original dashboard process is running and offers **Clear execution lock**, use the button. For manual recovery, with the dashboard stopped and all checks empty, remove only the marker with `Remove-Item -LiteralPath .\data\dashboard-run.lock`, then restart the dashboard.
 
 ## Planned Free Lab mode
 

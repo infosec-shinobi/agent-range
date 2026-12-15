@@ -166,6 +166,10 @@ class MainTests(unittest.TestCase):
                 compose.side_effect = [None, compose_error, compose_error]
             if fault == "cleanup":
                 compose.side_effect = [None, None, compose_error]
+            if fault == "startup_timeout":
+                compose.side_effect = [None, subprocess.TimeoutExpired("compose up", 1), compose_error]
+            if fault == "cleanup_timeout":
+                compose.side_effect = [None, None, subprocess.TimeoutExpired("compose down", 1)]
             if fault == "save":
                 save.side_effect = OSError("synthetic-secret")
             code = lab.main()
@@ -206,8 +210,10 @@ class MainTests(unittest.TestCase):
 
     def test_cleanup_failure(self):
         for fault, reason in (
-            ("cleanup", "Cleanup failed"),
-            ("startup_and_cleanup", "Compose startup and cleanup failed"),
+            ("cleanup", evidence.CLEANUP_COMMAND_ERROR),
+            ("startup_and_cleanup", evidence.STARTUP_AND_CLEANUP_COMMAND_ERROR),
+            ("startup_timeout", "Compose startup and cleanup failed"),
+            ("cleanup_timeout", "Cleanup failed"),
         ):
             with self.subTest(fault=fault):
                 code, run = self.execute(fault)

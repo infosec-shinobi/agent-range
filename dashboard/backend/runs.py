@@ -1,9 +1,11 @@
 """Trusted local runner adapter; no arbitrary command or output API."""
 from contextlib import contextmanager
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import threading
@@ -14,9 +16,9 @@ from dashboard.backend.local_requests import ORIGINS, is_local_json_action
 from dashboard.backend.results import linked, load_report, project_report, safe_reason, ResultView
 import uuid
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from jsonschema import ValidationError
 from tools.validate_manifest import ROOT
 from tools import evidence
@@ -31,6 +33,11 @@ def now():
 class Start(BaseModel):
     model_config = ConfigDict(extra="forbid")
     lab_id: str
+
+class ClearLock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_id: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
+
 
 class Run(BaseModel):
     run_id: str
@@ -48,6 +55,20 @@ class Snapshot(BaseModel):
     supported_labs: list[str]
     blocked: bool
     latest: Run | None
+    lock_recovery_run_id: str | None = None
+
+
+@dataclass(frozen=True)
+class DockerEngine:
+    context: str
+    server_id: str
+
+
+@dataclass(frozen=True)
+class RunnerExit:
+    code: int
+    engine: DockerEngine | None
+
 
 class Busy(Exception):
     pass
@@ -56,13 +77,17 @@ class RunnerNotStarted(Exception):
     pass
 
 
-def local_environment():
+def docker_query(env, *args, timeout=5):
+    return subprocess.run(["docker", *args], cwd=ROOT, env=env,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=timeout, check=True).stdout.strip()
+
+
+def local_environment(timeout=10):
     # Host administrator owns Docker configuration. Pin the inspected local context.
     env = os.environ.copy()
     if env.get("DOCKER_HOST"):
         raise ValueError("Explicit Docker host is not supported")
-    context = subprocess.run(["docker","context","show"], cwd=ROOT, env=env,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=10, check=True).stdout.strip()
+    context = docker_query(env, "context", "show", timeout=timeout)
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", context):
         raise ValueError("Invalid Docker context")
     endpoint = subprocess.run(["docker","context","inspect",context,"--format","{{.Endpoints.docker.Host}}"],
@@ -73,11 +98,24 @@ def local_environment():
     env["DOCKER_CONTEXT"] = context
     return env
 
+def docker_engine(env):
+    server_id = docker_query(env, "info", "--format", "{{.ID}}")
+    if not re.fullmatch(r"[A-Za-z0-9:-]{8,128}", server_id):
+        raise ValueError("Docker Engine identity unavailable")
+    return DockerEngine(env["DOCKER_CONTEXT"], server_id)
+
+
+class RecoveryBlocked(Exception):
+    pass
+
+
 class Manager:
     def __init__(self, directory=ROOT / "data", launch=None):
         self.directory = Path(directory)
         self.marker = self.directory / "dashboard-run.lock"
         self.guard = threading.Lock()
+        self.recovery_guard = threading.Lock()
+        self.recovery_engine = None
         self.latest = None
         self.journal = None
         self.stream_slots = threading.BoundedSemaphore(8)
@@ -85,8 +123,13 @@ class Manager:
 
     def snapshot(self):
         with self.guard:
-            return Snapshot(supported_labs=list(ADAPTERS), blocked=self.marker.exists(),
-                            latest=self.latest)
+            return self._snapshot()
+
+    def _snapshot(self):
+        blocked = self.marker.exists()
+        recovery_id = self.latest.run_id if blocked and self.recovery_engine and self.latest else None
+        return Snapshot(supported_labs=list(ADAPTERS), blocked=blocked, latest=self.latest,
+                        lock_recovery_run_id=recovery_id)
 
     def _claim_marker(self, payload):
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -121,6 +164,7 @@ class Manager:
                       status="running", started_at=now(), reason="Runner accepted")
             self._claim_marker({"run_id": run_id, "project": run.project})
             self.latest = run
+            self.recovery_engine = None
             self.journal = Journal(run_id)
             self.journal.append('accepted')
             try:
@@ -136,6 +180,11 @@ class Manager:
             env = local_environment()
         except (OSError, ValueError, subprocess.SubprocessError):
             raise RunnerNotStarted("Local Docker context unavailable or unsupported") from None
+        try:
+            engine = docker_engine(env)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # The runner handles preflight failures and writes its normal report.
+            engine = None
         path = self.directory / ("events-"+run.run_id+".jsonl")
         with path.open("xb"):
             pass
@@ -150,7 +199,7 @@ class Manager:
                         code = child.poll()
                         if code is not None:
                             self.journal.ingest(path)
-                            return code
+                            return RunnerExit(code, engine)
                         if time.monotonic() >= deadline:
                             raise subprocess.TimeoutExpired("trusted runner", TIMEOUT)
                         time.sleep(.25)
@@ -166,21 +215,20 @@ class Manager:
 
     def worker(self, run):
         code = None
+        recovery_engine = None
         updates = {"status":"error","reason":"Execution or evidence verification failed",
                    "recovery_required":True}
         try:
-            code = self.launch(run)
-            path = self.directory / "evidence" / (run.run_id+".json")
-            if path.is_symlink() or not path.is_file() or path.stat().st_size > 1000000:
-                raise ValueError("Evidence missing or unsafe")
-            report = json.loads(path.read_text(encoding="utf-8"))
-            evidence.validate(report)
-            if (report["run_id"],report["lab_id"],report["project"],report["exit_code"]) != (
-                run.run_id,run.lab_id,run.project,code):
+            result = self.launch(run)
+            code = result.code if isinstance(result, RunnerExit) else result
+            report = load_report(self.directory, run.run_id)
+            if report["exit_code"] != code:
                 raise ValueError("Evidence mismatch")
             updates["evidence_path"] = "data/evidence/"+run.run_id+".json"
             if report["cleanup"] not in ("success","not_required"):
                 updates["reason"] = "Cleanup not confirmed. " + safe_reason(report["reason"])
+                if isinstance(result, RunnerExit) and report["reason"] in evidence.COMPLETED_CLEANUP_ERRORS:
+                    recovery_engine = result.engine
                 return
             updates.update(status=report["outcome"], reason=safe_reason(report["reason"]),
                            recovery_required=False)
@@ -205,7 +253,61 @@ class Manager:
                         except OSError:
                             updates.update(status="error", reason="Run lock could not be released", recovery_required=True)
                     self.latest = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
+                    self.recovery_engine = recovery_engine
                     self.journal.finish(self.latest.status, self.latest.recovery_required)
+
+    def _recovery_marker(self, run_id):
+        latest = self.latest
+        if (not self.recovery_engine or not latest or latest.run_id != run_id or
+                latest.status != "error" or not latest.recovery_required):
+            raise RecoveryBlocked("This lock requires manual recovery.")
+        try:
+            if linked(self.directory) or linked(self.marker):
+                raise ValueError("Linked run marker")
+            marker = self.marker.stat()
+            if not stat.S_ISREG(marker.st_mode):
+                raise ValueError("Invalid run marker")
+            with self.marker.open("rb") as file:
+                raw = file.read(513)
+            if len(raw) > 512 or json.loads(raw) != {"run_id": run_id, "project": latest.project}:
+                raise ValueError("Run marker mismatch")
+        except (OSError, ValueError, RecursionError):
+            raise RecoveryBlocked("The lock changed. Refresh Autopilot before trying again.") from None
+        return (marker.st_dev, marker.st_ino, marker.st_size, marker.st_mtime_ns, marker.st_ctime_ns)
+
+    def clear_execution_lock(self, run_id):
+        if not self.recovery_guard.acquire(blocking=False):
+            raise RecoveryBlocked("Docker recovery checks are already in progress.")
+        try:
+            with self.guard:
+                marker = self._recovery_marker(run_id)
+                engine = self.recovery_engine
+                project = self.latest.project
+            label = "label=com.docker.compose.project=" + project
+            try:
+                env = local_environment(timeout=5)
+                if docker_engine(env) != engine:
+                    raise RecoveryBlocked("Switch to the local Docker Engine that ran this lab, then retry.")
+                for args in (("ps", "--all"), ("network", "ls"), ("volume", "ls")):
+                    if docker_query(env, *args, "--quiet", "--filter", label):
+                        raise RecoveryBlocked("This project's Docker resources still exist. Follow the recovery instructions, then retry.")
+                if docker_engine(env) != engine:
+                    raise RecoveryBlocked("Docker Engine changed during verification. Retry the recovery check.")
+            except (OSError, ValueError, subprocess.SubprocessError):
+                raise RecoveryBlocked("Docker verification failed. Start Docker and check the local context, then retry.") from None
+            with self.guard:
+                if self._recovery_marker(run_id) != marker:
+                    raise RecoveryBlocked("The lock changed. Refresh Autopilot before trying again.")
+                self.marker.unlink()
+                self.recovery_engine = None
+                self.latest = self.latest.model_copy(update={
+                    "recovery_required": False,
+                    "reason": self.latest.reason.removeprefix("Cleanup not confirmed. "),
+                })
+                return self._snapshot()
+        finally:
+            self.recovery_guard.release()
+
 
 manager = Manager()
 
@@ -235,6 +337,20 @@ def start_run(body: Start, request: Request, response: Response):
         raise HTTPException(409,"Run active or recovery required") from None
     except OSError:
         raise HTTPException(503,"Execution state unavailable") from None
+
+
+@router.post("/recovery", response_model=Snapshot)
+def clear_execution_lock(body: ClearLock, request: Request, response: Response):
+    headers = {"Cache-Control": "no-store"}
+    if not is_local_json_action(request, "clear-execution-lock"):
+        raise HTTPException(403, "Recovery request rejected", headers=headers)
+    response.headers.update(headers)
+    try:
+        return manager.clear_execution_lock(body.run_id)
+    except RecoveryBlocked as exc:
+        raise HTTPException(409, str(exc), headers=headers) from None
+    except OSError:
+        raise HTTPException(503, "The execution lock could not be removed. Review its file permissions.", headers=headers) from None
 
 
 @router.get("/{run_id}/events")
