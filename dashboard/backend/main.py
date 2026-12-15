@@ -8,6 +8,7 @@ from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
 from dashboard.backend.control_coverage import router as controls_router
 from dashboard.backend.evidence_history import router as evidence_router
+from dashboard.backend.free_lab import router as free_lab_router
 from dashboard.backend.runs import router as runs_router
 from dashboard.backend.sandbox import router as sandbox_router
 from dashboard.backend.settings import router as settings_router
@@ -24,6 +25,7 @@ app.include_router(evidence_router)
 app.include_router(sandbox_router)
 app.include_router(settings_router)
 app.include_router(retention_router)
+app.include_router(free_lab_router)
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"

@@ -168,6 +168,43 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. The [Free Lab environment design in ADR-010](../docs/adr/ADR-010-free-lab-environments.md) defines isolation, persistent identity, and port reservations. I03 implements the lifecycle on the packaged host dashboard. Native service interfaces and a dedicated experiment container support custom scripts without an arbitrary host command API. Free Lab is not implemented yet.
 
+### I02 — Free Lab catalog and deployment preview
+
+The [versioned catalog](../infrastructure/free-lab/catalog.v1.json) makes the four Lab 01 services available for planning. Selecting the tool gateway adds Keycloak, OPA, and the agent registry. The SPIRE, OpenBao, LiteLLM, and Bifrost entries show why their adapters are pending. Preview defaults to internal endpoints. Selecting `gateway-tool-api` proposes an IPv4 loopback binding from TCP `18080–18179`.
+
+Start the packaged dashboard and run this in PowerShell:
+
+```powershell
+$base = 'http://127.0.0.1:8090'
+$catalog = Invoke-RestMethod "$base/api/v1/free-lab/catalog"
+$selection = @{
+    catalog_version = $catalog.catalog_version
+    service_ids = @('gateway')
+    publish_endpoint_ids = @('gateway-tool-api')
+}
+$plan = Invoke-RestMethod "$base/api/v1/free-lab/preview" -Method Post `
+    -ContentType 'application/json' -Headers @{
+        Origin = $base
+        'X-EAS-Action' = 'preview-free-lab'
+    } -Body ($selection | ConvertTo-Json -Compress)
+$plan.services | Select-Object id, requires, networks, volumes
+$plan.bindings
+$plan.plan_digest
+```
+
+In Bash:
+
+```bash
+curl -fsS http://127.0.0.1:8090/api/v1/free-lab/catalog
+curl -fsS http://127.0.0.1:8090/api/v1/free-lab/preview \
+  -H 'Origin: http://127.0.0.1:8090' \
+  -H 'Content-Type: application/json' \
+  -H 'X-EAS-Action: preview-free-lab' \
+  --data '{"catalog_version":"1.0.0","service_ids":["gateway"],"publish_endpoint_ids":["gateway-tool-api"]}'
+```
+
+Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding on `127.0.0.1` and two planned named volumes. Repeating the same selection under the same catalog and port availability yields the same plan digest. A stale catalog or exhausted port pool returns HTTP 409. An unknown service, pending adapter, or disallowed endpoint returns HTTP 422. The preview checks availability at request time. I03 will record reservations and recheck the acknowledged digest and resources under the operation marker. [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Port policy](../docs/adr/ADR-010-free-lab-environments.md#port-policy)
+
 ## B05 — Structured operation events
 
 See [ADR-005](../docs/adr/ADR-005-structured-operation-events.md). Run the B04 application test command with dashboard.backend.test_events appended (40 tests expected, optional symlink skip). Run original tools regression and npm run build. Start single-worker API and frontend as above. With lab ports free, start Lab 01 from **Autopilot**. Observe accepted, manifest validation, provisioning, readiness/authentication, five assertion events, cleanup, evidence saved and terminal outcome. Verify sequence IDs increase, no credentials or raw logs, and final status matches validated evidence. Navigate away and back or reload during execution: replay from beginning, no duplicate sequence IDs, no new execution. For a completed run, use curl.exe (PowerShell) or curl (Bash) -N -H "Last-Event-ID: 3" http://127.0.0.1:8090/api/v1/runs/<run-id>/events; expect only IDs greater than 3 and terminal close. Invalid cursor 400, unknown run 404. Repeat occupied-port test: no invented readiness or assertions, terminal error, original infrastructure preserved. Verify lock release and scoped cleanup on successful run. User confirmed 17 of 18 acceptance checks passed on 2026-11-25: dashboard and tools regression, frontend build, live events, assertion results, ordered SSE replay and reconnect, invalid cursor rejection, browser independence, evidence agreement, lock release, scoped cleanup and occupied-port protection. Original tools suite reported 22 tests and one skip; discrepancy from expected 23 remains unreconciled. Light/dark timeline verification outstanding, carried into B06. No independent execution by author.

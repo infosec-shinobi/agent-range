@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "services": [
+    {
+      "id": "gateway",
+      "name": "Tool gateway",
+      "status": "preview",
+      "reason": "Lab 01 enforcement gateway for synthetic record operations.",
+      "adapter_id": "lab01-gateway",
+      "requires": ["keycloak", "opa", "registry"],
+      "networks": ["control", "workload"],
+      "endpoints": [
+        {"id": "gateway-tool-api", "container_port": 8000, "scope": "loopback_optional"}
+      ]
+    },
+    {
+      "id": "keycloak",
+      "name": "Keycloak",
+      "status": "preview",
+      "reason": "Lab 01 identity provider using Keycloak 26.0.",
+      "adapter_id": "lab01-keycloak",
+      "networks": ["control"],
+      "volumes": ["keycloak-data"],
+      "endpoints": [
+        {"id": "keycloak-oidc", "container_port": 8080, "scope": "internal"}
+      ]
+    },
+    {
+      "id": "opa",
+      "name": "OPA",
+      "status": "preview",
+      "reason": "Lab 01 policy evaluator using OPA 0.70.0.",
+      "adapter_id": "lab01-opa",
+      "networks": ["control"],
+      "endpoints": [
+        {"id": "opa-policy-api", "container_port": 8181, "scope": "internal"}
+      ]
+    },
+    {
+      "id": "registry",
+      "name": "Agent registry",
+      "status": "preview",
+      "reason": "Lab 01 agent lifecycle registry with project-local data.",
+      "adapter_id": "lab01-registry",
+      "networks": ["control"],
+      "volumes": ["registry-data"],
+      "endpoints": [
+        {"id": "registry-api", "container_port": 8000, "scope": "internal"}
+      ]
+    },
+    {
+      "id": "spire-server",
+      "name": "SPIRE server",
+      "status": "pending",
+      "reason": "Requires validated SPIRE bootstrap and a reviewed Free Lab adapter."
+    },
+    {
+      "id": "spire-agent",
+      "name": "SPIRE agent",
+      "status": "pending",
+      "reason": "Requires a validated workload identity adapter.",
+      "requires": ["spire-server"]
+    },
+    {
+      "id": "openbao",
+      "name": "OpenBao",
+      "status": "pending",
+      "reason": "Requires a reviewed credentials and persistence configuration."
+    },
+    {
+      "id": "litellm",
+      "name": "LiteLLM",
+      "status": "pending",
+      "reason": "Requires a pinned model gateway adapter and validation.",
+      "conflicts": ["bifrost"]
+    },
+    {
+      "id": "bifrost",
+      "name": "Bifrost",
+      "status": "pending",
+      "reason": "Requires a pinned model gateway adapter and validation.",
+      "conflicts": ["litellm"]
+    }
+  ]
+}
