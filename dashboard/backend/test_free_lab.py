@@ -11,7 +11,7 @@ from dashboard.backend.main import app
 
 BASE = "/api/v1/free-lab"
 HEADERS = {"Origin": "http://127.0.0.1:8090", "X-EAS-Action": "preview-free-lab"}
-REQUEST = {"catalog_version": "1.0.0", "service_ids": ["gateway"]}
+REQUEST = {"catalog_version": "1.1.0", "service_ids": ["gateway"]}
 
 
 class PlannerTests(unittest.TestCase):
@@ -72,9 +72,11 @@ class PlannerTests(unittest.TestCase):
             ("adapter_pending", {"services": ["spire-agent"]}),
             ("adapter_pending", {"services": ["openbao"]}),
             ("duplicate_service", {"services": ["gateway", "gateway"]}),
+            ("dependency_only", {"services": ["experiment-access"]}),
             ("duplicate_endpoint", {"publish": ["gateway-tool-api", "gateway-tool-api"]}),
             ("endpoint_not_publishable", {"publish": ["registry-api"]}),
             ("endpoint_not_publishable", {"services": ["opa"], "publish": ["gateway-tool-api"]}),
+            ("endpoint_not_publishable", {"services": ["experiment"], "publish": ["experiment-read-api"]}),
         ):
             with self.subTest(code=code, options=options):
                 self.assert_plan_error(code, **options)
@@ -106,6 +108,30 @@ class PlannerTests(unittest.TestCase):
         exc = self.assert_plan_error("adapter_pending", services=["gateway"])
         self.assertEqual(exc.subject, "openbao")
 
+    def test_experiment_is_optional_and_includes_its_relay(self):
+        self.assertEqual([service.id for service in self.resolve(services=["registry"]).services], ["registry"])
+        plan = self.resolve(services=["registry", "experiment"])
+        self.assertEqual([service.id for service in plan.services], ["experiment-access", "experiment", "registry"])
+        self.assertEqual(plan.requested_service_ids, ["experiment", "registry"])
+        self.assertEqual(plan.bindings, [])
+
+    def test_pre_upgrade_saved_plan_can_apply_when_its_scope_matches(self):
+        catalog = self.catalog
+        legacy = catalog.model_copy(update={
+            "catalog_version": "1.0.0",
+            "services": [row for row in catalog.services if not row.id.startswith("experiment")],
+        })
+        selection = free_lab.PlanRequest(catalog_version=legacy.catalog_version, service_ids=["gateway"],
+                                         publish_endpoint_ids=["gateway-tool-api"])
+        plan = free_lab.resolve_plan(legacy, selection, available=lambda port: port == 18082)
+        free_lab.check_saved_plan(plan, catalog)
+        self.assertEqual(plan.catalog_version, "1.0.0")
+        self.assertEqual(plan.bindings[0].host_port, 18082)
+        edited = catalog.model_dump()
+        edited["services"][0]["networks"] = ["control"]
+        with self.assertRaisesRegex(free_lab.PlanningError, "current catalog"):
+            free_lab.check_saved_plan(plan, free_lab.Catalog.model_validate(edited))
+
 
 class CatalogApiTests(unittest.TestCase):
     def setUp(self):
@@ -116,7 +142,7 @@ class CatalogApiTests(unittest.TestCase):
         catalog = self.client.get(BASE + "/catalog")
         self.assertEqual(catalog.status_code, 200)
         self.assertEqual(catalog.headers["cache-control"], "no-store")
-        self.assertEqual(len(catalog.json()["services"]), 9)
+        self.assertEqual(len(catalog.json()["services"]), 11)
         self.assertEqual(sum(row["status"] == "pending" for row in catalog.json()["services"]), 5)
         with patch("subprocess.Popen", side_effect=AssertionError("unexpected subprocess")):
             response = self.client.post(BASE + "/preview", json=REQUEST, headers=HEADERS)
@@ -143,7 +169,7 @@ class CatalogApiTests(unittest.TestCase):
                 response = self.client.post(endpoint, json={**REQUEST, **fields}, headers=HEADERS)
                 self.assertEqual(response.status_code, 422)
         json_headers = {**HEADERS, "Content-Type": "application/json"}
-        duplicate = '{"catalog_version":"1.0.0","service_ids":["registry"],"service_ids":["opa"]}'
+        duplicate = '{"catalog_version":"1.1.0","service_ids":["registry"],"service_ids":["opa"]}'
         self.assertEqual(self.client.post(endpoint, content=duplicate, headers=json_headers).status_code, 422)
         self.assertEqual(self.client.post(endpoint, content=" " * (free_lab.MAX_REQUEST_BYTES + 1),
                                           headers=json_headers).status_code, 413)

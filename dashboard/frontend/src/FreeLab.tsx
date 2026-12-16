@@ -287,6 +287,15 @@ export default function FreeLab() {
         <h2>Saved deployment plan</h2>
         <DeploymentPlan plan={selected.plan} />
       </section>
+      {inspected?.observed_state === 'running' && !inspected.pending_operation_id &&
+        selected.plan.requested_service_ids.includes('experiment') && (
+          <section className="lab-card">
+            <h2>Experiment terminal</h2>
+            <p>From a terminal on the same Docker context, open the experiment container. Save your scripts in <code>/workspace</code>.</p>
+            <p><code>docker exec -it {selected.project}-experiment-1 sh</code></p>
+            <p>List the starter requests with <code>python /opt/agent-range/starter.py --help</code>.</p>
+          </section>
+        )}
     </> : <>
       {catalogError && <p className="free-lab-error" role="alert">{catalogError}</p>}
       {catalog && <div className="free-lab-grid">

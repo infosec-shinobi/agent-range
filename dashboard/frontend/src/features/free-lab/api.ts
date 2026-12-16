@@ -7,7 +7,7 @@ type Endpoint = {
 export type Service = {
   id: string;
   name: string;
-  status: 'preview' | 'pending';
+  status: 'preview' | 'dependency' | 'pending';
   reason: string;
   requires: string[];
   networks: string[];
@@ -57,7 +57,7 @@ const endpoint = (value: unknown): value is Endpoint =>
   (value.scope === 'internal' || value.scope === 'loopback_optional');
 const service = (value: unknown): value is Service =>
   object(value) && text(value.id) && text(value.name) && text(value.reason) &&
-  (value.status === 'preview' || value.status === 'pending') && strings(value.requires) &&
+  (value.status === 'preview' || value.status === 'dependency' || value.status === 'pending') && strings(value.requires) &&
   strings(value.networks) && strings(value.volumes) && Array.isArray(value.endpoints) && value.endpoints.every(endpoint);
 const catalog = (value: unknown): value is Catalog =>
   object(value) && value.schema_version === 1 && text(value.catalog_version) &&

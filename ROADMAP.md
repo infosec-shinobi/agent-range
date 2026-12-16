@@ -2,7 +2,7 @@
 
 ## Build snapshot
 
-**Next · [I05 — Experiment container and developer tooling](#i--free-lab-and-custom-experimentation).** Provide an isolated runtime and starter scripts for interacting with enabled Free Lab services.
+**Next · [Validate I05 on Docker](docs/labs/free-lab-experiment.md).** Verify the optional experiment container, scoped API relay, and workspace persistence on a local Engine.
 
 <!-- roadmap-snapshot:start -->
 **38 of 76 work packages complete (50%).**
@@ -17,7 +17,7 @@
 | [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
 | [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
-| [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 4/9 | 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 4/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ ⬜ ⬜ ⬜ |
 | [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 7/12 | 🟩 🟩 🟩 ⬜ 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
 
 🟩 Complete · 🟦 In progress · 🟨 Awaiting validation · 🟥 Blocked · ⬜ Open
@@ -154,7 +154,7 @@ H03 may be designed alongside MVP work. Follow ADR-008 for H02 and coordinate th
 | I02 | Complete | Service catalog and dependency resolution | 60–90m | I01,C07 | Versioned allowlisted catalog and read-only deployment preview API | Deterministic dependency closure and plan digest, explicit pending adapters, and bounded loopback allocation with conflict diagnostics |
 | I03 | Complete | Persistent environment provisioning and lifecycle | 60–90m | I02,B07 | Local lifecycle API, durable reservations, and scoped host Compose adapter | Live Windows Docker validation verified Apply, Stop, Resume, and volume persistence after restart. Regression tests cover recovery and lock coordination with Autopilot. |
 | I04 | Complete | Free Lab configuration workspace | 60–90m | I03 | Service selector, presets, deployment preview and saved-environment lifecycle controls | Registry browser workflow confirmed on Windows Docker Desktop. Chromium fixture checks cover stale plans, recovery, and both themes. |
-| I05 | Open | Experiment container and developer tooling | 60–90m | I03 | Pinned experiment image, sample scripts and Bash/PowerShell access instructions | Users can independently interact with enabled APIs and develop agents; no host socket or privileged browser shell |
+| I05 | Awaiting validation | Experiment container and developer tooling | 60–90m | I03 | Digest-pinned Python runtime, scoped relay, persistent workspace, and [cross-platform starter guide](docs/labs/free-lab-experiment.md) | Verify approved API access, direct service isolation, and workspace persistence across Stop and Resume on Docker |
 | I06 | Open | Service endpoints, logs and native UI integration | 60–90m | I04,H02 | Environment-scoped observations, endpoint directory and bounded sanitized logs | Every enabled supported service monitored; native interfaces reachable through approved local bindings; secrets excluded from dashboard logs |
 | I07 | Open | Save, import and export configurations | 45–60m | I04 | Versioned declarative configuration and presets | Round-trip configuration without secrets; reject unknown fields, executable content and arbitrary images/paths |
 | I08 | Open | Custom agent and tool integration | 60–90m | I05,E01 | Documented developer integration and isolated sample agents/MCP tools | User code interacts with selected services through documented interfaces; no execution of uploaded code by dashboard |

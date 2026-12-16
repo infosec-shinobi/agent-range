@@ -166,7 +166,7 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 ## Free Lab workspace
 
-Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. Phase I tracks the experiment container, service observations, and scoped cleanup. [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
+Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. I05 adds an optional experiment container with a persistent workspace and scoped API relay. [Experiment quickstart](../docs/labs/free-lab-experiment.md) · [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
 
 ### Validate I04 in the dashboard
 
@@ -218,7 +218,7 @@ curl -fsS http://127.0.0.1:8090/api/v1/free-lab/preview \
   -H 'Origin: http://127.0.0.1:8090' \
   -H 'Content-Type: application/json' \
   -H 'X-EAS-Action: preview-free-lab' \
-  --data '{"catalog_version":"1.0.0","service_ids":["gateway"],"publish_endpoint_ids":["gateway-tool-api"]}'
+  --data '{"catalog_version":"1.1.0","service_ids":["gateway"],"publish_endpoint_ids":["gateway-tool-api"]}'
 ```
 
 Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding on `127.0.0.1` and two planned named volumes. Repeating the same selection under the same catalog and port availability yields the same plan digest. A stale catalog or exhausted port pool returns HTTP 409. An unknown service, pending adapter, or disallowed endpoint returns HTTP 422. The preview checks current host availability and the reservations saved by Free Lab. Create rechecks the acknowledged digest under the operation marker. [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Port policy](../docs/adr/ADR-010-free-lab-environments.md#port-policy)

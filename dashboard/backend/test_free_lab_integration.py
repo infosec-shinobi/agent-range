@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
@@ -52,6 +53,12 @@ def resume_in_clean_process(data, environment_id):
                      "Set EAS_RUN_FREE_LAB_INTEGRATION=1 for local Docker lifecycle validation")
 class FreeLabDockerIntegration(unittest.TestCase):
     def test_registry_data_survives_dashboard_process_restart(self):
+        self.exercise_lifecycle(with_experiment=False)
+
+    def test_experiment_workspace_and_relay_survive_dashboard_process_restart(self):
+        self.exercise_lifecycle(with_experiment=True)
+
+    def exercise_lifecycle(self, *, with_experiment):
         try:
             engine = Engine()
         except FileNotFoundError:
@@ -81,7 +88,8 @@ class FreeLabDockerIntegration(unittest.TestCase):
                   TestClient(app) as client):
                 catalog = client.get(BASE + "/catalog")
                 self.assertEqual(catalog.status_code, 200)
-                selection = {"catalog_version": catalog.json()["catalog_version"], "service_ids": ["registry"]}
+                services = ["registry", "experiment"] if with_experiment else ["registry"]
+                selection = {"catalog_version": catalog.json()["catalog_version"], "service_ids": services}
                 proposed = client.post(BASE + "/preview", headers=PREVIEW, json=selection)
                 self.assertEqual(proposed.status_code, 200, proposed.text)
                 created = client.post(BASE + "/environments", headers=MANAGE, json={
@@ -100,12 +108,17 @@ class FreeLabDockerIntegration(unittest.TestCase):
                 running = engine.inventory(project, labels, environment.plan)
                 self.assertEqual(running.state, "running")
                 self.assertEqual(running.resources, record["resources"])
-                container = running.resources[f"container/{project}-registry-1"]
+                target = "experiment" if with_experiment else "registry"
+                container = running.resources[f"container/{project}-{target}-1"]
+                sentinel = "/workspace/.agent-range-i05-validation" if with_experiment else SENTINEL
                 self.assertIn(f"volume/{project}_registry-data", running.resources)
+                if with_experiment:
+                    self.assertIn(f"volume/{project}_experiment-workspace", running.resources)
+                    self.check_experiment_relay(engine, container)
                 engine.check_identity()
                 engine._run("container", "exec", container, "python", "-c",
                             "from pathlib import Path; import sys; Path(sys.argv[1]).write_text(sys.argv[2])",
-                            SENTINEL, nonce)
+                            sentinel, nonce)
                 stopped = change(client, applied, "stop")
                 stopped_inventory = engine.inventory(project, labels, environment.plan)
                 self.assertEqual(stopped_inventory.state, "stopped")
@@ -124,7 +137,9 @@ class FreeLabDockerIntegration(unittest.TestCase):
             self.assertEqual(engine.inventory(project, labels, environment.plan), running)
             self.assertEqual(engine._run("container", "exec", container, "python", "-c",
                                          "from pathlib import Path; import sys; print(Path(sys.argv[1]).read_text())",
-                                         SENTINEL).strip(), nonce)
+                                         sentinel).strip(), nonce)
+            if with_experiment:
+                self.check_experiment_relay(engine, container)
             self.assertFalse((data / "dashboard-run.lock").exists())
 
             # Cleanup is exclusive to this fixture after both inventory and
@@ -141,3 +156,23 @@ class FreeLabDockerIntegration(unittest.TestCase):
             raise
         else:
             shutil.rmtree(data)
+
+    def check_experiment_relay(self, engine, container):
+        deadline = time.monotonic() + 25
+        while True:
+            engine.check_identity()
+            try:
+                result = engine._run("container", "exec", container, "python", "/opt/agent-range/starter.py", "registry")
+                self.assertIn("HTTP 200", result)
+                break
+            except subprocess.CalledProcessError:
+                if time.monotonic() >= deadline:
+                    self.fail("Registry did not respond through the experiment relay.")
+                time.sleep(.4)
+        engine._run(
+            "container", "exec", container, "python", "-c",
+            "import socket; import sys\n"
+            "try:\n    socket.create_connection(('registry', 8000), timeout=2).close()\n"
+            "except OSError:\n    sys.exit(0)\n"
+            "sys.exit(1)",
+        )

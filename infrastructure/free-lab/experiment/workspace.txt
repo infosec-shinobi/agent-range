@@ -1,0 +1,2 @@
+Free Lab keeps your files in /workspace across Stop and Resume.
+Run python /opt/agent-range/starter.py --help to see the example requests.

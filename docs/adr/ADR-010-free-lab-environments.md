@@ -1,6 +1,6 @@
 # ADR-010 — Free Lab environments and isolation
 
-**Status** · Accepted for I01. I02 defines the catalog and planner. I03 implements the first persistent lifecycle.
+**Status** · Accepted for I01. I02 defines the catalog and planner. I03 implements the first persistent lifecycle. I05 adds the optional experiment runtime and reviewed API relay.
 
 ## Decision
 
@@ -26,7 +26,8 @@ Keep the dashboard, lifecycle store, and Compose helper on the trusted host. Put
 flowchart TB
   Dashboard["Local dashboard and host helper"]
   subgraph Env["One Free Lab Compose project"]
-    Experiment["Experiment runtime"] -->|"Approved workload interfaces"| Services["Catalog-selected services"]
+    Experiment["Experiment runtime"] -->|"Fixed read-only routes"| Relay["Experiment API relay"]
+    Relay -->|"Approved workload interfaces"| Services["Catalog-selected services"]
     Collector["Scoped collector"] -->|"Health checks"| Services
   end
   Dashboard -->|"Approved lifecycle operations"| Services
@@ -34,6 +35,8 @@ flowchart TB
 ```
 
 The default experiment network is internal-only, with Internet egress and external providers available only through a future reviewed provider configuration. User scripts run in the dedicated unprivileged I05 runtime or the user's terminal. Keep the Docker socket, host PID and network namespaces, privileged mode, host credentials, and arbitrary host mounts outside the experiment contract. For initial work, use synthetic data and audited repository fixtures. Enable SPIRE, OpenBao, or an optional model gateway only after its Free Lab adapter and exposure are reviewed. [Optional identity profile](../../compose.identity.yaml) · [Optional secrets profile](../../compose.secrets.yaml) · [Gateway roadmap](../../ROADMAP.md#h--full-infrastructure-observability-and-pluggable-model-gateways)
+
+I05 implements that narrower path with a catalog-managed relay. The experiment attaches only to a separate IPv4 bridge in isolated gateway mode, with a named volume at `/workspace`. The relay attaches to the experiment and control networks and disables IP forwarding. It uses fixed destinations for readiness, public realm discovery, and a bearer-authenticated synthetic record read evaluated by the gateway. It forwards only the bearer header on that read. Neither container publishes a port. Both run unprivileged, with a read-only root filesystem and all Linux capabilities dropped. Require Docker Engine 28 or newer when an experiment is selected. [Experiment quickstart](../labs/free-lab-experiment.md) · [Docker gateway modes](https://docs.docker.com/engine/network/port-publishing/#gateway-modes)
 
 For a service that needs a native host interface, the I02 catalog declares its allowed bind policy, the I03 helper verifies the actual binding, and I06 lists the verified endpoint in the environment directory. Bind each approved interface explicitly to IPv4 loopback. Verify both the binding and service identity before presenting a link. Admin interfaces require a reviewed session and credential boundary because multiple environments may share a loopback hostname. Use separate deliberate navigation to native interfaces. Internal health listeners and handoff files stay within their respective scope. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
 

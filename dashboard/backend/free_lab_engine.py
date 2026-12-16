@@ -19,6 +19,11 @@ OWNER = "io.agentrange.owner"
 ENVIRONMENT = "io.agentrange.environment"
 PROJECT = "com.docker.compose.project"
 COMPOSE_SERVICE = "com.docker.compose.service"
+EXPERIMENT_NETWORK = "experiment"
+EXPERIMENT_SERVICES = {"experiment", "experiment-access"}
+ISOLATED_BRIDGE = "com.docker.network.bridge.gateway_mode_ipv4"
+EXPERIMENT_USER = "10001:10001"
+EXPERIMENT_PID_LIMIT = 64
 IO_ERRORS = (OSError, ValueError, KeyError, TypeError, RecursionError, StopIteration,
              subprocess.SubprocessError)
 HOST_VARS = {
@@ -76,11 +81,19 @@ def write_configuration(directory: Path, plan: Preview, labels: dict[str, str]) 
     expected = {
         "keycloak": "lab01-keycloak", "opa": "lab01-opa",
         "registry": "lab01-registry", "gateway": "lab01-gateway",
+        "experiment": "experiment-python", "experiment-access": "experiment-access",
     }
     if any(expected.get(service.id) != service.adapter_id for service in plan.services):
         raise PlanningError("adapter_unavailable", "Select an implemented Free Lab adapter.")
     issuer_host = "http://keycloak:8080"
     build = {"context": str(ROOT), "dockerfile": "services/control-api/Dockerfile"}
+    experiment_build = {"context": str(ROOT / "infrastructure/free-lab/experiment")}
+    experiment_settings = {
+        "build": experiment_build, "user": EXPERIMENT_USER, "read_only": True,
+        "init": True, "cap_drop": ["ALL"], "security_opt": ["no-new-privileges:true"],
+        "pids_limit": EXPERIMENT_PID_LIMIT,
+    }
+    selected = {service.id for service in plan.services}
     assets = {
         "keycloak": {
             "image": "quay.io/keycloak/keycloak:26.0",
@@ -110,6 +123,15 @@ def write_configuration(directory: Path, plan: Preview, labels: dict[str, str]) 
                 "EXPECTED_AUDIENCE": "agent-tool-gateway",
             },
         },
+        "experiment": {
+            **experiment_settings, "volumes": ["experiment-workspace:/workspace"],
+            "dns": ["127.0.0.1"],
+        },
+        "experiment-access": {
+            **experiment_settings, "command": ["python", "/opt/agent-range/access.py"],
+            "environment": {"ENABLED_SERVICES": ",".join(sorted(selected - EXPERIMENT_SERVICES))},
+            "sysctls": {"net.ipv4.ip_forward": "0"}, "dns": ["127.0.0.1"],
+        },
     }
     services = {}
     for service in plan.services:
@@ -131,6 +153,8 @@ def write_configuration(directory: Path, plan: Preview, labels: dict[str, str]) 
         })
     networks = {net: {"internal": True, "labels": labels}
                 for service in plan.services for net in service.networks}
+    if EXPERIMENT_NETWORK in networks:
+        networks[EXPERIMENT_NETWORK].update(enable_ipv6=False, driver_opts={ISOLATED_BRIDGE: "isolated"})
     for binding in plan.bindings:
         if (binding.service_id, binding.endpoint_id, binding.container_port) != ("gateway", "gateway-tool-api", 8000):
             raise PlanningError("binding_unavailable", "Select an implemented Free Lab endpoint.")
@@ -158,12 +182,14 @@ class Engine:
         if docker_engine(self.env) != self.identity:
             raise ValueError("Docker Engine changed")
 
-    def check_publication(self, plan: Preview):
-        if plan.bindings:
+    def check_requirements(self, plan: Preview):
+        experiment = any(service.id in EXPERIMENT_SERVICES for service in plan.services)
+        if plan.bindings or experiment:
             version = self._run("info", "--format", "{{.ServerVersion}}").strip()
             match = re.match(r"^(\d+)\.", version)
             if not match or int(match[1]) < 28:
-                raise PlanningError("engine_version", "Free Lab loopback publishing requires Docker Engine 28 or newer.",
+                requirement = "isolated Free Lab experiments" if experiment else "Free Lab loopback publishing"
+                raise PlanningError("engine_version", f"Docker Engine 28 or newer is required for {requirement}.",
                                     status=409)
 
     def _run(self, *args: str, timeout=10, capture=True) -> str:
@@ -239,6 +265,10 @@ class Engine:
                 if kind == "network":
                     if obj["Driver"] != "bridge" or obj["Internal"] != (name != f"{project}_ingress"):
                         raise ValueError("Unexpected network configuration")
+                    if name == f"{project}_{EXPERIMENT_NETWORK}" and (
+                        obj["EnableIPv6"] or (obj["Options"] or {}).get(ISOLATED_BRIDGE) != "isolated"
+                    ):
+                        raise ValueError("Unexpected experiment bridge configuration")
                     network_members.update((obj["Containers"] or {}).keys())
                 if kind == "container":
                     service = metadata[COMPOSE_SERVICE]
@@ -296,3 +326,17 @@ class Engine:
         volumes = {mount["Name"] for mount in obj["Mounts"] if mount["Type"] == "volume"}
         if volumes != {f"{project}_{name}" for name in service.volumes}:
             raise ValueError("Unexpected volume attachment")
+        if service.id in EXPERIMENT_SERVICES:
+            host = obj["HostConfig"]
+            security_options = set(host["SecurityOpt"] or [])
+            if (obj["Config"]["User"] != EXPERIMENT_USER or not host["ReadonlyRootfs"] or host["CapAdd"] or
+                "ALL" not in (host["CapDrop"] or []) or
+                not security_options.intersection({"no-new-privileges:true", "no-new-privileges=true"}) or
+                host["PidsLimit"] != EXPERIMENT_PID_LIMIT or host["Dns"] != ["127.0.0.1"] or
+                host["IpcMode"] == "host" or host["UTSMode"] == "host"):
+                raise ValueError("Unexpected experiment container configuration")
+            if service.id == "experiment-access" and (host["Sysctls"] or {}).get("net.ipv4.ip_forward") != "0":
+                raise ValueError("Unexpected experiment relay forwarding")
+            mounts = {(mount["Destination"], mount["RW"]) for mount in obj["Mounts"]}
+            if mounts != ({("/workspace", True)} if service.id == "experiment" else set()):
+                raise ValueError("Unexpected experiment workspace mount")

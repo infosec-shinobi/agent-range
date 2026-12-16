@@ -25,7 +25,7 @@ router = APIRouter(prefix="/api/v1/free-lab", tags=["free-lab"])
 
 Identifier = Annotated[str, Field(max_length=64, pattern=r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")]
 Version = Annotated[str, Field(pattern=r"^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$")]
-Network = Literal["control", "workload"]
+Network = Literal["control", "workload", "experiment"]
 
 
 class Contract(BaseModel):
@@ -41,7 +41,7 @@ class Endpoint(Contract):
 class Service(Contract):
     id: Identifier
     name: Annotated[str, Field(min_length=1, max_length=80)]
-    status: Literal["preview", "pending"]
+    status: Literal["preview", "dependency", "pending"]
     reason: Annotated[str, Field(min_length=1, max_length=200)]
     adapter_id: Identifier | None = None
     requires: list[Identifier] = Field(default_factory=list, max_length=32)
@@ -57,8 +57,8 @@ class Service(Contract):
                 raise ValueError("Duplicate service entry")
         if self.id in self.conflicts or self.id in self.requires:
             raise ValueError("Invalid service reference")
-        if self.status == "preview" and (not self.adapter_id or not self.networks):
-            raise ValueError("Preview service requires an adapter and a network")
+        if self.status != "pending" and (not self.adapter_id or not self.networks):
+            raise ValueError("Available service requires an adapter and a network")
         if self.status == "pending" and (self.adapter_id or self.networks or self.volumes or self.endpoints):
             raise ValueError("Pending entries must omit planned resources")
         return self
@@ -180,7 +180,7 @@ def resolve_plan(catalog: Catalog, request: PlanRequest, *,
         if service is None:
             raise PlanningError("unknown_service", "Select a service listed in the Free Lab catalog.",
                                 subject=service_id)
-        if service.status != "preview":
+        if service.status == "pending":
             raise PlanningError("adapter_pending", service.reason, subject=service_id)
         for dependency_id in sorted(service.requires):
             include(dependency_id)
@@ -188,6 +188,9 @@ def resolve_plan(catalog: Catalog, request: PlanRequest, *,
 
     selected = sorted(request.service_ids)
     for service_id in selected:
+        if service_id in by_id and by_id[service_id].status == "dependency":
+            raise PlanningError("dependency_only", "Select the service that requires this dependency.",
+                                subject=service_id)
         include(service_id)
     for service in resolved.values():
         conflict = sorted(set(service.conflicts).intersection(resolved))
@@ -220,6 +223,24 @@ def resolve_plan(catalog: Catalog, request: PlanRequest, *,
     plan = Plan(catalog_version=catalog.catalog_version, catalog_digest=digest(catalog),
                 requested_service_ids=selected, services=list(resolved.values()), bindings=bindings)
     return Preview(**plan.model_dump(), plan_digest=digest(plan))
+
+
+def check_saved_plan(plan: Preview, catalog: Catalog):
+    if digest(catalog) == plan.catalog_digest:
+        return
+    changed = PlanningError("catalog_changed", "Review a plan from the current catalog.", status=409)
+    selection = PlanRequest(
+        catalog_version=catalog.catalog_version,
+        service_ids=plan.requested_service_ids,
+        publish_endpoint_ids=[binding.endpoint_id for binding in plan.bindings],
+    )
+    approved_ports = {binding.host_port for binding in plan.bindings}
+    try:
+        current = resolve_plan(catalog, selection, available=approved_ports.__contains__)
+    except PlanningError:
+        raise changed from None
+    if current.services != plan.services or current.bindings != plan.bindings:
+        raise changed
 
 
 def catalog_or_unavailable() -> Catalog:

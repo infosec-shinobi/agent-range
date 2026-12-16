@@ -11,14 +11,16 @@ from fastapi.testclient import TestClient
 
 from dashboard.backend import free_lab_lifecycle as lifecycle, runs
 from dashboard.backend.free_lab import PlanRequest, read_catalog, resolve_plan
-from dashboard.backend.free_lab_engine import Engine, Inventory, configuration_digest
+from dashboard.backend.free_lab_engine import (
+    Engine, Inventory, ISOLATED_BRIDGE, configuration_digest, write_configuration,
+)
 from dashboard.backend.main import app
 
 BASE = "/api/v1/free-lab"
 ORIGIN = "http://127.0.0.1:8090"
 MANAGE = {"Origin": ORIGIN, "X-EAS-Action": "manage-free-lab"}
 PREVIEW = {"Origin": ORIGIN, "X-EAS-Action": "preview-free-lab"}
-CORE = {"catalog_version": "1.0.0", "service_ids": ["gateway"], "publish_endpoint_ids": ["gateway-tool-api"]}
+CORE = {"catalog_version": "1.1.0", "service_ids": ["gateway"], "publish_endpoint_ids": ["gateway-tool-api"]}
 
 
 class FixtureEngine:
@@ -31,7 +33,7 @@ class FixtureEngine:
         self.fail = None
         self.fail_verification = False
 
-    def check_publication(self, plan):
+    def check_requirements(self, plan):
         pass
 
     def inventory(self, project, labels, plan):
@@ -208,6 +210,78 @@ class EngineTests(unittest.TestCase):
                 verify.assert_called_once_with(expected)
                 self.assertEqual(run.call_args.args[0], ["docker", "--context", "local", "compose", "version"])
                 self.assertEqual(run.call_args.kwargs["env"], expected)
+
+
+class ExperimentConfigurationTests(unittest.TestCase):
+    @staticmethod
+    def plan():
+        catalog = read_catalog()
+        selection = PlanRequest(catalog_version=catalog.catalog_version, service_ids=["experiment", "registry"])
+        return resolve_plan(catalog, selection, available=lambda _: True)
+
+    def test_experiment_and_relay_use_separate_networks_and_no_host_resources(self):
+        plan = self.plan()
+        labels = {"io.agentrange.owner": "owner", "io.agentrange.environment": "fixture"}
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            digest = write_configuration(directory, plan, labels)
+            self.assertEqual(digest, configuration_digest(directory))
+            compose = json.loads((directory / "compose.json").read_bytes())
+        services = compose["services"]
+        experiment = services["experiment"]
+        access = services["experiment-access"]
+        self.assertEqual(experiment["networks"], ["experiment"])
+        self.assertEqual(access["networks"], ["control", "experiment"])
+        self.assertEqual(services["registry"]["networks"], ["control"])
+        self.assertEqual(access["sysctls"], {"net.ipv4.ip_forward": "0"})
+        self.assertEqual(access["environment"], {"ENABLED_SERVICES": "registry"})
+        self.assertEqual(experiment["volumes"], ["experiment-workspace:/workspace"])
+        self.assertEqual(compose["volumes"]["experiment-workspace"]["labels"], labels)
+        self.assertEqual(compose["networks"]["experiment"], {
+            "internal": True, "enable_ipv6": False, "labels": labels,
+            "driver_opts": {ISOLATED_BRIDGE: "isolated"},
+        })
+        for service in (experiment, access):
+            self.assertEqual(service["user"], "10001:10001")
+            self.assertIs(service["read_only"], True)
+            self.assertEqual(service["cap_drop"], ["ALL"])
+            self.assertEqual(service["security_opt"], ["no-new-privileges:true"])
+            self.assertEqual(service["dns"], ["127.0.0.1"])
+            self.assertFalse({"ports", "privileged", "network_mode", "pid"} & service.keys())
+        self.assertNotIn("volumes", access)
+
+    def test_experiment_guard_requires_isolated_bridge_capable_engine(self):
+        engine = Engine.__new__(Engine)
+        plan = self.plan()
+        with patch.object(engine, "_run", return_value="27.5.1"):
+            with self.assertRaisesRegex(ValueError, "Docker Engine 28"):
+                engine.check_requirements(plan)
+        with patch.object(engine, "_run", return_value="28.0.1"):
+            engine.check_requirements(plan)
+
+    def test_inventory_rejects_changes_to_experiment_privileges_and_workspace(self):
+        project = "eas-free-fixture"
+        plan = self.plan()
+        experiment = next(row for row in plan.services if row.id == "experiment")
+        host = {
+            "Privileged": False, "PidMode": "", "ReadonlyRootfs": True, "CapAdd": None, "CapDrop": ["ALL"],
+            "SecurityOpt": ["no-new-privileges:true"], "PidsLimit": 64, "Dns": ["127.0.0.1"],
+            "IpcMode": "private", "UTSMode": "",
+        }
+        container = {
+            "Config": {"User": "10001:10001"}, "HostConfig": host,
+            "NetworkSettings": {"Networks": {project + "_experiment": {}}},
+            "Mounts": [{"Type": "volume", "Name": project + "_experiment-workspace",
+                        "Destination": "/workspace", "RW": True}],
+        }
+        Engine._check_attachments(container, plan, experiment, project)
+        for change in ({"ReadonlyRootfs": False}, {"CapAdd": ["NET_ADMIN"]}, {"Dns": ["8.8.8.8"]},
+                       {"IpcMode": "host"}, {"SecurityOpt": []}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "experiment container"):
+                Engine._check_attachments({**container, "HostConfig": {**host, **change}}, plan, experiment, project)
+        with self.assertRaisesRegex(ValueError, "workspace mount"):
+            Engine._check_attachments({**container, "Mounts": [{**container["Mounts"][0], "RW": False}]},
+                                      plan, experiment, project)
 
 
 class InventoryTests(unittest.TestCase):

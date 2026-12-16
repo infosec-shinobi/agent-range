@@ -230,8 +230,8 @@ def transition(environment_id, action, command: Transition) -> Environment:
         if (action == "apply") != (environment.generation is None):
             raise free_lab.PlanningError("invalid_transition", "This operation does not match the applied plan.",
                                          status=409)
-        if action == "apply" and free_lab.digest(free_lab.read_catalog()) != environment.plan.catalog_digest:
-            raise free_lab.PlanningError("catalog_changed", "Review a plan from the current catalog.", status=409)
+        if action == "apply":
+            free_lab.check_saved_plan(environment.plan, free_lab.read_catalog())
 
         engine = _checked_engine(record)
         labels = {OWNER: record["owner"], ENVIRONMENT: environment.id}
@@ -241,7 +241,7 @@ def transition(environment_id, action, command: Transition) -> Environment:
             raise free_lab.PlanningError("inventory_conflict", "Review the current Docker resources and ownership.",
                                          status=409)
         if action in ("apply", "resume"):
-            engine.check_publication(environment.plan)
+            engine.check_requirements(environment.plan)
             for binding in environment.plan.bindings:
                 if not free_lab.port_available(binding.host_port):
                     raise free_lab.PlanningError("port_conflict", "An approved Free Lab port is occupied.",

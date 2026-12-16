@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "1.0.0",
+  "catalog_version": "1.1.0",
   "services": [
     {
       "id": "gateway",
@@ -47,6 +47,27 @@
       "volumes": ["registry-data"],
       "endpoints": [
         {"id": "registry-api", "container_port": 8000, "scope": "internal"}
+      ]
+    },
+    {
+      "id": "experiment",
+      "name": "Experiment container",
+      "status": "preview",
+      "reason": "Run Python scripts from a host terminal. Includes a persistent workspace and the Free Lab API relay.",
+      "adapter_id": "experiment-python",
+      "requires": ["experiment-access"],
+      "networks": ["experiment"],
+      "volumes": ["experiment-workspace"]
+    },
+    {
+      "id": "experiment-access",
+      "name": "Experiment API relay",
+      "status": "dependency",
+      "reason": "Relays approved requests to selected lab services.",
+      "adapter_id": "experiment-access",
+      "networks": ["control", "experiment"],
+      "endpoints": [
+        {"id": "experiment-read-api", "container_port": 8080, "scope": "internal"}
       ]
     },
     {
