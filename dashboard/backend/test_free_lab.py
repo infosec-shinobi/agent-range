@@ -1,12 +1,14 @@
 import json
+from pathlib import Path
 import socket
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from dashboard.backend import free_lab
+from dashboard.backend import free_lab, free_lab_lifecycle
 from dashboard.backend.main import app
 
 BASE = "/api/v1/free-lab"
@@ -212,3 +214,59 @@ class CatalogApiTests(unittest.TestCase):
             binding = response.json()["bindings"][0]
             self.assertNotEqual(binding["host_port"], port)
             self.assertIn(binding["host_port"], free_lab.PORTS)
+
+
+class PortableConfigurationTests(unittest.TestCase):
+    endpoint = BASE + "/configurations/preview"
+    configuration = {"schema_version": 1, "service_ids": ["gateway"],
+                     "publish_endpoint_ids": ["gateway-tool-api"]}
+
+    def setUp(self):
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+
+    def test_import_resolves_current_services_and_reallocates_ports_without_saving(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            store = free_lab_lifecycle.Store(data)
+            with (patch.object(free_lab_lifecycle, "store", store),
+                  patch.object(store, "reserved_ports", return_value={18080}),
+                  patch.object(free_lab, "port_available", return_value=True),
+                  patch("subprocess.Popen", side_effect=AssertionError("unexpected subprocess"))):
+                response = self.client.post(self.endpoint, headers=HEADERS, json=self.configuration)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.headers["cache-control"], "no-store")
+                preview = response.json()
+                self.assertEqual(preview["catalog_version"], free_lab.read_catalog().catalog_version)
+                self.assertEqual(preview["requested_service_ids"], ["gateway"])
+                self.assertEqual([row["id"] for row in preview["services"]], ["keycloak", "opa", "registry", "gateway"])
+                self.assertEqual(preview["bindings"][0]["host_port"], 18081)
+                self.assertEqual(preview["bindings"][0]["host_address"], "127.0.0.1")
+            self.assertFalse(data.exists())
+
+    def test_import_rejects_unsafe_fields_versions_unavailable_services_and_duplicates(self):
+        for edits in (
+            {"schema_version": 2}, {"schema_version": True}, {"image": "unapproved"},
+            {"mounts": ["/workspace"]}, {"catalog_version": "1.0.0"},
+            {"command": ["sh"]}, {"credentials": "fixture-secret"}, {"host_port": 18080},
+            {"service_ids": ["registry", "registry"]}, {"service_ids": ["unknown"]},
+            {"service_ids": ["spire-agent"]}, {"service_ids": ["experiment-access"]},
+            {"publish_endpoint_ids": ["registry-api"]},
+        ):
+            with self.subTest(edits=edits):
+                response = self.client.post(self.endpoint, headers=HEADERS, json={**self.configuration, **edits})
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertNotIn("fixture-secret", response.text)
+        raw = '{"schema_version":1,"service_ids":["registry"],"service_ids":["gateway"]}'
+        headers = {**HEADERS, "Content-Type": "application/json"}
+        self.assertEqual(self.client.post(self.endpoint, headers=headers, content=raw).status_code, 422)
+        self.assertEqual(self.client.post(self.endpoint, headers=headers, content="{").status_code, 422)
+        self.assertEqual(self.client.post(self.endpoint, headers=headers,
+                                          content=" " * (free_lab.MAX_REQUEST_BYTES + 1)).status_code, 413)
+
+    def test_import_uses_the_local_write_boundary(self):
+        for headers in ({}, {**HEADERS, "Origin": "https://example.test"},
+                        {**HEADERS, "X-EAS-Action": "manage-free-lab"}):
+            with self.subTest(headers=headers):
+                result = self.client.post(self.endpoint, headers=headers, json=self.configuration)
+                self.assertEqual(result.status_code, 403)

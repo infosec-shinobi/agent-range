@@ -5,6 +5,7 @@ import {
 } from './api';
 import Results from './Results';
 import { pinEvidence } from './retentionApi';
+import { downloadBlob } from './download';
 
 const emptyFilters: HistoryFilters = { lab_id: '', outcome: '', from_date: '', to_date: '' };
 type PageRequest = { filters: HistoryFilters; cursors: [null, ...string[]] };
@@ -30,14 +31,7 @@ function ExportActions({ runId }: { runId: string }) {
     try {
       const contents = await getEvidenceExport(runId, format, controller.signal);
       controller.signal.throwIfAborted();
-      const url = URL.createObjectURL(contents);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `agent-range-${runId}.${format === 'json' ? 'json' : 'md'}`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadBlob(contents, `agent-range-${runId}.${format === 'json' ? 'json' : 'md'}`);
     } catch {
       if (active.current === controller) setError(true);
     } finally {

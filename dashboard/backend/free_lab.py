@@ -86,10 +86,17 @@ class Catalog(Contract):
         return self
 
 
-class PlanRequest(Contract):
-    catalog_version: Version
+class ServiceSelection(Contract):
     service_ids: list[Identifier] = Field(min_length=1, max_length=32)
     publish_endpoint_ids: list[Identifier] = Field(default_factory=list, max_length=64)
+
+
+class PlanRequest(ServiceSelection):
+    catalog_version: Version
+
+
+class PortableConfiguration(ServiceSelection):
+    schema_version: Annotated[int, Field(ge=1, le=1)]
 
 
 class Binding(Contract):
@@ -259,7 +266,7 @@ def get_catalog(request: Request, response: Response):
     return catalog_or_unavailable()
 
 
-async def read_request(request: Request, contract):
+async def read_request(request: Request, contract, *, invalid="Invalid Free Lab request"):
     content = bytearray()
     try:
         async for part in request.stream():
@@ -268,23 +275,37 @@ async def read_request(request: Request, contract):
             content.extend(part)
         return contract.model_validate(json.loads(content, object_pairs_hook=unique_object))
     except (ValueError, RecursionError, ClientDisconnect):
-        raise HTTPException(422, "Invalid Free Lab request", headers=NO_STORE) from None
+        raise HTTPException(422, invalid, headers=NO_STORE) from None
 
 
-@router.post("/preview", response_model=Preview)
-async def preview(request: Request, response: Response):
+def preview_plan(selection: PlanRequest | PortableConfiguration) -> Preview:
     from dashboard.backend.free_lab_lifecycle import store
 
-    if not is_local_json_action(request, "preview-free-lab"):
-        raise HTTPException(403, "Free Lab preview rejected", headers=NO_STORE)
-    response.headers.update(NO_STORE)
-    selection = await read_request(request, PlanRequest)
     try:
-        catalog = await run_in_threadpool(catalog_or_unavailable)
-        reserved = await run_in_threadpool(store.reserved_ports)
-        return await run_in_threadpool(resolve_plan, catalog, selection, available=port_available,
-                                       reserved_ports=reserved)
+        catalog = catalog_or_unavailable()
+        if isinstance(selection, PortableConfiguration):
+            selection = PlanRequest(catalog_version=catalog.catalog_version, service_ids=selection.service_ids,
+                                    publish_endpoint_ids=selection.publish_endpoint_ids)
+        return resolve_plan(catalog, selection, available=port_available, reserved_ports=store.reserved_ports())
     except PlanningError as exc:
         raise HTTPException(exc.status, exc.detail(), headers=NO_STORE) from None
     except (OSError, ValueError, sqlite3.Error):
         raise HTTPException(503, "Free Lab port availability could not be checked", headers=NO_STORE) from None
+
+
+@router.post("/preview", response_model=Preview)
+async def preview(request: Request, response: Response):
+    if not is_local_json_action(request, "preview-free-lab"):
+        raise HTTPException(403, "Free Lab preview rejected", headers=NO_STORE)
+    response.headers.update(NO_STORE)
+    selection = await read_request(request, PlanRequest)
+    return await run_in_threadpool(preview_plan, selection)
+
+
+@router.post("/configurations/preview", response_model=Preview)
+async def preview_configuration(request: Request, response: Response):
+    if not is_local_json_action(request, "preview-free-lab"):
+        raise HTTPException(403, "Free Lab preview rejected", headers=NO_STORE)
+    response.headers.update(NO_STORE)
+    selection = await read_request(request, PortableConfiguration, invalid="Invalid version 1 Free Lab configuration.")
+    return await run_in_threadpool(preview_plan, selection)

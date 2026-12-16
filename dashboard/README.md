@@ -166,7 +166,23 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 ## Free Lab workspace
 
-Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. I05 adds an optional experiment container with a persistent workspace and scoped API relay. [Experiment quickstart](../docs/labs/free-lab-experiment.md) · [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
+Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. I05 adds an optional experiment container with a persistent workspace and scoped API relay. [Experiment quickstart](../docs/labs/free-lab-experiment.md) · [Validation to-do](../docs/validation-todo.md) · [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
+
+### I07 — Portable configurations
+
+Use **Export configuration** on a deployment preview or a saved environment to download its service selection. You can keep the file as a reusable preset. In **New environment**, choose **Import configuration** under **Presets**. Free Lab resolves the file against the current catalog, shows dependencies, and proposes any requested loopback port from current availability. Review the resulting plan, then choose **Save plan** to create a separate environment. **Apply environment** starts it.
+
+Version 1 contains the schema version, explicitly selected service IDs, and requested loopback endpoint IDs.
+
+```json
+{
+  "schema_version": 1,
+  "service_ids": ["gateway"],
+  "publish_endpoint_ids": ["gateway-tool-api"]
+}
+```
+
+The export omits credentials, project and resource identities, assigned ports, and volume contents. It is a portable selection. The import endpoint accepts at most 8 KiB and rejects unknown fields, unsupported versions, and unavailable services or endpoints. Saving the reviewed plan reserves its proposed ports through the existing lifecycle API.
 
 ### Validate I04 in the dashboard
 

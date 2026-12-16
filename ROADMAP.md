@@ -2,10 +2,12 @@
 
 ## Build snapshot
 
-**Next · [Validate I05 on Docker](docs/labs/free-lab-experiment.md).** Verify the optional experiment container, scoped API relay, and workspace persistence on a local Engine.
+**Awaiting validation · [I05 on Docker](docs/validation-todo.md#i05--free-lab-experiment-container).** Verify the optional experiment container, scoped API relay, and workspace persistence on a local Engine.
+
+**Next build · [D01 — SPIRE bootstrap](#d--identity-and-credentials).** D01 unlocks the internal monitoring work in H02, which I06 depends on.
 
 <!-- roadmap-snapshot:start -->
-**38 of 76 work packages complete (50%).**
+**39 of 76 work packages complete (51%).**
 
 | Track | Complete | Work packages |
 | --- | ---: | --- |
@@ -17,7 +19,7 @@
 | [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
 | [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
-| [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 4/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ ⬜ ⬜ ⬜ |
+| [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 5/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ 🟩 ⬜ ⬜ |
 | [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 7/12 | 🟩 🟩 🟩 ⬜ 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
 
 🟩 Complete · 🟦 In progress · 🟨 Awaiting validation · 🟥 Blocked · ⬜ Open
@@ -25,7 +27,7 @@
 
 The squares follow the work-package order in each track. Completion counts give each package equal weight.
 
-[Work packages](#work-packages) · [How to update](#how-we-work) · [Definition of done](#definition-of-done) · [Session log](docs/roadmap-session-log.md)
+[Work packages](#work-packages) · [Validation to-do](docs/validation-todo.md) · [How to update](#how-we-work) · [Definition of done](#definition-of-done) · [Session log](docs/roadmap-session-log.md)
 
 ## Vision
 
@@ -36,7 +38,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 - **Dashboard and Lab 01.** The packaged dashboard discovers labs and observes service availability. Lab 01 has a guided Bash and PowerShell walkthrough and a live Autopilot run with five assertions, a timeline, and persistent evidence. The manual and automated paths were validated on Windows.
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with a topology overlay for observed and simulated outcomes.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
-- **Free Lab.** Service selection, deployment preview, and Apply, Stop, and Resume are available. The registry workflow was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
+- **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
 - **Identity and credentials.** The Lab 02 SPIRE scaffold and Lab 03 OpenBao exercise are published. Full lab validation, SVID issuance, and trust integration are tracked in D01–D07.
 
 ## Work packages
@@ -156,7 +158,7 @@ H03 may be designed alongside MVP work. Follow ADR-008 for H02 and coordinate th
 | I04 | Complete | Free Lab configuration workspace | 60–90m | I03 | Service selector, presets, deployment preview and saved-environment lifecycle controls | Registry browser workflow confirmed on Windows Docker Desktop. Chromium fixture checks cover stale plans, recovery, and both themes. |
 | I05 | Awaiting validation | Experiment container and developer tooling | 60–90m | I03 | Digest-pinned Python runtime, scoped relay, persistent workspace, and [cross-platform starter guide](docs/labs/free-lab-experiment.md) | Verify approved API access, direct service isolation, and workspace persistence across Stop and Resume on Docker |
 | I06 | Open | Service endpoints, logs and native UI integration | 60–90m | I04,H02 | Environment-scoped observations, endpoint directory and bounded sanitized logs | Every enabled supported service monitored; native interfaces reachable through approved local bindings; secrets excluded from dashboard logs |
-| I07 | Open | Save, import and export configurations | 45–60m | I04 | Versioned declarative configuration and presets | Round-trip configuration without secrets; reject unknown fields, executable content and arbitrary images/paths |
+| I07 | Complete | Save, import and export configurations | 45–60m | I04 | [Versioned JSON presets](dashboard/README.md#i07--portable-configurations) and fresh deployment previews | Browser round-trip preserved selections and proposed a fresh loopback binding. Strict import tests rejected unsupported file content before saving. |
 | I08 | Open | Custom agent and tool integration | 60–90m | I05,E01 | Documented developer integration and isolated sample agents/MCP tools | User code interacts with selected services through documented interfaces; no execution of uploaded code by dashboard |
 | I09 | Open | Reset, cleanup and regression testing | 60–90m | I06,I07,I08 | Scoped reset/delete, recovery and cross-mode regression suite | Explicit destructive confirmation; only owned resources removed; evidence and other environments preserved; restart and conflict tests pass |
 

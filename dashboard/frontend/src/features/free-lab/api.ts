@@ -144,6 +144,35 @@ export async function previewSelection(selection: Selection): Promise<Plan> {
   return result;
 }
 
+export function selectionFromPlan(plan: Plan): Selection {
+  return {
+    catalog_version: plan.catalog_version,
+    service_ids: plan.requested_service_ids,
+    publish_endpoint_ids: plan.bindings.map(binding => binding.endpoint_id),
+  };
+}
+
+export function portableConfiguration(plan: Plan): Blob {
+  const { service_ids, publish_endpoint_ids } = selectionFromPlan(plan);
+  return new Blob([
+    JSON.stringify({ schema_version: 1, service_ids, publish_endpoint_ids }, null, 2) + '\n',
+  ], { type: 'application/json' });
+}
+
+export async function previewConfiguration(file: File, currentCatalog: Catalog): Promise<Plan> {
+  if (file.size > 8192) throw new FreeLabError('Select a Free Lab configuration of 8 KiB or smaller.');
+  const result = await request('/configurations/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-EAS-Action': 'preview-free-lab' },
+    body: file,
+  });
+  if (!plan(result)) throw new FreeLabError('The imported configuration could not be previewed.');
+  if (result.catalog_version !== currentCatalog.catalog_version) {
+    throw new FreeLabError('The Free Lab catalog changed. Reload the catalog and import the file again.');
+  }
+  return result;
+}
+
 export async function saveEnvironment(selection: Selection, preview: Plan, requestId: string): Promise<Environment> {
   const result = await request('/environments', post('manage-free-lab', {
     ...selection, plan_digest: preview.plan_digest, request_id: requestId,

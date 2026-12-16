@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   changeEnvironment, FreeLabError, getCatalog, inspectEnvironment, listEnvironments, operationId,
-  previewSelection, saveEnvironment,
+  portableConfiguration, previewConfiguration, previewSelection, saveEnvironment, selectionFromPlan,
 } from './features/free-lab/api';
 import type { Catalog, Environment, Observation, Operation, Plan, Selection, Service } from './features/free-lab/api';
 import DeploymentPlan from './features/free-lab/DeploymentPlan';
+import { downloadBlob } from './download';
 
 const presets = [
   { name: 'Core security', services: ['gateway'] },
@@ -78,6 +79,7 @@ export default function FreeLab() {
   const [inspectionAttempt, setInspectionAttempt] = useState(0);
   const [busy, setBusy] = useState('');
   const action = useRef(false);
+  const configurationFile = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -172,8 +174,28 @@ export default function FreeLab() {
     void perform('Checking deployment plan…', 'The deployment plan could not be previewed.', async () => {
       setReview(null);
       const plan = await previewSelection(selection);
-      setReview({ selection, plan, requestId: review?.plan.plan_digest === plan.plan_digest ? review.requestId : operationId() });
+      acceptPreview(selection, plan);
     });
+  }
+
+  function acceptPreview(selection: Selection, plan: Plan) {
+    setReview({ selection, plan, requestId: review?.plan.plan_digest === plan.plan_digest ? review.requestId : operationId() });
+  }
+
+  function importConfiguration(file: File) {
+    if (!catalog) return;
+    void perform('Checking the imported configuration…', 'The configuration could not be imported.', async () => {
+      const plan = await previewConfiguration(file, catalog);
+      const selection = selectionFromPlan(plan);
+      setServices(selection.service_ids);
+      setEndpoints(selection.publish_endpoint_ids);
+      acceptPreview(selection, plan);
+      setNotice('Configuration imported. Review this deployment plan before saving.');
+    });
+  }
+
+  function exportConfiguration(plan: Plan) {
+    downloadBlob(portableConfiguration(plan), 'agent-range-free-lab.json');
   }
 
   function save() {
@@ -284,7 +306,10 @@ export default function FreeLab() {
         </div>
       </section>
       <section className="lab-card">
-        <h2>Saved deployment plan</h2>
+        <div className="lab-heading free-lab-actions free-lab-card-heading">
+          <h2>Saved deployment plan</h2>
+          <button disabled={unavailable} onClick={() => exportConfiguration(selected.plan)}>Export configuration</button>
+        </div>
         <DeploymentPlan plan={selected.plan} />
       </section>
       {inspected?.observed_state === 'running' && !inspected.pending_operation_id &&
@@ -307,6 +332,13 @@ export default function FreeLab() {
               {presets.map(preset => <button key={preset.name} type="button"
                 disabled={!preset.services.every(id => available.some(service => service.id === id))}
                 onClick={() => updateDraft(preset.services, [])}>{preset.name}</button>)}
+              <button type="button" onClick={() => configurationFile.current?.click()}>Import configuration</button>
+              <input ref={configurationFile} type="file" accept=".json,application/json" hidden
+                onChange={event => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = '';
+                  if (file) importConfiguration(file);
+                }} />
             </div>
           </fieldset>
           <fieldset className="free-lab-fieldset" disabled={unavailable}>
@@ -341,7 +373,10 @@ export default function FreeLab() {
           {review ? <>
             <DeploymentPlan plan={review.plan} />
             <p>Save this plan to reserve its bindings. Start the services separately with Apply environment.</p>
-            <button className="free-lab-primary" disabled={unavailable} onClick={save}>Save plan</button>
+            <div className="free-lab-actions">
+              <button className="free-lab-primary" disabled={unavailable} onClick={save}>Save plan</button>
+              <button disabled={unavailable} onClick={() => exportConfiguration(review.plan)}>Export configuration</button>
+            </div>
           </> : <p>Preview your selection to review dependencies, persistent volumes, and proposed bindings.</p>}
         </section>
       </div>}

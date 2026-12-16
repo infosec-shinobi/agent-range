@@ -1,0 +1,41 @@
+# Agent Range validation to-do
+
+Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
+
+## I05 · Free Lab experiment container
+
+Run the opt-in checks first. They use disposable projects and can run with the dashboard stopped. Start Docker Desktop with Linux containers and Engine 28 or newer.
+
+```powershell
+git pull --ff-only
+docker info --format '{{.ServerVersion}}'
+docker compose version
+$env:EAS_RUN_FREE_LAB_INTEGRATION = '1'
+try {
+    .\.venv\Scripts\python.exe -m unittest dashboard.backend.test_free_lab_integration -v
+} finally {
+    Remove-Item Env:EAS_RUN_FREE_LAB_INTEGRATION
+}
+```
+
+- [ ] Both tests report `ok`. The experiment test checks relay access, isolation from the direct registry listener, an unprivileged write to `/workspace`, and persistence across Stop, dashboard restart, and Resume.
+- [ ] Rebuild the packaged dashboard with the command below. In **Free Lab**, choose **Registry only** and select **Experiment container**. Preview shows the registry, experiment container, relay, two named volumes, and zero host bindings.
+- [ ] Save and Apply. Once the environment shows **Running**, use the **Experiment terminal** card and run the registry starter. It reports HTTP 200 through the relay.
+- [ ] Stop the environment. The terminal card disappears. Resume the same environment and verify the card returns. Stop the test environment when finished.
+
+[Experiment walkthrough and Bash commands](labs/free-lab-experiment.md)
+
+```powershell
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+## I07 · Portable Free Lab configurations
+
+The browser round-trip passed in the development workspace. Use these checks if you want to try it on your desktop.
+
+- [ ] In a new environment, choose **Core security**, enable the optional gateway binding, and preview. Export the configuration and save the plan to reserve its port.
+- [ ] Choose **New environment** and import the JSON. The same gateway selection and dependencies appear, and the proposed loopback port differs from the reserved one. The first environment is still present.
+- [ ] Confirm import alone leaves the imported plan in preview. **Save plan** creates an unapplied environment. You can leave it unapplied.
+- [ ] Add an extra `"image"` field to a copy of the file. Import displays a validation error and preserves the current draft.
+
+[Portable configuration guide](../dashboard/README.md#i07--portable-configurations)
