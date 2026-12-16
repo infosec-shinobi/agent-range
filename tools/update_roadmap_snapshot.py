@@ -8,11 +8,11 @@ ROADMAP = Path(__file__).resolve().parents[1] / "ROADMAP.md"
 START = "<!-- roadmap-snapshot:start -->"
 END = "<!-- roadmap-snapshot:end -->"
 SYMBOLS = {
-    "Complete": ("🟩", "Complete"),
-    "In progress": ("🟦", "In progress"),
-    "Implemented": ("🟨", "Awaiting validation"),
-    "Blocked": ("🟥", "Blocked"),
-    "Open": ("⬜", "Open"),
+    "Complete": "🟩",
+    "In progress": "🟦",
+    "Awaiting validation": "🟨",
+    "Blocked": "🟥",
+    "Open": "⬜",
 }
 
 
@@ -28,13 +28,16 @@ def render_snapshot(roadmap: str) -> str:
             if not re.fullmatch(r"[A-Z] — .+", title) or title in tracks:
                 raise ValueError(f"Invalid track heading {title!r}")
             tracks[title] = []
-        if not line.startswith("| ") or line.startswith(("| Status / ID |", "| ---")):
+        if not line.startswith("|"):
             continue
-        cell = line.split("|", 2)[1].strip()
-        status, _, package = cell.partition(" · ")
-        package = package.split(" · ", 1)[0]
+        columns = line.split("|", 3)
+        if len(columns) != 4:
+            raise ValueError(f"Expected separate ID and Status columns in {line!r}")
+        package, status = (cell.strip() for cell in columns[1:3])
+        if (package, status) in (("ID", "Status"), ("---", "---")):
+            continue
         if not title or status not in SYMBOLS or not re.fullmatch(r"[A-Z][0-9]{2,}", package):
-            raise ValueError(f"Invalid work-package status {cell!r}")
+            raise ValueError(f"Invalid work-package ID or status in {line!r}")
         if package[0] != title[0] or package in seen:
             raise ValueError(f"Duplicate or misplaced package {package}")
         seen.add(package)
@@ -53,9 +56,9 @@ def render_snapshot(roadmap: str) -> str:
     ]
     for title, packages in tracks.items():
         anchor = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
-        squares = " ".join(SYMBOLS[status][0] for status in packages)
+        squares = " ".join(SYMBOLS[status] for status in packages)
         rows.append(f"| [{title}](#{anchor}) | {packages.count('Complete')}/{len(packages)} | {squares} |")
-    rows.extend(("", " · ".join(f"{symbol} {label}" for symbol, label in SYMBOLS.values())))
+    rows.extend(("", " · ".join(f"{symbol} {status}" for status, symbol in SYMBOLS.items())))
     return "\n".join(rows)
 
 
