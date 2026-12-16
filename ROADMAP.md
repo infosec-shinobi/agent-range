@@ -1,5 +1,32 @@
 # Agent Range development roadmap
 
+## Build snapshot
+
+**Next · I05 — Experiment container and developer tooling.** Provide an isolated runtime and starter scripts for interacting with enabled Free Lab services.
+
+<!-- roadmap-snapshot:start -->
+**38 of 76 work packages complete (50%).**
+
+| Track | Complete | Work packages |
+| --- | ---: | --- |
+| [A — Foundation and lab automation](#a--foundation-and-lab-automation) | 6/6 | 🟩 🟩 🟩 🟩 🟩 🟩 |
+| [B — Agent Range dashboard MVP](#b--agent-range-dashboard-mvp) | 7/7 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 |
+| [C — Interactive sandbox](#c--interactive-sandbox) | 7/7 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 |
+| [D — Identity and credentials](#d--identity-and-credentials) | 0/7 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [E — Remaining lab suite](#e--remaining-lab-suite) | 0/8 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
+| [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
+| [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 4/9 | 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 7/12 | 🟩 🟩 🟩 ⬜ 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
+
+🟩 Complete · 🟦 In progress · 🟨 Awaiting validation · 🟥 Blocked · ⬜ Open
+<!-- roadmap-snapshot:end -->
+
+The squares follow the work-package order in each track. Completion counts give each package equal weight.
+
+After changing a status in the [work-package tables](#work-packages), run `python tools/update_roadmap_snapshot.py` from the repository root. Add `--check` to verify the snapshot is current.
+
 ## Vision
 
 Agent Range is a local-first lab for AI agent security with a vendor-neutral lifecycle framework, control catalog and ten hands-on labs. Four learning modes: manual (guided Bash and Windows PowerShell 5.1/7+ exercises), autopilot (real automated tests), sandbox (controlled security experiments), and Free Lab (persistent, independently configurable infrastructure for open-ended experimentation). No LLM required for core labs.
@@ -33,7 +60,7 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task is I05, experiment container and developer tooling.** Provide an isolated runtime and starter scripts for interacting with enabled Free Lab services. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
