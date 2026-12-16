@@ -209,7 +209,22 @@ Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding 
 
 The localhost API stores the approved environment and its port reservations in `data/free-lab/state.sqlite3`. Each environment owns an `eas-free-<id>` Compose project. Create saves the approved plan. Apply provisions it on the verified local Docker Engine. Stop and Resume use the recorded containers and volumes. I04 will add the dashboard controls. [Lifecycle and ownership design](../docs/adr/ADR-010-free-lab-environments.md)
 
-For a live check, run the packaged dashboard with Docker Desktop running. Use a dedicated registry environment in PowerShell. The fixture uses a named volume and internal networking.
+#### Run the live Docker check
+
+With Docker Desktop running, use PowerShell from the repository root. The opt-in test starts its own disposable registry project, writes a test value to its named volume, and checks the value, resource identities, and deployment generation after Stop and Resume in a fresh Python process. It cleans up the verified fixture on success and prints the exact project and state path if a check fails.
+
+```powershell
+$env:EAS_RUN_FREE_LAB_INTEGRATION = '1'
+try {
+    .\.venv\Scripts\python.exe -m unittest dashboard.backend.test_free_lab_integration -v
+} finally {
+    Remove-Item Env:EAS_RUN_FREE_LAB_INTEGRATION
+}
+```
+
+#### Walk through the lifecycle API
+
+For a manual check, run the packaged dashboard with Docker Desktop running. Use a dedicated registry environment in PowerShell. The fixture uses a named volume and internal networking.
 
 ```powershell
 $base = 'http://127.0.0.1:8090'
