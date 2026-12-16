@@ -39,3 +39,14 @@ The browser round-trip passed in the development workspace. Use these checks if 
 - [ ] Add an extra `"image"` field to a copy of the file. Import displays a validation error and preserves the current draft.
 
 [Portable configuration guide](../dashboard/README.md#i07--portable-configurations)
+
+## D01 · SPIRE bootstrap
+
+Use the fresh project command in the lab guide so these checks have their own volumes and network. Linux containers are required.
+
+- [ ] Compose validates without setting a join token. Startup produces a healthy server and agent, and the bootstrap service exits 0.
+- [ ] The agent’s native health check passes. The server lists exactly one attested node with type `join_token`.
+- [ ] Restart the agent in the same project. Its health check passes again and the server still lists the same node.
+- [ ] Remove the disposable project and its volumes using the cleanup command in the guide.
+
+[Lab 02 startup and validation commands](../labs/02-spiffe-spire/README.md)

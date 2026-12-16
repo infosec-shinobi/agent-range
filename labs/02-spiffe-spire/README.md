@@ -1,102 +1,97 @@
-# Lab 02 — SPIFFE/SPIRE workload identity (experimental)
+# Lab 02 — SPIFFE/SPIRE workload identity
 
-**Status:** Compose scaffolding and configuration committed; not yet end-to-end verified. This lab intentionally does not replace Keycloak in Lab 01. SPIRE is not a JWT token exchange service for the existing gateway without additional integration.
+D01 establishes trust and enrolls a node with the pinned SPIRE 1.11.2 server and agent. D02 covers workload registration and SVID retrieval.
 
-## Goal
+## Start the lab
 
-Understand SPIFFE trust domains, SPIRE server/agent, node attestation, workload attestation and short-lived SVID issuance. Distinguish node registration from workload registration.
+Use Docker Compose with Linux containers from the repository root. These commands use a fresh project for validation and can run alongside Lab 01.
 
-**Security warning:** This draft uses a join-token bootstrap and a host PID namespace to simplify local experimentation. It is not a production deployment pattern. Do not run on a shared or untrusted Docker host.
-
-## Step 1 — Start server
-
-**Bash (Linux/macOS)**
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.identity.yaml up -d spire-server
-docker compose -f compose.identity.yaml ps -a
-docker compose -f compose.identity.yaml logs --tail=50 spire-server
+project="ar-spire-$(date +%s)"
+docker compose -p "$project" -f compose.identity.yaml config --quiet
+docker compose -p "$project" -f compose.identity.yaml up --build --wait --wait-timeout 120
+docker compose -p "$project" -f compose.identity.yaml ps -a
 ```
 
-**PowerShell (Windows)**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.identity.yaml up -d spire-server
-docker compose -f compose.identity.yaml ps -a
-docker compose -f compose.identity.yaml logs --tail=50 spire-server
+$project = "ar-spire-$([guid]::NewGuid().ToString('N').Substring(0, 12))"
+docker compose -p $project -f compose.identity.yaml config --quiet
+docker compose -p $project -f compose.identity.yaml up --build --wait --wait-timeout 120
+docker compose -p $project -f compose.identity.yaml ps -a
 ```
 
-## Step 2 — Generate node join token
+Expect a healthy server and agent, plus a bootstrap service that exited with code 0. The bootstrap waits for a healthy server, reads its trust bundle through the project-owned Server API socket, and writes the agent configuration to a separate named volume. For a fresh lab it requests a one-use join token with a 120-second lifetime. The token travels through the generated configuration file, so your shell and the Compose model need no token value.
 
-**Bash**
+The server and agent share an internal project network with zero published ports. The bootstrap has no network connection and the agent has its own PID namespace. The server socket is shared only with the bootstrap service.
+
+## Verify node enrollment
+
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.identity.yaml exec spire-server /opt/spire/bin/spire-server token generate -spiffeID spiffe://lab.local/spire/agent/demo
+docker compose -p "$project" -f compose.identity.yaml exec -T spire-agent /opt/spire/bin/spire-agent healthcheck -socketPath /run/spire/agent/public/api.sock
+docker compose -p "$project" -f compose.identity.yaml exec -T spire-server /opt/spire/bin/spire-server agent list -socketPath /run/spire/server/private/api.sock
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.identity.yaml exec spire-server /opt/spire/bin/spire-server token generate -spiffeID spiffe://lab.local/spire/agent/demo
+docker compose -p $project -f compose.identity.yaml exec -T spire-agent /opt/spire/bin/spire-agent healthcheck -socketPath /run/spire/agent/public/api.sock
+docker compose -p $project -f compose.identity.yaml exec -T spire-server /opt/spire/bin/spire-server agent list -socketPath /run/spire/server/private/api.sock
 ```
 
-Copy only the returned token value to your local environment. It is a bootstrap secret.
+Expect `Agent is healthy.` and one attested agent with type `join_token` in `lab.local`. Record the count and type when sharing results. The node ID includes a consumed token segment. Node enrollment is the D01 result.
 
-**Bash**
+## Verify restart
+
+Restart the agent in the same project and repeat the health and list commands. The existing node should remain the only registered agent.
+
+Bash on macOS or Linux
 
 ```bash
-export SPIRE_JOIN_TOKEN='PASTE_JOIN_TOKEN_HERE'
-docker compose -f compose.identity.yaml up -d spire-agent
-docker compose -f compose.identity.yaml logs --tail=50 spire-agent
+docker compose -p "$project" -f compose.identity.yaml restart spire-agent
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-$env:SPIRE_JOIN_TOKEN = 'PASTE_JOIN_TOKEN_HERE'
-docker compose -f compose.identity.yaml up -d spire-agent
-docker compose -f compose.identity.yaml logs --tail=50 spire-agent
+docker compose -p $project -f compose.identity.yaml restart spire-agent
 ```
 
-## Step 3 — Inspect registered nodes
+## Diagnose or remove the test project
 
-**Bash**
+If a service fails to become healthy, inspect the project status and its recent logs.
+
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.identity.yaml exec spire-server /opt/spire/bin/spire-server agent list
+docker compose -p "$project" -f compose.identity.yaml ps -a
+docker compose -p "$project" -f compose.identity.yaml logs --tail=50 spire-server spire-bootstrap spire-agent
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.identity.yaml exec spire-server /opt/spire/bin/spire-server agent list
+docker compose -p $project -f compose.identity.yaml ps -a
+docker compose -p $project -f compose.identity.yaml logs --tail=50 spire-server spire-bootstrap spire-agent
 ```
 
-Expected: a registered agent node. This **does not yet prove** a workload obtained an SVID.
+For an agent with expired or missing local identity state, start a fresh test project. If you used the disposable project from this guide, the following command removes its containers and identity volumes.
 
-## Step 4 — Workload registration and SVID issuance
-
-**Pending integration test.** The next iteration will register a constrained workload selector, mount the SPIRE Workload API socket into a test workload, retrieve an SVID, and verify that an unauthorized workload cannot retrieve it. We will not claim the SPIFFE workload identity control is validated until these positive and negative tests run.
-
-## Step 5 — Cleanup
-
-**Bash**
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.identity.yaml down -v
-unset SPIRE_JOIN_TOKEN
+docker compose -p "$project" -f compose.identity.yaml down --volumes
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.identity.yaml down -v
-Remove-Item Env:SPIRE_JOIN_TOKEN -ErrorAction SilentlyContinue
+docker compose -p $project -f compose.identity.yaml down --volumes
 ```
 
-## Important limitations
-
-- Windows/macOS Docker Desktop uses a Linux VM; `pid: host` is scoped to that VM, not the native Windows/macOS host.
-- The draft is **not yet a deployable end-to-end SVID exercise**; SPIRE server/agent configuration and image behavior need smoke testing.
-- A join token establishes node enrollment, not workload identity.
-- No SPIFFE-to-OpenBao trust integration is claimed.
+Docker Compose configuration checks and SPIRE configuration validation are recorded in the [session log](../../docs/roadmap-session-log.md). Report live results in the [validation to-do](../../docs/validation-todo.md).

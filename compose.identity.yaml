@@ -1,28 +1,52 @@
-# Optional identity lab; does not change Lab 01.
-# CAUTION: development-only SPIRE bootstrap; do not expose these services.
+# Optional, local-only identity lab.
 services:
   spire-server:
     image: ghcr.io/spiffe/spire-server:1.11.2
-    command: ["-config", "/run/spire/config/server.conf"]
+    command: ["-config", "/etc/spire/server/server.conf"]
+    networks: [identity]
     volumes:
-      - ./infrastructure/spire/server.conf:/run/spire/config/server.conf:ro
-      - spire_server_data:/run/spire/data
-      - spire_server_socket:/run/spire/sockets
+      - ./infrastructure/spire/server.conf:/etc/spire/server/server.conf:ro
+      - spire_server_data:/var/lib/spire/server
+      - spire_server_socket:/run/spire/server/private
     healthcheck:
-      test: ["CMD", "/opt/spire/bin/spire-server", "healthcheck", "-socketPath", "/run/spire/sockets/api.sock"]
-      interval: 10s
-      retries: 20
+      test: ["CMD", "/opt/spire/bin/spire-server", "healthcheck", "-socketPath", "/run/spire/server/private/api.sock"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  spire-bootstrap:
+    build: ./infrastructure/spire
+    depends_on:
+      spire-server:
+        condition: service_healthy
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - spire_server_socket:/run/spire/server/private:ro
+      - spire_bootstrap:/run/spire/bootstrap
   spire-agent:
     image: ghcr.io/spiffe/spire-agent:1.11.2
-    command: ["-config", "/run/spire/config/agent.conf", "-joinToken", "${SPIRE_JOIN_TOKEN:?Set SPIRE_JOIN_TOKEN from server registration}"]
+    command: ["-config", "/run/spire/bootstrap/agent.conf"]
+    networks: [identity]
     volumes:
-      - ./infrastructure/spire/agent.conf:/run/spire/config/agent.conf:ro
-      - spire_agent_data:/run/spire/data
-      - spire_workload_socket:/run/spire/sockets
-    depends_on: [spire-server]
-    pid: host
+      - spire_bootstrap:/run/spire/bootstrap:ro
+      - spire_agent_data:/var/lib/spire/agent
+      - spire_workload_socket:/run/spire/agent/public
+    depends_on:
+      spire-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/opt/spire/bin/spire-agent", "healthcheck", "-socketPath", "/run/spire/agent/public/api.sock"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+networks:
+  identity:
+    internal: true
 volumes:
   spire_server_data:
   spire_server_socket:
   spire_agent_data:
   spire_workload_socket:
+  spire_bootstrap:

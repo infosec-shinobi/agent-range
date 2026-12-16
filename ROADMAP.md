@@ -2,9 +2,9 @@
 
 ## Build snapshot
 
-**Awaiting validation · [I05 on Docker](docs/validation-todo.md#i05--free-lab-experiment-container).** Verify the optional experiment container, scoped API relay, and workspace persistence on a local Engine.
+**Awaiting live validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container) and [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap).**
 
-**Next build · [D01 — SPIRE bootstrap](#d--identity-and-credentials).** D01 unlocks the internal monitoring work in H02, which I06 depends on.
+**Next build · [D04 — Standalone OpenBao lab](#d--identity-and-credentials).** It can proceed while D01 awaits live validation for D02 and H02.
 
 <!-- roadmap-snapshot:start -->
 **39 of 76 work packages complete (51%).**
@@ -14,7 +14,7 @@
 | [A — Foundation and lab automation](#a--foundation-and-lab-automation) | 6/6 | 🟩 🟩 🟩 🟩 🟩 🟩 |
 | [B — Agent Range dashboard MVP](#b--agent-range-dashboard-mvp) | 7/7 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 |
 | [C — Interactive sandbox](#c--interactive-sandbox) | 7/7 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 |
-| [D — Identity and credentials](#d--identity-and-credentials) | 0/7 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [D — Identity and credentials](#d--identity-and-credentials) | 0/7 | 🟨 ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [E — Remaining lab suite](#e--remaining-lab-suite) | 0/8 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
 | [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
@@ -39,7 +39,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with a topology overlay for observed and simulated outcomes.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
 - **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
-- **Identity and credentials.** The Lab 02 SPIRE scaffold and Lab 03 OpenBao exercise are published. Full lab validation, SVID issuance, and trust integration are tracked in D01–D07.
+- **Identity and credentials.** The Lab 02 SPIRE bootstrap and Lab 03 OpenBao exercise are published. Live bootstrap, workload issuance, and trust integration are tracked in D01–D07.
 
 ## Work packages
 
@@ -84,7 +84,7 @@ The [Sandbox switch contract](docs/architecture/sandbox-switch-semantics.md) def
 
 | ID | Status | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- | --- |
-| D01 | Open | Fix and smoke-test SPIRE bootstrap | 60–90m | None | Working server/agent Compose overlay | Fresh bootstrap succeeds; no unresolved token interpolation |
+| D01 | Awaiting validation | Fix and smoke-test SPIRE bootstrap | 60–90m | None | [Project-scoped SPIRE bootstrap](labs/02-spiffe-spire/README.md) with a verified trust bundle and short-lived join token | Compose and SPIRE configuration checks passed. Verify fresh enrollment and agent restart on Docker. |
 | D02 | Open | Register workload and fetch SVID | 60–90m | D01 | Constrained selector and workload client | Authorized workload gets SVID; unauthorized workload denied |
 | D03 | Open | Validate SVID trust and expiry | 60–90m | D02 | Verifier and negative tests | Wrong identity/audience or expired credential rejected as applicable |
 | D04 | Open | Complete OpenBao standalone lab | 45–90m | None | Test scoped token issuance and revocation | Allowed read 200; restricted and revoked reads denied |
