@@ -166,7 +166,7 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 ## Planned Free Lab mode
 
-Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. The [Free Lab environment design in ADR-010](../docs/adr/ADR-010-free-lab-environments.md) defines isolation, persistent identity, and port reservations. I03 implements the lifecycle on the packaged host dashboard. Native service interfaces and a dedicated experiment container support custom scripts without an arbitrary host command API. Free Lab is not implemented yet.
+Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. The [Free Lab environment design in ADR-010](../docs/adr/ADR-010-free-lab-environments.md) defines isolation, persistent identity, and port reservations. I03 implements the lifecycle on the packaged host dashboard. The I04 workspace and I05 experiment container will expose these environments through the dashboard.
 
 ### I02 — Free Lab catalog and deployment preview
 
@@ -203,7 +203,42 @@ curl -fsS http://127.0.0.1:8090/api/v1/free-lab/preview \
   --data '{"catalog_version":"1.0.0","service_ids":["gateway"],"publish_endpoint_ids":["gateway-tool-api"]}'
 ```
 
-Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding on `127.0.0.1` and two planned named volumes. Repeating the same selection under the same catalog and port availability yields the same plan digest. A stale catalog or exhausted port pool returns HTTP 409. An unknown service, pending adapter, or disallowed endpoint returns HTTP 422. The preview checks availability at request time. I03 will record reservations and recheck the acknowledged digest and resources under the operation marker. [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Port policy](../docs/adr/ADR-010-free-lab-environments.md#port-policy)
+Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding on `127.0.0.1` and two planned named volumes. Repeating the same selection under the same catalog and port availability yields the same plan digest. A stale catalog or exhausted port pool returns HTTP 409. An unknown service, pending adapter, or disallowed endpoint returns HTTP 422. The preview checks current host availability and the reservations saved by Free Lab. Create rechecks the acknowledged digest under the operation marker. [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Port policy](../docs/adr/ADR-010-free-lab-environments.md#port-policy)
+
+### I03 — Free Lab lifecycle API
+
+The localhost API stores the approved environment and its port reservations in `data/free-lab/state.sqlite3`. Each environment owns an `eas-free-<id>` Compose project. Create saves the approved plan. Apply provisions it on the verified local Docker Engine. Stop and Resume use the recorded containers and volumes. I04 will add the dashboard controls. [Lifecycle and ownership design](../docs/adr/ADR-010-free-lab-environments.md)
+
+For a live check, run the packaged dashboard with Docker Desktop running. Use a dedicated registry environment in PowerShell. The fixture uses a named volume and internal networking.
+
+```powershell
+$base = 'http://127.0.0.1:8090'
+$root = "$base/api/v1/free-lab"
+$previewHeaders = @{ Origin = $base; 'X-EAS-Action' = 'preview-free-lab' }
+$manageHeaders = @{ Origin = $base; 'X-EAS-Action' = 'manage-free-lab' }
+$catalog = Invoke-RestMethod "$root/catalog"
+$selection = @{ catalog_version = $catalog.catalog_version; service_ids = @('registry') }
+$preview = Invoke-RestMethod "$root/preview" -Method Post -Headers $previewHeaders `
+    -ContentType 'application/json' -Body ($selection | ConvertTo-Json -Compress)
+$selection['plan_digest'] = $preview.plan_digest
+$selection['request_id'] = [guid]::NewGuid().ToString('N')
+$lab = Invoke-RestMethod "$root/environments" -Method Post -Headers $manageHeaders `
+    -ContentType 'application/json' -Body ($selection | ConvertTo-Json -Compress)
+
+function Send-FreeLabAction($environment, $action) {
+    $payload = @{ expected_revision = $environment.revision; request_id = [guid]::NewGuid().ToString('N') }
+    Invoke-RestMethod "$root/environments/$($environment.id)/$action" -Method Post -Headers $manageHeaders `
+        -ContentType 'application/json' -Body ($payload | ConvertTo-Json -Compress)
+}
+
+$lab = Send-FreeLabAction $lab 'apply'
+$lab = Send-FreeLabAction $lab 'stop'
+Invoke-RestMethod "$root/environments/$($lab.id)"
+```
+
+Restart the dashboard while the fixture is stopped, then run `$lab = Send-FreeLabAction $lab 'resume'` in the same PowerShell session. Read the environment again and verify `observed_state` changes from `stopped` to `running` with the original deployment generation. Compare the container and named volume identities on the recorded project before and after. The preview example can also check gateway loopback allocation on a qualified Docker Engine 28 or newer. A reservation stays assigned while its environment is stopped.
+
+A timed-out or unconfirmed lifecycle operation keeps its exact request ID in `data/dashboard-run.lock`. Inspect the environment and the original Engine before making changes. The environment response reports fresh observed state, the last verified state, and any pending operation ID. If `can_reconcile` is true, POST to the same environment's `/reconcile` endpoint with the pending operation ID as `request_id` and the last verified environment revision as `expected_revision`. Use the lifecycle headers above. This rechecks inventory after a known successful Compose exit and records the result if it matches the approved scope. If Compose termination is uncertain after restart, use operator review. Keep both the state database and marker until the helper and Compose operations have ended and the owning project has been reconciled. The Autopilot recovery action applies to Autopilot run markers. [Provisioning recovery](../docs/adr/ADR-009-safe-service-provisioning.md#coordination-and-recovery)
 
 ## B05 — Structured operation events
 

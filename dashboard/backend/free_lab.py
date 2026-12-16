@@ -5,6 +5,7 @@ from graphlib import TopologicalSorter
 import hashlib
 import json
 import socket
+import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -237,24 +238,32 @@ def get_catalog(request: Request, response: Response):
     return catalog_or_unavailable()
 
 
-@router.post("/preview", response_model=Preview)
-async def preview(request: Request, response: Response):
-    if not is_local_json_action(request, "preview-free-lab"):
-        raise HTTPException(403, "Free Lab preview rejected", headers=NO_STORE)
-    response.headers.update(NO_STORE)
+async def read_request(request: Request, contract):
     content = bytearray()
     try:
         async for part in request.stream():
             if len(content) + len(part) > MAX_REQUEST_BYTES:
-                raise HTTPException(413, "Free Lab preview exceeds size limit", headers=NO_STORE)
+                raise HTTPException(413, "Free Lab request exceeds size limit", headers=NO_STORE)
             content.extend(part)
-        selection = PlanRequest.model_validate(json.loads(content, object_pairs_hook=unique_object))
+        return contract.model_validate(json.loads(content, object_pairs_hook=unique_object))
     except (ValueError, RecursionError, ClientDisconnect):
-        raise HTTPException(422, "Invalid Free Lab preview selection", headers=NO_STORE) from None
+        raise HTTPException(422, "Invalid Free Lab request", headers=NO_STORE) from None
+
+
+@router.post("/preview", response_model=Preview)
+async def preview(request: Request, response: Response):
+    from dashboard.backend.free_lab_lifecycle import store
+
+    if not is_local_json_action(request, "preview-free-lab"):
+        raise HTTPException(403, "Free Lab preview rejected", headers=NO_STORE)
+    response.headers.update(NO_STORE)
+    selection = await read_request(request, PlanRequest)
     try:
         catalog = await run_in_threadpool(catalog_or_unavailable)
-        return await run_in_threadpool(resolve_plan, catalog, selection, available=port_available)
+        reserved = await run_in_threadpool(store.reserved_ports)
+        return await run_in_threadpool(resolve_plan, catalog, selection, available=port_available,
+                                       reserved_ports=reserved)
     except PlanningError as exc:
         raise HTTPException(exc.status, exc.detail(), headers=NO_STORE) from None
-    except OSError:
+    except (OSError, ValueError, sqlite3.Error):
         raise HTTPException(503, "Free Lab port availability could not be checked", headers=NO_STORE) from None
