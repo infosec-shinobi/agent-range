@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="title description">
   <title id="title">Agent Range learning modes</title>
-  <desc id="description">Manual, Autopilot, and Sandbox are operational for Lab 01. Free Lab is planned.</desc>
+  <desc id="description">Manual, Autopilot, and Sandbox are operational for Lab 01. Free Lab manages persistent local environments.</desc>
   <style>
     text { font-family: Inter, system-ui, sans-serif; }
     .title { fill: #F3F6FA; font-size: 22px; font-weight: 700; }
@@ -46,13 +46,13 @@
   </g>
 
   <g transform="translate(0 270)">
-    <rect x="24" y="25" width="40" height="40" rx="10" fill="#24324D"/>
-    <g class="icon" color="#C5CFE0" transform="translate(32 33)">
+    <rect x="24" y="25" width="40" height="40" rx="10" fill="#143E49"/>
+    <g class="icon" color="#00C9AD" transform="translate(32 33)">
       <path d="M8 3h8v8H8zM3 13h8v8H3zM13 13h8v8h-8z"/>
     </g>
     <text class="title" x="80" y="39">Free Lab · Build</text>
     <text class="description" x="80" y="63">Persistent environments for your own experiments</text>
-    <rect x="574" y="31" width="122" height="28" rx="14" fill="#24324D"/>
-    <text class="status" x="635" y="50" fill="#C5CFE0">Planned</text>
+    <rect x="574" y="31" width="122" height="28" rx="14" fill="#143E49"/>
+    <text class="status" x="635" y="50" fill="#83E6D0">Available</text>
   </g>
 </svg>

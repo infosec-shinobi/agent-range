@@ -8,9 +8,9 @@ Lab 01 is available in the local dashboard. It uses synthetic data and isolated 
 
 ## Learning modes
 
-![Manual for guided Bash and PowerShell exercises, Autopilot for automated assertions and saved evidence, and Sandbox for dependency faults and policy comparisons are operational for Lab 01. Free Lab, for persistent custom experiments, is planned.](docs/branding/assets/agent-range-learning-modes.svg)
+![Agent Range learning modes. Manual provides guided exercises, Autopilot runs assertions, Sandbox explores policy behavior, and Free Lab manages persistent local environments.](docs/branding/assets/agent-range-learning-modes.svg)
 
-[Start the dashboard](dashboard/README.md#b07--packaged-host-startup) · [Follow the Lab 01 walkthrough](dashboard/README.md#j05--guided-lab-01-walkthrough) · [View the roadmap](ROADMAP.md)
+[Start the dashboard](dashboard/README.md#b07--packaged-host-startup) · [Follow the Lab 01 walkthrough](dashboard/README.md#j05--guided-lab-01-walkthrough) · [Open the Free Lab guide](dashboard/README.md#free-lab-workspace) · [View the roadmap](ROADMAP.md)
 
 All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md).
 

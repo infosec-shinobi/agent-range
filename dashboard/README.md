@@ -164,9 +164,25 @@ docker --context $context volume ls --quiet --filter $label
 
 If resources remain and you confirmed they belong to that disposable run, clean up that project with `docker --context $context compose -f compose.yaml -p $run.project down --volumes`. Repeat the checks. If the original dashboard process is running and offers **Clear execution lock**, use the button. For manual recovery, with the dashboard stopped and all checks empty, remove only the marker with `Remove-Item -LiteralPath .\data\dashboard-run.lock`, then restart the dashboard.
 
-## Planned Free Lab mode
+## Free Lab workspace
 
-Phase I in the [roadmap](../ROADMAP.md) adds persistent, independently configurable experimentation alongside manual, autopilot and sandbox modes. The [provisioning boundary in ADR-009](../docs/adr/ADR-009-safe-service-provisioning.md) defines how Free Lab will create, stop, and resume an owned environment. The [Free Lab environment design in ADR-010](../docs/adr/ADR-010-free-lab-environments.md) defines isolation, persistent identity, and port reservations. I03 implements the lifecycle on the packaged host dashboard. The I04 workspace and I05 experiment container will expose these environments through the dashboard.
+Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. Phase I tracks the experiment container, service observations, and scoped cleanup. [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
+
+### Validate I04 in the dashboard
+
+Start the packaged dashboard with Docker running. Open **Free Lab** from Overview or the sidebar.
+
+| Check | Expected result |
+| --- | --- |
+| Select **Core security** and preview. | The tool gateway is selected. Keycloak, OPA, and the registry appear as dependencies. The plan shows two persistent volumes and zero host bindings by default. |
+| Select the optional gateway endpoint and preview again. | The previous preview clears on edit. The new plan shows the proposed `127.0.0.1` binding and container port. Pending adapters remain unavailable for selection. |
+| Use **Registry only**, preview, then **Save plan**. | The environment appears in the picker as unapplied, with the registry volume in its saved plan. Docker provisioning starts when you choose **Apply environment**. |
+| Apply, then stop the environment. | Observed state is **Running**, then **Stopped**. The project identity and named volume stay the same. The first build can take several minutes. |
+| Restart the dashboard, select the saved environment, and resume it. | The original project and plan appear. Observed state returns to **Running** and the revision advances. |
+| Refresh a stopped, saved environment while its Docker Engine is offline. | The last verified state stays visible. The Docker observation is **Unknown** and Resume is unavailable. Reconnect Docker and refresh before resuming. |
+| Repeat in light and dark mode or a narrow window. | Both state labels and actions stay legible. The deployment table scrolls within its panel. |
+
+Stop the test environment when finished. Saved environments and their reservations are persistent. **Recheck recovery** is available when the host confirms Compose exited successfully and needs to verify inventory again. [Lifecycle and recovery](#i03--free-lab-lifecycle-api)
 
 ### I02 — Free Lab catalog and deployment preview
 
@@ -207,7 +223,7 @@ Expect `keycloak`, `opa`, `registry`, then `gateway`, with one proposed binding 
 
 ### I03 — Free Lab lifecycle API
 
-The localhost API stores the approved environment and its port reservations in `data/free-lab/state.sqlite3`. Each environment owns an `eas-free-<id>` Compose project. Create saves the approved plan. Apply provisions it on the verified local Docker Engine. Stop and Resume use the recorded containers and volumes. I04 will add the dashboard controls. [Lifecycle and ownership design](../docs/adr/ADR-010-free-lab-environments.md)
+The localhost API stores the approved environment and its port reservations in `data/free-lab/state.sqlite3`. Each environment owns an `eas-free-<id>` Compose project. Create saves the approved plan. Apply provisions it on the verified local Docker Engine. Stop and Resume use the recorded containers and volumes. [Lifecycle and ownership design](../docs/adr/ADR-010-free-lab-environments.md)
 
 #### Run the live Docker check
 
