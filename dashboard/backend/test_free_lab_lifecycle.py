@@ -176,6 +176,40 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.engine.actions, [])
 
 
+class EngineTests(unittest.TestCase):
+    def test_compose_keeps_host_plugin_paths_and_ignores_ambient_compose_settings(self):
+        host_environments = {
+            "Windows": {
+                "Path": r"C:\Program Files\Docker\Docker\resources\bin",
+                "ProgramFiles": r"C:\Program Files",
+                "PROGRAMDATA": r"C:\ProgramData",
+                "USERPROFILE": r"C:\Users\tester",
+            },
+            "Unix": {
+                "PATH": "/usr/local/bin:/usr/bin",
+                "HOME": "/home/tester",
+                "DOCKER_CONFIG": "/home/tester/.docker",
+                "XDG_RUNTIME_DIR": "/run/user/1000",
+            },
+        }
+        identity = runs.DockerEngine(context="local", server_id="fixture-engine")
+        for platform, host in host_environments.items():
+            with self.subTest(platform=platform):
+                inspected = {
+                    **host, "DOCKER_CONTEXT": "local", "COMPOSE_FILE": "other.yml",
+                    "COMPOSE_PROJECT_NAME": "other", "COMPOSE_DISABLE_ENV_FILE": "0",
+                    "UNRELATED_SECRET": "omitted",
+                }
+                with (patch("dashboard.backend.free_lab_engine.local_environment", return_value=inspected),
+                      patch("dashboard.backend.free_lab_engine.docker_engine", return_value=identity) as verify,
+                      patch("dashboard.backend.free_lab_engine.subprocess.run") as run):
+                    Engine()._run("compose", "version")
+                expected = {**host, "DOCKER_CONTEXT": "local", "COMPOSE_DISABLE_ENV_FILE": "1"}
+                verify.assert_called_once_with(expected)
+                self.assertEqual(run.call_args.args[0], ["docker", "--context", "local", "compose", "version"])
+                self.assertEqual(run.call_args.kwargs["env"], expected)
+
+
 class InventoryTests(unittest.TestCase):
     def test_verified_inventory_and_refusal_of_unexpected_volume_identity(self):
         catalog = read_catalog()

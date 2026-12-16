@@ -211,7 +211,9 @@ The localhost API stores the approved environment and its port reservations in `
 
 #### Run the live Docker check
 
-With Docker Desktop running, use PowerShell from the repository root. The opt-in test starts its own disposable registry project, writes a test value to its named volume, and checks the value, resource identities, and deployment generation after Stop and Resume in a fresh Python process. It cleans up the verified fixture on success and prints the exact project and state path if a check fails.
+From the repository root, check that `docker info` and `docker compose version` both succeed with your local Docker Engine or Docker Desktop running. The opt-in test starts its own disposable registry project, writes a test value to its named volume, and checks the value, resource identities, and deployment generation after Stop and Resume in a fresh Python process. It cleans up the verified fixture on success and prints the exact project and state path if a lifecycle check fails.
+
+On Windows, use PowerShell 5.1 or later.
 
 ```powershell
 $env:EAS_RUN_FREE_LAB_INTEGRATION = '1'
@@ -220,6 +222,12 @@ try {
 } finally {
     Remove-Item Env:EAS_RUN_FREE_LAB_INTEGRATION
 }
+```
+
+On macOS or Linux, use Bash or Zsh.
+
+```bash
+EAS_RUN_FREE_LAB_INTEGRATION=1 .venv/bin/python -m unittest dashboard.backend.test_free_lab_integration -v
 ```
 
 #### Walk through the lifecycle API

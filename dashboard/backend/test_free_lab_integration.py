@@ -54,11 +54,21 @@ class FreeLabDockerIntegration(unittest.TestCase):
     def test_registry_data_survives_dashboard_process_restart(self):
         try:
             engine = Engine()
-            engine._run("compose", "version")
         except FileNotFoundError:
-            self.fail("Docker CLI is unavailable. Start Docker Desktop or use a host with Docker and Compose.")
+            self.fail("Docker CLI is unavailable on PATH.")
+        except subprocess.TimeoutExpired:
+            self.fail("Local Docker Engine verification timed out. Start Docker and check `docker info`.")
         except (ValueError, OSError, subprocess.SubprocessError):
-            self.fail("A verified local Docker Engine and Docker Compose are required.")
+            self.fail("Could not verify the local Docker Engine. Check `docker context show` and `docker info`.")
+        try:
+            engine._run("compose", "version")
+        except subprocess.TimeoutExpired:
+            self.fail("Docker Compose version check timed out. Check `docker compose version`.")
+        except subprocess.CalledProcessError as exc:
+            self.fail(f"Docker Compose version check exited with code {exc.returncode}. "
+                      "Check `docker compose version` in the same shell.")
+        except (OSError, ValueError):
+            self.fail("Could not read the Docker Compose version. Check `docker compose version`.")
 
         # Leave this directory available for inspection if an operation fails.
         data = Path(tempfile.mkdtemp(prefix="agent-range-i03-"))

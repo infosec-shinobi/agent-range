@@ -24,6 +24,8 @@ IO_ERRORS = (OSError, ValueError, KeyError, TypeError, RecursionError, StopItera
 HOST_VARS = {
     "PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR",
     "APPDATA", "LOCALAPPDATA", "DOCKER_CONFIG", "XDG_RUNTIME_DIR",
+    # Docker CLI uses these Windows directories to discover system plugins.
+    "PROGRAMFILES", "PROGRAMDATA",
 }
 
 
