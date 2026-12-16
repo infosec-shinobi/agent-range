@@ -211,6 +211,8 @@ The localhost API stores the approved environment and its port reservations in `
 
 #### Run the live Docker check
 
+The registry lifecycle check passed on Windows with Docker Desktop and PowerShell. Live macOS and Linux verification is tracked under F04 in the [roadmap](../ROADMAP.md).
+
 From the repository root, check that `docker info` and `docker compose version` both succeed with your local Docker Engine or Docker Desktop running. The opt-in test starts its own disposable registry project, writes a test value to its named volume, and checks the value, resource identities, and deployment generation after Stop and Resume in a fresh Python process. It cleans up the verified fixture on success and prints the exact project and state path if a lifecycle check fails.
 
 On Windows, use PowerShell 5.1 or later.
