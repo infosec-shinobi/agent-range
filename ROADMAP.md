@@ -27,13 +27,13 @@ Agent Range is a local-first lab for AI agent security with a vendor-neutral lif
 - [x] Settings and Evidence expose retention policy, preview, pinning, and confirmed cleanup (F09).
 - [x] Saved evidence visualizes assertion, canonical control, and enforcement relationships with run and manifest provenance (J06).
 - [x] Autopilot shows run-scoped checkpoints, assertion progress, and observed service checks from its event stream (J07).
-- [ ] Free Lab passes live dashboard validation.
+- [x] Free Lab's registry lifecycle passes live dashboard validation on Windows (I04).
 
 ## How we work
 
 Pick one work ID per session. Read its dependencies, agree on the change, implement, review, run the smallest relevant test, record actual results and commit. Estimates are timeboxes, not guarantees; split unfinished tasks into smaller follow-ups. Do not mark a task complete solely because code was committed. Use GitHub issues optionally for discussion; this file is the canonical backlog. Update status and next action after each session.
 
-**Next recommended task is I04 live dashboard verification.** Follow the [Free Lab browser checks](dashboard/README.md#validate-i04-in-the-dashboard) on a local Docker Engine before closing I04. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
+**Next recommended task is I05, experiment container and developer tooling.** Provide an isolated runtime and starter scripts for interacting with enabled Free Lab services. D01 and D04 can be picked independently for hands-on infrastructure sessions. Build the GUI MVP before expanding the remaining lab suite.
 
 ## Work packages
 
@@ -147,7 +147,7 @@ H03 may be designed alongside MVP work. Follow ADR-008 for H02 and coordinate th
 | Complete · I01 | Define Free Lab architecture and isolation | 45–60m | B04,H01,C07 | [ADR-010](docs/adr/ADR-010-free-lab-environments.md) defines environment identity, lifecycle, and isolation | Scoped ownership, port allocation, and recovery defined for persistent environments |
 | Complete · I02 | Service catalog and dependency resolution | 60–90m | I01,C07 | Versioned allowlisted catalog and read-only deployment preview API | Deterministic dependency closure and plan digest, explicit pending adapters, and bounded loopback allocation with conflict diagnostics |
 | Complete · I03 | Persistent environment provisioning and lifecycle | 60–90m | I02,B07 | Local lifecycle API, durable reservations, and scoped host Compose adapter | Live Windows Docker validation verified Apply, Stop, Resume, and volume persistence after restart. Regression tests cover recovery and lock coordination with Autopilot. |
-| Implemented · I04 · live validation pending | Free Lab configuration workspace | 60–90m | I03 | Service selector, presets, deployment preview and saved-environment lifecycle controls | Chromium verified explicit save and apply, observed state, and recoverable errors against the local API with a fixture Engine. Verify the browser workflow on Docker. |
+| Complete · I04 | Free Lab configuration workspace | 60–90m | I03 | Service selector, presets, deployment preview and saved-environment lifecycle controls | Registry browser workflow confirmed on Windows Docker Desktop. Chromium fixture checks cover stale plans, recovery, and both themes. |
 | Open · I05 | Experiment container and developer tooling | 60–90m | I03 | Pinned experiment image, sample scripts and Bash/PowerShell access instructions | Users can independently interact with enabled APIs and develop agents; no host socket or privileged browser shell |
 | Open · I06 | Service endpoints, logs and native UI integration | 60–90m | I04,H02 | Environment-scoped observations, endpoint directory and bounded sanitized logs | Every enabled supported service monitored; native interfaces reachable through approved local bindings; secrets excluded from dashboard logs |
 | Open · I07 | Save, import and export configurations | 45–60m | I04 | Versioned declarative configuration and presets | Round-trip configuration without secrets; reject unknown fields, executable content and arbitrary images/paths |
@@ -302,3 +302,5 @@ I03 Windows Compose follow-up. The Free Lab host adapter now preserves the direc
 I03 closure. The opt-in Free Lab integration test passed on Windows with Docker Desktop from PowerShell in 53.086 seconds. It verified registry Apply, Stop, and Resume from a fresh Python process, the same deployment generation and Docker resource identities, and the original value on the registry volume. It also checked execution lock release and removed the verified fixture resources. Live macOS and Linux results are pending under F04. I04 is next.
 
 I04 implementation. Free Lab appears in navigation and Overview. The workspace separates selection, preview, plan reservation, and provisioning. It distinguishes observed Docker state from the last verified revision and exposes scoped recovery when the host allows it. Packaged and Vite Chromium checks passed with a fixture Engine, including both themes at 375px, stale previews, idempotent save after a lost response, Apply, Stop, Resume, recovery, and Docker-unavailable handling. The pinned backend and tools suites passed 169 tests with two opt-in Docker skips. The TypeScript check and production build passed, and npm audit found zero vulnerabilities. Live dashboard validation is pending.
+
+I04 closure. The user confirmed the packaged registry-only workflow on Windows Docker Desktop. The live check covered preview, save, apply, stop, dashboard restart, and resume of the saved environment. Live macOS and Linux validation remains under F04. I05 is next.

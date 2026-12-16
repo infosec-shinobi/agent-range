@@ -170,6 +170,8 @@ Free Lab creates persistent local environments alongside Manual, Autopilot, and 
 
 ### Validate I04 in the dashboard
 
+The registry-only save, apply, stop, and resume workflow was confirmed on Windows Docker Desktop, including reopening the saved environment after a dashboard restart.
+
 Start the packaged dashboard with Docker running. Open **Free Lab** from Overview or the sidebar.
 
 | Check | Expected result |
