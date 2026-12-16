@@ -1,137 +1,83 @@
-# Lab 03 — OpenBao secrets and revocation (development lab)
+# Lab 03 — OpenBao scoped access and revocation
 
-**Status:** Initial runnable exercise candidate; not yet execution-verified. This is an **independent OpenBao secrets lab**, not SPIFFE authentication. It uses a local development root token for setup only.
+D04 demonstrates a short-lived read token against a synthetic KV v2 record in a disposable OpenBao 2.2.2 project. The runner creates a token with one policy, no default policy, and a ten-minute lease. It revokes that token by accessor and tests the same token again. [OpenBao token API](https://github.com/openbao/openbao/blob/v2.2.2/website/content/api-docs/auth/token.mdx)
 
-## Goals
+## Run the lab
 
-Demonstrate a policy-scoped token that can read only an allowed synthetic secret, is denied access to another path, and stops working after revocation.
+Start a verified local Docker Engine 28 or newer with Compose and Linux containers. Use the repository's dashboard Python environment. If you need to set it up, see the [dashboard launcher guide](../../dashboard/README.md).
 
-## Step 1 — Start OpenBao
-
-**Bash**
+From the repository root on macOS or Linux
 
 ```bash
-docker compose -f compose.secrets.yaml up -d
-docker compose -f compose.secrets.yaml ps
+.venv/bin/python -m tools.run_openbao_lab
 ```
 
-**PowerShell**
+From the repository root in Windows PowerShell
 
 ```powershell
-docker compose -f compose.secrets.yaml up -d
-docker compose -f compose.secrets.yaml ps
+.\.venv\Scripts\python.exe -m tools.run_openbao_lab
 ```
 
-## Step 2 — Create a KV store, synthetic secrets and read-only policy
+| Check | Expected response |
+| --- | --- |
+| Scoped token reads the approved record | HTTP 200 with the synthetic record |
+| Same token reads the restricted record | HTTP 403 |
+| Revoked token repeats the approved read | HTTP 403 |
 
-**Bash**
+The runner also verifies the restricted fixture exists and the admin can still read the approved record after revocation. Exit code `0` means all three checks and scoped cleanup passed. Exit code `1` means an assertion failed. Exit code `2` means setup, verification, or cleanup could not be confirmed.
+
+Each run uses a fresh Compose project, a randomly generated development root token, and a Docker-assigned IPv4 loopback port. The runner prints outcomes and the project name. OpenBao dev logs can contain the root token, so report the runner output when sharing a result.
+
+## Recover a disposable project
+
+The runner attempts cleanup even when provisioning or a check fails. If cleanup could not be confirmed, use the context and exact `ar-openbao-…` project printed by the runner. Check that they identify your test before removing its resources.
+
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao secrets enable -path=lab -version=2 kv
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao kv put lab/allowed demo_key=synthetic-only
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao kv put lab/restricted demo_key=do-not-read
-docker compose -f compose.secrets.yaml exec -T -e BAO_TOKEN=lab-root-token openbao bao policy write agent-read - <<'EOF'
-path "lab/data/allowed" {
-  capabilities = ["read"]
-}
-EOF
+context='your-local-context'
+project='the-exact-ar-openbao-project-from-the-run'
+docker --context "$context" compose -p "$project" -f compose.secrets.yaml ps -a
+docker --context "$context" compose -p "$project" -f compose.secrets.yaml down --volumes
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao secrets enable -path=lab -version=2 kv
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao kv put lab/allowed demo_key=synthetic-only
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao kv put lab/restricted demo_key=do-not-read
-@'
-path "lab/data/allowed" {
-  capabilities = ["read"]
-}
-'@ | docker compose -f compose.secrets.yaml exec -T -e BAO_TOKEN=lab-root-token openbao bao policy write agent-read -
+$context = 'your-local-context'
+$project = 'the-exact-ar-openbao-project-from-the-run'
+docker --context $context compose -p $project -f compose.secrets.yaml ps -a
+docker --context $context compose -p $project -f compose.secrets.yaml down --volumes
 ```
 
-## Step 3 — Issue a scoped, short-lived token
+## Run the fixed dashboard health fixture
 
-**Bash**
+Use the default loopback port `8200` for the dashboard’s OpenBao service observation. This fixture is separate from the disposable lab runner.
+
+Bash on macOS or Linux
 
 ```bash
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao token create -policy=agent-read -ttl=10m -renewable=false -format=json
+docker compose -p ar-openbao-observation -f compose.secrets.yaml up -d openbao
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao token create -policy=agent-read -ttl=10m -renewable=false -format=json
+docker compose -p ar-openbao-observation -f compose.secrets.yaml up -d openbao
 ```
 
-Copy the `auth.client_token` value to a local variable; never commit or publish it.
+When finished, stop the observation fixture.
 
-**Bash**
+Bash on macOS or Linux
 
 ```bash
-export AGENT_BAO_TOKEN='PASTE_SCOPED_TOKEN_HERE'
+docker compose -p ar-openbao-observation -f compose.secrets.yaml down
 ```
 
-**PowerShell**
+Windows PowerShell
 
 ```powershell
-$env:AGENT_BAO_TOKEN = 'PASTE_SCOPED_TOKEN_HERE'
+docker compose -p ar-openbao-observation -f compose.secrets.yaml down
 ```
 
-## Step 4 — Allowed read and denied read
-
-**Bash**
-
-```bash
-curl -i -H "X-Vault-Token: $AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/allowed
-curl -i -H "X-Vault-Token: $AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/restricted
-```
-
-**PowerShell**
-
-```powershell
-curl.exe -i -H "X-Vault-Token: $env:AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/allowed
-curl.exe -i -H "X-Vault-Token: $env:AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/restricted
-```
-
-Expected: allowed path **200**, restricted path **403**.
-
-## Step 5 — Revoke and prove access denial
-
-**Bash**
-
-```bash
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao token revoke "$AGENT_BAO_TOKEN"
-curl -i -H "X-Vault-Token: $AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/allowed
-```
-
-**PowerShell**
-
-```powershell
-docker compose -f compose.secrets.yaml exec -e BAO_TOKEN=lab-root-token openbao bao token revoke $env:AGENT_BAO_TOKEN
-curl.exe -i -H "X-Vault-Token: $env:AGENT_BAO_TOKEN" http://localhost:8200/v1/lab/data/allowed
-```
-
-Expected: revoked token denied (**403** or equivalent auth failure). Confirm via response and logs.
-
-## Step 6 — Cleanup
-
-**Bash**
-
-```bash
-docker compose -f compose.secrets.yaml down -v
-unset AGENT_BAO_TOKEN
-```
-
-**PowerShell**
-
-```powershell
-docker compose -f compose.secrets.yaml down -v
-Remove-Item Env:AGENT_BAO_TOKEN -ErrorAction SilentlyContinue
-```
-
-## Security limitations
-
-- Dev server is ephemeral, unsealed, and uses a fixed root token. **Never use in production.**
-- The lab tests OpenBao authorization and token revocation, **not** workload-bound credential issuance.
-- The SPIFFE/SPIRE → OpenBao authentication and dynamic credentials flow is a later integration milestone.
+D05 covers SPIFFE-bound OpenBao authentication. [Validation to-do](../../docs/validation-todo.md)

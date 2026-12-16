@@ -50,3 +50,17 @@ Use the fresh project command in the lab guide so these checks have their own vo
 - [ ] Remove the disposable project and its volumes using the cleanup command in the guide.
 
 [Lab 02 startup and validation commands](../labs/02-spiffe-spire/README.md)
+
+## D04 · OpenBao policy and revocation
+
+Start Docker Desktop with Linux containers and Engine 28 or newer. From the repository root in PowerShell, run the disposable lab.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.run_openbao_lab
+```
+
+- [ ] The runner reports **PASS** for HTTP 200 on the allowed read, HTTP 403 on the restricted read, and HTTP 403 after revocation.
+- [ ] It reports that the disposable resources were removed and exits with code 0.
+- [ ] Run it again. A fresh project gives the same three results and cleans up.
+
+[Lab 03 guide and scoped recovery commands](../labs/03-openbao/README.md)
