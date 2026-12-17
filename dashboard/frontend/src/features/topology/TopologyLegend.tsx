@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { topologyStatuses, type EdgeType, type RelationshipType } from './model';
 
-const edgeLabels: Record<Exclude<EdgeType, RelationshipType>, string> = {
+const edgeLabels: Record<Exclude<EdgeType, RelationshipType | 'dependency'>, string> = {
   forward: 'Forward',
   return: 'Return',
   alternate: 'Alternate',
@@ -23,9 +23,9 @@ const relationshipLabels: Record<RelationshipType, string> = {
   catalog: 'Current catalog link',
 };
 
-export default function TopologyLegend({ observations, relationships }: { observations: boolean; relationships: boolean }) {
+export default function TopologyLegend({ observations, relationships, dependencies = false }: { observations: boolean; relationships: boolean; dependencies?: boolean }) {
   const id = useId();
-  const labels = relationships ? relationshipLabels : observations ? topologyStatuses : edgeLabels;
+  const labels = relationships ? relationshipLabels : observations ? topologyStatuses : dependencies ? { dependency: 'Declared dependency' } : edgeLabels;
 
   return (
     <div className="topology-legend" role="group" aria-labelledby={`${id}-title`}>

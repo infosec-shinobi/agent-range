@@ -12,13 +12,12 @@ import FreeLab from './FreeLab';
 import Controls from './Controls';
 import Evidence from './Evidence';
 import Settings from './Settings';
-import Topology from './features/topology/Topology';
-import {lab01} from './features/topology/lab01';
+import Components from './Components';
 
 const pages = [
  ['Overview','B01','A hands-on lab for AI agent security.'],
  ['Labs','B02','Discover available labs and their manual instructions.'],
- ['Components','J01','Explore logical architecture and illustrative request flows.'],
+ ['Components','J01–J04','Explore component dependencies, service observations and illustrative request flows.'],
  ['Services','B03','Inspect actual service availability.'],
  ['Autopilot','B04–B06','Run automated security assertions and inspect results.'],
  ['Sandbox','C01–C07','Explore controlled security experiments.'],
@@ -49,7 +48,7 @@ function App(){
   <main><header><span>Workspace / {page}</span><button onClick={()=>setDark(!dark)}>{dark?'Light mode':'Dark mode'}</button></header>
   <section className="intro"><h1>{page==='Overview'?'Agent Range':page}</h1><p>{selected[2]}</p></section>
   <div className="status"><div><small>LOCAL API</small><strong role="status" className={status}>{status==='connected'?'Connected':status==='checking'?'Checking…':'Unavailable'}</strong><p>API connectivity only; lab services are not checked.</p></div><button onClick={()=>setAttempt(a=>a+1)}>Refresh</button></div>
-  {page==='Overview'?<><h2>Explore the workspace</h2><div className="cards">{pages.slice(1).map(p=><button className="tile" key={p[0]} onClick={()=>setPage(p[0])}><small>{p[1]} · {p[0]==='Frameworks'?'PLANNED':'AVAILABLE'}</small><h3>{p[0]}</h3><p>{p[2]}</p><span>Explore →</span></button>)}</div></>:page==='Labs'?<Labs/>:page==='Components'?<Topology data={lab01}/>:page==='Services'?<Services/>:page==='Autopilot'?<Runs/>:page==='Sandbox'?<Sandbox/>:page==='Free Lab'?<FreeLab/>:page==='Controls'?<Controls/>:page==='Evidence'?<Evidence/>:page==='Settings'?<Settings/>:<section className="placeholder"><small>{selected[1]} · PLANNED</small><h2>Canonical controls, multiple frameworks</h2><p>Native controls will remain the source of truth. Versioned external mappings will link framework outcomes to controls and evidence. No mappings or compliance results are loaded in B01.</p><button onClick={()=>setPage('Overview')}>Back to overview</button></section>}
+  {page==='Overview'?<><h2>Explore the workspace</h2><div className="cards">{pages.slice(1).map(p=><button className="tile" key={p[0]} onClick={()=>setPage(p[0])}><small>{p[1]} · {p[0]==='Frameworks'?'PLANNED':'AVAILABLE'}</small><h3>{p[0]}</h3><p>{p[2]}</p><span>Explore →</span></button>)}</div></>:page==='Labs'?<Labs/>:page==='Components'?<Components/>:page==='Services'?<Services/>:page==='Autopilot'?<Runs/>:page==='Sandbox'?<Sandbox/>:page==='Free Lab'?<FreeLab/>:page==='Controls'?<Controls/>:page==='Evidence'?<Evidence/>:page==='Settings'?<Settings/>:<section className="placeholder"><small>{selected[1]} · PLANNED</small><h2>Canonical controls, multiple frameworks</h2><p>Native controls will remain the source of truth. Versioned external mappings will link framework outcomes to controls and evidence. No mappings or compliance results are loaded in B01.</p><button onClick={()=>setPage('Overview')}>Back to overview</button></section>}
   </main></div>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);

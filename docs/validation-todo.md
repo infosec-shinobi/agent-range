@@ -64,3 +64,20 @@ Start Docker Desktop with Linux containers and Engine 28 or newer. From the repo
 - [ ] Run it again. A fresh project gives the same three results and cleans up.
 
 [Lab 03 guide and scoped recovery commands](../labs/03-openbao/README.md)
+
+## J04 · Component catalog
+
+This package passed fixture-driven browser verification. These optional desktop checks exercise the actual local service observations. Rebuild the packaged UI after pulling the latest main.
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+- [ ] **Components → Catalog & health** shows the seven observed service definitions and the SPIRE setup helper, with six directed dependencies and three boundaries. Select Tool gateway to see its dependencies. Deployment is unknown regardless of health.
+- [ ] Compare the four fixed host-loopback health statuses with the **Services** workspace while the same lab infrastructure is in place. OPA and SPIRE remain unknown with the existing host adapter; the helper is not applicable. No live control verdict appears.
+- [ ] Wait 30 seconds after checking services. Previous samples become stale, and the selected inspector remains open. Refresh to restore fresh observations.
+- [ ] When the default Keycloak or OpenBao endpoint is available, select it and check its reviewed local console link. A stale or unavailable result removes the link. Optional services do not need to be running for this check.
+- [ ] Switch to **Lab 01 flows** and run Allowed read playback. Check both themes and horizontal scrolling on a narrow window.
+
+Do not start or change Compose infrastructure concurrently with an Autopilot execution. No Docker state changes are required by the catalog itself.

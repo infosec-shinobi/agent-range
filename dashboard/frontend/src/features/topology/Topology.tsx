@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import {
   bounds, isRelationship, membership, move, orderedContainers, path, relationshipPath, topologyStatuses, validate,
-  type TopologyDefinition, type TopologyHighlight, type TopologyOverlay,
+  type Node, type TopologyDefinition, type TopologyHighlight, type TopologyOverlay,
 } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
 import { useTopologyPlayback } from './useTopologyPlayback';
@@ -21,9 +21,11 @@ type TopologyProps = {
   data: TopologyDefinition;
   overlay?: TopologyOverlay;
   highlight?: TopologyHighlight;
+  // Node-only annotations preserve authored geometry, edge semantics and selection.
+  nodeAnnotations?: Partial<Record<string, { label: string; tone?: Node['tone']; details?: ReactNode }>>;
 };
 
-export default function Topology({ data, overlay, highlight }: TopologyProps) {
+export default function Topology({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
   const errors = validate(data);
   if (errors.length) {
     return (
@@ -33,10 +35,10 @@ export default function Topology({ data, overlay, highlight }: TopologyProps) {
       </section>
     );
   }
-  return <Diagram key={data.id} data={data} overlay={overlay} highlight={highlight} />;
+  return <Diagram key={data.id} data={data} overlay={overlay} highlight={highlight} nodeAnnotations={nodeAnnotations} />;
 }
 
-function Diagram({ data, overlay, highlight }: TopologyProps) {
+function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
   const id = useId();
   const region = useRef<HTMLDivElement>(null);
   const packet = useRef<SVGCircleElement>(null);
@@ -200,7 +202,7 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
         </button>
         <button onClick={clear}>Clear</button>
       </div>}
-      <TopologyLegend observations={!!overlay} relationships={relationships} />
+      <TopologyLegend observations={!!overlay} relationships={relationships} dependencies={data.edges.some(edge => edge.type === 'dependency')} />
       <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
         <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
           <title id={id + 'title'}>{data.title}</title>
@@ -245,7 +247,8 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
               const dimmed = !overlay && (highlight ? !inHighlight : members ? !inFlow : inspected && !related.has(node.id));
               const annotation = overlay?.nodes[node.id];
               const status = overlay ? annotation?.status ?? 'unknown' : undefined;
-              const subtitle = overlay ? annotation?.label ?? topologyStatuses.unknown : node.subtitle;
+              const nodeAnnotation = nodeAnnotations?.[node.id];
+              const subtitle = overlay ? annotation?.label ?? topologyStatuses.unknown : nodeAnnotation?.label ?? node.subtitle;
               const choose = () => select({ kind: 'node', id: node.id });
               return (
                 <g
@@ -254,9 +257,9 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
                   role="button"
                   tabIndex={0}
                   aria-label={node.title}
-                  aria-description={overlay || relationships ? subtitle : inHighlight ? 'Highlighted for this step' : undefined}
+                  aria-description={overlay || relationships || nodeAnnotation ? subtitle : inHighlight ? 'Highlighted for this step' : undefined}
                   data-observation={status}
-                  data-tone={node.tone}
+                  data-tone={nodeAnnotation?.tone ?? node.tone}
                   aria-pressed={active}
                   aria-current={current ? 'step' : undefined}
                   className={`topology-node${active ? ' active' : ''}${inFlow || inHighlight ? ' in-flow' : ''}${dimmed ? ' dim' : ''}`}
@@ -319,6 +322,7 @@ function Diagram({ data, overlay, highlight }: TopologyProps) {
             <p>{inspected.group ?? inspected.subtitle}</p>
             {overlay && <p>Observation · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
             {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+            {nodeAnnotations?.[inspected.id]?.details}
             <button onClick={closeInspector}>Close inspector</button>
           </div>
         )}

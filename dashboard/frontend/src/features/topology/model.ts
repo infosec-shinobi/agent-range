@@ -1,6 +1,6 @@
 export type Point=[number,number];
 export type RelationshipType = 'mapping' | 'catalog';
-export type EdgeType='forward'|'return'|'blocked'|'alternate'|RelationshipType;
+export type EdgeType='forward'|'return'|'blocked'|'alternate'|'dependency'|RelationshipType;
 type Rect={id:string;x:number;y:number;width:number;height:number;title:string;subtitle?:string};
 export type Node=Rect & {description?:string;group?:string;containerId?:string;metadata?:Record<string,string>;tone?:'positive'|'negative'|'warning'|'muted'};
 export type Container=Rect & {parentId?:string};

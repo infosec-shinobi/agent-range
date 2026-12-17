@@ -4,10 +4,10 @@
 
 **Awaiting Docker validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container), [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap), and [D04 — OpenBao lab](docs/validation-todo.md#d04--openbao-policy-and-revocation).**
 
-**Next build · [J04 — Components and service observations](#j--interactive-diagrams-as-code).** Connect the diagram to the component catalog and existing service observations while the Docker checks are pending.
+**Next build · [J10 — Free Lab topology and dependency plan](#j--interactive-diagrams-as-code).** Reuse the component diagram to show environment-specific plans and verified lifecycle state while Docker acceptance remains queued.
 
 <!-- roadmap-snapshot:start -->
-**39 of 76 work packages complete (51%).**
+**40 of 76 work packages complete (53%).**
 
 | Track | Complete | Work packages |
 | --- | ---: | --- |
@@ -20,7 +20,7 @@
 | [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
 | [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 5/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ 🟩 ⬜ ⬜ |
-| [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 7/12 | 🟩 🟩 🟩 ⬜ 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
+| [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 8/12 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
 
 🟩 Complete · 🟦 In progress · 🟨 Awaiting validation · 🟥 Blocked · ⬜ Open
 <!-- roadmap-snapshot:end -->
@@ -36,6 +36,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 ## Current baseline
 
 - **Dashboard and Lab 01.** The packaged dashboard discovers labs and observes service availability. Lab 01 has a guided Bash and PowerShell walkthrough and a live Autopilot run with five assertions, a timeline, and persistent evidence. The manual and automated paths were validated on Windows.
+- **Components.** The reference catalog displays Compose dependencies and boundaries with separate host-loopback health annotations, a 30-second expiry, and links to approved local consoles. The original Lab 01 flow diagrams remain available. Deployment attribution awaits scoped inventory.
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with a topology overlay for observed and simulated outcomes.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
 - **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
@@ -177,7 +178,7 @@ J01–J03 established the reusable renderer and interaction model. The feature a
 | J01 | Complete | Typed topology and reusable SVG foundation | 60–90m | B07 | Typed model, validation, geometry helpers, generic SVG, one Lab 01 allowed flow, Components workspace, node inspector, Back/Next, narrative and graphical legend | Dataset swap without renderer edits; finite geometry, unique IDs, valid references and directed continuity; invalid data safe error; keyboard selection, bounded steps, responsive scroll, both themes, independent instance IDs |
 | J02 | Complete | Complete flow interaction and semantic examples | 60–90m | J01 | Flow selector, whole path, reset/clear, neighborhood highlighting, return and blocked examples | Selection precedence, repeated visits, nested boundaries, keyboard/focus behavior and distinct edge semantics; denied flow ends at enforcement |
 | J03 | Complete | Playback and packet animation | 60–90m | J02 | Configurable play/pause, SVG path sampling, reduced-motion support | Elapsed-time animation, final step stops, cancellation on all transitions/unmount, no stale state on dataset replacement |
-| J04 | Open | Components and service observation adapter | 60–90m | J01,H01 | Component catalog topology, dependency and trust-boundary views, observed status overlays, approved local UI links | Planned vs deployed vs observed distinct; unknown/stale explicit; no arbitrary URL probing or automatic external requests |
+| J04 | Complete | Components and service observation adapter | 60–90m | J01,H01 | Reference catalog with eight nodes, declared dependencies and boundaries, B03 node health overlays, and reviewed loopback console links | Fixture browser checks passed for fresh, stale, missing, invalid and failed observations. Deployment and intent remain unknown. H02/I06 cover scoped inventory and internal health. |
 | J05 | Complete | Guided walkthrough adapter | 60–90m | J02,B06 | Nine Lab 01 steps with linked Bash/PowerShell instructions and illustrative SVG highlights in Labs and Runs | Back/Next keeps instructions, expected outcomes, and highlights synchronized; commands are displayed for manual execution |
 | J06 | Complete | Evidence and control relationship adapter | 60–90m | J01,F01,F03 | Run-scoped assertion/control/enforcement graph with drilldown and provenance | Actual validated results only; not_run/unknown distinct; manifest drift visible; no inferred effectiveness or fabricated edges |
 | J07 | Complete | Autopilot execution overlay | 60–90m | J02,B05 | Map structured events to known phases/assertions, run-scoped visual progress | Replay/dedup and run identity preserved; no packet traversal inferred from phase events; observation gaps explicit |

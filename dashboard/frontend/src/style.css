@@ -409,3 +409,27 @@ code, pre {font-family:var(--font-mono);}
 .autopilot-assertions th[scope="row"] { font-weight: 500; }
 .autopilot-progress details > .topology { margin-bottom: 0; }
 .autopilot-timeline li p { margin-top: 0; }
+
+/* Component catalog: health is shown on nodes; edges retain dependency semantics. */
+.component-catalog .topology-scroll svg { min-width: 860px; }
+.component-health-available { color: var(--good); }
+.component-health-unavailable { color: var(--bad); }
+.component-health-stale { color: var(--warning); }
+.component-health-unknown, .component-health-not-applicable { color: var(--muted); }
+.component-details dl {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: 8px 14px;
+  font-size: .875rem;
+}
+.component-details dt { color: var(--muted); }
+.component-details dd { margin: 0; overflow-wrap: anywhere; }
+.component-details a { color: var(--accent); }
+.component-catalog .topology-node.active .topology-resource { stroke-width: 3; }
+@media (max-width: 520px) {
+  .component-details dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .component-details dd { margin-bottom: 8px; }
+}
+.component-view { margin-top: 16px; }
+.component-catalog .topology-node.active .topology-focus-ring { visibility: visible; }
+.component-catalog .evidence-table :is(th, td) { border-bottom-color: var(--line); }

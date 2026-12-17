@@ -330,6 +330,17 @@ J01 validation: Windows manual validation passed all 22 initial checks. The Comp
 
 J01 closure: The Windows follow-up passed all three remaining checks. Five invalid fixtures displayed actionable errors. Swapping a dataset with reused IDs cleared the primary flow and inspector. Two diagrams kept independent selection, progress, SVG IDs, arrow markers, and accessibility references. Independent Chromium validation also passed all three checks. The dashboard and temporary validation page use the Agent Range network A at `/assets/agent-range-favicon.svg`. J02 is next. Windows validation confirmed the Agent Range icon appeared after the favicon fix.
 
+## J04 — Component catalog and health
+
+Open **Components → Catalog & health** to see the reference architecture for the repository's combined Compose definitions, including optional identity and secrets profiles and the one-shot SPIRE bootstrap helper. Select a resource to see its purpose, source, dependencies, observed health, and check scope.
+
+- **Available** and **Unavailable** describe fixed loopback checks of the default service ports. **Unknown** indicates missing or unverified observations, including the internal services awaiting H02. **Stale** preserves a previous result after 30 seconds; choose **Refresh services** for a new check. A failed refresh never extends freshness. The one-shot helper is **Not applicable**.
+- The declared profile, actual deployment and observed health are separate fields. A matching loopback response does not identify its Compose project, or establish whether a control works. Deployment and enabled state remain unknown until a scoped inventory is available.
+- Keycloak and OpenBao offer approved local console links only when their default endpoints have a fresh available observation. They open a new tab on explicit click. No credentials are included and the links are unrelated to dynamically allocated Free Lab or disposable-run ports.
+- Switch to **Lab 01 flows** to use the original diagrams. **Services** still provides the independent B03 observations.
+
+Run `npm ci`, `npm test`, `npm run build`, and `npm audit` from `dashboard/frontend` (use a current Node 22 LTS release or newer for the native TypeScript test runner). [Desktop smoke checks](../docs/validation-todo.md#j04--component-catalog)
+
 ## J07 — Autopilot execution progress
 
 In **Autopilot**, start Lab 01 with Docker running and the lab ports free. Watch **Execution progress** for the six checkpoints and five assertion rows. Expand **Service observations** to inspect the gateway, registry, and Keycloak checks as they arrive. The diagram leaves OPA and the protected operation unknown because the execution stream has no independent observations for them. Its lines show the logical architecture.
@@ -340,7 +351,7 @@ In **Autopilot**, start Lab 01 with Docker running and the lab ports free. Watch
 
 ## J02 — Diagram flow controls
 
-Open **Components** and use **Flow** to select one of the illustrative Lab 01 paths.
+Open **Components**, choose **Lab 01 flows**, and use **Flow** to select one of the illustrative Lab 01 paths.
 
 | Flow | What to check |
 | --- | --- |
@@ -357,7 +368,7 @@ The paths illustrate expected behavior. J02 checks can run with the dashboard al
 
 ## J03 — Diagram playback
 
-Open **Components**, select a flow, and choose **Play**. The active node and narrative advance together. The moving dot follows the authored path for each step that has an incoming edge.
+Open **Components**, choose **Lab 01 flows**, select a flow, and choose **Play**. The active node and narrative advance together. The moving dot follows the authored path for each step that has an incoming edge.
 
 - **Speed** sets the step interval. **0.5×** gives four seconds, **1×** gives two seconds, and **2×** gives one second. Changing speed during playback starts a fresh interval on the current step.
 - **Pause** keeps the current step and hides the moving dot. **Play** starts that step again. At the final step, **Play** restarts the flow from step one.
