@@ -1,0 +1,2945 @@
+{
+  "schema_version": 1,
+  "pack_id": "nist-sp-800-53-5-2-0",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "nist-sp-800-53",
+    "title": "NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations",
+    "publisher": "National Institute of Standards and Technology",
+    "version": "Rev. 5, Release 5.2.0 (August 2025)",
+    "kind": "control_framework",
+    "origin": "public",
+    "source": {
+      "reference": "NIST SP 800-53 Release 5.2.0, official electronic OSCAL content v1.5.0 (May 2026), exact commit and catalog blob pinned in source-inventory.json; normative publication and release notice govern.",
+      "url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.2",
+    "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+  },
+  "scope": "Selected security and privacy control and enhancement inventory from SP 800-53 Release 5.2.0 relevant to agent security architecture and important coordination gaps. Neither comprehensive catalog coverage nor a selected SP 800-53B baseline.",
+  "limitations": [
+    "Exact OSCAL control IDs are used as external keys (e.g. ac-6.5); zero-padded published labels are retained as display metadata and source locators. These are not native control IDs.",
+    "The selected scope is not a full inventory or applicability determination. Other entries in represented families also remain unassessed; omitted controls and families are not inapplicable.",
+    "Every relationship is a draft design contribution, not requirement equivalence, effectiveness, implementation, compliance, assessment evidence or a finding.",
+    "Base and enhancement relationships are independent; parent metadata is cross-reference only, with no roll-up or inheritance in either direction.",
+    "Organization-defined parameters, tailoring, common-control inheritance and SP 800-53B baseline selection are not assigned; SP 800-53A assessment procedure execution is not performed.",
+    "Privacy authority, cryptographic protection, and other operational responsibilities require separate coordination. This draft is not activated in the dashboard and does not change native controls, profiles, labs or evidence.",
+    "Release 5.2.0 differs from the original 2020 Rev. 5 publication used for the G07 gap diagnostic. No historical record is rewritten; the NIST OSCAL derivative does not supersede normative publication or release guidance."
+  ],
+  "outcomes": [
+    {
+      "id": "ac-2",
+      "title": "Account Management",
+      "source_locator": "OSCAL family AC, AC-02, control/@id=ac-2, line 402",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L402"
+    },
+    {
+      "id": "ac-3",
+      "title": "Access Enforcement",
+      "source_locator": "OSCAL family AC, AC-03, control/@id=ac-3, line 1709",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L1709"
+    },
+    {
+      "id": "ac-4",
+      "title": "Information Flow Enforcement",
+      "source_locator": "OSCAL family AC, AC-04, control/@id=ac-4, line 3013",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L3013"
+    },
+    {
+      "id": "ac-5",
+      "title": "Separation of Duties",
+      "source_locator": "OSCAL family AC, AC-05, control/@id=ac-5, line 5291",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L5291"
+    },
+    {
+      "id": "ac-6",
+      "title": "Least Privilege",
+      "source_locator": "OSCAL family AC, AC-06, control/@id=ac-6, line 5381",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L5381"
+    },
+    {
+      "id": "ac-6.5",
+      "title": "Privileged Accounts",
+      "source_locator": "OSCAL family AC, AC-06(05), control/@id=ac-6.5, line 5762",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L5762"
+    },
+    {
+      "id": "ac-6.9",
+      "title": "Log Use of Privileged Functions",
+      "source_locator": "OSCAL family AC, AC-06(09), control/@id=ac-6.9, line 6022",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L6022"
+    },
+    {
+      "id": "ac-6.10",
+      "title": "Prohibit Non-privileged Users from Executing Privileged Functions",
+      "source_locator": "OSCAL family AC, AC-06(10), control/@id=ac-6.10, line 6077",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L6077"
+    },
+    {
+      "id": "ac-12",
+      "title": "Session Termination",
+      "source_locator": "OSCAL family AC, AC-12, control/@id=ac-12, line 7135",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L7135"
+    },
+    {
+      "id": "ac-24",
+      "title": "Access Control Decisions",
+      "source_locator": "OSCAL family AC, AC-24, control/@id=ac-24, line 10772",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L10772"
+    },
+    {
+      "id": "au-2",
+      "title": "Event Logging",
+      "source_locator": "OSCAL family AU, AU-02, control/@id=au-2, line 12738",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L12738"
+    },
+    {
+      "id": "au-3",
+      "title": "Content of Audit Records",
+      "source_locator": "OSCAL family AU, AU-03, control/@id=au-3, line 12950",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L12950"
+    },
+    {
+      "id": "au-5",
+      "title": "Response to Audit Logging Process Failures",
+      "source_locator": "OSCAL family AU, AU-05, control/@id=au-5, line 13329",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L13329"
+    },
+    {
+      "id": "au-6",
+      "title": "Audit Record Review, Analysis, and Reporting",
+      "source_locator": "OSCAL family AU, AU-06, control/@id=au-6, line 13761",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L13761"
+    },
+    {
+      "id": "au-8",
+      "title": "Time Stamps",
+      "source_locator": "OSCAL family AU, AU-08, control/@id=au-8, line 14537",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L14537"
+    },
+    {
+      "id": "au-9",
+      "title": "Protection of Audit Information",
+      "source_locator": "OSCAL family AU, AU-09, control/@id=au-9, line 14632",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L14632"
+    },
+    {
+      "id": "au-11",
+      "title": "Audit Record Retention",
+      "source_locator": "OSCAL family AU, AU-11, control/@id=au-11, line 15538",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L15538"
+    },
+    {
+      "id": "au-12",
+      "title": "Audit Record Generation",
+      "source_locator": "OSCAL family AU, AU-12, control/@id=au-12, line 15662",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L15662"
+    },
+    {
+      "id": "ca-2",
+      "title": "Control Assessments",
+      "source_locator": "OSCAL family CA, CA-02, control/@id=ca-2, line 17108",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L17108"
+    },
+    {
+      "id": "ca-5",
+      "title": "Plan of Action and Milestones",
+      "source_locator": "OSCAL family CA, CA-05, control/@id=ca-5, line 17853",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L17853"
+    },
+    {
+      "id": "ca-7",
+      "title": "Continuous Monitoring",
+      "source_locator": "OSCAL family CA, CA-07, control/@id=ca-7, line 18241",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L18241"
+    },
+    {
+      "id": "ca-8",
+      "title": "Penetration Testing",
+      "source_locator": "OSCAL family CA, CA-08, control/@id=ca-8, line 18862",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L18862"
+    },
+    {
+      "id": "cm-2",
+      "title": "Baseline Configuration",
+      "source_locator": "OSCAL family CM, CM-02, control/@id=cm-2, line 19589",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L19589"
+    },
+    {
+      "id": "cm-3",
+      "title": "Configuration Change Control",
+      "source_locator": "OSCAL family CM, CM-03, control/@id=cm-3, line 20063",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L20063"
+    },
+    {
+      "id": "cm-5",
+      "title": "Access Restrictions for Change",
+      "source_locator": "OSCAL family CM, CM-05, control/@id=cm-5, line 21171",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L21171"
+    },
+    {
+      "id": "cm-6",
+      "title": "Configuration Settings",
+      "source_locator": "OSCAL family CM, CM-06, control/@id=cm-6, line 21631",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L21631"
+    },
+    {
+      "id": "cm-7",
+      "title": "Least Functionality",
+      "source_locator": "OSCAL family CM, CM-07, control/@id=cm-7, line 22001",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L22001"
+    },
+    {
+      "id": "cm-7.5",
+      "title": "Authorized Software — Allow-by-exception",
+      "source_locator": "OSCAL family CM, CM-07(05), control/@id=cm-7.5, line 22559",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L22559"
+    },
+    {
+      "id": "cm-8",
+      "title": "System Component Inventory",
+      "source_locator": "OSCAL family CM, CM-08, control/@id=cm-8, line 23004",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L23004"
+    },
+    {
+      "id": "cm-14",
+      "title": "Signed Components",
+      "source_locator": "OSCAL family CM, CM-14, control/@id=cm-14, line 24749",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L24749"
+    },
+    {
+      "id": "cp-2",
+      "title": "Contingency Plan",
+      "source_locator": "OSCAL family CP, CP-02, control/@id=cp-2, line 25100",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L25100"
+    },
+    {
+      "id": "cp-4",
+      "title": "Contingency Plan Testing",
+      "source_locator": "OSCAL family CP, CP-04, control/@id=cp-4, line 26119",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L26119"
+    },
+    {
+      "id": "cp-10",
+      "title": "System Recovery and Reconstitution",
+      "source_locator": "OSCAL family CP, CP-10, control/@id=cp-10, line 28186",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L28186"
+    },
+    {
+      "id": "ia-4",
+      "title": "Identifier Management",
+      "source_locator": "OSCAL family IA, IA-04, control/@id=ia-4, line 29927",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L29927"
+    },
+    {
+      "id": "ia-5",
+      "title": "Authenticator Management",
+      "source_locator": "OSCAL family IA, IA-05, control/@id=ia-5, line 30412",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L30412"
+    },
+    {
+      "id": "ia-5.6",
+      "title": "Protection of Authenticators",
+      "source_locator": "OSCAL family IA, IA-05(06), control/@id=ia-5.6, line 30905",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L30905"
+    },
+    {
+      "id": "ia-5.7",
+      "title": "No Embedded Unencrypted Static Authenticators",
+      "source_locator": "OSCAL family IA, IA-05(07), control/@id=ia-5.7, line 30957",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L30957"
+    },
+    {
+      "id": "ia-9",
+      "title": "Service Identification and Authentication",
+      "source_locator": "OSCAL family IA, IA-09, control/@id=ia-9, line 32162",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L32162"
+    },
+    {
+      "id": "ir-4",
+      "title": "Incident Handling",
+      "source_locator": "OSCAL family IR, IR-04, control/@id=ir-4, line 34041",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L34041"
+    },
+    {
+      "id": "ir-4.1",
+      "title": "Automated Incident Handling Processes",
+      "source_locator": "OSCAL family IR, IR-04(01), control/@id=ir-4.1, line 34211",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L34211"
+    },
+    {
+      "id": "ir-5",
+      "title": "Incident Monitoring",
+      "source_locator": "OSCAL family IR, IR-05, control/@id=ir-5, line 35140",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L35140"
+    },
+    {
+      "id": "ir-6",
+      "title": "Incident Reporting",
+      "source_locator": "OSCAL family IR, IR-06, control/@id=ir-6, line 35301",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L35301"
+    },
+    {
+      "id": "ir-8",
+      "title": "Incident Response Plan",
+      "source_locator": "OSCAL family IR, IR-08, control/@id=ir-8, line 35752",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L35752"
+    },
+    {
+      "id": "pl-2",
+      "title": "System Security and Privacy Plans",
+      "source_locator": "OSCAL family PL, PL-02, control/@id=pl-2, line 45391",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L45391"
+    },
+    {
+      "id": "pl-8",
+      "title": "Security and Privacy Architectures",
+      "source_locator": "OSCAL family PL, PL-08, control/@id=pl-8, line 46206",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L46206"
+    },
+    {
+      "id": "pm-5",
+      "title": "System Inventory",
+      "source_locator": "OSCAL family PM, PM-05, control/@id=pm-5, line 47320",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L47320"
+    },
+    {
+      "id": "pm-9",
+      "title": "Risk Management Strategy",
+      "source_locator": "OSCAL family PM, PM-09, control/@id=pm-9, line 47799",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L47799"
+    },
+    {
+      "id": "pt-2",
+      "title": "Authority to Process Personally Identifiable Information",
+      "source_locator": "OSCAL family PT, PT-02, control/@id=pt-2, line 52865",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L52865"
+    },
+    {
+      "id": "pt-3",
+      "title": "Personally Identifiable Information Processing Purposes",
+      "source_locator": "OSCAL family PT, PT-03, control/@id=pt-3, line 53112",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L53112"
+    },
+    {
+      "id": "ra-3",
+      "title": "Risk Assessment",
+      "source_locator": "OSCAL family RA, RA-03, control/@id=ra-3, line 54839",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L54839"
+    },
+    {
+      "id": "ra-5",
+      "title": "Vulnerability Monitoring and Scanning",
+      "source_locator": "OSCAL family RA, RA-05, control/@id=ra-5, line 55353",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L55353"
+    },
+    {
+      "id": "ra-7",
+      "title": "Risk Response",
+      "source_locator": "OSCAL family RA, RA-07, control/@id=ra-7, line 56185",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L56185"
+    },
+    {
+      "id": "sa-8",
+      "title": "Security and Privacy Engineering Principles",
+      "source_locator": "OSCAL family SA, SA-08, control/@id=sa-8, line 58736",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L58736"
+    },
+    {
+      "id": "sa-9",
+      "title": "External System Services",
+      "source_locator": "OSCAL family SA, SA-09, control/@id=sa-9, line 61105",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L61105"
+    },
+    {
+      "id": "sa-11",
+      "title": "Developer Testing and Evaluation",
+      "source_locator": "OSCAL family SA, SA-11, control/@id=sa-11, line 62458",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L62458"
+    },
+    {
+      "id": "sa-24",
+      "title": "Design For Cyber Resiliency",
+      "source_locator": "OSCAL family SA, SA-24, control/@id=sa-24, line 66014",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L66014"
+    },
+    {
+      "id": "sc-4",
+      "title": "Information in Shared System Resources",
+      "source_locator": "OSCAL family SC, SC-04, control/@id=sc-4, line 67030",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L67030"
+    },
+    {
+      "id": "sc-5",
+      "title": "Denial-of-service Protection",
+      "source_locator": "OSCAL family SC, SC-05, control/@id=sc-5, line 67156",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L67156"
+    },
+    {
+      "id": "sc-7",
+      "title": "Boundary Protection",
+      "source_locator": "OSCAL family SC, SC-07, control/@id=sc-7, line 67524",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L67524"
+    },
+    {
+      "id": "sc-7.5",
+      "title": "Deny by Default — Allow by Exception",
+      "source_locator": "OSCAL family SC, SC-07(05), control/@id=sc-7.5, line 67888",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L67888"
+    },
+    {
+      "id": "sc-12",
+      "title": "Cryptographic Key Establishment and Management",
+      "source_locator": "OSCAL family SC, SC-12, control/@id=sc-12, line 70124",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L70124"
+    },
+    {
+      "id": "sc-13",
+      "title": "Cryptographic Protection",
+      "source_locator": "OSCAL family SC, SC-13, control/@id=sc-13, line 70493",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L70493"
+    },
+    {
+      "id": "sc-23",
+      "title": "Session Authenticity",
+      "source_locator": "OSCAL family SC, SC-23, control/@id=sc-23, line 72060",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L72060"
+    },
+    {
+      "id": "sc-28",
+      "title": "Protection of Information at Rest",
+      "source_locator": "OSCAL family SC, SC-28, control/@id=sc-28, line 72597",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L72597"
+    },
+    {
+      "id": "sc-39",
+      "title": "Process Isolation",
+      "source_locator": "OSCAL family SC, SC-39, control/@id=sc-39, line 74609",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L74609"
+    },
+    {
+      "id": "si-2",
+      "title": "Flaw Remediation",
+      "source_locator": "OSCAL family SI, SI-02, control/@id=si-2, line 76748",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L76748"
+    },
+    {
+      "id": "si-4",
+      "title": "System Monitoring",
+      "source_locator": "OSCAL family SI, SI-04, control/@id=si-4, line 77991",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L77991"
+    },
+    {
+      "id": "si-7",
+      "title": "Software, Firmware, and Information Integrity",
+      "source_locator": "OSCAL family SI, SI-07, control/@id=si-7, line 80590",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L80590"
+    },
+    {
+      "id": "si-10",
+      "title": "Information Input Validation",
+      "source_locator": "OSCAL family SI, SI-10, control/@id=si-10, line 82046",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L82046"
+    },
+    {
+      "id": "si-11",
+      "title": "Error Handling",
+      "source_locator": "OSCAL family SI, SI-11, control/@id=si-11, line 82532",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L82532"
+    },
+    {
+      "id": "si-12",
+      "title": "Information Management and Retention",
+      "source_locator": "OSCAL family SI, SI-12, control/@id=si-12, line 82614",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L82614"
+    },
+    {
+      "id": "si-15",
+      "title": "Information Output Filtering",
+      "source_locator": "OSCAL family SI, SI-15, control/@id=si-15, line 83713",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L83713"
+    },
+    {
+      "id": "sr-2",
+      "title": "Supply Chain Risk Management Plan",
+      "source_locator": "OSCAL family SR, SR-02, control/@id=sr-2, line 85503",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L85503"
+    },
+    {
+      "id": "sr-3",
+      "title": "Supply Chain Controls and Processes",
+      "source_locator": "OSCAL family SR, SR-03, control/@id=sr-3, line 85752",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L85752"
+    },
+    {
+      "id": "sr-4",
+      "title": "Provenance",
+      "source_locator": "OSCAL family SR, SR-04, control/@id=sr-4, line 86124",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L86124"
+    },
+    {
+      "id": "sr-6",
+      "title": "Supplier Assessments and Reviews",
+      "source_locator": "OSCAL family SR, SR-06, control/@id=sr-6, line 86797",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L86797"
+    },
+    {
+      "id": "sr-11",
+      "title": "Component Authenticity",
+      "source_locator": "OSCAL family SR, SR-11, control/@id=sr-11, line 87323",
+      "source_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml#L87323"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "REG-01",
+      "outcome_id": "ac-2",
+      "relationship": "partially_supports",
+      "rationale": "Active registry records gate agent enrollment.",
+      "limitations": [
+        "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "ac-2",
+      "relationship": "partially_supports",
+      "rationale": "Accountable approval gates activation.",
+      "limitations": [
+        "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "ac-2",
+      "relationship": "partially_supports",
+      "rationale": "Revocation withdraws credential grants.",
+      "limitations": [
+        "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "ac-2",
+      "relationship": "partially_supports",
+      "rationale": "Retirement removes active access.",
+      "limitations": [
+        "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "ac-2",
+      "relationship": "partially_supports",
+      "rationale": "Orphan detection identifies unowned identities.",
+      "limitations": [
+        "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ac-3",
+      "relationship": "supports",
+      "rationale": "Enforces the requested operation independently of model instructions.",
+      "limitations": [
+        "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "ac-3",
+      "relationship": "supports",
+      "rationale": "Enforces exact resource and tenant permissions.",
+      "limitations": [
+        "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "ac-3",
+      "relationship": "partially_supports",
+      "rationale": "Denies protected effects when authorization is unavailable.",
+      "limitations": [
+        "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "ac-3",
+      "relationship": "partially_supports",
+      "rationale": "Prevents bypass of approved enforcement.",
+      "limitations": [
+        "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "ac-3",
+      "relationship": "partially_supports",
+      "rationale": "Enforces scoped retrieval and memory access.",
+      "limitations": [
+        "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "ac-4",
+      "relationship": "supports",
+      "rationale": "Enforces data-purpose and destination rules at transfer.",
+      "limitations": [
+        "Define organization-wide flow rules, transfer paths, information types and enforcement mechanisms beyond agent traffic."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ac-4",
+      "relationship": "partially_supports",
+      "rationale": "Restricts approved source and destination paths.",
+      "limitations": [
+        "Define organization-wide flow rules, transfer paths, information types and enforcement mechanisms beyond agent traffic."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "ac-4",
+      "relationship": "partially_supports",
+      "rationale": "Restricts data sent to agent components.",
+      "limitations": [
+        "Define organization-wide flow rules, transfer paths, information types and enforcement mechanisms beyond agent traffic."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "ac-4",
+      "relationship": "partially_supports",
+      "rationale": "Routes inference through approved boundary.",
+      "limitations": [
+        "Define organization-wide flow rules, transfer paths, information types and enforcement mechanisms beyond agent traffic."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ac-5",
+      "relationship": "partially_supports",
+      "rationale": "Separates model-requested action from attributable approval.",
+      "limitations": [
+        "Document incompatible duties and distinct role assignments, including independent approvers; approval gates alone do not establish segregation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "ac-5",
+      "relationship": "partially_supports",
+      "rationale": "Provides an authorized supervision boundary.",
+      "limitations": [
+        "Document incompatible duties and distinct role assignments, including independent approvers; approval gates alone do not establish segregation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "ac-5",
+      "relationship": "partially_supports",
+      "rationale": "Requires accountable activation approval.",
+      "limitations": [
+        "Document incompatible duties and distinct role assignments, including independent approvers; approval gates alone do not establish segregation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ac-6",
+      "relationship": "supports",
+      "rationale": "Restricts permissions to minimum approved task scope.",
+      "limitations": [
+        "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "ac-6",
+      "relationship": "partially_supports",
+      "rationale": "Attenuates delegated authority.",
+      "limitations": [
+        "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ac-6",
+      "relationship": "partially_supports",
+      "rationale": "Issues scoped short-lived credentials.",
+      "limitations": [
+        "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ac-6",
+      "relationship": "partially_supports",
+      "rationale": "Constrains runtime privilege.",
+      "limitations": [
+        "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "ac-6",
+      "relationship": "partially_supports",
+      "rationale": "Limits approved model use.",
+      "limitations": [
+        "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ac-6.5",
+      "relationship": "partially_supports",
+      "rationale": "Limits task privileges rather than granting broad accounts.",
+      "limitations": [
+        "Define administrator roles, privileged account inventory, eligibility and access restrictions for the whole system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ac-6.5",
+      "relationship": "partially_supports",
+      "rationale": "Limits duration and purpose of credential grants.",
+      "limitations": [
+        "Define administrator roles, privileged account inventory, eligibility and access restrictions for the whole system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ac-6.9",
+      "relationship": "partially_supports",
+      "rationale": "Records actors and security decisions on relevant operations.",
+      "limitations": [
+        "Identify all privileged functions and ensure audit completeness including administration and platform operations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "ac-6.9",
+      "relationship": "partially_supports",
+      "rationale": "Retains attributable investigation context for privileged agent actions.",
+      "limitations": [
+        "Identify all privileged functions and ensure audit completeness including administration and platform operations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ac-6.10",
+      "relationship": "partially_supports",
+      "rationale": "Checks operation against trusted authorization.",
+      "limitations": [
+        "Define privileged functions and prove unauthorized principals cannot execute them, including outside agent routes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "ac-6.10",
+      "relationship": "partially_supports",
+      "rationale": "Blocks authorization bypass and unauthorized policy changes.",
+      "limitations": [
+        "Define privileged functions and prove unauthorized principals cannot execute them, including outside agent routes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "ac-6.10",
+      "relationship": "partially_supports",
+      "rationale": "Restricts generated execution to approved privileges.",
+      "limitations": [
+        "Define privileged functions and prove unauthorized principals cannot execute them, including outside agent routes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ac-12",
+      "relationship": "partially_supports",
+      "rationale": "Contains affected active sessions and accounts for residual access.",
+      "limitations": [
+        "Define automatic logical session termination triggers and prove active sessions end within policy; credential expiration does not itself terminate sessions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "ac-12",
+      "relationship": "partially_supports",
+      "rationale": "Pauses or cancels agent task execution.",
+      "limitations": [
+        "Define automatic logical session termination triggers and prove active sessions end within policy; credential expiration does not itself terminate sessions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "ac-12",
+      "relationship": "partially_supports",
+      "rationale": "Addresses revocation propagation and previously issued tokens.",
+      "limitations": [
+        "Define automatic logical session termination triggers and prove active sessions end within policy; credential expiration does not itself terminate sessions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-05",
+      "outcome_id": "ac-24",
+      "relationship": "supports",
+      "rationale": "Uses verified context and risk at decision time.",
+      "limitations": [
+        "Select decision procedures for every request and independently verify prior-to-enforcement ordering and trustworthy attribute sources."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ac-24",
+      "relationship": "supports",
+      "rationale": "Evaluates exact action before protected effect.",
+      "limitations": [
+        "Select decision procedures for every request and independently verify prior-to-enforcement ordering and trustworthy attribute sources."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "ac-24",
+      "relationship": "partially_supports",
+      "rationale": "Computes effective delegated authority from verified grants.",
+      "limitations": [
+        "Select decision procedures for every request and independently verify prior-to-enforcement ordering and trustworthy attribute sources."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-2",
+      "relationship": "partially_supports",
+      "rationale": "Defines relevant security event records.",
+      "limitations": [
+        "Coordinate audit event selection, rationale, review periods and logging requirements for all system components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "au-2",
+      "relationship": "partially_supports",
+      "rationale": "Identifies scoped behavior events useful for selection.",
+      "limitations": [
+        "Coordinate audit event selection, rationale, review periods and logging requirements for all system components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "au-2",
+      "relationship": "partially_supports",
+      "rationale": "Constrains sensitive telemetry contents.",
+      "limitations": [
+        "Coordinate audit event selection, rationale, review periods and logging requirements for all system components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-3",
+      "relationship": "supports",
+      "rationale": "Records actor, action, decision and timestamp.",
+      "limitations": [
+        "Verify every required record field, including event location, source and affected entities, across selected components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "au-3",
+      "relationship": "partially_supports",
+      "rationale": "Correlates events across trust boundaries.",
+      "limitations": [
+        "Verify every required record field, including event location, source and affected entities, across selected components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "au-3",
+      "relationship": "partially_supports",
+      "rationale": "Preserves agent-specific investigation context.",
+      "limitations": [
+        "Verify every required record field, including event location, source and affected entities, across selected components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-5",
+      "relationship": "partially_supports",
+      "rationale": "Detects audit loss or tampering.",
+      "limitations": [
+        "Specify logging-failure recipients, deadlines and explicit operational responses to storage and capture failure; no general audit failure policy is native."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "au-5",
+      "relationship": "partially_supports",
+      "rationale": "Routes actionable control degradation alerts.",
+      "limitations": [
+        "Specify logging-failure recipients, deadlines and explicit operational responses to storage and capture failure; no general audit failure policy is native."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "au-6",
+      "relationship": "partially_supports",
+      "rationale": "Routes security alerts by severity and owner.",
+      "limitations": [
+        "Establish audit-review schedules, designated recipients, escalation procedures and adjustment based on changing enterprise risk."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "au-6",
+      "relationship": "partially_supports",
+      "rationale": "Analyzes behavioral deviation.",
+      "limitations": [
+        "Establish audit-review schedules, designated recipients, escalation procedures and adjustment based on changing enterprise risk."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "au-6",
+      "relationship": "partially_supports",
+      "rationale": "Supports after-the-fact reconstruction.",
+      "limitations": [
+        "Establish audit-review schedules, designated recipients, escalation procedures and adjustment based on changing enterprise risk."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-8",
+      "relationship": "partially_supports",
+      "rationale": "Requires timestamps in relevant audit records.",
+      "limitations": [
+        "Specify timestamp granularity and UTC/offset convention; verify clock sources and record accuracy, not merely presence of a timestamp."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-9",
+      "relationship": "supports",
+      "rationale": "Protects records and detects loss or tampering.",
+      "limitations": [
+        "Protect all audit data, logging configuration and tools; test access and deletion controls and unauthorized-access alert delivery."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "au-9",
+      "relationship": "partially_supports",
+      "rationale": "Separates telemetry read permissions.",
+      "limitations": [
+        "Protect all audit data, logging configuration and tools; test access and deletion controls and unauthorized-access alert delivery."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "au-9",
+      "relationship": "partially_supports",
+      "rationale": "Controls retained evidence access and deletion.",
+      "limitations": [
+        "Protect all audit data, logging configuration and tools; test access and deletion controls and unauthorized-access alert delivery."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "au-11",
+      "relationship": "supports",
+      "rationale": "Defines evidence retention, holds and deletion policy.",
+      "limitations": [
+        "Approve enterprise retention periods and ensure retrieval, hold and disposal obligations are met for all required audit records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "au-12",
+      "relationship": "partially_supports",
+      "rationale": "Generates relevant agent security event records.",
+      "limitations": [
+        "Define generating components and event-selection roles and verify records for every selected event type with required fields."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "au-12",
+      "relationship": "partially_supports",
+      "rationale": "Supports trace correlation across multiple components.",
+      "limitations": [
+        "Define generating components and event-selection roles and verify records for every selected event type with required fields."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "ca-2",
+      "relationship": "partially_supports",
+      "rationale": "Specifies testable requirements and residual risk.",
+      "limitations": [
+        "Establish assessment scope, assessor independence where required, procedures, approvals, report and reporting to appropriate roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ca-2",
+      "relationship": "partially_supports",
+      "rationale": "Defines reproducible expected and actual security test results.",
+      "limitations": [
+        "Establish assessment scope, assessor independence where required, procedures, approvals, report and reporting to appropriate roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "ca-2",
+      "relationship": "partially_supports",
+      "rationale": "Tracks evidence applicability and freshness.",
+      "limitations": [
+        "Establish assessment scope, assessor independence where required, procedures, approvals, report and reporting to appropriate roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "ca-5",
+      "relationship": "partially_supports",
+      "rationale": "Tracks scoped remediation owners, expiry and risk decisions.",
+      "limitations": [
+        "Maintain system POA&M with milestones, vulnerabilities, responsible owners and updates from assessment and audit findings."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "ca-7",
+      "relationship": "supports",
+      "rationale": "Establishes risk-based evidence freshness and change invalidation.",
+      "limitations": [
+        "Define system continuous-monitoring strategy, frequencies, metrics, reporting and response aligned with enterprise strategy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "ca-7",
+      "relationship": "partially_supports",
+      "rationale": "Routes control-degradation alerts.",
+      "limitations": [
+        "Define system continuous-monitoring strategy, frequencies, metrics, reporting and response aligned with enterprise strategy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ca-7",
+      "relationship": "partially_supports",
+      "rationale": "Identifies approved-scope drift.",
+      "limitations": [
+        "Define system continuous-monitoring strategy, frequencies, metrics, reporting and response aligned with enterprise strategy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ca-8",
+      "relationship": "partially_supports",
+      "rationale": "Provides controlled adversarial end-to-end scenarios.",
+      "limitations": [
+        "Approve scope, frequency, rules of engagement and qualified penetration testers; agent scenarios alone do not constitute penetration testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "ca-8",
+      "relationship": "partially_supports",
+      "rationale": "Defines model behavior security tests.",
+      "limitations": [
+        "Approve scope, frequency, rules of engagement and qualified penetration testers; agent scenarios alone do not constitute penetration testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "cm-2",
+      "relationship": "partially_supports",
+      "rationale": "Records approved agent and policy revisions.",
+      "limitations": [
+        "Maintain formally approved baseline for all system components with review intervals, installation and upgrade changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "cm-2",
+      "relationship": "partially_supports",
+      "rationale": "Fingerprints known model configuration.",
+      "limitations": [
+        "Maintain formally approved baseline for all system components with review intervals, installation and upgrade changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "cm-2",
+      "relationship": "partially_supports",
+      "rationale": "Records approved component versions.",
+      "limitations": [
+        "Maintain formally approved baseline for all system components with review intervals, installation and upgrade changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "cm-3",
+      "relationship": "supports",
+      "rationale": "Records reviewed changes and blocks unauthorized activation.",
+      "limitations": [
+        "Define configuration-controlled change types, security/privacy impact analysis, retention, review and oversight for all changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "cm-3",
+      "relationship": "partially_supports",
+      "rationale": "Requires reassessment on model configuration changes.",
+      "limitations": [
+        "Define configuration-controlled change types, security/privacy impact analysis, retention, review and oversight for all changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "cm-3",
+      "relationship": "partially_supports",
+      "rationale": "Rejects unauthorized policy changes.",
+      "limitations": [
+        "Define configuration-controlled change types, security/privacy impact analysis, retention, review and oversight for all changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "cm-5",
+      "relationship": "partially_supports",
+      "rationale": "Rejects unauthorized changes to enforcement policy.",
+      "limitations": [
+        "Restrict physical and logical access to change operations, including deployment and platform administrators."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "cm-5",
+      "relationship": "partially_supports",
+      "rationale": "Blocks unapproved revision activation.",
+      "limitations": [
+        "Restrict physical and logical access to change operations, including deployment and platform administrators."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "cm-6",
+      "relationship": "partially_supports",
+      "rationale": "Restricts mounts, process privilege and filesystem access.",
+      "limitations": [
+        "Approve restrictive configuration standards and deviations, deploy verified settings and monitor system-wide changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "cm-6",
+      "relationship": "partially_supports",
+      "rationale": "Restricts allowed network paths.",
+      "limitations": [
+        "Approve restrictive configuration standards and deviations, deploy verified settings and monitor system-wide changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "cm-6",
+      "relationship": "partially_supports",
+      "rationale": "Records compensating measures and expiring exceptions.",
+      "limitations": [
+        "Approve restrictive configuration standards and deviations, deploy verified settings and monitor system-wide changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "cm-7",
+      "relationship": "partially_supports",
+      "rationale": "Constrains runtime privileges and filesystem scope.",
+      "limitations": [
+        "Inventory required business capabilities and prohibit unnecessary functions, ports, protocols and software across systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "cm-7",
+      "relationship": "partially_supports",
+      "rationale": "Limits available interpreters and commands.",
+      "limitations": [
+        "Inventory required business capabilities and prohibit unnecessary functions, ports, protocols and software across systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "cm-7",
+      "relationship": "partially_supports",
+      "rationale": "Restricts exposed agent tool capabilities.",
+      "limitations": [
+        "Inventory required business capabilities and prohibit unnecessary functions, ports, protocols and software across systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "cm-7",
+      "relationship": "partially_supports",
+      "rationale": "Constrains connectivity.",
+      "limitations": [
+        "Inventory required business capabilities and prohibit unnecessary functions, ports, protocols and software across systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "cm-7.5",
+      "relationship": "partially_supports",
+      "rationale": "Restricts generated code to explicit task-scoped interpreters.",
+      "limitations": [
+        "Maintain explicit approved software execution lists and review periods; tool authorization alone is not a software allowlist."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "cm-7.5",
+      "relationship": "partially_supports",
+      "rationale": "Evaluates approved component versions before admission.",
+      "limitations": [
+        "Maintain explicit approved software execution lists and review periods; tool authorization alone is not a software allowlist."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "cm-8",
+      "relationship": "supports",
+      "rationale": "Identifies transitive components and versions.",
+      "limitations": [
+        "Inventory all physical and logical system components, eliminate duplication and define reconciliation, ownership and update cadence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "cm-8",
+      "relationship": "partially_supports",
+      "rationale": "Inventories versioned approved tools.",
+      "limitations": [
+        "Inventory all physical and logical system components, eliminate duplication and define reconciliation, ownership and update cadence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "cm-8",
+      "relationship": "partially_supports",
+      "rationale": "Inventories approved models and providers.",
+      "limitations": [
+        "Inventory all physical and logical system components, eliminate duplication and define reconciliation, ownership and update cadence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "cm-8",
+      "relationship": "partially_supports",
+      "rationale": "Inventories agent instances with version and owner.",
+      "limitations": [
+        "Inventory all physical and logical system components, eliminate duplication and define reconciliation, ownership and update cadence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "cm-14",
+      "relationship": "partially_supports",
+      "rationale": "Verifies artifact identity and digest against approved provenance.",
+      "limitations": [
+        "Require installation-time validation of approved digital signatures and certificates; digest or provenance matching is not sufficient evidence of signature verification."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "cp-2",
+      "relationship": "partially_supports",
+      "rationale": "Defines safe fallback or halt under dependency failure.",
+      "limitations": [
+        "Approve essential functions, recovery objectives, contact roles, restoration priorities and tested contingency plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "cp-2",
+      "relationship": "partially_supports",
+      "rationale": "Requires accountable verified restoration.",
+      "limitations": [
+        "Approve essential functions, recovery objectives, contact roles, restoration priorities and tested contingency plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "cp-2",
+      "relationship": "partially_supports",
+      "rationale": "Isolates failed branches while preserving authorized work when safe.",
+      "limitations": [
+        "Approve essential functions, recovery objectives, contact roles, restoration priorities and tested contingency plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "cp-4",
+      "relationship": "partially_supports",
+      "rationale": "Provides reproducible failure and denial scenarios when selected.",
+      "limitations": [
+        "Test the approved contingency plan with organization-selected exercises, review recovery results and initiate corrective actions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "cp-4",
+      "relationship": "partially_supports",
+      "rationale": "Requires scoped recovery revalidation.",
+      "limitations": [
+        "Test the approved contingency plan with organization-selected exercises, review recovery results and initiate corrective actions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "cp-10",
+      "relationship": "supports",
+      "rationale": "Requires scoped revalidation and approval before restoring access.",
+      "limitations": [
+        "Set restoration time and known-state objectives, test backup/reconstitution and reconcile affected system state."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "cp-10",
+      "relationship": "partially_supports",
+      "rationale": "Reconciles uncertain downstream effects before compensation.",
+      "limitations": [
+        "Set restoration time and known-state objectives, test backup/reconstitution and reconcile affected system state."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "cp-10",
+      "relationship": "partially_supports",
+      "rationale": "Validates required controls on fallback or stops.",
+      "limitations": [
+        "Set restoration time and known-state objectives, test backup/reconstitution and reconcile affected system state."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "ia-4",
+      "relationship": "supports",
+      "rationale": "Assigns a unique verifiable workload identity per boundary.",
+      "limitations": [
+        "Define approval, assignment and non-reuse periods for all identifiers and prove binding to intended entities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "ia-4",
+      "relationship": "partially_supports",
+      "rationale": "Binds agent ID to version and owner.",
+      "limitations": [
+        "Define approval, assignment and non-reuse periods for all identifiers and prove binding to intended entities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "ia-4",
+      "relationship": "partially_supports",
+      "rationale": "Detects unregistered or orphaned identity.",
+      "limitations": [
+        "Define approval, assignment and non-reuse periods for all identifiers and prove binding to intended entities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "ia-5",
+      "relationship": "partially_supports",
+      "rationale": "Enforces bounded lifetimes and safe rotation.",
+      "limitations": [
+        "Define authenticator issuance, strength, distribution, protection, compromise recovery and lifecycle for all authenticator types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "ia-5",
+      "relationship": "partially_supports",
+      "rationale": "Provides credential grant revocation.",
+      "limitations": [
+        "Define authenticator issuance, strength, distribution, protection, compromise recovery and lifecycle for all authenticator types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ia-5",
+      "relationship": "partially_supports",
+      "rationale": "Issues purpose-scoped credentials after verification.",
+      "limitations": [
+        "Define authenticator issuance, strength, distribution, protection, compromise recovery and lifecycle for all authenticator types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "ia-5.6",
+      "relationship": "partially_supports",
+      "rationale": "Avoids exposing secret material to model or evidence.",
+      "limitations": [
+        "Apply authenticator protection appropriate to information security categories; validate storage, transport, access and strength in credential systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ia-5.6",
+      "relationship": "partially_supports",
+      "rationale": "Keeps issued secrets out of model-visible context.",
+      "limitations": [
+        "Apply authenticator protection appropriate to information security categories; validate storage, transport, access and strength in credential systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "ia-5.6",
+      "relationship": "partially_supports",
+      "rationale": "Sanitizes credential material from telemetry.",
+      "limitations": [
+        "Apply authenticator protection appropriate to information security categories; validate storage, transport, access and strength in credential systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ia-5.7",
+      "relationship": "partially_supports",
+      "rationale": "Uses on-demand credentials instead of model-held long-lived secrets.",
+      "limitations": [
+        "Scan application artifacts, deployment scripts and static storage for embedded unencrypted authenticators; short lifetime alone is not absence of static secrets."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "ia-9",
+      "relationship": "supports",
+      "rationale": "Validates authenticity and relevant claims before trust.",
+      "limitations": [
+        "Determine services requiring authenticated communication and verify identity at communications setup for all relevant services."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "ia-9",
+      "relationship": "supports",
+      "rationale": "Verifies serving tool identity and endpoint.",
+      "limitations": [
+        "Determine services requiring authenticated communication and verify identity at communications setup for all relevant services."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "ia-9",
+      "relationship": "supports",
+      "rationale": "Authenticates peer workloads and workflow membership.",
+      "limitations": [
+        "Determine services requiring authenticated communication and verify identity at communications setup for all relevant services."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "ia-9",
+      "relationship": "partially_supports",
+      "rationale": "Provides distinct verifiable non-human identity.",
+      "limitations": [
+        "Determine services requiring authenticated communication and verify identity at communications setup for all relevant services."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "ir-4",
+      "relationship": "partially_supports",
+      "rationale": "Provides emergency suspension.",
+      "limitations": [
+        "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ir-4",
+      "relationship": "partially_supports",
+      "rationale": "Contains credentials, sessions and runtime.",
+      "limitations": [
+        "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "ir-4",
+      "relationship": "partially_supports",
+      "rationale": "Verifies recovery.",
+      "limitations": [
+        "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "ir-4",
+      "relationship": "partially_supports",
+      "rationale": "Reconstructs incident context.",
+      "limitations": [
+        "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "ir-4",
+      "relationship": "partially_supports",
+      "rationale": "Reconciles downstream effects.",
+      "limitations": [
+        "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "ir-4.1",
+      "relationship": "partially_supports",
+      "rationale": "Provides an authorized emergency control path.",
+      "limitations": [
+        "Select automated incident-handling mechanisms and test integration with incident workflows, forensic collection and human roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ir-4.1",
+      "relationship": "partially_supports",
+      "rationale": "Supports scoped containment actions.",
+      "limitations": [
+        "Select automated incident-handling mechanisms and test integration with incident workflows, forensic collection and human roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "ir-4.1",
+      "relationship": "partially_supports",
+      "rationale": "Routes actionable security events.",
+      "limitations": [
+        "Select automated incident-handling mechanisms and test integration with incident workflows, forensic collection and human roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "ir-5",
+      "relationship": "partially_supports",
+      "rationale": "Captures incident evidence and context.",
+      "limitations": [
+        "Track complete incident records, statuses, trends and handling details in designated incident management system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "ir-5",
+      "relationship": "partially_supports",
+      "rationale": "Tracks uncertain and committed downstream effects.",
+      "limitations": [
+        "Track complete incident records, statuses, trends and handling details in designated incident management system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "ir-6",
+      "relationship": "partially_supports",
+      "rationale": "Routes security alerts with defined owner and severity.",
+      "limitations": [
+        "Set incident reporting responsibilities, time thresholds and internal/external reporting authorities; alert routing is not formal incident reporting."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "ir-6",
+      "relationship": "partially_supports",
+      "rationale": "Records escalation contact.",
+      "limitations": [
+        "Set incident reporting responsibilities, time thresholds and internal/external reporting authorities; alert routing is not formal incident reporting."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "ir-8",
+      "relationship": "partially_supports",
+      "rationale": "Defines emergency suspension capability for response planning.",
+      "limitations": [
+        "Approve, distribute, review and protect system incident response plan; define reporting, coordination and roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ir-8",
+      "relationship": "partially_supports",
+      "rationale": "Provides containment capability.",
+      "limitations": [
+        "Approve, distribute, review and protect system incident response plan; define reporting, coordination and roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "ir-8",
+      "relationship": "partially_supports",
+      "rationale": "Defines recovery verification.",
+      "limitations": [
+        "Approve, distribute, review and protect system incident response plan; define reporting, coordination and roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "ir-8",
+      "relationship": "partially_supports",
+      "rationale": "Records escalation accountability.",
+      "limitations": [
+        "Approve, distribute, review and protect system incident response plan; define reporting, coordination and roles."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "pl-2",
+      "relationship": "partially_supports",
+      "rationale": "Documents approved purpose, connected systems and boundaries.",
+      "limitations": [
+        "Create approved full system security/privacy plan with categorization, requirements, roles, control selection and architecture context."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "pl-2",
+      "relationship": "partially_supports",
+      "rationale": "Identifies accountable agent owner.",
+      "limitations": [
+        "Create approved full system security/privacy plan with categorization, requirements, roles, control selection and architecture context."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "pl-2",
+      "relationship": "partially_supports",
+      "rationale": "Documents security requirements and residual risks.",
+      "limitations": [
+        "Create approved full system security/privacy plan with categorization, requirements, roles, control selection and architecture context."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "pl-8",
+      "relationship": "partially_supports",
+      "rationale": "Documents trust boundaries and approved system connections.",
+      "limitations": [
+        "Document integrated security and privacy architecture, assumptions, dependencies, enterprise alignment and approved updates."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "pl-8",
+      "relationship": "partially_supports",
+      "rationale": "Documents assets, boundaries and controls.",
+      "limitations": [
+        "Document integrated security and privacy architecture, assumptions, dependencies, enterprise alignment and approved updates."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "pl-8",
+      "relationship": "partially_supports",
+      "rationale": "Specifies an inference enforcement boundary.",
+      "limitations": [
+        "Document integrated security and privacy architecture, assumptions, dependencies, enterprise alignment and approved updates."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "pm-5",
+      "relationship": "partially_supports",
+      "rationale": "Maintains unique records for the agent subset.",
+      "limitations": [
+        "Maintain organization-wide system inventory; agent registrations are not a complete organizational systems inventory."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "pm-9",
+      "relationship": "partially_supports",
+      "rationale": "Classifies risk based on impact and autonomy.",
+      "limitations": [
+        "Develop, approve and consistently implement enterprise security/privacy risk strategy beyond agent classification and exceptions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "pm-9",
+      "relationship": "partially_supports",
+      "rationale": "Requires scoped exception and risk authority decision.",
+      "limitations": [
+        "Develop, approve and consistently implement enterprise security/privacy risk strategy beyond agent classification and exceptions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "pt-3",
+      "relationship": "partially_supports",
+      "rationale": "Enforces permitted data purpose at access.",
+      "limitations": [
+        "Define and publish PII processing purposes and notices, assess compatible processing and monitor changes with privacy governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "pt-3",
+      "relationship": "partially_supports",
+      "rationale": "Minimizes data sent according to classification and purpose.",
+      "limitations": [
+        "Define and publish PII processing purposes and notices, assess compatible processing and monitor changes with privacy governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "pt-3",
+      "relationship": "partially_supports",
+      "rationale": "Documents approved agent purpose.",
+      "limitations": [
+        "Define and publish PII processing purposes and notices, assess compatible processing and monitor changes with privacy governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "ra-3",
+      "relationship": "partially_supports",
+      "rationale": "Classifies agent risk by defined criteria.",
+      "limitations": [
+        "Assess likelihood and harm including privacy impacts, integrate findings with system and organizational risk, review and update."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "ra-3",
+      "relationship": "partially_supports",
+      "rationale": "Documents plausible abuse paths and residual risks.",
+      "limitations": [
+        "Assess likelihood and harm including privacy impacts, integrate findings with system and organizational risk, review and update."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "ra-3",
+      "relationship": "partially_supports",
+      "rationale": "Evaluates scoped model security behaviors.",
+      "limitations": [
+        "Assess likelihood and harm including privacy impacts, integrate findings with system and organizational risk, review and update."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "ra-5",
+      "relationship": "partially_supports",
+      "rationale": "Evaluates dependency integrity and risk before admission.",
+      "limitations": [
+        "Define recurring vulnerability scans, tool interoperability, triage deadlines, remediation and full system scope; dependency evaluation is not scanning coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ra-5",
+      "relationship": "partially_supports",
+      "rationale": "Exercises selected adversarial vulnerabilities.",
+      "limitations": [
+        "Define recurring vulnerability scans, tool interoperability, triage deadlines, remediation and full system scope; dependency evaluation is not scanning coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "ra-7",
+      "relationship": "supports",
+      "rationale": "Records scoped deviations, risk authority and remediation.",
+      "limitations": [
+        "Record risk response for findings from assessments, monitoring and audits consistent with authorized risk tolerance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "ra-7",
+      "relationship": "partially_supports",
+      "rationale": "Flags stale or invalidated assessment evidence.",
+      "limitations": [
+        "Record risk response for findings from assessments, monitoring and audits consistent with authorized risk tolerance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "sa-8",
+      "relationship": "partially_supports",
+      "rationale": "Applies default-deny principle at protected boundaries.",
+      "limitations": [
+        "Select and document engineering principles and confirm they are applied across complete system specification and lifecycle, including privacy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "sa-8",
+      "relationship": "partially_supports",
+      "rationale": "Applies runtime isolation.",
+      "limitations": [
+        "Select and document engineering principles and confirm they are applied across complete system specification and lifecycle, including privacy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "sa-8",
+      "relationship": "partially_supports",
+      "rationale": "Documents testable architecture requirements.",
+      "limitations": [
+        "Select and document engineering principles and confirm they are applied across complete system specification and lifecycle, including privacy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "sa-8",
+      "relationship": "partially_supports",
+      "rationale": "Separates trusted instructions from untrusted context.",
+      "limitations": [
+        "Select and document engineering principles and confirm they are applied across complete system specification and lifecycle, including privacy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "sa-9",
+      "relationship": "partially_supports",
+      "rationale": "Permits only reviewed supplier/service use in stated context.",
+      "limitations": [
+        "Document provider requirements, contractual responsibilities, approved oversight and ongoing provider control monitoring."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "sa-9",
+      "relationship": "partially_supports",
+      "rationale": "Registers approved providers and usage limits.",
+      "limitations": [
+        "Document provider requirements, contractual responsibilities, approved oversight and ongoing provider control monitoring."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "sa-9",
+      "relationship": "partially_supports",
+      "rationale": "Records provider opacity and reassessment conditions.",
+      "limitations": [
+        "Document provider requirements, contractual responsibilities, approved oversight and ongoing provider control monitoring."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "sa-11",
+      "relationship": "partially_supports",
+      "rationale": "Produces expected versus actual adversarial test evidence.",
+      "limitations": [
+        "Require developer assessment plan, testing frequency, evidence and verifiable correction of flaws throughout post-design stages."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "sa-11",
+      "relationship": "partially_supports",
+      "rationale": "Requires test freshness and reevaluation.",
+      "limitations": [
+        "Require developer assessment plan, testing frequency, evidence and verifiable correction of flaws throughout post-design stages."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "sa-11",
+      "relationship": "partially_supports",
+      "rationale": "Tracks remediation independent of test outcome.",
+      "limitations": [
+        "Require developer assessment plan, testing frequency, evidence and verifiable correction of flaws throughout post-design stages."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "sa-11",
+      "relationship": "partially_supports",
+      "rationale": "Defines model regression testing.",
+      "limitations": [
+        "Require developer assessment plan, testing frequency, evidence and verifiable correction of flaws throughout post-design stages."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "sa-24",
+      "relationship": "partially_supports",
+      "rationale": "Bounds dependency faults with controlled fallback.",
+      "limitations": [
+        "Select formal cyber resiliency goals, objectives, techniques, approaches and principles; implement and assess them across the system, including software update architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "sa-24",
+      "relationship": "partially_supports",
+      "rationale": "Contains distributed failure propagation.",
+      "limitations": [
+        "Select formal cyber resiliency goals, objectives, techniques, approaches and principles; implement and assess them across the system, including software update architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "sa-24",
+      "relationship": "partially_supports",
+      "rationale": "Limits resource exhaustion and execution.",
+      "limitations": [
+        "Select formal cyber resiliency goals, objectives, techniques, approaches and principles; implement and assess them across the system, including software update architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "sa-24",
+      "relationship": "partially_supports",
+      "rationale": "Requires controlled recovery verification.",
+      "limitations": [
+        "Select formal cyber resiliency goals, objectives, techniques, approaches and principles; implement and assess them across the system, including software update architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "sc-4",
+      "relationship": "partially_supports",
+      "rationale": "Isolates memory and retrieval by principal and tenant.",
+      "limitations": [
+        "Prevent information leakage via shared resources across processes, storage, hardware and tenant boundaries; enforce cleanup and reuse protections."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "sc-4",
+      "relationship": "partially_supports",
+      "rationale": "Restricts shared filesystem and runtime access.",
+      "limitations": [
+        "Prevent information leakage via shared resources across processes, storage, hardware and tenant boundaries; enforce cleanup and reuse protections."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "sc-4",
+      "relationship": "partially_supports",
+      "rationale": "Defines deletion in memory and derived indexes.",
+      "limitations": [
+        "Prevent information leakage via shared resources across processes, storage, hardware and tenant boundaries; enforce cleanup and reuse protections."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "sc-5",
+      "relationship": "partially_supports",
+      "rationale": "Enforces budgets for iterations, concurrency and resource use.",
+      "limitations": [
+        "Determine denial-of-service protections and capacity requirements for internal/external threats; test availability under resource saturation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "sc-5",
+      "relationship": "partially_supports",
+      "rationale": "Bounds retry amplification.",
+      "limitations": [
+        "Determine denial-of-service protections and capacity requirements for internal/external threats; test availability under resource saturation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "sc-5",
+      "relationship": "partially_supports",
+      "rationale": "Contains distributed fault propagation.",
+      "limitations": [
+        "Determine denial-of-service protections and capacity requirements for internal/external threats; test availability under resource saturation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "sc-7",
+      "relationship": "supports",
+      "rationale": "Restricts network paths and zone crossings.",
+      "limitations": [
+        "Track and protect external and key internal managed interfaces, subnetworks and approved network communications architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "sc-7",
+      "relationship": "partially_supports",
+      "rationale": "Prevents alternate routes bypassing inference enforcement.",
+      "limitations": [
+        "Track and protect external and key internal managed interfaces, subnetworks and approved network communications architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "sc-7",
+      "relationship": "partially_supports",
+      "rationale": "Controls data transfer at approved boundaries.",
+      "limitations": [
+        "Track and protect external and key internal managed interfaces, subnetworks and approved network communications architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "sc-7.5",
+      "relationship": "partially_supports",
+      "rationale": "Allows only approved source and destination paths.",
+      "limitations": [
+        "Implement network-layer default-deny and documented inbound/outbound exceptions at defined managed interfaces; logical tool denial is not network denial."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "sc-23",
+      "relationship": "partially_supports",
+      "rationale": "Verifies issuer, audience, subject and expiry.",
+      "limitations": [
+        "Ensure communications session authenticity for all required connections with suitable protocol protections and replay resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "sc-23",
+      "relationship": "partially_supports",
+      "rationale": "Authenticates and freshness-binds messages rather than complete transport sessions.",
+      "limitations": [
+        "Ensure communications session authenticity for all required connections with suitable protocol protections and replay resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "sc-39",
+      "relationship": "supports",
+      "rationale": "Bounds agent process, filesystem and privilege access.",
+      "limitations": [
+        "Verify separate execution domains for every executing system process; agent sandbox scope does not establish OS-wide isolation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "sc-39",
+      "relationship": "partially_supports",
+      "rationale": "Confines generated execution.",
+      "limitations": [
+        "Verify separate execution domains for every executing system process; agent sandbox scope does not establish OS-wide isolation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "si-2",
+      "relationship": "partially_supports",
+      "rationale": "Reviews component risk before admission.",
+      "limitations": [
+        "Identify, report and correct flaws; test updates, set time-to-install and integrate with configuration management including release 5.2.0 patch guidance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "si-2",
+      "relationship": "partially_supports",
+      "rationale": "Governs approved version changes.",
+      "limitations": [
+        "Identify, report and correct flaws; test updates, set time-to-install and integrate with configuration management including release 5.2.0 patch guidance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "si-2",
+      "relationship": "partially_supports",
+      "rationale": "Records scoped remediation actions.",
+      "limitations": [
+        "Identify, report and correct flaws; test updates, set time-to-install and integrate with configuration management including release 5.2.0 patch guidance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "si-4",
+      "relationship": "supports",
+      "rationale": "Detects behavioral and scope deviation.",
+      "limitations": [
+        "Define monitoring objectives, locations, detection techniques, data handling, legal authorization and reporting across system activity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "si-4",
+      "relationship": "partially_supports",
+      "rationale": "Routes security alerts.",
+      "limitations": [
+        "Define monitoring objectives, locations, detection techniques, data handling, legal authorization and reporting across system activity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "si-4",
+      "relationship": "partially_supports",
+      "rationale": "Correlates trace events.",
+      "limitations": [
+        "Define monitoring objectives, locations, detection techniques, data handling, legal authorization and reporting across system activity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "si-4",
+      "relationship": "partially_supports",
+      "rationale": "Uses redacted investigative evidence.",
+      "limitations": [
+        "Define monitoring objectives, locations, detection techniques, data handling, legal authorization and reporting across system activity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "si-7",
+      "relationship": "partially_supports",
+      "rationale": "Checks artifact provenance and identity.",
+      "limitations": [
+        "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "si-7",
+      "relationship": "partially_supports",
+      "rationale": "Evaluates dependency integrity.",
+      "limitations": [
+        "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "si-7",
+      "relationship": "partially_supports",
+      "rationale": "Verifies tool definitions and response provenance.",
+      "limitations": [
+        "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "si-7",
+      "relationship": "partially_supports",
+      "rationale": "Validates and authorizes memory writes.",
+      "limitations": [
+        "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "si-7",
+      "relationship": "partially_supports",
+      "rationale": "Protects policy integrity.",
+      "limitations": [
+        "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "si-10",
+      "relationship": "supports",
+      "rationale": "Validates tool arguments by schema, size and business rules.",
+      "limitations": [
+        "Define selected information inputs and validate across all interfaces and input types; semantic model risks require separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "si-10",
+      "relationship": "partially_supports",
+      "rationale": "Validates candidate memory records.",
+      "limitations": [
+        "Define selected information inputs and validate across all interfaces and input types; semantic model risks require separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "si-10",
+      "relationship": "partially_supports",
+      "rationale": "Validates generated output before application consumption.",
+      "limitations": [
+        "Define selected information inputs and validate across all interfaces and input types; semantic model risks require separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "si-11",
+      "relationship": "partially_supports",
+      "rationale": "Restricts sensitive content included in traces and logs.",
+      "limitations": [
+        "Ensure errors provide corrective information without exploitable disclosures and are restricted to approved roles; redacted telemetry is only a narrow contribution."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "si-12",
+      "relationship": "partially_supports",
+      "rationale": "Applies evidence retention and holds.",
+      "limitations": [
+        "Apply organization-wide handling and retention policy tied to laws, obligations and operational needs across all information types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "si-12",
+      "relationship": "partially_supports",
+      "rationale": "Applies memory and derived-index deletion.",
+      "limitations": [
+        "Apply organization-wide handling and retention policy tied to laws, obligations and operational needs across all information types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-05",
+      "outcome_id": "si-12",
+      "relationship": "partially_supports",
+      "rationale": "Handles agent-created resource ownership and disposal.",
+      "limitations": [
+        "Apply organization-wide handling and retention policy tied to laws, obligations and operational needs across all information types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "si-15",
+      "relationship": "supports",
+      "rationale": "Validates generated structure and contextual safety.",
+      "limitations": [
+        "Identify output-generating programs and expected content, validate outputs at every selected interface and define handling of invalid output."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "si-15",
+      "relationship": "partially_supports",
+      "rationale": "Checks destination and data class before outbound transfer.",
+      "limitations": [
+        "Identify output-generating programs and expected content, validate outputs at every selected interface and define handling of invalid output."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "si-15",
+      "relationship": "partially_supports",
+      "rationale": "Redacts restricted fields before disclosure.",
+      "limitations": [
+        "Identify output-generating programs and expected content, validate outputs at every selected interface and define handling of invalid output."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "sr-2",
+      "relationship": "partially_supports",
+      "rationale": "Sets supplier admission review conditions.",
+      "limitations": [
+        "Approve lifecycle supply chain risk plan, scope, frequency and document protection; component admission does not constitute a plan."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "sr-2",
+      "relationship": "partially_supports",
+      "rationale": "Evaluates dependencies and component risk.",
+      "limitations": [
+        "Approve lifecycle supply chain risk plan, scope, frequency and document protection; component admission does not constitute a plan."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "sr-2",
+      "relationship": "partially_supports",
+      "rationale": "Documents retired artifacts.",
+      "limitations": [
+        "Approve lifecycle supply chain risk plan, scope, frequency and document protection; component admission does not constitute a plan."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "sr-3",
+      "relationship": "partially_supports",
+      "rationale": "Identifies dependency components and risk.",
+      "limitations": [
+        "Identify weaknesses across suppliers and acquisition processes, designate coordination roles and document selected protections in required plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "sr-3",
+      "relationship": "partially_supports",
+      "rationale": "Checks supplier/service approval.",
+      "limitations": [
+        "Identify weaknesses across suppliers and acquisition processes, designate coordination roles and document selected protections in required plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "sr-3",
+      "relationship": "partially_supports",
+      "rationale": "Verifies approved build or supplier provenance.",
+      "limitations": [
+        "Identify weaknesses across suppliers and acquisition processes, designate coordination roles and document selected protections in required plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "sr-4",
+      "relationship": "supports",
+      "rationale": "Verifies artifacts against approved build or supplier provenance.",
+      "limitations": [
+        "Define full lifecycle provenance for selected systems, components and associated data, including origin and changes across custody."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "sr-4",
+      "relationship": "partially_supports",
+      "rationale": "Records model identity, configuration and provider opacity.",
+      "limitations": [
+        "Define full lifecycle provenance for selected systems, components and associated data, including origin and changes across custody."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "sr-4",
+      "relationship": "partially_supports",
+      "rationale": "Preserves tool response provenance.",
+      "limitations": [
+        "Define full lifecycle provenance for selected systems, components and associated data, including origin and changes across custody."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "sr-4",
+      "relationship": "partially_supports",
+      "rationale": "Preserves context source and trust class.",
+      "limitations": [
+        "Define full lifecycle provenance for selected systems, components and associated data, including origin and changes across custody."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "sr-6",
+      "relationship": "partially_supports",
+      "rationale": "Requires organization-approved supplier/service use with review limitations.",
+      "limitations": [
+        "Evaluate supplier and subcontractor risk at defined intervals including relevant ownership and upstream supply chain exposure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "sr-6",
+      "relationship": "partially_supports",
+      "rationale": "Records provider opacity and review conditions.",
+      "limitations": [
+        "Evaluate supplier and subcontractor risk at defined intervals including relevant ownership and upstream supply chain exposure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

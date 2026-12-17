@@ -8,8 +8,8 @@ Agent Range's [canonical controls](../controls/README.md) are the source of trut
 | [NIST AI RMF — historical](nist-ai-rmf/1.0/revision-1.json) | 1.0 (NIST AI 100-1, January 2023) | 1 | 0.1 (historical) | Original source-checked diagnostic; explicit historical validation only |
 | [NIST AI 600-1 GenAI profile](nist-ai-600-1/2024-07/revision-1.json) | July 2024 | 1 | 0.2 (current) | 212 suggested actions; 164 draft links; [diagnostic](nist-ai-600-1/2024-07/gap-analysis.md); authorized review pending |
 | [OWASP agentic risks](owasp-agentic-top10/2026/revision-1.json) | 2026 edition (December 2025) | 1 | 0.2 (current) | 10 risk categories; 148 draft risk links; [diagnostic and 20 candidate designs](owasp-agentic-top10/2026/gap-analysis.md); authorized review pending |
-| NIST SP 800-53 | Planned, scoped | — | — | Next G03 pack; control framework |
-| MITRE ATLAS | Planned, separate threat taxonomy | — | — | G03 |
+| [NIST SP 800-53 selected controls](nist-sp-800-53/5.2.0/revision-1.json) | Rev. 5, Release 5.2.0 (August 2025; OSCAL content v1.5.0) | 1 | 0.2 (current) | 77 selected entries; 204 draft links; [diagnostic](nist-sp-800-53/5.2.0/gap-analysis.md); authorized review pending |
+| MITRE ATLAS | Planned, separate threat taxonomy | — | — | Next G03 pack |
 
 Start with the [current NIST diagnostic](nist-ai-rmf/1.0/revision-2-gap-analysis.md) and its [review register](nist-ai-rmf/1.0/revision-2-review.json). The [historical baseline](nist-ai-rmf/1.0/gap-analysis.md) remains immutable. All 72 outcomes have explicit residual gaps; 29 lack proposed relationships. This is not a compliance assessment. No external pack has been activated in the dashboard.
 
@@ -26,4 +26,13 @@ Validate with `python -m tools.validate_nist_ai_600_1`; regenerate the derived r
 
 The [OWASP 2026 pack](owasp-agentic-top10/2026/revision-1.json) inventories all ten published ASI categories. Its 148 proposed `addresses_risk` links identify design contributions from 67 native controls, not measured mitigation or compliance. The [review/candidate register](owasp-agentic-top10/2026/revision-1-review.json) pins the exact pack and catalog, discusses remaining gaps for all ten risks and proposes 20 isolated synthetic candidate scenarios covering 50 native control IDs. Every candidate is `proposed_not_implemented`; its allowed/denied expectations and evidence descriptions are prospective, not executed results. Candidate IDs are planning references only, never actual lab, assertion or run IDs. The [source attribution](owasp-agentic-top10/2026/SOURCE.md) describes publisher edition and CC BY-SA 4.0 scope.
 
-Validate with `python -m tools.validate_owasp_agentic_top10`; regenerate the diagnostic with `--render`. G04/G05/J11 must preserve separate risk relationship semantics and cannot infer risk reduction from passing assertions or infer NIST/ATLAS relationships from a shared native ID. Select actual candidates as separate future lab packages with validated manifests and scoped evidence. SP 800-53 is the next G03 pack.
+Validate with `python -m tools.validate_owasp_agentic_top10`; regenerate the diagnostic with `--render`. G04/G05/J11 must preserve separate risk relationship semantics and cannot infer risk reduction from passing assertions or infer NIST/ATLAS relationships from a shared native ID. Select actual candidates as separate future lab packages with validated manifests and scoped evidence. The scoped SP 800-53 pack is now authored; MITRE ATLAS is the next G03 pack.
+
+
+## Selected SP 800-53 control and enhancement semantics
+
+The [SP 800-53 Release 5.2.0 draft](nist-sp-800-53/5.2.0/revision-1.json) selects 69 base controls and eight independent enhancements spanning 15 of 20 families. The [selected source inventory](nist-sp-800-53/5.2.0/source-inventory.json) pins exact OSCAL control IDs, zero-padded source labels, titles and XML line locators to NIST's OSCAL content v1.5.0 catalog commit/blob. The G07 diagnostic's earlier Rev. 5 source remains unchanged. The [review register](nist-sp-800-53/5.2.0/revision-1-review.json) pins the draft mapping and source inventory, includes all 20 family dispositions, five selected but unlinked entries, and explicit residual gaps/coordination roles for every selected entry. All 204 links (24 direct contributions, 180 partial) across 65 native IDs await human review.
+
+The [diagnostic](nist-sp-800-53/5.2.0/gap-analysis.md) is *not* all of SP 800-53, an SP 800-53B baseline, SP 800-53A assessment, an organization-defined parameter assignment or a finding. Neither base nor enhancement inherits links in either direction. Out-of-scope families and unselected controls within included families remain unassessed; selected unlinked entries are distinct. No projection or activation occurs.
+
+Validate with `python -m tools.validate_nist_sp_800_53`; regenerate the diagnostic with `--render`. G04/G05 must preserve exact source, selection scope, inert enhancement parent metadata, human review, catalog compatibility and assessment/evidence limits before activation.

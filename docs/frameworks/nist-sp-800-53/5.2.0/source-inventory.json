@@ -1,0 +1,556 @@
+{
+  "version": "5.2.0",
+  "release": "2025-08-27",
+  "oscal_content_release": "v1.5.0",
+  "oscal_version": "1.2.2",
+  "commit": "78650f02ad9321bb7b817846f8fbd4f2bcd620de",
+  "blob_sha": "8cb82b32df2d3f17f28bac9a0bd769c00565780b",
+  "catalog_url": "https://github.com/usnistgov/oscal-content/blob/78650f02ad9321bb7b817846f8fbd4f2bcd620de/src/nist.gov/SP800-53/rev5/xml/NIST_SP-800-53_rev5_catalog.xml",
+  "release_url": "https://csrc.nist.gov/news/2025/nist-releases-revision-to-sp-800-53-controls",
+  "families": [
+    {
+      "id": "ac",
+      "title": "Access Control"
+    },
+    {
+      "id": "at",
+      "title": "Awareness and Training"
+    },
+    {
+      "id": "au",
+      "title": "Audit and Accountability"
+    },
+    {
+      "id": "ca",
+      "title": "Assessment, Authorization, and Monitoring"
+    },
+    {
+      "id": "cm",
+      "title": "Configuration Management"
+    },
+    {
+      "id": "cp",
+      "title": "Contingency Planning"
+    },
+    {
+      "id": "ia",
+      "title": "Identification and Authentication"
+    },
+    {
+      "id": "ir",
+      "title": "Incident Response"
+    },
+    {
+      "id": "ma",
+      "title": "Maintenance"
+    },
+    {
+      "id": "mp",
+      "title": "Media Protection"
+    },
+    {
+      "id": "pe",
+      "title": "Physical and Environmental Protection"
+    },
+    {
+      "id": "pl",
+      "title": "Planning"
+    },
+    {
+      "id": "pm",
+      "title": "Program Management"
+    },
+    {
+      "id": "ps",
+      "title": "Personnel Security"
+    },
+    {
+      "id": "pt",
+      "title": "Personally Identifiable Information Processing and Transparency"
+    },
+    {
+      "id": "ra",
+      "title": "Risk Assessment"
+    },
+    {
+      "id": "sa",
+      "title": "System and Services Acquisition"
+    },
+    {
+      "id": "sc",
+      "title": "System and Communications Protection"
+    },
+    {
+      "id": "si",
+      "title": "System and Information Integrity"
+    },
+    {
+      "id": "sr",
+      "title": "Supply Chain Risk Management"
+    }
+  ],
+  "selected_entries": [
+    {
+      "id": "ac-2",
+      "title": "Account Management",
+      "label": "AC-02",
+      "line": 402
+    },
+    {
+      "id": "ac-3",
+      "title": "Access Enforcement",
+      "label": "AC-03",
+      "line": 1709
+    },
+    {
+      "id": "ac-4",
+      "title": "Information Flow Enforcement",
+      "label": "AC-04",
+      "line": 3013
+    },
+    {
+      "id": "ac-5",
+      "title": "Separation of Duties",
+      "label": "AC-05",
+      "line": 5291
+    },
+    {
+      "id": "ac-6",
+      "title": "Least Privilege",
+      "label": "AC-06",
+      "line": 5381
+    },
+    {
+      "id": "ac-6.5",
+      "title": "Privileged Accounts",
+      "label": "AC-06(05)",
+      "line": 5762
+    },
+    {
+      "id": "ac-6.9",
+      "title": "Log Use of Privileged Functions",
+      "label": "AC-06(09)",
+      "line": 6022
+    },
+    {
+      "id": "ac-6.10",
+      "title": "Prohibit Non-privileged Users from Executing Privileged Functions",
+      "label": "AC-06(10)",
+      "line": 6077
+    },
+    {
+      "id": "ac-12",
+      "title": "Session Termination",
+      "label": "AC-12",
+      "line": 7135
+    },
+    {
+      "id": "ac-24",
+      "title": "Access Control Decisions",
+      "label": "AC-24",
+      "line": 10772
+    },
+    {
+      "id": "au-2",
+      "title": "Event Logging",
+      "label": "AU-02",
+      "line": 12738
+    },
+    {
+      "id": "au-3",
+      "title": "Content of Audit Records",
+      "label": "AU-03",
+      "line": 12950
+    },
+    {
+      "id": "au-5",
+      "title": "Response to Audit Logging Process Failures",
+      "label": "AU-05",
+      "line": 13329
+    },
+    {
+      "id": "au-6",
+      "title": "Audit Record Review, Analysis, and Reporting",
+      "label": "AU-06",
+      "line": 13761
+    },
+    {
+      "id": "au-8",
+      "title": "Time Stamps",
+      "label": "AU-08",
+      "line": 14537
+    },
+    {
+      "id": "au-9",
+      "title": "Protection of Audit Information",
+      "label": "AU-09",
+      "line": 14632
+    },
+    {
+      "id": "au-11",
+      "title": "Audit Record Retention",
+      "label": "AU-11",
+      "line": 15538
+    },
+    {
+      "id": "au-12",
+      "title": "Audit Record Generation",
+      "label": "AU-12",
+      "line": 15662
+    },
+    {
+      "id": "ca-2",
+      "title": "Control Assessments",
+      "label": "CA-02",
+      "line": 17108
+    },
+    {
+      "id": "ca-5",
+      "title": "Plan of Action and Milestones",
+      "label": "CA-05",
+      "line": 17853
+    },
+    {
+      "id": "ca-7",
+      "title": "Continuous Monitoring",
+      "label": "CA-07",
+      "line": 18241
+    },
+    {
+      "id": "ca-8",
+      "title": "Penetration Testing",
+      "label": "CA-08",
+      "line": 18862
+    },
+    {
+      "id": "cm-2",
+      "title": "Baseline Configuration",
+      "label": "CM-02",
+      "line": 19589
+    },
+    {
+      "id": "cm-3",
+      "title": "Configuration Change Control",
+      "label": "CM-03",
+      "line": 20063
+    },
+    {
+      "id": "cm-5",
+      "title": "Access Restrictions for Change",
+      "label": "CM-05",
+      "line": 21171
+    },
+    {
+      "id": "cm-6",
+      "title": "Configuration Settings",
+      "label": "CM-06",
+      "line": 21631
+    },
+    {
+      "id": "cm-7",
+      "title": "Least Functionality",
+      "label": "CM-07",
+      "line": 22001
+    },
+    {
+      "id": "cm-7.5",
+      "title": "Authorized Software — Allow-by-exception",
+      "label": "CM-07(05)",
+      "line": 22559
+    },
+    {
+      "id": "cm-8",
+      "title": "System Component Inventory",
+      "label": "CM-08",
+      "line": 23004
+    },
+    {
+      "id": "cm-14",
+      "title": "Signed Components",
+      "label": "CM-14",
+      "line": 24749
+    },
+    {
+      "id": "cp-2",
+      "title": "Contingency Plan",
+      "label": "CP-02",
+      "line": 25100
+    },
+    {
+      "id": "cp-4",
+      "title": "Contingency Plan Testing",
+      "label": "CP-04",
+      "line": 26119
+    },
+    {
+      "id": "cp-10",
+      "title": "System Recovery and Reconstitution",
+      "label": "CP-10",
+      "line": 28186
+    },
+    {
+      "id": "ia-4",
+      "title": "Identifier Management",
+      "label": "IA-04",
+      "line": 29927
+    },
+    {
+      "id": "ia-5",
+      "title": "Authenticator Management",
+      "label": "IA-05",
+      "line": 30412
+    },
+    {
+      "id": "ia-5.6",
+      "title": "Protection of Authenticators",
+      "label": "IA-05(06)",
+      "line": 30905
+    },
+    {
+      "id": "ia-5.7",
+      "title": "No Embedded Unencrypted Static Authenticators",
+      "label": "IA-05(07)",
+      "line": 30957
+    },
+    {
+      "id": "ia-9",
+      "title": "Service Identification and Authentication",
+      "label": "IA-09",
+      "line": 32162
+    },
+    {
+      "id": "ir-4",
+      "title": "Incident Handling",
+      "label": "IR-04",
+      "line": 34041
+    },
+    {
+      "id": "ir-4.1",
+      "title": "Automated Incident Handling Processes",
+      "label": "IR-04(01)",
+      "line": 34211
+    },
+    {
+      "id": "ir-5",
+      "title": "Incident Monitoring",
+      "label": "IR-05",
+      "line": 35140
+    },
+    {
+      "id": "ir-6",
+      "title": "Incident Reporting",
+      "label": "IR-06",
+      "line": 35301
+    },
+    {
+      "id": "ir-8",
+      "title": "Incident Response Plan",
+      "label": "IR-08",
+      "line": 35752
+    },
+    {
+      "id": "pl-2",
+      "title": "System Security and Privacy Plans",
+      "label": "PL-02",
+      "line": 45391
+    },
+    {
+      "id": "pl-8",
+      "title": "Security and Privacy Architectures",
+      "label": "PL-08",
+      "line": 46206
+    },
+    {
+      "id": "pm-5",
+      "title": "System Inventory",
+      "label": "PM-05",
+      "line": 47320
+    },
+    {
+      "id": "pm-9",
+      "title": "Risk Management Strategy",
+      "label": "PM-09",
+      "line": 47799
+    },
+    {
+      "id": "pt-2",
+      "title": "Authority to Process Personally Identifiable Information",
+      "label": "PT-02",
+      "line": 52865
+    },
+    {
+      "id": "pt-3",
+      "title": "Personally Identifiable Information Processing Purposes",
+      "label": "PT-03",
+      "line": 53112
+    },
+    {
+      "id": "ra-3",
+      "title": "Risk Assessment",
+      "label": "RA-03",
+      "line": 54839
+    },
+    {
+      "id": "ra-5",
+      "title": "Vulnerability Monitoring and Scanning",
+      "label": "RA-05",
+      "line": 55353
+    },
+    {
+      "id": "ra-7",
+      "title": "Risk Response",
+      "label": "RA-07",
+      "line": 56185
+    },
+    {
+      "id": "sa-8",
+      "title": "Security and Privacy Engineering Principles",
+      "label": "SA-08",
+      "line": 58736
+    },
+    {
+      "id": "sa-9",
+      "title": "External System Services",
+      "label": "SA-09",
+      "line": 61105
+    },
+    {
+      "id": "sa-11",
+      "title": "Developer Testing and Evaluation",
+      "label": "SA-11",
+      "line": 62458
+    },
+    {
+      "id": "sa-24",
+      "title": "Design For Cyber Resiliency",
+      "label": "SA-24",
+      "line": 66014
+    },
+    {
+      "id": "sc-4",
+      "title": "Information in Shared System Resources",
+      "label": "SC-04",
+      "line": 67030
+    },
+    {
+      "id": "sc-5",
+      "title": "Denial-of-service Protection",
+      "label": "SC-05",
+      "line": 67156
+    },
+    {
+      "id": "sc-7",
+      "title": "Boundary Protection",
+      "label": "SC-07",
+      "line": 67524
+    },
+    {
+      "id": "sc-7.5",
+      "title": "Deny by Default — Allow by Exception",
+      "label": "SC-07(05)",
+      "line": 67888
+    },
+    {
+      "id": "sc-12",
+      "title": "Cryptographic Key Establishment and Management",
+      "label": "SC-12",
+      "line": 70124
+    },
+    {
+      "id": "sc-13",
+      "title": "Cryptographic Protection",
+      "label": "SC-13",
+      "line": 70493
+    },
+    {
+      "id": "sc-23",
+      "title": "Session Authenticity",
+      "label": "SC-23",
+      "line": 72060
+    },
+    {
+      "id": "sc-28",
+      "title": "Protection of Information at Rest",
+      "label": "SC-28",
+      "line": 72597
+    },
+    {
+      "id": "sc-39",
+      "title": "Process Isolation",
+      "label": "SC-39",
+      "line": 74609
+    },
+    {
+      "id": "si-2",
+      "title": "Flaw Remediation",
+      "label": "SI-02",
+      "line": 76748
+    },
+    {
+      "id": "si-4",
+      "title": "System Monitoring",
+      "label": "SI-04",
+      "line": 77991
+    },
+    {
+      "id": "si-7",
+      "title": "Software, Firmware, and Information Integrity",
+      "label": "SI-07",
+      "line": 80590
+    },
+    {
+      "id": "si-10",
+      "title": "Information Input Validation",
+      "label": "SI-10",
+      "line": 82046
+    },
+    {
+      "id": "si-11",
+      "title": "Error Handling",
+      "label": "SI-11",
+      "line": 82532
+    },
+    {
+      "id": "si-12",
+      "title": "Information Management and Retention",
+      "label": "SI-12",
+      "line": 82614
+    },
+    {
+      "id": "si-15",
+      "title": "Information Output Filtering",
+      "label": "SI-15",
+      "line": 83713
+    },
+    {
+      "id": "sr-2",
+      "title": "Supply Chain Risk Management Plan",
+      "label": "SR-02",
+      "line": 85503
+    },
+    {
+      "id": "sr-3",
+      "title": "Supply Chain Controls and Processes",
+      "label": "SR-03",
+      "line": 85752
+    },
+    {
+      "id": "sr-4",
+      "title": "Provenance",
+      "label": "SR-04",
+      "line": 86124
+    },
+    {
+      "id": "sr-6",
+      "title": "Supplier Assessments and Reviews",
+      "label": "SR-06",
+      "line": 86797
+    },
+    {
+      "id": "sr-11",
+      "title": "Component Authenticity",
+      "label": "SR-11",
+      "line": 87323
+    }
+  ]
+}

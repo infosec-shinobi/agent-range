@@ -88,3 +88,6 @@ The validator uses the existing pinned jsonschema dependency. No new package is 
 ## Consequences
 
 Framework alignment can evolve independently of the lab runner, while downstream views must explicitly carry mapping and evidence provenance. The pack is an index of reviewed or proposed design relationships, not a certification or evidence store. Versioned digests make mismatched catalogs visible, but do not attest the authenticity of an untrusted mapping pack.
+
+
+**G03 selected control-framework clarification:** The SP 800-53 Release 5.2.0 draft uses the existing `control_framework` relationship family and exact OSCAL external keys. Published zero-padded labels, XML locations, base/enhancement entry kinds, and parent cross-references are pinned by the accompanying source inventory and review register. A selected inventory is not a full framework assessment: classify omitted families and other unselected entries as outside this authored scope, not N/A or failed. Selected but unlinked entries have their own residual-gap disposition. Base/enhancement links are explicit and independent; never infer inheritance, roll-up, baseline membership, parameter values, or SP 800-53A assessment results. G04–G06 must retain these distinctions rather than treating this pack as the complete SP 800-53 catalog or silently assigning compliance.

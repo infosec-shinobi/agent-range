@@ -1,0 +1,858 @@
+{
+  "schema_version": 1,
+  "status": "author_proposed_pending_human_review",
+  "as_of": "2026-12-17",
+  "pack": {
+    "pack_id": "nist-sp-800-53-5-2-0",
+    "mapping_revision": 1,
+    "sha256": "0e6c16e18968838e9f0accc38d0e3a7694bcce43bb550c541ea49363993caf71",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "source_inventory_sha256": "e41307871c9e9aae66b266948f494a6dacc848cd768229fa686d54da5753d42f",
+  "source_entry_kind": "security_privacy_control_or_enhancement",
+  "inventory_scope": "selected_not_exhaustive",
+  "enhancement_parent_role": "cross_reference_only",
+  "organization_defined_parameters": "not_assigned",
+  "baseline_selection": "not_performed",
+  "assessment_procedures": "not_executed",
+  "family_scope": [
+    {
+      "family_id": "ac",
+      "title": "Access Control",
+      "selected_entries": 10,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Scoped agent access, delegation, flow, privileged activity and session controls; broader account policies and access enhancements are unassessed."
+    },
+    {
+      "family_id": "at",
+      "title": "Awareness and Training",
+      "selected_entries": 0,
+      "disposition": "outside_selected_scope",
+      "rationale": "Enterprise security/privacy literacy and role-based training require a separate workforce program."
+    },
+    {
+      "family_id": "au",
+      "title": "Audit and Accountability",
+      "selected_entries": 8,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Agent events, record generation/protection, logging failures and retention; other audit capabilities remain unassessed."
+    },
+    {
+      "family_id": "ca",
+      "title": "Assessment, Authorization, and Monitoring",
+      "selected_entries": 4,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Assurance planning, remediation, continuous validation and adversarial testing; formal authorization and unselected assessment controls remain unassessed."
+    },
+    {
+      "family_id": "cm",
+      "title": "Configuration Management",
+      "selected_entries": 8,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Version/configuration governance, inventory, least functionality and signed-component admission; other configuration controls remain unassessed."
+    },
+    {
+      "family_id": "cp",
+      "title": "Contingency Planning",
+      "selected_entries": 3,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Agent dependency fallback, restoration and contingency coordination; broader continuity and backup controls remain unassessed."
+    },
+    {
+      "family_id": "ia",
+      "title": "Identification and Authentication",
+      "selected_entries": 5,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Workload identifier, authenticator and service trust controls; human authentication, federation and other entries remain unassessed."
+    },
+    {
+      "family_id": "ir",
+      "title": "Incident Response",
+      "selected_entries": 5,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Agent incident handling, monitoring, reporting and planning interfaces; unselected response controls and enhancements remain unassessed."
+    },
+    {
+      "family_id": "ma",
+      "title": "Maintenance",
+      "selected_entries": 0,
+      "disposition": "outside_selected_scope",
+      "rationale": "System maintenance authorization, tools, personnel and procedures need maintenance-program assessment."
+    },
+    {
+      "family_id": "mp",
+      "title": "Media Protection",
+      "selected_entries": 0,
+      "disposition": "outside_selected_scope",
+      "rationale": "Physical and electronic media sanitization, storage and transport require a separate media protection program."
+    },
+    {
+      "family_id": "pe",
+      "title": "Physical and Environmental Protection",
+      "selected_entries": 0,
+      "disposition": "outside_selected_scope",
+      "rationale": "Facilities and environmental safeguards are outside the agent architecture crosswalk."
+    },
+    {
+      "family_id": "pl",
+      "title": "Planning",
+      "selected_entries": 2,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "System security/privacy plans and architecture coordination only; other planning controls remain unassessed."
+    },
+    {
+      "family_id": "pm",
+      "title": "Program Management",
+      "selected_entries": 2,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Enterprise system inventory and risk-strategy coordination only; other organization-level program controls remain unassessed."
+    },
+    {
+      "family_id": "ps",
+      "title": "Personnel Security",
+      "selected_entries": 0,
+      "disposition": "outside_selected_scope",
+      "rationale": "Personnel screening, termination and workforce agreements require HR and personnel-security assessment."
+    },
+    {
+      "family_id": "pt",
+      "title": "Personally Identifiable Information Processing and Transparency",
+      "selected_entries": 2,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "PII processing authority and purpose coordination only; the wider privacy program remains unassessed."
+    },
+    {
+      "family_id": "ra",
+      "title": "Risk Assessment",
+      "selected_entries": 3,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Agent risk, vulnerability and remediation coordination; other risk controls remain unassessed."
+    },
+    {
+      "family_id": "sa",
+      "title": "System and Services Acquisition",
+      "selected_entries": 4,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Engineering, external services, developer testing and new cyber-resiliency control; other acquisition and development controls remain unassessed."
+    },
+    {
+      "family_id": "sc",
+      "title": "System and Communications Protection",
+      "selected_entries": 9,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Network boundaries, isolation, availability and cryptography/storage coordination; unselected communications protections remain unassessed."
+    },
+    {
+      "family_id": "si",
+      "title": "System and Information Integrity",
+      "selected_entries": 7,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Integrity, vulnerability remediation, monitoring and input/output/retention boundaries; other system integrity controls remain unassessed."
+    },
+    {
+      "family_id": "sr",
+      "title": "Supply Chain Risk Management",
+      "selected_entries": 5,
+      "disposition": "selected_not_exhaustive",
+      "rationale": "Agent supplier approval, provenance, processes and anti-counterfeit coordination; other supply-chain controls remain unassessed."
+    }
+  ],
+  "control_gaps": [
+    {
+      "source_id": "ac-2",
+      "source_label": "AC-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "IAM governance",
+      "residual_gap": "Define all account types, managers, approvals, monitoring periods and disablement conditions across the system, including human and service accounts."
+    },
+    {
+      "source_id": "ac-3",
+      "source_label": "AC-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Access management",
+      "residual_gap": "Verify consistent authorization across every resource, interface, administrative path and downstream service."
+    },
+    {
+      "source_id": "ac-4",
+      "source_label": "AC-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data security architecture",
+      "residual_gap": "Define organization-wide flow rules, transfer paths, information types and enforcement mechanisms beyond agent traffic."
+    },
+    {
+      "source_id": "ac-5",
+      "source_label": "AC-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "IAM governance",
+      "residual_gap": "Document incompatible duties and distinct role assignments, including independent approvers; approval gates alone do not establish segregation."
+    },
+    {
+      "source_id": "ac-6",
+      "source_label": "AC-06",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Access management",
+      "residual_gap": "Determine minimum privileges for all system users and processes; validate effective grants throughout the stack."
+    },
+    {
+      "source_id": "ac-6.5",
+      "source_label": "AC-06(05)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ac-6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privileged access management",
+      "residual_gap": "Define administrator roles, privileged account inventory, eligibility and access restrictions for the whole system."
+    },
+    {
+      "source_id": "ac-6.9",
+      "source_label": "AC-06(09)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ac-6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations",
+      "residual_gap": "Identify all privileged functions and ensure audit completeness including administration and platform operations."
+    },
+    {
+      "source_id": "ac-6.10",
+      "source_label": "AC-06(10)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ac-6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privileged access management",
+      "residual_gap": "Define privileged functions and prove unauthorized principals cannot execute them, including outside agent routes."
+    },
+    {
+      "source_id": "ac-12",
+      "source_label": "AC-12",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "IAM and session management",
+      "residual_gap": "Define automatic logical session termination triggers and prove active sessions end within policy; credential expiration does not itself terminate sessions."
+    },
+    {
+      "source_id": "ac-24",
+      "source_label": "AC-24",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Access management",
+      "residual_gap": "Select decision procedures for every request and independently verify prior-to-enforcement ordering and trustworthy attribute sources."
+    },
+    {
+      "source_id": "au-2",
+      "source_label": "AU-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations",
+      "residual_gap": "Coordinate audit event selection, rationale, review periods and logging requirements for all system components."
+    },
+    {
+      "source_id": "au-3",
+      "source_label": "AU-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations",
+      "residual_gap": "Verify every required record field, including event location, source and affected entities, across selected components."
+    },
+    {
+      "source_id": "au-5",
+      "source_label": "AU-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Logging platform owner",
+      "residual_gap": "Specify logging-failure recipients, deadlines and explicit operational responses to storage and capture failure; no general audit failure policy is native."
+    },
+    {
+      "source_id": "au-6",
+      "source_label": "AU-06",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations",
+      "residual_gap": "Establish audit-review schedules, designated recipients, escalation procedures and adjustment based on changing enterprise risk."
+    },
+    {
+      "source_id": "au-8",
+      "source_label": "AU-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Logging platform owner",
+      "residual_gap": "Specify timestamp granularity and UTC/offset convention; verify clock sources and record accuracy, not merely presence of a timestamp."
+    },
+    {
+      "source_id": "au-9",
+      "source_label": "AU-09",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Logging platform owner",
+      "residual_gap": "Protect all audit data, logging configuration and tools; test access and deletion controls and unauthorized-access alert delivery."
+    },
+    {
+      "source_id": "au-11",
+      "source_label": "AU-11",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Records management",
+      "residual_gap": "Approve enterprise retention periods and ensure retrieval, hold and disposal obligations are met for all required audit records."
+    },
+    {
+      "source_id": "au-12",
+      "source_label": "AU-12",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Logging platform owner",
+      "residual_gap": "Define generating components and event-selection roles and verify records for every selected event type with required fields."
+    },
+    {
+      "source_id": "ca-2",
+      "source_label": "CA-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security assurance",
+      "residual_gap": "Establish assessment scope, assessor independence where required, procedures, approvals, report and reporting to appropriate roles."
+    },
+    {
+      "source_id": "ca-5",
+      "source_label": "CA-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Risk remediation",
+      "residual_gap": "Maintain system POA&M with milestones, vulnerabilities, responsible owners and updates from assessment and audit findings."
+    },
+    {
+      "source_id": "ca-7",
+      "source_label": "CA-07",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security assurance",
+      "residual_gap": "Define system continuous-monitoring strategy, frequencies, metrics, reporting and response aligned with enterprise strategy."
+    },
+    {
+      "source_id": "ca-8",
+      "source_label": "CA-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security testing",
+      "residual_gap": "Approve scope, frequency, rules of engagement and qualified penetration testers; agent scenarios alone do not constitute penetration testing."
+    },
+    {
+      "source_id": "cm-2",
+      "source_label": "CM-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Configuration management",
+      "residual_gap": "Maintain formally approved baseline for all system components with review intervals, installation and upgrade changes."
+    },
+    {
+      "source_id": "cm-3",
+      "source_label": "CM-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Change management",
+      "residual_gap": "Define configuration-controlled change types, security/privacy impact analysis, retention, review and oversight for all changes."
+    },
+    {
+      "source_id": "cm-5",
+      "source_label": "CM-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Change management",
+      "residual_gap": "Restrict physical and logical access to change operations, including deployment and platform administrators."
+    },
+    {
+      "source_id": "cm-6",
+      "source_label": "CM-06",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Platform hardening",
+      "residual_gap": "Approve restrictive configuration standards and deviations, deploy verified settings and monitor system-wide changes."
+    },
+    {
+      "source_id": "cm-7",
+      "source_label": "CM-07",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Platform hardening",
+      "residual_gap": "Inventory required business capabilities and prohibit unnecessary functions, ports, protocols and software across systems."
+    },
+    {
+      "source_id": "cm-7.5",
+      "source_label": "CM-07(05)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "cm-7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Endpoint and workload security",
+      "residual_gap": "Maintain explicit approved software execution lists and review periods; tool authorization alone is not a software allowlist."
+    },
+    {
+      "source_id": "cm-8",
+      "source_label": "CM-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Configuration management",
+      "residual_gap": "Inventory all physical and logical system components, eliminate duplication and define reconciliation, ownership and update cadence."
+    },
+    {
+      "source_id": "cm-14",
+      "source_label": "CM-14",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Software supply chain",
+      "residual_gap": "Require installation-time validation of approved digital signatures and certificates; digest or provenance matching is not sufficient evidence of signature verification."
+    },
+    {
+      "source_id": "cp-2",
+      "source_label": "CP-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Business continuity",
+      "residual_gap": "Approve essential functions, recovery objectives, contact roles, restoration priorities and tested contingency plans."
+    },
+    {
+      "source_id": "cp-4",
+      "source_label": "CP-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Business continuity",
+      "residual_gap": "Test the approved contingency plan with organization-selected exercises, review recovery results and initiate corrective actions."
+    },
+    {
+      "source_id": "cp-10",
+      "source_label": "CP-10",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Disaster recovery",
+      "residual_gap": "Set restoration time and known-state objectives, test backup/reconstitution and reconcile affected system state."
+    },
+    {
+      "source_id": "ia-4",
+      "source_label": "IA-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "IAM governance",
+      "residual_gap": "Define approval, assignment and non-reuse periods for all identifiers and prove binding to intended entities."
+    },
+    {
+      "source_id": "ia-5",
+      "source_label": "IA-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Credential management",
+      "residual_gap": "Define authenticator issuance, strength, distribution, protection, compromise recovery and lifecycle for all authenticator types."
+    },
+    {
+      "source_id": "ia-5.6",
+      "source_label": "IA-05(06)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ia-5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Credential management",
+      "residual_gap": "Apply authenticator protection appropriate to information security categories; validate storage, transport, access and strength in credential systems."
+    },
+    {
+      "source_id": "ia-5.7",
+      "source_label": "IA-05(07)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ia-5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Software and secrets management",
+      "residual_gap": "Scan application artifacts, deployment scripts and static storage for embedded unencrypted authenticators; short lifetime alone is not absence of static secrets."
+    },
+    {
+      "source_id": "ia-9",
+      "source_label": "IA-09",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Workload IAM",
+      "residual_gap": "Determine services requiring authenticated communication and verify identity at communications setup for all relevant services."
+    },
+    {
+      "source_id": "ir-4",
+      "source_label": "IR-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident response",
+      "residual_gap": "Operate the full documented incident process including preparation, eradication, coordination, lessons learned and exercises."
+    },
+    {
+      "source_id": "ir-4.1",
+      "source_label": "IR-04(01)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "ir-4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident response engineering",
+      "residual_gap": "Select automated incident-handling mechanisms and test integration with incident workflows, forensic collection and human roles."
+    },
+    {
+      "source_id": "ir-5",
+      "source_label": "IR-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident response",
+      "residual_gap": "Track complete incident records, statuses, trends and handling details in designated incident management system."
+    },
+    {
+      "source_id": "ir-6",
+      "source_label": "IR-06",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident response and compliance",
+      "residual_gap": "Set incident reporting responsibilities, time thresholds and internal/external reporting authorities; alert routing is not formal incident reporting."
+    },
+    {
+      "source_id": "ir-8",
+      "source_label": "IR-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident response",
+      "residual_gap": "Approve, distribute, review and protect system incident response plan; define reporting, coordination and roles."
+    },
+    {
+      "source_id": "pl-2",
+      "source_label": "PL-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security governance",
+      "residual_gap": "Create approved full system security/privacy plan with categorization, requirements, roles, control selection and architecture context."
+    },
+    {
+      "source_id": "pl-8",
+      "source_label": "PL-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise security architecture",
+      "residual_gap": "Document integrated security and privacy architecture, assumptions, dependencies, enterprise alignment and approved updates."
+    },
+    {
+      "source_id": "pm-5",
+      "source_label": "PM-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise asset governance",
+      "residual_gap": "Maintain organization-wide system inventory; agent registrations are not a complete organizational systems inventory."
+    },
+    {
+      "source_id": "pm-9",
+      "source_label": "PM-09",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk management",
+      "residual_gap": "Develop, approve and consistently implement enterprise security/privacy risk strategy beyond agent classification and exceptions."
+    },
+    {
+      "source_id": "pt-2",
+      "source_label": "PT-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Privacy and legal",
+      "residual_gap": "Establish and document lawful authority to process PII and constrain processing to that authority; architecture approvals do not establish legal authority."
+    },
+    {
+      "source_id": "pt-3",
+      "source_label": "PT-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy governance",
+      "residual_gap": "Define and publish PII processing purposes and notices, assess compatible processing and monitor changes with privacy governance."
+    },
+    {
+      "source_id": "ra-3",
+      "source_label": "RA-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Assess likelihood and harm including privacy impacts, integrate findings with system and organizational risk, review and update."
+    },
+    {
+      "source_id": "ra-5",
+      "source_label": "RA-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Vulnerability management",
+      "residual_gap": "Define recurring vulnerability scans, tool interoperability, triage deadlines, remediation and full system scope; dependency evaluation is not scanning coverage."
+    },
+    {
+      "source_id": "ra-7",
+      "source_label": "RA-07",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Record risk response for findings from assessments, monitoring and audits consistent with authorized risk tolerance."
+    },
+    {
+      "source_id": "sa-8",
+      "source_label": "SA-08",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture",
+      "residual_gap": "Select and document engineering principles and confirm they are applied across complete system specification and lifecycle, including privacy."
+    },
+    {
+      "source_id": "sa-9",
+      "source_label": "SA-09",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk management",
+      "residual_gap": "Document provider requirements, contractual responsibilities, approved oversight and ongoing provider control monitoring."
+    },
+    {
+      "source_id": "sa-11",
+      "source_label": "SA-11",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Secure development",
+      "residual_gap": "Require developer assessment plan, testing frequency, evidence and verifiable correction of flaws throughout post-design stages."
+    },
+    {
+      "source_id": "sa-24",
+      "source_label": "SA-24",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Resilience architecture",
+      "residual_gap": "Select formal cyber resiliency goals, objectives, techniques, approaches and principles; implement and assess them across the system, including software update architecture."
+    },
+    {
+      "source_id": "sc-4",
+      "source_label": "SC-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Platform and data security",
+      "residual_gap": "Prevent information leakage via shared resources across processes, storage, hardware and tenant boundaries; enforce cleanup and reuse protections."
+    },
+    {
+      "source_id": "sc-5",
+      "source_label": "SC-05",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Availability engineering",
+      "residual_gap": "Determine denial-of-service protections and capacity requirements for internal/external threats; test availability under resource saturation."
+    },
+    {
+      "source_id": "sc-7",
+      "source_label": "SC-07",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Network security",
+      "residual_gap": "Track and protect external and key internal managed interfaces, subnetworks and approved network communications architecture."
+    },
+    {
+      "source_id": "sc-7.5",
+      "source_label": "SC-07(05)",
+      "entry_kind": "enhancement",
+      "parent_control_id": "sc-7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Network security",
+      "residual_gap": "Implement network-layer default-deny and documented inbound/outbound exceptions at defined managed interfaces; logical tool denial is not network denial."
+    },
+    {
+      "source_id": "sc-12",
+      "source_label": "SC-12",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Cryptographic engineering",
+      "residual_gap": "Establish key generation, distribution, storage, access, rotation, recovery, destruction and applicable key management requirements; token rotation is not complete cryptographic key management."
+    },
+    {
+      "source_id": "sc-13",
+      "source_label": "SC-13",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Cryptographic engineering",
+      "residual_gap": "Specify required cryptographic uses and approved algorithms/modules and verify actual deployment; authentication and integrity concepts are not cryptographic compliance."
+    },
+    {
+      "source_id": "sc-23",
+      "source_label": "SC-23",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Identity and transport security",
+      "residual_gap": "Ensure communications session authenticity for all required connections with suitable protocol protections and replay resistance."
+    },
+    {
+      "source_id": "sc-28",
+      "source_label": "SC-28",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data protection",
+      "residual_gap": "Define confidentiality/integrity requirements for data at rest and verify storage-layer protection including databases, volumes, backups and memory stores; no native general storage protection requirement."
+    },
+    {
+      "source_id": "sc-39",
+      "source_label": "SC-39",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Platform security",
+      "residual_gap": "Verify separate execution domains for every executing system process; agent sandbox scope does not establish OS-wide isolation."
+    },
+    {
+      "source_id": "si-2",
+      "source_label": "SI-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Vulnerability management",
+      "residual_gap": "Identify, report and correct flaws; test updates, set time-to-install and integrate with configuration management including release 5.2.0 patch guidance."
+    },
+    {
+      "source_id": "si-4",
+      "source_label": "SI-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations",
+      "residual_gap": "Define monitoring objectives, locations, detection techniques, data handling, legal authorization and reporting across system activity."
+    },
+    {
+      "source_id": "si-7",
+      "source_label": "SI-07",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Integrity engineering",
+      "residual_gap": "Deploy integrity tools across selected software, firmware and information, define response actions and verify coverage of updates and installed components."
+    },
+    {
+      "source_id": "si-10",
+      "source_label": "SI-10",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Application security",
+      "residual_gap": "Define selected information inputs and validate across all interfaces and input types; semantic model risks require separate testing."
+    },
+    {
+      "source_id": "si-11",
+      "source_label": "SI-11",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Application security",
+      "residual_gap": "Ensure errors provide corrective information without exploitable disclosures and are restricted to approved roles; redacted telemetry is only a narrow contribution."
+    },
+    {
+      "source_id": "si-12",
+      "source_label": "SI-12",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Information governance",
+      "residual_gap": "Apply organization-wide handling and retention policy tied to laws, obligations and operational needs across all information types."
+    },
+    {
+      "source_id": "si-15",
+      "source_label": "SI-15",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Application security",
+      "residual_gap": "Identify output-generating programs and expected content, validate outputs at every selected interface and define handling of invalid output."
+    },
+    {
+      "source_id": "sr-2",
+      "source_label": "SR-02",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Supply chain risk management",
+      "residual_gap": "Approve lifecycle supply chain risk plan, scope, frequency and document protection; component admission does not constitute a plan."
+    },
+    {
+      "source_id": "sr-3",
+      "source_label": "SR-03",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Supply chain risk management",
+      "residual_gap": "Identify weaknesses across suppliers and acquisition processes, designate coordination roles and document selected protections in required plans."
+    },
+    {
+      "source_id": "sr-4",
+      "source_label": "SR-04",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Software supply chain",
+      "residual_gap": "Define full lifecycle provenance for selected systems, components and associated data, including origin and changes across custody."
+    },
+    {
+      "source_id": "sr-6",
+      "source_label": "SR-06",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk management",
+      "residual_gap": "Evaluate supplier and subcontractor risk at defined intervals including relevant ownership and upstream supply chain exposure."
+    },
+    {
+      "source_id": "sr-11",
+      "source_label": "SR-11",
+      "entry_kind": "base_control",
+      "parent_control_id": null,
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Supply chain risk management",
+      "residual_gap": "Establish anti-counterfeit policies, detection/prevention and reporting across physical and software supply chains; digest matching alone does not establish anti-counterfeit program."
+    }
+  ]
+}

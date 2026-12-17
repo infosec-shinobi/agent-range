@@ -239,3 +239,20 @@ git pull --ff-only
 - [ ] Assess actual risk context and assign gap owners; no relationship or link count indicates risk reduction, assessment or closure.
 - [ ] Consider the [candidate register](frameworks/owasp-agentic-top10/2026/revision-1-review.json) for future lab build priorities. Select or revise candidates as separate lab packages; none has an implemented manifest or run. Confirm allowed/denied expectations and evidence design before building.
 - [ ] Confirm no framework activation, evidence projection, scored risk finding or inferred NIST/ATLAS relationship. No Docker or dashboard build is needed for these offline checks.
+
+
+## G03 · NIST SP 800-53 Release 5.2.0 selected draft control pack
+
+Offline from the repository root after pulling main:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-sp-800-53/5.2.0/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_nist_sp_800_53
+.\.venv\Scripts\python.exe -m unittest tools.test_nist_sp_800_53 -v
+```
+
+- [ ] Check the [selected source inventory](frameworks/nist-sp-800-53/5.2.0/source-inventory.json) against the exact publisher OSCAL catalog commit/blob and [release announcement](https://csrc.nist.gov/news/2025/nist-releases-revision-to-sp-800-53-controls). Review exact labels, control/enhancement IDs, titles, entry scopes and XML line locators. G07's historical source is unchanged.
+- [ ] Review all 204 proposed pairs against the exact SP 800-53 entry and native objectives/acceptance criteria. Record authorized human reviewer, actual date, decision, and notes in a subsequent immutable revision. Direct contributions do not establish satisfaction.
+- [ ] Confirm the [diagnostic](frameworks/nist-sp-800-53/5.2.0/gap-analysis.md) differentiates 72 linked selected entries, five explicitly unlinked entries, all 77 residual gaps and unassessed source entries. Review 20-family scope and suggested coordination owners.
+- [ ] Perform any required system-specific applicability, baseline tailoring, organization-defined parameter and inherited/common-control decisions independently. SP 800-53A assessments have not been performed; no implied parent/enhancement relationship, compliance, dashboard activation or evidence projection.
