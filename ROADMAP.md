@@ -4,10 +4,10 @@
 
 **Awaiting Docker validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container), [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap), and [D04 — OpenBao lab](docs/validation-todo.md#d04--openbao-policy-and-revocation).**
 
-**Next build · [G01 — Define versioned framework mapping contract](#g--framework-alignment-and-assurance).** Establish the schema, versioning, source provenance and review contract linking external framework outcomes to the canonical control catalog while Docker acceptance remains queued.
+**Next build · [G02 — NIST AI RMF crosswalk](#g--framework-alignment-and-assurance).** Verify the published framework version and subcategory references, and author a reviewed, scope-limited crosswalk to the canonical controls while Docker acceptance remains queued.
 
 <!-- roadmap-snapshot:start -->
-**42 of 76 work packages complete (55%).**
+**43 of 76 work packages complete (57%).**
 
 | Track | Complete | Work packages |
 | --- | ---: | --- |
@@ -17,7 +17,7 @@
 | [D — Identity and credentials](#d--identity-and-credentials) | 0/7 | 🟨 ⬜ ⬜ 🟨 ⬜ ⬜ ⬜ |
 | [E — Remaining lab suite](#e--remaining-lab-suite) | 0/8 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
-| [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 1/6 | 🟩 ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
 | [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 5/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ 🟩 ⬜ ⬜ |
 | [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 10/12 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 ⬜ 🟩 ⬜ 🟩 |
@@ -39,6 +39,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 - **Components.** The reference catalog displays Compose dependencies and boundaries with separate host-loopback health annotations, a 30-second expiry, and links to approved local consoles. Lab 01 flow diagrams and independent side-by-side illustrative flow comparisons are available. Deployment attribution awaits scoped inventory.
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with topology overlays, an authored baseline versus the matching applied observation, and a same-operation observed denial versus simulated permissive alternative.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
+- **Framework alignment.** Versioned mapping packs now have an offline schema and validator, including catalog-pinned many-to-many relationships and review provenance. The example is synthetic; real crosswalks and evidence projection remain future work.
 - **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. Review dependencies, network membership, proposed or reserved host bindings, and the last scoped project inspection in interactive diagrams. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
 - **Identity and credentials.** The Lab 02 SPIRE bootstrap and Lab 03 OpenBao runner await live Compose verification. Scoped reads and revocation passed against native OpenBao. Workload issuance and trust integration are tracked in D02–D07.
 
@@ -128,14 +129,14 @@ The [evidence retention design](docs/architecture/evidence-retention.md) defines
 
 | ID | Status | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- | --- |
-| G01 | Open | Define versioned framework mapping contract | 45–60m | A02 | Schema and mapping ADR | Many-to-many mappings, source/version, rationale, review status and limitations; canonical control IDs unchanged |
+| G01 | Complete | Define versioned framework mapping contract | 45–60m | A02 | Versioned JSON schema, offline semantic validator, synthetic example and ADR-011 | Many-to-many links, source/version, exact catalog digest, rationale, limitations and review provenance validated. Control, risk and threat relationships distinct; canonical IDs unchanged; no external crosswalk or compliance assertion loaded. |
 | G02 | Open | Build NIST AI RMF crosswalk | 60–90m | G01 | Reviewed subcategory mappings for foundational controls | Source references verified; partial and unmapped outcomes explicit; no implied compliance |
 | G03 | Open | Add additional framework packs | 60–90m per pack | G01 | NIST AI 600-1, OWASP agentic risks and optional NIST SP 800-53 mappings; MITRE ATLAS as separate threat taxonomy | Versioned source references and reviewed relationships; threat coverage distinct from control coverage |
 | G04 | Open | Project evidence into framework outcomes | 60–90m | G02,F01 | Framework evidence aggregation | Existing run evidence reused; tested, failed, untested and unmapped distinguished; partial alignment never reported as full satisfaction |
 | G05 | Open | Build framework selector and drilldown | 60–90m | G04,F02 | Native and external framework views | Filter by framework outcome, trace to controls, scenarios, evidence and limitations |
 | G06 | Open | Support custom organizational profiles and exports | 60–90m | G05,F03 | Validated local mapping packs and reports | Import declarative mappings without executing code; versioned exports include provenance and gaps |
 
-G01 and G02 can run alongside the dashboard track. Pin published framework versions and review revisions separately. NIST AI RMF describes risk management outcomes. [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework) · [AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/)
+The [G01 mapping contract and ADR](docs/adr/ADR-011-versioned-framework-mapping.md) establish the versioned pack and offline validation. G02 can run alongside the dashboard track. Pin published framework versions and review revisions separately. NIST AI RMF describes risk management outcomes. [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework) · [AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/)
 
 ### H — Full infrastructure observability and pluggable model gateways
 

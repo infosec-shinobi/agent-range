@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "pack_id": "synthetic-assurance-example",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "synthetic-assurance",
+    "title": "Synthetic assurance framework (illustration only)",
+    "publisher": "Agent Range example",
+    "version": "example-1",
+    "kind": "control_framework",
+    "origin": "synthetic",
+    "source": {
+      "reference": "Invented outcomes in this example; not a published standard"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.1",
+    "sha256": "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"
+  },
+  "scope": "Three invented outcomes illustrate many-to-many alignment and an unmapped outcome.",
+  "limitations": [
+    "This example is not a framework crosswalk, a reviewed mapping, or a compliance assessment."
+  ],
+  "outcomes": [
+    {
+      "id": "EX-1",
+      "title": "Track agents and accountable parties",
+      "source_locator": "Example outcome EX-1"
+    },
+    {
+      "id": "EX-2",
+      "title": "Require reviewed admission",
+      "source_locator": "Example outcome EX-2"
+    },
+    {
+      "id": "EX-3",
+      "title": "Assess organizational resilience",
+      "source_locator": "Example outcome EX-3"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "REG-01",
+      "outcome_id": "EX-1",
+      "relationship": "partially_supports",
+      "rationale": "An agent inventory identifies agents within scope.",
+      "limitations": [
+        "An inventory cannot establish accountability alone."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "EX-1",
+      "relationship": "partially_supports",
+      "rationale": "An accountable owner complements the inventory.",
+      "limitations": [
+        "Ownership assignments do not establish inventory completeness."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "EX-2",
+      "relationship": "partially_supports",
+      "rationale": "The inventory identifies agents within the scope of admission.",
+      "limitations": [
+        "An inventory does not itself approve or deny admission."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

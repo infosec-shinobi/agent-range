@@ -17,6 +17,10 @@ Controls are grouped by lifecycle domain and labeled foundational or advanced. E
 
 **Total: 30.** This table establishes namespaces and scope; individual control definitions require review before being called normative.
 
+## Framework crosswalks
+
+Native controls retain their stable IDs. Versioned [framework mapping packs](../adr/ADR-011-versioned-framework-mapping.md) relate those IDs to external outcomes, risks or threats with source/version provenance, scope, rationale, limitations and per-link review status. The [synthetic example](../../examples/framework-mapping.json) illustrates the format only; no reviewed external mappings or compliance conclusions are loaded yet.
+
 ## Advanced areas
 
 Agent-to-agent trust, delegated user permissions, credential brokering, just-in-time privilege, contextual risk, MCP tool discovery, agent memory security, prompt injection containment, transaction limits, cross-agent delegation, dynamic containment, provenance, federation, policy simulation, and continuous validation.

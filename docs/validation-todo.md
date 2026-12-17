@@ -120,3 +120,20 @@ git pull --ff-only
 - [ ] Enable the OPA fault while policy comparison is on, apply, and run. The permissive view is unavailable; actual 503 is distinct from a policy denial. Reset settings and confirm the old observation disappears. Selecting comparison modes and nodes never launches another experiment.
 
 Historical pairwise evidence comparison is not supported in this iteration. Leave Sandbox reset to baseline when finished.
+
+
+## G01 · Versioned framework mapping contract
+
+The new schema and offline CLI need no Docker, frontend rebuild or live framework service. Optional desktop check after pulling main from the repository root:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping examples/framework-mapping.json
+.\.venv\Scripts\python.exe -m unittest tools.test_framework_mapping -v
+```
+
+- [ ] Validator reports `VALID: synthetic-assurance-example revision 1`, a SHA-256 digest and a source/review/compliance-not-verified disclaimer.
+- [ ] All ten G01 regression tests pass, including stale catalog pin, duplicate/unknown IDs, source/review metadata, invalid relationships and malformed input.
+- [ ] The [ADR](adr/ADR-011-versioned-framework-mapping.md) and example make clear that this is a draft synthetic pack, not a real external framework or a compliance verdict. No new mapping appears in the dashboard until the later G packages.
+
+Equivalent Bash commands use `.venv/bin/python`. The existing dependency lock already includes jsonschema.
