@@ -256,3 +256,22 @@ git pull --ff-only
 - [ ] Review all 204 proposed pairs against the exact SP 800-53 entry and native objectives/acceptance criteria. Record authorized human reviewer, actual date, decision, and notes in a subsequent immutable revision. Direct contributions do not establish satisfaction.
 - [ ] Confirm the [diagnostic](frameworks/nist-sp-800-53/5.2.0/gap-analysis.md) differentiates 72 linked selected entries, five explicitly unlinked entries, all 77 residual gaps and unassessed source entries. Review 20-family scope and suggested coordination owners.
 - [ ] Perform any required system-specific applicability, baseline tailoring, organization-defined parameter and inherited/common-control decisions independently. SP 800-53A assessments have not been performed; no implied parent/enhancement relationship, compliance, dashboard activation or evidence projection.
+
+
+## G03 · MITRE ATLAS v2026.11 threat draft and defensive planning
+
+Offline from the repository root after pulling main:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/mitre-atlas/2026.11/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_mitre_atlas
+.\.venv\Scripts\python.exe -m tools.validate_mitre_atlas --technique AML.T0053
+.\.venv\Scripts\python.exe -m unittest tools.test_mitre_atlas -v
+```
+
+- [ ] Compare the [source inventory](frameworks/mitre-atlas/2026.11/source-inventory.json) against the exact publisher release/canonical YAML blob, IDs, titles, locators and explicit tactic/parent/mitigation edges; confirm Apache-2.0 attribution.
+- [ ] Review 226 proposed potential-mitigation pairs against exact technique and native criteria; record actual authorized reviewer, date, decision and notes in a new immutable revision. Distinguish 58 selected linked, four selected unlinked and 173 unassessed entries. Do not infer native-to-publisher mitigation equivalence or parent/tactic links.
+- [ ] Review the [defensive lab guide](frameworks/mitre-atlas/2026.11/lab-guide.md) and select E01 MCP fixture scope with allowed/denied assertions. No proposed candidate has been implemented or executed; no external service or actual credential is needed.
+- [ ] If desired, run the existing Lab 01 manual/Autopilot workflow and use the guide as a reading aid only. Its eight scenario/technique links are authored against the exact manifest and expected HTTP statuses, not actual evidence or attack emulation. Verify no manifest or runner changed.
+- [ ] Confirm no accepted risk/threat efficacy, inferred cross-framework links or external dashboard activation. Review G03/G09 before accepting real external evidence projection; G04/G05/J11 must preserve typed relationships and observation scope.

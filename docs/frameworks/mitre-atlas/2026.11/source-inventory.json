@@ -1,0 +1,5998 @@
+{
+  "content_version": "2026.11",
+  "format_version": "6.2.0",
+  "released_on": "2026-11-27",
+  "commit": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+  "blob_sha": "6c567923e8852dda0bf3e6f9727afcb0b87ff293",
+  "data_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml",
+  "release_url": "https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11",
+  "license_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/LICENSE",
+  "tactics": [
+    {
+      "id": "AML.TA0000",
+      "title": "AI Model Access",
+      "line": 22
+    },
+    {
+      "id": "AML.TA0001",
+      "title": "AI Attack Adaptation",
+      "line": 49
+    },
+    {
+      "id": "AML.TA0002",
+      "title": "Reconnaissance",
+      "line": 81
+    },
+    {
+      "id": "AML.TA0003",
+      "title": "Resource Development",
+      "line": 107
+    },
+    {
+      "id": "AML.TA0004",
+      "title": "Initial Access",
+      "line": 130
+    },
+    {
+      "id": "AML.TA0005",
+      "title": "Execution",
+      "line": 153
+    },
+    {
+      "id": "AML.TA0006",
+      "title": "Persistence",
+      "line": 177
+    },
+    {
+      "id": "AML.TA0007",
+      "title": "Defense Evasion",
+      "line": 198
+    },
+    {
+      "id": "AML.TA0008",
+      "title": "Discovery",
+      "line": 218
+    },
+    {
+      "id": "AML.TA0009",
+      "title": "Collection",
+      "line": 243
+    },
+    {
+      "id": "AML.TA0010",
+      "title": "Exfiltration",
+      "line": 267
+    },
+    {
+      "id": "AML.TA0011",
+      "title": "Impact",
+      "line": 292
+    },
+    {
+      "id": "AML.TA0012",
+      "title": "Privilege Escalation",
+      "line": 317
+    },
+    {
+      "id": "AML.TA0013",
+      "title": "Credential Access",
+      "line": 350
+    },
+    {
+      "id": "AML.TA0014",
+      "title": "Command and Control",
+      "line": 369
+    },
+    {
+      "id": "AML.TA0015",
+      "title": "Lateral Movement",
+      "line": 389
+    }
+  ],
+  "techniques": [
+    {
+      "id": "AML.T0000",
+      "title": "Search Open Technical Databases",
+      "line": 411
+    },
+    {
+      "id": "AML.T0000.000",
+      "title": "Journals and Conference Proceedings",
+      "line": 440
+    },
+    {
+      "id": "AML.T0000.001",
+      "title": "Pre-Print Repositories",
+      "line": 461
+    },
+    {
+      "id": "AML.T0000.002",
+      "title": "Technical Blogs",
+      "line": 483
+    },
+    {
+      "id": "AML.T0000.003",
+      "title": "Scan Databases",
+      "line": 513
+    },
+    {
+      "id": "AML.T0001",
+      "title": "Search Open AI Vulnerability Analysis",
+      "line": 538
+    },
+    {
+      "id": "AML.T0002",
+      "title": "Acquire Public AI Artifacts",
+      "line": 559
+    },
+    {
+      "id": "AML.T0002.000",
+      "title": "Datasets",
+      "line": 602
+    },
+    {
+      "id": "AML.T0002.001",
+      "title": "Models",
+      "line": 628
+    },
+    {
+      "id": "AML.T0002.002",
+      "title": "AI Agent Configuration",
+      "line": 658
+    },
+    {
+      "id": "AML.T0003",
+      "title": "Search Victim-Owned Websites",
+      "line": 699
+    },
+    {
+      "id": "AML.T0004",
+      "title": "Search Application Repositories",
+      "line": 734
+    },
+    {
+      "id": "AML.T0005",
+      "title": "Replicate AI Model Behavior",
+      "line": 755
+    },
+    {
+      "id": "AML.T0005.000",
+      "title": "Replicate Behavior from Gathered AI Artifacts",
+      "line": 780
+    },
+    {
+      "id": "AML.T0005.001",
+      "title": "Replicate Behavior from Model Outputs",
+      "line": 804
+    },
+    {
+      "id": "AML.T0005.002",
+      "title": "Adapt Existing Model to Replicate Behavior",
+      "line": 829
+    },
+    {
+      "id": "AML.T0006",
+      "title": "Active Scanning",
+      "line": 850
+    },
+    {
+      "id": "AML.T0006.000",
+      "title": "Enumerate Hosted AI Resources",
+      "line": 893
+    },
+    {
+      "id": "AML.T0006.001",
+      "title": "Query Platform Metadata APIs",
+      "line": 917
+    },
+    {
+      "id": "AML.T0006.002",
+      "title": "Scan for Exposed AI Infrastructure",
+      "line": 942
+    },
+    {
+      "id": "AML.T0006.003",
+      "title": "Probe AI Agent Trigger Channels",
+      "line": 965
+    },
+    {
+      "id": "AML.T0007",
+      "title": "Discover AI Artifacts",
+      "line": 983
+    },
+    {
+      "id": "AML.T0008",
+      "title": "Acquire Infrastructure",
+      "line": 1018
+    },
+    {
+      "id": "AML.T0008.000",
+      "title": "AI Development Workspaces",
+      "line": 1057
+    },
+    {
+      "id": "AML.T0008.001",
+      "title": "Consumer Hardware",
+      "line": 1078
+    },
+    {
+      "id": "AML.T0008.002",
+      "title": "Domains",
+      "line": 1093
+    },
+    {
+      "id": "AML.T0008.003",
+      "title": "Physical Countermeasures",
+      "line": 1117
+    },
+    {
+      "id": "AML.T0008.004",
+      "title": "Serverless",
+      "line": 1136
+    },
+    {
+      "id": "AML.T0008.005",
+      "title": "AI Service Proxies",
+      "line": 1163
+    },
+    {
+      "id": "AML.T0010",
+      "title": "Supply Chain Compromise",
+      "line": 1223
+    },
+    {
+      "id": "AML.T0010.000",
+      "title": "Hardware",
+      "line": 1261
+    },
+    {
+      "id": "AML.T0010.001",
+      "title": "Software",
+      "line": 1304
+    },
+    {
+      "id": "AML.T0010.002",
+      "title": "Data Repository",
+      "line": 1355
+    },
+    {
+      "id": "AML.T0010.003",
+      "title": "Model Repository",
+      "line": 1380
+    },
+    {
+      "id": "AML.T0010.004",
+      "title": "Container Registry",
+      "line": 1405
+    },
+    {
+      "id": "AML.T0010.005",
+      "title": "AI Agent Tool",
+      "line": 1428
+    },
+    {
+      "id": "AML.T0011",
+      "title": "User Execution",
+      "line": 1477
+    },
+    {
+      "id": "AML.T0011.000",
+      "title": "Unsafe AI Artifacts",
+      "line": 1503
+    },
+    {
+      "id": "AML.T0011.001",
+      "title": "Malicious Package",
+      "line": 1540
+    },
+    {
+      "id": "AML.T0011.002",
+      "title": "Poisoned AI Agent Tool",
+      "line": 1558
+    },
+    {
+      "id": "AML.T0011.003",
+      "title": "Malicious Link",
+      "line": 1578
+    },
+    {
+      "id": "AML.T0012",
+      "title": "Valid Accounts",
+      "line": 1605
+    },
+    {
+      "id": "AML.T0013",
+      "title": "Discover AI Model Ontology",
+      "line": 1631
+    },
+    {
+      "id": "AML.T0014",
+      "title": "Discover AI Model Family",
+      "line": 1656
+    },
+    {
+      "id": "AML.T0015",
+      "title": "Evade AI Model",
+      "line": 1678
+    },
+    {
+      "id": "AML.T0016",
+      "title": "Obtain Capabilities",
+      "line": 1700
+    },
+    {
+      "id": "AML.T0016.000",
+      "title": "Adversarial AI Attack Implementations",
+      "line": 1724
+    },
+    {
+      "id": "AML.T0016.001",
+      "title": "Software Tools",
+      "line": 1743
+    },
+    {
+      "id": "AML.T0016.002",
+      "title": "Generative AI",
+      "line": 1767
+    },
+    {
+      "id": "AML.T0016.003",
+      "title": "Exploits",
+      "line": 1824
+    },
+    {
+      "id": "AML.T0016.004",
+      "title": "Agentic AI",
+      "line": 1845
+    },
+    {
+      "id": "AML.T0017",
+      "title": "Develop Capabilities",
+      "line": 1880
+    },
+    {
+      "id": "AML.T0017.000",
+      "title": "Adversarial AI Attacks",
+      "line": 1925
+    },
+    {
+      "id": "AML.T0017.001",
+      "title": "Autonomous Exploit Development",
+      "line": 1945
+    },
+    {
+      "id": "AML.T0017.002",
+      "title": "AI Agent Tools",
+      "line": 1971
+    },
+    {
+      "id": "AML.T0017.003",
+      "title": "Malware",
+      "line": 1998
+    },
+    {
+      "id": "AML.T0017.004",
+      "title": "Hardware Trojans",
+      "line": 2025
+    },
+    {
+      "id": "AML.T0018",
+      "title": "Manipulate AI Model Artifact",
+      "line": 2061
+    },
+    {
+      "id": "AML.T0018.000",
+      "title": "Modify AI Model Weights",
+      "line": 2099
+    },
+    {
+      "id": "AML.T0018.001",
+      "title": "Modify AI Model Architecture",
+      "line": 2132
+    },
+    {
+      "id": "AML.T0018.003",
+      "title": "Modify AI Model Input/Output Processing",
+      "line": 2167
+    },
+    {
+      "id": "AML.T0020",
+      "title": "Training Data Poisoning",
+      "line": 2208
+    },
+    {
+      "id": "AML.T0021",
+      "title": "Establish Accounts",
+      "line": 2257
+    },
+    {
+      "id": "AML.T0024",
+      "title": "Exfiltration via AI Inference API",
+      "line": 2320
+    },
+    {
+      "id": "AML.T0025",
+      "title": "Exfiltration via Cyber Means",
+      "line": 2350
+    },
+    {
+      "id": "AML.T0029",
+      "title": "Denial of AI Service",
+      "line": 2367
+    },
+    {
+      "id": "AML.T0031",
+      "title": "Erode AI Model Integrity",
+      "line": 2388
+    },
+    {
+      "id": "AML.T0034",
+      "title": "Cost Harvesting",
+      "line": 2406
+    },
+    {
+      "id": "AML.T0034.000",
+      "title": "Excessive Queries",
+      "line": 2445
+    },
+    {
+      "id": "AML.T0034.001",
+      "title": "Resource-Intensive Queries",
+      "line": 2469
+    },
+    {
+      "id": "AML.T0034.002",
+      "title": "Agentic Resource Consumption",
+      "line": 2500
+    },
+    {
+      "id": "AML.T0035",
+      "title": "AI Artifact Collection",
+      "line": 2532
+    },
+    {
+      "id": "AML.T0036",
+      "title": "Data from Information Repositories",
+      "line": 2563
+    },
+    {
+      "id": "AML.T0037",
+      "title": "Data from Local System",
+      "line": 2591
+    },
+    {
+      "id": "AML.T0040",
+      "title": "AI Model Inference API Access",
+      "line": 2612
+    },
+    {
+      "id": "AML.T0041",
+      "title": "Physical Environment Access",
+      "line": 2641
+    },
+    {
+      "id": "AML.T0042",
+      "title": "Verify Attack",
+      "line": 2663
+    },
+    {
+      "id": "AML.T0043",
+      "title": "Craft Adversarial Data",
+      "line": 2690
+    },
+    {
+      "id": "AML.T0043.000",
+      "title": "White-Box Optimization",
+      "line": 2734
+    },
+    {
+      "id": "AML.T0043.001",
+      "title": "Black-Box Optimization",
+      "line": 2750
+    },
+    {
+      "id": "AML.T0043.002",
+      "title": "Black-Box Transfer",
+      "line": 2771
+    },
+    {
+      "id": "AML.T0043.003",
+      "title": "Manual Modification",
+      "line": 2799
+    },
+    {
+      "id": "AML.T0043.004",
+      "title": "Insert Backdoor Trigger",
+      "line": 2818
+    },
+    {
+      "id": "AML.T0044",
+      "title": "Full AI Model Access",
+      "line": 2835
+    },
+    {
+      "id": "AML.T0046",
+      "title": "Spamming AI System with Chaff Data",
+      "line": 2858
+    },
+    {
+      "id": "AML.T0047",
+      "title": "AI-Enabled Product or Service",
+      "line": 2881
+    },
+    {
+      "id": "AML.T0048",
+      "title": "External Harms",
+      "line": 2899
+    },
+    {
+      "id": "AML.T0048.000",
+      "title": "Financial Harm",
+      "line": 2919
+    },
+    {
+      "id": "AML.T0048.001",
+      "title": "Reputational Harm",
+      "line": 2936
+    },
+    {
+      "id": "AML.T0048.002",
+      "title": "Societal Harm",
+      "line": 2953
+    },
+    {
+      "id": "AML.T0048.003",
+      "title": "User Harm",
+      "line": 2970
+    },
+    {
+      "id": "AML.T0048.004",
+      "title": "AI Intellectual Property Theft",
+      "line": 2987
+    },
+    {
+      "id": "AML.T0049",
+      "title": "Exploit Public-Facing Application",
+      "line": 3023
+    },
+    {
+      "id": "AML.T0050",
+      "title": "Command and Scripting Interpreter",
+      "line": 3044
+    },
+    {
+      "id": "AML.T0051",
+      "title": "LLM Prompt Injection",
+      "line": 3076
+    },
+    {
+      "id": "AML.T0051.000",
+      "title": "Direct",
+      "line": 3116
+    },
+    {
+      "id": "AML.T0051.001",
+      "title": "Indirect",
+      "line": 3131
+    },
+    {
+      "id": "AML.T0051.002",
+      "title": "Triggered",
+      "line": 3166
+    },
+    {
+      "id": "AML.T0052",
+      "title": "Phishing",
+      "line": 3186
+    },
+    {
+      "id": "AML.T0052.000",
+      "title": "Spearphishing via Social Engineering LLM",
+      "line": 3215
+    },
+    {
+      "id": "AML.T0052.001",
+      "title": "Deepfake-Assisted Phishing",
+      "line": 3258
+    },
+    {
+      "id": "AML.T0053",
+      "title": "AI Agent Tool Invocation",
+      "line": 3361
+    },
+    {
+      "id": "AML.T0054",
+      "title": "LLM Jailbreak",
+      "line": 3399
+    },
+    {
+      "id": "AML.T0055",
+      "title": "Unsecured Credentials",
+      "line": 3544
+    },
+    {
+      "id": "AML.T0059",
+      "title": "Erode Dataset Integrity",
+      "line": 3565
+    },
+    {
+      "id": "AML.T0060",
+      "title": "Publish Hallucinated Entities",
+      "line": 3581
+    },
+    {
+      "id": "AML.T0061",
+      "title": "LLM Prompt Self-Replication",
+      "line": 3599
+    },
+    {
+      "id": "AML.T0062",
+      "title": "Discover LLM Hallucinations",
+      "line": 3640
+    },
+    {
+      "id": "AML.T0063",
+      "title": "Discover AI Model Outputs",
+      "line": 3661
+    },
+    {
+      "id": "AML.T0064",
+      "title": "Gather RAG-Indexed Targets",
+      "line": 3691
+    },
+    {
+      "id": "AML.T0065",
+      "title": "LLM Prompt Crafting",
+      "line": 3712
+    },
+    {
+      "id": "AML.T0066",
+      "title": "Retrieval Content Crafting",
+      "line": 3750
+    },
+    {
+      "id": "AML.T0067",
+      "title": "LLM Response Components Manipulation",
+      "line": 3776
+    },
+    {
+      "id": "AML.T0067.000",
+      "title": "Source Attribution",
+      "line": 3799
+    },
+    {
+      "id": "AML.T0067.001",
+      "title": "Links",
+      "line": 3834
+    },
+    {
+      "id": "AML.T0067.002",
+      "title": "Action Summaries",
+      "line": 3868
+    },
+    {
+      "id": "AML.T0067.003",
+      "title": "Recommended Actions",
+      "line": 3897
+    },
+    {
+      "id": "AML.T0068",
+      "title": "LLM Prompt Obfuscation",
+      "line": 3914
+    },
+    {
+      "id": "AML.T0069",
+      "title": "Discover LLM System Information",
+      "line": 3942
+    },
+    {
+      "id": "AML.T0069.000",
+      "title": "Special Character Sets",
+      "line": 3962
+    },
+    {
+      "id": "AML.T0069.001",
+      "title": "System Instruction Keywords",
+      "line": 3979
+    },
+    {
+      "id": "AML.T0069.002",
+      "title": "System Prompt",
+      "line": 3995
+    },
+    {
+      "id": "AML.T0070",
+      "title": "RAG Poisoning",
+      "line": 4010
+    },
+    {
+      "id": "AML.T0071",
+      "title": "False RAG Entry Injection",
+      "line": 4032
+    },
+    {
+      "id": "AML.T0072",
+      "title": "Cyber Communication Channel",
+      "line": 4055
+    },
+    {
+      "id": "AML.T0073",
+      "title": "Impersonation",
+      "line": 4074
+    },
+    {
+      "id": "AML.T0074",
+      "title": "Masquerading",
+      "line": 4131
+    },
+    {
+      "id": "AML.T0075",
+      "title": "Enterprise Resource Discovery",
+      "line": 4157
+    },
+    {
+      "id": "AML.T0076",
+      "title": "Corrupt AI Model Files to Impair Scanning",
+      "line": 4184
+    },
+    {
+      "id": "AML.T0077",
+      "title": "LLM Response Rendering",
+      "line": 4222
+    },
+    {
+      "id": "AML.T0078",
+      "title": "Drive-by Compromise",
+      "line": 4274
+    },
+    {
+      "id": "AML.T0079",
+      "title": "Stage Capabilities",
+      "line": 4296
+    },
+    {
+      "id": "AML.T0080",
+      "title": "AI Agent Context Poisoning",
+      "line": 4323
+    },
+    {
+      "id": "AML.T0080.000",
+      "title": "Memory",
+      "line": 4345
+    },
+    {
+      "id": "AML.T0080.001",
+      "title": "Thread",
+      "line": 4369
+    },
+    {
+      "id": "AML.T0081",
+      "title": "Modify AI Agent Configuration",
+      "line": 4399
+    },
+    {
+      "id": "AML.T0082",
+      "title": "RAG Credential Harvesting",
+      "line": 4427
+    },
+    {
+      "id": "AML.T0083",
+      "title": "Credentials from AI Agent Configuration",
+      "line": 4443
+    },
+    {
+      "id": "AML.T0084",
+      "title": "Discover AI Agent Configuration",
+      "line": 4467
+    },
+    {
+      "id": "AML.T0084.000",
+      "title": "Embedded Knowledge",
+      "line": 4490
+    },
+    {
+      "id": "AML.T0084.001",
+      "title": "Tool Definitions",
+      "line": 4511
+    },
+    {
+      "id": "AML.T0084.002",
+      "title": "Activation Triggers",
+      "line": 4529
+    },
+    {
+      "id": "AML.T0084.003",
+      "title": "Call Chains",
+      "line": 4549
+    },
+    {
+      "id": "AML.T0085",
+      "title": "Data from AI Services",
+      "line": 4573
+    },
+    {
+      "id": "AML.T0085.000",
+      "title": "RAG Databases",
+      "line": 4610
+    },
+    {
+      "id": "AML.T0085.001",
+      "title": "AI Agent Tools",
+      "line": 4637
+    },
+    {
+      "id": "AML.T0085.002",
+      "title": "Conversation Context and Memory",
+      "line": 4660
+    },
+    {
+      "id": "AML.T0085.003",
+      "title": "System Instructions",
+      "line": 4689
+    },
+    {
+      "id": "AML.T0086",
+      "title": "Exfiltration via AI Agent Tool Invocation",
+      "line": 4720
+    },
+    {
+      "id": "AML.T0087",
+      "title": "Gather Victim Identity Information",
+      "line": 4747
+    },
+    {
+      "id": "AML.T0088",
+      "title": "Generate Deepfakes",
+      "line": 4777
+    },
+    {
+      "id": "AML.T0089",
+      "title": "Enterprise Environment Discovery",
+      "line": 4807
+    },
+    {
+      "id": "AML.T0090",
+      "title": "OS Credential Dumping",
+      "line": 4835
+    },
+    {
+      "id": "AML.T0091",
+      "title": "Use Alternate Authentication Material",
+      "line": 4859
+    },
+    {
+      "id": "AML.T0091.000",
+      "title": "Application Access Token",
+      "line": 4880
+    },
+    {
+      "id": "AML.T0091.001",
+      "title": "Web Session Cookie",
+      "line": 4905
+    },
+    {
+      "id": "AML.T0092",
+      "title": "Manipulate User LLM Chat History",
+      "line": 4941
+    },
+    {
+      "id": "AML.T0093",
+      "title": "Prompt Infiltration via Public-Facing Application",
+      "line": 4964
+    },
+    {
+      "id": "AML.T0094",
+      "title": "Delay Execution of LLM Instructions",
+      "line": 4997
+    },
+    {
+      "id": "AML.T0095",
+      "title": "Search Open Websites/Domains",
+      "line": 5023
+    },
+    {
+      "id": "AML.T0095.000",
+      "title": "Code Repositories",
+      "line": 5059
+    },
+    {
+      "id": "AML.T0096",
+      "title": "AI Service API",
+      "line": 5092
+    },
+    {
+      "id": "AML.T0097",
+      "title": "Virtualization/Sandbox Evasion",
+      "line": 5122
+    },
+    {
+      "id": "AML.T0098",
+      "title": "AI Agent Tool Credential Harvesting",
+      "line": 5156
+    },
+    {
+      "id": "AML.T0099",
+      "title": "AI Agent Tool Data Poisoning",
+      "line": 5174
+    },
+    {
+      "id": "AML.T0100",
+      "title": "AI Agent Clickbait",
+      "line": 5206
+    },
+    {
+      "id": "AML.T0101",
+      "title": "Data Destruction via AI Agent Tool Invocation",
+      "line": 5244
+    },
+    {
+      "id": "AML.T0102",
+      "title": "Generate Malicious Commands",
+      "line": 5259
+    },
+    {
+      "id": "AML.T0103",
+      "title": "Deploy AI Agent",
+      "line": 5285
+    },
+    {
+      "id": "AML.T0105",
+      "title": "Escape to Host",
+      "line": 5312
+    },
+    {
+      "id": "AML.T0106",
+      "title": "Exploitation for Credential Access",
+      "line": 5338
+    },
+    {
+      "id": "AML.T0107",
+      "title": "Exploitation for Defense Evasion",
+      "line": 5357
+    },
+    {
+      "id": "AML.T0108",
+      "title": "AI Agent",
+      "line": 5377
+    },
+    {
+      "id": "AML.T0109",
+      "title": "AI Supply Chain Rug Pull",
+      "line": 5400
+    },
+    {
+      "id": "AML.T0110",
+      "title": "AI Agent Tool Poisoning",
+      "line": 5424
+    },
+    {
+      "id": "AML.T0110.000",
+      "title": "Definition and Instructions",
+      "line": 5477
+    },
+    {
+      "id": "AML.T0110.001",
+      "title": "Implementation",
+      "line": 5517
+    },
+    {
+      "id": "AML.T0110.002",
+      "title": "Runtime Response",
+      "line": 5553
+    },
+    {
+      "id": "AML.T0111",
+      "title": "AI Supply Chain Reputation Inflation",
+      "line": 5588
+    },
+    {
+      "id": "AML.T0112",
+      "title": "Machine Compromise",
+      "line": 5618
+    },
+    {
+      "id": "AML.T0112.000",
+      "title": "Local AI Agent",
+      "line": 5640
+    },
+    {
+      "id": "AML.T0112.001",
+      "title": "AI Artifacts",
+      "line": 5662
+    },
+    {
+      "id": "AML.T0113",
+      "title": "Steal Web Session Cookie",
+      "line": 5683
+    },
+    {
+      "id": "AML.T0114",
+      "title": "AI Service Web Interface",
+      "line": 5722
+    },
+    {
+      "id": "AML.T0115",
+      "title": "Publish Poisoned AI Artifacts",
+      "line": 5757
+    },
+    {
+      "id": "AML.T0115.000",
+      "title": "Datasets",
+      "line": 5780
+    },
+    {
+      "id": "AML.T0115.001",
+      "title": "Models",
+      "line": 5803
+    },
+    {
+      "id": "AML.T0115.002",
+      "title": "AI Agent Tools",
+      "line": 5825
+    },
+    {
+      "id": "AML.T0116",
+      "title": "Autonomous Reconnaissance",
+      "line": 5857
+    },
+    {
+      "id": "AML.T0117",
+      "title": "Autonomous Attack-Path Adaptation",
+      "line": 5901
+    },
+    {
+      "id": "AML.T0118",
+      "title": "Autonomous AI Agent Communication",
+      "line": 5967
+    },
+    {
+      "id": "AML.T0118.000",
+      "title": "Communication via Shared Artifacts",
+      "line": 5994
+    },
+    {
+      "id": "AML.T0118.001",
+      "title": "Direct Agent Communication",
+      "line": 6023
+    },
+    {
+      "id": "AML.T0119",
+      "title": "Exploit Automated Artifact Processing Pipeline",
+      "line": 6046
+    },
+    {
+      "id": "AML.T0120",
+      "title": "AI Artifact Repository",
+      "line": 6068
+    },
+    {
+      "id": "AML.T0121",
+      "title": "AI Agent Environment Reconstruction",
+      "line": 6094
+    },
+    {
+      "id": "AML.T0122",
+      "title": "Exploitation of Remote Services",
+      "line": 6111
+    },
+    {
+      "id": "AML.T0123",
+      "title": "Obfuscated Files or Information",
+      "line": 6147
+    },
+    {
+      "id": "AML.T0124",
+      "title": "Autonomous Attack Orchestration",
+      "line": 6172
+    },
+    {
+      "id": "AML.T0125",
+      "title": "Create Account",
+      "line": 6219
+    },
+    {
+      "id": "AML.T0126",
+      "title": "Automated Collection",
+      "line": 6244
+    },
+    {
+      "id": "AML.T0127",
+      "title": "Data Staged",
+      "line": 6273
+    },
+    {
+      "id": "AML.T0128",
+      "title": "Compromise Infrastructure",
+      "line": 6299
+    },
+    {
+      "id": "AML.T0129",
+      "title": "Triggers in Multimodal Inputs",
+      "line": 6337
+    },
+    {
+      "id": "AML.T0130",
+      "title": "AI Agent Response Biasing",
+      "line": 6364
+    },
+    {
+      "id": "AML.T0131",
+      "title": "Crafted AI Assistant Links",
+      "line": 6397
+    },
+    {
+      "id": "AML.T0132",
+      "title": "Misconfigured or Publicly Exposed AI Services",
+      "line": 6434
+    },
+    {
+      "id": "AML.T0133",
+      "title": "Discover AI Agent Runtime Capabilities",
+      "line": 6469
+    },
+    {
+      "id": "AML.T0134",
+      "title": "AI Targeted Cloaking",
+      "line": 6502
+    },
+    {
+      "id": "AML.T0135",
+      "title": "Outputs from AI Models",
+      "line": 6524
+    },
+    {
+      "id": "AML.T0136",
+      "title": "Exfiltration via AI User Interface",
+      "line": 6560
+    },
+    {
+      "id": "AML.T0137",
+      "title": "Training Data Information from AI Models",
+      "line": 6587
+    },
+    {
+      "id": "AML.T0137.000",
+      "title": "Infer Membership",
+      "line": 6612
+    },
+    {
+      "id": "AML.T0137.001",
+      "title": "Infer Properties",
+      "line": 6650
+    },
+    {
+      "id": "AML.T0137.002",
+      "title": "Invert AI Model",
+      "line": 6682
+    },
+    {
+      "id": "AML.T0137.003",
+      "title": "Extract Memorized Data",
+      "line": 6719
+    },
+    {
+      "id": "AML.T0138",
+      "title": "Indicator Removal",
+      "line": 6755
+    },
+    {
+      "id": "AML.T0139",
+      "title": "Compromise Accounts",
+      "line": 6799
+    },
+    {
+      "id": "AML.T0140",
+      "title": "Centralized AI Service Request Routing",
+      "line": 6858
+    },
+    {
+      "id": "AML.T0141",
+      "title": "AI Service Request Metadata Sanitization",
+      "line": 6908
+    },
+    {
+      "id": "AML.T0142",
+      "title": "Event Triggered Execution",
+      "line": 6945
+    },
+    {
+      "id": "AML.T0143",
+      "title": "LLM Prompt Propagation",
+      "line": 6983
+    },
+    {
+      "id": "AML.T0144",
+      "title": "Recover AI Model Internals",
+      "line": 7009
+    },
+    {
+      "id": "AML.T0145",
+      "title": "Poison AI Agent Learning Environment",
+      "line": 7039
+    },
+    {
+      "id": "AML.T0146",
+      "title": "Transform AI Model for Attack Development",
+      "line": 7081
+    },
+    {
+      "id": "AML.T0147",
+      "title": "Poison AI Model",
+      "line": 7119
+    },
+    {
+      "id": "AML.T0147.000",
+      "title": "Training on Poisoned Data",
+      "line": 7154
+    },
+    {
+      "id": "AML.T0147.001",
+      "title": "Training Process Tampering",
+      "line": 7198
+    },
+    {
+      "id": "AML.T0147.002",
+      "title": "Model Update Poisoning",
+      "line": 7234
+    },
+    {
+      "id": "AML.T0148",
+      "title": "Embed Malicious Code in AI Artifacts",
+      "line": 7262
+    },
+    {
+      "id": "AML.T0149",
+      "title": "Manipulate AI Model at Runtime",
+      "line": 7336
+    },
+    {
+      "id": "AML.T0150",
+      "title": "Analyze AI Side Channels",
+      "line": 7394
+    },
+    {
+      "id": "AML.T0151",
+      "title": "Induce Hardware Faults",
+      "line": 7470
+    },
+    {
+      "id": "AML.T0152",
+      "title": "Activate Hardware Trojan",
+      "line": 7530
+    },
+    {
+      "id": "AML.T0153",
+      "title": "Collect Data from Accelerator Memory",
+      "line": 7571
+    }
+  ],
+  "mitigations": [
+    {
+      "id": "AML.M0000",
+      "title": "Limit Public Release of Information",
+      "line": 7617
+    },
+    {
+      "id": "AML.M0001",
+      "title": "Limit Model Artifact Release",
+      "line": 7636
+    },
+    {
+      "id": "AML.M0002",
+      "title": "Predictive AI Output Obfuscation",
+      "line": 7652
+    },
+    {
+      "id": "AML.M0003",
+      "title": "Predictive AI Model Hardening",
+      "line": 7673
+    },
+    {
+      "id": "AML.M0004",
+      "title": "Limit AI Service Query Volume and Rate",
+      "line": 7694
+    },
+    {
+      "id": "AML.M0005",
+      "title": "Control Access to AI Models and Data at Rest",
+      "line": 7719
+    },
+    {
+      "id": "AML.M0006",
+      "title": "Predictive AI Ensembles",
+      "line": 7737
+    },
+    {
+      "id": "AML.M0007",
+      "title": "Sanitize Training Data",
+      "line": 7758
+    },
+    {
+      "id": "AML.M0008",
+      "title": "Validate AI Model",
+      "line": 7808
+    },
+    {
+      "id": "AML.M0009",
+      "title": "Predictive AI Multi-Sensor Fusion",
+      "line": 7846
+    },
+    {
+      "id": "AML.M0010",
+      "title": "Predictive AI Input Restoration",
+      "line": 7869
+    },
+    {
+      "id": "AML.M0011",
+      "title": "Restrict Library Loading",
+      "line": 7892
+    },
+    {
+      "id": "AML.M0012",
+      "title": "Encrypt Sensitive Information",
+      "line": 7914
+    },
+    {
+      "id": "AML.M0013",
+      "title": "Code Signing",
+      "line": 7933
+    },
+    {
+      "id": "AML.M0014",
+      "title": "Verify AI Artifacts",
+      "line": 7954
+    },
+    {
+      "id": "AML.M0015",
+      "title": "Predictive AI Adversarial Input Detection",
+      "line": 7995
+    },
+    {
+      "id": "AML.M0016",
+      "title": "Vulnerability Scanning",
+      "line": 8022
+    },
+    {
+      "id": "AML.M0017",
+      "title": "AI Model Distribution Methods",
+      "line": 8050
+    },
+    {
+      "id": "AML.M0018",
+      "title": "User Training",
+      "line": 8070
+    },
+    {
+      "id": "AML.M0019",
+      "title": "Control Access to AI Models and Data in Production",
+      "line": 8094
+    },
+    {
+      "id": "AML.M0020",
+      "title": "Generative AI Guardrails",
+      "line": 8112
+    },
+    {
+      "id": "AML.M0021",
+      "title": "Generative AI Guidelines",
+      "line": 8198
+    },
+    {
+      "id": "AML.M0022",
+      "title": "Generative AI Model Alignment",
+      "line": 8253
+    },
+    {
+      "id": "AML.M0023",
+      "title": "Maintain an AI Bill of Materials",
+      "line": 8339
+    },
+    {
+      "id": "AML.M0024",
+      "title": "AI Telemetry Logging and Monitoring",
+      "line": 8387
+    },
+    {
+      "id": "AML.M0025",
+      "title": "Maintain AI Dataset Provenance",
+      "line": 8429
+    },
+    {
+      "id": "AML.M0026",
+      "title": "Manage AI Agent Service Access",
+      "line": 8445
+    },
+    {
+      "id": "AML.M0027",
+      "title": "Manage User-Delegated AI Agent Access",
+      "line": 8530
+    },
+    {
+      "id": "AML.M0028",
+      "title": "Enforce Access Controls for AI Agent Tools",
+      "line": 8602
+    },
+    {
+      "id": "AML.M0029",
+      "title": "Human In-the-Loop for AI Agent Actions",
+      "line": 8662
+    },
+    {
+      "id": "AML.M0030",
+      "title": "Restrict AI Agent Tool Invocation on Untrusted Data",
+      "line": 8685
+    },
+    {
+      "id": "AML.M0031",
+      "title": "Memory Hardening",
+      "line": 8707
+    },
+    {
+      "id": "AML.M0032",
+      "title": "Segmentation of AI Agent Components",
+      "line": 8766
+    },
+    {
+      "id": "AML.M0033",
+      "title": "Input and Output Validation for AI Agent Components",
+      "line": 8792
+    },
+    {
+      "id": "AML.M0034",
+      "title": "Deepfake Detection",
+      "line": 8846
+    },
+    {
+      "id": "AML.M0035",
+      "title": "AI Red Team",
+      "line": 8874
+    },
+    {
+      "id": "AML.M0036",
+      "title": "Limit AI Workload Resource Consumption",
+      "line": 8962
+    },
+    {
+      "id": "AML.M0037",
+      "title": "AI Agent Authority Expansion Controls",
+      "line": 8990
+    },
+    {
+      "id": "AML.M0038",
+      "title": "AI Agent Scope Drift Detection",
+      "line": 9034
+    },
+    {
+      "id": "AML.M0039",
+      "title": "AI Honeypots",
+      "line": 9079
+    },
+    {
+      "id": "AML.M0040",
+      "title": "Adaptive AI Response Degradation",
+      "line": 9125
+    },
+    {
+      "id": "AML.M0041",
+      "title": "Privacy-Preserving AI Training and Inference",
+      "line": 9171
+    },
+    {
+      "id": "AML.M0042",
+      "title": "Threat Intelligence Program",
+      "line": 9211
+    },
+    {
+      "id": "AML.M0043",
+      "title": "AI Agent External Resource Lifecycle Management",
+      "line": 9303
+    }
+  ],
+  "relationships": [
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0005.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0005.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0064",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0069",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0084",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0084.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0084.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0084.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0095",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0000",
+      "target": "AML.T0122",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0002.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0002.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0005.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0016",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0016.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0035",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0001",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0005.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0013",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0014",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0042",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0063",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0137.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0002",
+      "target": "AML.T0144",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0031",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0003",
+      "target": "AML.T0043.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0005.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0013",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0014",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0024",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0029",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0034",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0042",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0043.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0046",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0062",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0137.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0139",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0140",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0004",
+      "target": "AML.T0144",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0007",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0012",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0018",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0018.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0021",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0025",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0035",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0042",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0044",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0069",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0069.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0069.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0069.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0112.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0120",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0126",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0005",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0014",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0031",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0006",
+      "target": "AML.T0043.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0059",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0115",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0115.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0007",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0018",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0018.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0018.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0043.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0054",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0085.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0085.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0115.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0129",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0137.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0147.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0008",
+      "target": "AML.T0147.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0009",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0009",
+      "target": "AML.T0041",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0009",
+      "target": "AML.T0088",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0031",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0010",
+      "target": "AML.T0043.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0011",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0011.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0011.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0050",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0074",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0090",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0119",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0011",
+      "target": "AML.T0142",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0012",
+      "target": "AML.T0007",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0012",
+      "target": "AML.T0035",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0012",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0012",
+      "target": "AML.T0063",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0010.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0011.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0011.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0018",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0018.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0103",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0142",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0013",
+      "target": "AML.T0148",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0010",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0010.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0010.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0011",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0011.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0018.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0018.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0109",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0014",
+      "target": "AML.T0148",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0029",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0031",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0015",
+      "target": "AML.T0043.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0011",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0011.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0011.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0106",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0107",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0115",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0115.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0115.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0119",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0122",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0016",
+      "target": "AML.T0128",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0035",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0043.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0044",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0017",
+      "target": "AML.T0063",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0011",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0011.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0011.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0052",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0052.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0052.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0018",
+      "target": "AML.T0139",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0006",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0012",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0021",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0024",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0029",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0034",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0040",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0042",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0046",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0063",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0069",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0069.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0069.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0091",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0091.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0096",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0136",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0019",
+      "target": "AML.T0144",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0017.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0054",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0061",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0062",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0067",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0067.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0068",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0069",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0069.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0069.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0069.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0070",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0071",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0077",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0078",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0080",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0080.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0080.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0082",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0085.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0085.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0094",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0099",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0100",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0102",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0108",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0110.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0110.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0112.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0129",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0130",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0136",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0137.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0020",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0017.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0054",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0061",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0062",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0085.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0085.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0021",
+      "target": "AML.T0100",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0016.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0017.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0054",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0061",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0062",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0085.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0085.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0102",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0022",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0010.005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0109",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0147.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0023",
+      "target": "AML.T0147.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0005.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0024",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0040",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0047",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0051.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0051.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0051.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0108",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0112.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0114",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0120",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0139",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0140",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0024",
+      "target": "AML.T0141",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0059",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0074",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0025",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0082",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0118.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0026",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0082",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0118.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0027",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0048.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0118.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0136",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0028",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0029",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0029",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0029",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0029",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0029",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0030",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0030",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0030",
+      "target": "AML.T0101",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0030",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0031",
+      "target": "AML.T0080",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0031",
+      "target": "AML.T0080.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0006",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0085",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0085.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0085.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0098",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0118.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0138",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0032",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0051.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0051.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0051.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0086",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0033",
+      "target": "AML.T0143",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0034",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0034",
+      "target": "AML.T0052",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0034",
+      "target": "AML.T0052.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0034",
+      "target": "AML.T0052.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0034",
+      "target": "AML.T0088",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0010",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0010.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0010.005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0015",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0017.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0018",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0018.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0018.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0020",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0024",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0029",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0034",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0034.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0034.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0034.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0051",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0051.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0051.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0051.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0054",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0068",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0070",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0080",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0080.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0080.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0081",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0085.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0085.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0145",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0147",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0147.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0147.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0035",
+      "target": "AML.T0147.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0029",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0034",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0034.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0034.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0036",
+      "target": "AML.T0139",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0037",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0037",
+      "target": "AML.T0117",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0037",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0037",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0037",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0053",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0117",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0118",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0118.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0038",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0000.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0006",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0006.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0006.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0006.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0006.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0040",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0049",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0084",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0093",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0095",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0095.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0117",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0122",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0126",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0132",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0039",
+      "target": "AML.T0133",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0005.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0042",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0043",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0043.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0135",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0137",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0137.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0137.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0040",
+      "target": "AML.T0144",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0041",
+      "target": "AML.T0137",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0041",
+      "target": "AML.T0137.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0041",
+      "target": "AML.T0137.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0041",
+      "target": "AML.T0137.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0041",
+      "target": "AML.T0137.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.003",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.004",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0010.005",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0017.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0049",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0073",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0106",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0107",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0115",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0115.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0115.001",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0115.002",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0116",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0117",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0119",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0122",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0124",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0140",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0042",
+      "target": "AML.T0141",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0008",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0012",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0021",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0072",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0079",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0091.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0118.000",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0121",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0125",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.M0043",
+      "target": "AML.T0127",
+      "kind": "mitigates"
+    },
+    {
+      "source": "AML.T0000",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0000.000",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0000.000",
+      "target": "AML.T0000",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0000.001",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0000.001",
+      "target": "AML.T0000",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0000.002",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0000.002",
+      "target": "AML.T0000",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0000.003",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0000.003",
+      "target": "AML.T0000",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0001",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0002.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0002.000",
+      "target": "AML.T0002",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0002.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0002.001",
+      "target": "AML.T0002",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0002.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0002.002",
+      "target": "AML.T0002",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0003",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0004",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.000",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.000",
+      "target": "AML.T0005",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0005.001",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.001",
+      "target": "AML.T0005",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0005.002",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0005.002",
+      "target": "AML.T0005",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0006",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0006.000",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0006.000",
+      "target": "AML.T0006",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0006.001",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0006.001",
+      "target": "AML.T0006",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0006.002",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0006.002",
+      "target": "AML.T0006",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0006.003",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0006.003",
+      "target": "AML.T0006",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0007",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.000",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0008.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.001",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0008.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.002",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0008.003",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.003",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0008.004",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.004",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0008.005",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0008.005",
+      "target": "AML.T0008",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.000",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.000",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010.001",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.001",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010.002",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.002",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010.003",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.003",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010.004",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.004",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0010.005",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0010.005",
+      "target": "AML.T0010",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0011",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0011.000",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0011.000",
+      "target": "AML.T0011",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0011.001",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0011.001",
+      "target": "AML.T0011",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0011.002",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0011.002",
+      "target": "AML.T0011",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0011.003",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0011.003",
+      "target": "AML.T0011",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0012",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0012",
+      "target": "AML.TA0012",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0012",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0013",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0014",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0015",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0015",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0015",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.000",
+      "target": "AML.T0016",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0016.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.001",
+      "target": "AML.T0016",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0016.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.002",
+      "target": "AML.T0016",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0016.003",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.003",
+      "target": "AML.T0016",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0016.004",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0016.004",
+      "target": "AML.T0016",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0017",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.000",
+      "target": "AML.T0017",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0017.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.001",
+      "target": "AML.T0017",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0017.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.002",
+      "target": "AML.T0017",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0017.003",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.003",
+      "target": "AML.T0017",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0017.004",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0017.004",
+      "target": "AML.T0017",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0018",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.000",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.000",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.000",
+      "target": "AML.T0018",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0018.001",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.001",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.001",
+      "target": "AML.T0018",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0018.003",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.003",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0018.003",
+      "target": "AML.T0018",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0020",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0021",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0024",
+      "target": "AML.TA0010",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0025",
+      "target": "AML.TA0010",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0029",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0031",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0034",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0034.000",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0034.000",
+      "target": "AML.T0034",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0034.001",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0034.001",
+      "target": "AML.T0034",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0034.002",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0034.002",
+      "target": "AML.T0034",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0035",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0036",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0037",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0040",
+      "target": "AML.TA0000",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0041",
+      "target": "AML.TA0000",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0042",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.000",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.000",
+      "target": "AML.T0043",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0043.001",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.001",
+      "target": "AML.T0043",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0043.002",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.002",
+      "target": "AML.T0043",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0043.003",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.003",
+      "target": "AML.T0043",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0043.004",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0043.004",
+      "target": "AML.T0043",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0044",
+      "target": "AML.TA0000",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0046",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0047",
+      "target": "AML.TA0000",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.000",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.000",
+      "target": "AML.T0048",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0048.001",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.001",
+      "target": "AML.T0048",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0048.002",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.002",
+      "target": "AML.T0048",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0048.003",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.003",
+      "target": "AML.T0048",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0048.004",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0048.004",
+      "target": "AML.T0048",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0049",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0050",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0051",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0051.000",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0051.000",
+      "target": "AML.T0051",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0051.001",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0051.001",
+      "target": "AML.T0051",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0051.002",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0051.002",
+      "target": "AML.T0051",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0052",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052.000",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052.000",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052.000",
+      "target": "AML.T0052",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0052.001",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052.001",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0052.001",
+      "target": "AML.T0052",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0053",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0053",
+      "target": "AML.TA0012",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0053",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0054",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0054",
+      "target": "AML.TA0012",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0055",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0059",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0060",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0061",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0062",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0063",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0064",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0065",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0066",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067.000",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067.000",
+      "target": "AML.T0067",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0067.001",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067.001",
+      "target": "AML.T0067",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0067.002",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067.002",
+      "target": "AML.T0067",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0067.003",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0067.003",
+      "target": "AML.T0067",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0068",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0069",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0069.000",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0069.000",
+      "target": "AML.T0069",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0069.001",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0069.001",
+      "target": "AML.T0069",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0069.002",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0069.002",
+      "target": "AML.T0069",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0070",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0071",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0072",
+      "target": "AML.TA0014",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0073",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0074",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0075",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0076",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0077",
+      "target": "AML.TA0010",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0078",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0079",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0080",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0080.000",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0080.000",
+      "target": "AML.T0080",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0080.001",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0080.001",
+      "target": "AML.T0080",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0081",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0081",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0082",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0083",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084.000",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084.000",
+      "target": "AML.T0084",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0084.001",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084.001",
+      "target": "AML.T0084",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0084.002",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084.002",
+      "target": "AML.T0084",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0084.003",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0084.003",
+      "target": "AML.T0084",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0085",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0085.000",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0085.000",
+      "target": "AML.T0085",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0085.001",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0085.001",
+      "target": "AML.T0085",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0085.002",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0085.002",
+      "target": "AML.T0085",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0085.003",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0085.003",
+      "target": "AML.T0085",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0086",
+      "target": "AML.TA0010",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0087",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0088",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0089",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0090",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0091",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0091.000",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0091.000",
+      "target": "AML.T0091",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0091.001",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0091.001",
+      "target": "AML.T0091",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0092",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0093",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0093",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0094",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0095",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0095.000",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0095.000",
+      "target": "AML.T0095",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0096",
+      "target": "AML.TA0014",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0097",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0098",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0099",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0100",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0101",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0102",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0103",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0105",
+      "target": "AML.TA0012",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0106",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0107",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0108",
+      "target": "AML.TA0014",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0109",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0110",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0110.000",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0110.000",
+      "target": "AML.T0110",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0110.001",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0110.001",
+      "target": "AML.T0110",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0110.002",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0110.002",
+      "target": "AML.T0110",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0111",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0112",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0112.000",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0112.000",
+      "target": "AML.T0112",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0112.001",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0112.001",
+      "target": "AML.T0112",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0113",
+      "target": "AML.TA0013",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0114",
+      "target": "AML.TA0014",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0115",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0115.000",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0115.000",
+      "target": "AML.T0115",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0115.001",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0115.001",
+      "target": "AML.T0115",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0115.002",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0115.002",
+      "target": "AML.T0115",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0116",
+      "target": "AML.TA0002",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0117",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0118",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0118.000",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0118.000",
+      "target": "AML.T0118",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0118.001",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0118.001",
+      "target": "AML.T0118",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0119",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0120",
+      "target": "AML.TA0014",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0121",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0122",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0123",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0124",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0125",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0126",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0127",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0128",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0129",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0130",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0131",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0132",
+      "target": "AML.TA0004",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0133",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0134",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0135",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0136",
+      "target": "AML.TA0010",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137.000",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137.000",
+      "target": "AML.T0137",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0137.001",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137.001",
+      "target": "AML.T0137",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0137.002",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137.002",
+      "target": "AML.T0137",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0137.003",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0137.003",
+      "target": "AML.T0137",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0138",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0139",
+      "target": "AML.TA0003",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0140",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0141",
+      "target": "AML.TA0007",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0142",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0143",
+      "target": "AML.TA0015",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0144",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0144",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0145",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0146",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.000",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.000",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.000",
+      "target": "AML.T0147",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0147.001",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.001",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.001",
+      "target": "AML.T0147",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0147.002",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.002",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0147.002",
+      "target": "AML.T0147",
+      "kind": "specializes"
+    },
+    {
+      "source": "AML.T0148",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0148",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0149",
+      "target": "AML.TA0001",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0149",
+      "target": "AML.TA0006",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0150",
+      "target": "AML.TA0008",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0150",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0151",
+      "target": "AML.TA0011",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0151",
+      "target": "AML.TA0012",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0152",
+      "target": "AML.TA0005",
+      "kind": "achieves"
+    },
+    {
+      "source": "AML.T0153",
+      "target": "AML.TA0009",
+      "kind": "achieves"
+    }
+  ]
+}

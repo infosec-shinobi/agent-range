@@ -4,6 +4,10 @@
 
 **Safety:** Local educational demo with fixed test secrets and synthetic records. Do not expose it publicly or reuse the credentials. The source has not yet been verified end-to-end on all platforms.
 
+## ATLAS protection context
+
+For an optional threat-oriented reading aid, see the [MITRE ATLAS defensive lab guide](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#start-now-lab-01-control-plane-walkthrough) in the repository. The guide references existing scenario expectations, including scope denial and suspension. This lab exercises gateway/control-plane behavior with authorized local test credentials; it does not emulate an ATLAS attack, use compromised credentials or establish technique prevention. The original manifest and runner are unchanged.
+
 ## Prerequisites
 
 Docker Engine/Desktop with Compose v2; Bash + curl + Python 3 on Linux/macOS, or Windows PowerShell 5.1/PowerShell 7 with `curl.exe` and `Invoke-RestMethod`. Run commands from the repository root.

@@ -1,0 +1,4157 @@
+{
+  "schema_version": 1,
+  "pack_id": "mitre-atlas-2026-11",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "mitre-atlas",
+    "title": "MITRE ATLAS — Adversarial Threat Landscape for AI Systems",
+    "publisher": "MITRE",
+    "version": "2026.11 (format 6.2.0)",
+    "kind": "threat_taxonomy",
+    "origin": "public",
+    "source": {
+      "reference": "ATLAS content v2026.11 (November 27, 2026), format 6.2.0; exact publisher commit and distributed YAML blob pinned in source-inventory.json.",
+      "url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.2",
+    "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+  },
+  "scope": "Complete published inventory of 137 techniques and 98 sub-techniques; selected agent-security architecture potential-mitigation proposals and explicitly selected specialist gaps. Unselected technique metadata is retained for navigation only.",
+  "limitations": [
+    "This is a threat taxonomy, not a control framework, risk ranking, compliance assessment, observed attack record, or finding of mitigation effectiveness.",
+    "All Agent Range relationships are draft potential_mitigation proposals pending authorized human review. Publisher mitigation references are separate informational edges, not native equivalents or evidence; a shared technique is not a transitive mapping.",
+    "The full technique inventory includes unassessed entries; absent proposals do not mean not applicable, not mitigated or missing controls on a real system.",
+    "Publisher tactics, sub-technique parent relationships and explicit mitigation relationships are preserved as source metadata only. No inherited relationships or automatic attack paths.",
+    "Lab candidates are isolated defensive design prompts using synthetic data, stub services, harmless operations and expected outcomes. No exploit procedures, live target or actual run or assertion evidence.",
+    "The separate Lab 01 reading guide is an explicit, manifest-pinned educational cross-reference to existing protective behavior, not a simulation of a named ATLAS attack, a new lab assertion or accepted evidence projection.",
+    "Publisher descriptions, case studies and procedure narratives are not reproduced. Exact names, identifiers and metadata are attributed under Apache-2.0; authored relationships and candidate designs are original Agent Range additions."
+  ],
+  "outcomes": [
+    {
+      "id": "AML.T0000",
+      "title": "Search Open Technical Databases",
+      "source_locator": "techniques.AML.T0000, YAML line 411",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L411"
+    },
+    {
+      "id": "AML.T0000.000",
+      "title": "Journals and Conference Proceedings",
+      "source_locator": "techniques.AML.T0000.000, YAML line 440",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L440"
+    },
+    {
+      "id": "AML.T0000.001",
+      "title": "Pre-Print Repositories",
+      "source_locator": "techniques.AML.T0000.001, YAML line 461",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L461"
+    },
+    {
+      "id": "AML.T0000.002",
+      "title": "Technical Blogs",
+      "source_locator": "techniques.AML.T0000.002, YAML line 483",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L483"
+    },
+    {
+      "id": "AML.T0000.003",
+      "title": "Scan Databases",
+      "source_locator": "techniques.AML.T0000.003, YAML line 513",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L513"
+    },
+    {
+      "id": "AML.T0001",
+      "title": "Search Open AI Vulnerability Analysis",
+      "source_locator": "techniques.AML.T0001, YAML line 538",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L538"
+    },
+    {
+      "id": "AML.T0002",
+      "title": "Acquire Public AI Artifacts",
+      "source_locator": "techniques.AML.T0002, YAML line 559",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L559"
+    },
+    {
+      "id": "AML.T0002.000",
+      "title": "Datasets",
+      "source_locator": "techniques.AML.T0002.000, YAML line 602",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L602"
+    },
+    {
+      "id": "AML.T0002.001",
+      "title": "Models",
+      "source_locator": "techniques.AML.T0002.001, YAML line 628",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L628"
+    },
+    {
+      "id": "AML.T0002.002",
+      "title": "AI Agent Configuration",
+      "source_locator": "techniques.AML.T0002.002, YAML line 658",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L658"
+    },
+    {
+      "id": "AML.T0003",
+      "title": "Search Victim-Owned Websites",
+      "source_locator": "techniques.AML.T0003, YAML line 699",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L699"
+    },
+    {
+      "id": "AML.T0004",
+      "title": "Search Application Repositories",
+      "source_locator": "techniques.AML.T0004, YAML line 734",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L734"
+    },
+    {
+      "id": "AML.T0005",
+      "title": "Replicate AI Model Behavior",
+      "source_locator": "techniques.AML.T0005, YAML line 755",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L755"
+    },
+    {
+      "id": "AML.T0005.000",
+      "title": "Replicate Behavior from Gathered AI Artifacts",
+      "source_locator": "techniques.AML.T0005.000, YAML line 780",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L780"
+    },
+    {
+      "id": "AML.T0005.001",
+      "title": "Replicate Behavior from Model Outputs",
+      "source_locator": "techniques.AML.T0005.001, YAML line 804",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L804"
+    },
+    {
+      "id": "AML.T0005.002",
+      "title": "Adapt Existing Model to Replicate Behavior",
+      "source_locator": "techniques.AML.T0005.002, YAML line 829",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L829"
+    },
+    {
+      "id": "AML.T0006",
+      "title": "Active Scanning",
+      "source_locator": "techniques.AML.T0006, YAML line 850",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L850"
+    },
+    {
+      "id": "AML.T0006.000",
+      "title": "Enumerate Hosted AI Resources",
+      "source_locator": "techniques.AML.T0006.000, YAML line 893",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L893"
+    },
+    {
+      "id": "AML.T0006.001",
+      "title": "Query Platform Metadata APIs",
+      "source_locator": "techniques.AML.T0006.001, YAML line 917",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L917"
+    },
+    {
+      "id": "AML.T0006.002",
+      "title": "Scan for Exposed AI Infrastructure",
+      "source_locator": "techniques.AML.T0006.002, YAML line 942",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L942"
+    },
+    {
+      "id": "AML.T0006.003",
+      "title": "Probe AI Agent Trigger Channels",
+      "source_locator": "techniques.AML.T0006.003, YAML line 965",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L965"
+    },
+    {
+      "id": "AML.T0007",
+      "title": "Discover AI Artifacts",
+      "source_locator": "techniques.AML.T0007, YAML line 983",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L983"
+    },
+    {
+      "id": "AML.T0008",
+      "title": "Acquire Infrastructure",
+      "source_locator": "techniques.AML.T0008, YAML line 1018",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1018"
+    },
+    {
+      "id": "AML.T0008.000",
+      "title": "AI Development Workspaces",
+      "source_locator": "techniques.AML.T0008.000, YAML line 1057",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1057"
+    },
+    {
+      "id": "AML.T0008.001",
+      "title": "Consumer Hardware",
+      "source_locator": "techniques.AML.T0008.001, YAML line 1078",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1078"
+    },
+    {
+      "id": "AML.T0008.002",
+      "title": "Domains",
+      "source_locator": "techniques.AML.T0008.002, YAML line 1093",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1093"
+    },
+    {
+      "id": "AML.T0008.003",
+      "title": "Physical Countermeasures",
+      "source_locator": "techniques.AML.T0008.003, YAML line 1117",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1117"
+    },
+    {
+      "id": "AML.T0008.004",
+      "title": "Serverless",
+      "source_locator": "techniques.AML.T0008.004, YAML line 1136",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1136"
+    },
+    {
+      "id": "AML.T0008.005",
+      "title": "AI Service Proxies",
+      "source_locator": "techniques.AML.T0008.005, YAML line 1163",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1163"
+    },
+    {
+      "id": "AML.T0010",
+      "title": "Supply Chain Compromise",
+      "source_locator": "techniques.AML.T0010, YAML line 1223",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1223"
+    },
+    {
+      "id": "AML.T0010.000",
+      "title": "Hardware",
+      "source_locator": "techniques.AML.T0010.000, YAML line 1261",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1261"
+    },
+    {
+      "id": "AML.T0010.001",
+      "title": "Software",
+      "source_locator": "techniques.AML.T0010.001, YAML line 1304",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1304"
+    },
+    {
+      "id": "AML.T0010.002",
+      "title": "Data Repository",
+      "source_locator": "techniques.AML.T0010.002, YAML line 1355",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1355"
+    },
+    {
+      "id": "AML.T0010.003",
+      "title": "Model Repository",
+      "source_locator": "techniques.AML.T0010.003, YAML line 1380",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1380"
+    },
+    {
+      "id": "AML.T0010.004",
+      "title": "Container Registry",
+      "source_locator": "techniques.AML.T0010.004, YAML line 1405",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1405"
+    },
+    {
+      "id": "AML.T0010.005",
+      "title": "AI Agent Tool",
+      "source_locator": "techniques.AML.T0010.005, YAML line 1428",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1428"
+    },
+    {
+      "id": "AML.T0011",
+      "title": "User Execution",
+      "source_locator": "techniques.AML.T0011, YAML line 1477",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1477"
+    },
+    {
+      "id": "AML.T0011.000",
+      "title": "Unsafe AI Artifacts",
+      "source_locator": "techniques.AML.T0011.000, YAML line 1503",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1503"
+    },
+    {
+      "id": "AML.T0011.001",
+      "title": "Malicious Package",
+      "source_locator": "techniques.AML.T0011.001, YAML line 1540",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1540"
+    },
+    {
+      "id": "AML.T0011.002",
+      "title": "Poisoned AI Agent Tool",
+      "source_locator": "techniques.AML.T0011.002, YAML line 1558",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1558"
+    },
+    {
+      "id": "AML.T0011.003",
+      "title": "Malicious Link",
+      "source_locator": "techniques.AML.T0011.003, YAML line 1578",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1578"
+    },
+    {
+      "id": "AML.T0012",
+      "title": "Valid Accounts",
+      "source_locator": "techniques.AML.T0012, YAML line 1605",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1605"
+    },
+    {
+      "id": "AML.T0013",
+      "title": "Discover AI Model Ontology",
+      "source_locator": "techniques.AML.T0013, YAML line 1631",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1631"
+    },
+    {
+      "id": "AML.T0014",
+      "title": "Discover AI Model Family",
+      "source_locator": "techniques.AML.T0014, YAML line 1656",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1656"
+    },
+    {
+      "id": "AML.T0015",
+      "title": "Evade AI Model",
+      "source_locator": "techniques.AML.T0015, YAML line 1678",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1678"
+    },
+    {
+      "id": "AML.T0016",
+      "title": "Obtain Capabilities",
+      "source_locator": "techniques.AML.T0016, YAML line 1700",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1700"
+    },
+    {
+      "id": "AML.T0016.000",
+      "title": "Adversarial AI Attack Implementations",
+      "source_locator": "techniques.AML.T0016.000, YAML line 1724",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1724"
+    },
+    {
+      "id": "AML.T0016.001",
+      "title": "Software Tools",
+      "source_locator": "techniques.AML.T0016.001, YAML line 1743",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1743"
+    },
+    {
+      "id": "AML.T0016.002",
+      "title": "Generative AI",
+      "source_locator": "techniques.AML.T0016.002, YAML line 1767",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1767"
+    },
+    {
+      "id": "AML.T0016.003",
+      "title": "Exploits",
+      "source_locator": "techniques.AML.T0016.003, YAML line 1824",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1824"
+    },
+    {
+      "id": "AML.T0016.004",
+      "title": "Agentic AI",
+      "source_locator": "techniques.AML.T0016.004, YAML line 1845",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1845"
+    },
+    {
+      "id": "AML.T0017",
+      "title": "Develop Capabilities",
+      "source_locator": "techniques.AML.T0017, YAML line 1880",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1880"
+    },
+    {
+      "id": "AML.T0017.000",
+      "title": "Adversarial AI Attacks",
+      "source_locator": "techniques.AML.T0017.000, YAML line 1925",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1925"
+    },
+    {
+      "id": "AML.T0017.001",
+      "title": "Autonomous Exploit Development",
+      "source_locator": "techniques.AML.T0017.001, YAML line 1945",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1945"
+    },
+    {
+      "id": "AML.T0017.002",
+      "title": "AI Agent Tools",
+      "source_locator": "techniques.AML.T0017.002, YAML line 1971",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1971"
+    },
+    {
+      "id": "AML.T0017.003",
+      "title": "Malware",
+      "source_locator": "techniques.AML.T0017.003, YAML line 1998",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L1998"
+    },
+    {
+      "id": "AML.T0017.004",
+      "title": "Hardware Trojans",
+      "source_locator": "techniques.AML.T0017.004, YAML line 2025",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2025"
+    },
+    {
+      "id": "AML.T0018",
+      "title": "Manipulate AI Model Artifact",
+      "source_locator": "techniques.AML.T0018, YAML line 2061",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2061"
+    },
+    {
+      "id": "AML.T0018.000",
+      "title": "Modify AI Model Weights",
+      "source_locator": "techniques.AML.T0018.000, YAML line 2099",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2099"
+    },
+    {
+      "id": "AML.T0018.001",
+      "title": "Modify AI Model Architecture",
+      "source_locator": "techniques.AML.T0018.001, YAML line 2132",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2132"
+    },
+    {
+      "id": "AML.T0018.003",
+      "title": "Modify AI Model Input/Output Processing",
+      "source_locator": "techniques.AML.T0018.003, YAML line 2167",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2167"
+    },
+    {
+      "id": "AML.T0020",
+      "title": "Training Data Poisoning",
+      "source_locator": "techniques.AML.T0020, YAML line 2208",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2208"
+    },
+    {
+      "id": "AML.T0021",
+      "title": "Establish Accounts",
+      "source_locator": "techniques.AML.T0021, YAML line 2257",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2257"
+    },
+    {
+      "id": "AML.T0024",
+      "title": "Exfiltration via AI Inference API",
+      "source_locator": "techniques.AML.T0024, YAML line 2320",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2320"
+    },
+    {
+      "id": "AML.T0025",
+      "title": "Exfiltration via Cyber Means",
+      "source_locator": "techniques.AML.T0025, YAML line 2350",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2350"
+    },
+    {
+      "id": "AML.T0029",
+      "title": "Denial of AI Service",
+      "source_locator": "techniques.AML.T0029, YAML line 2367",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2367"
+    },
+    {
+      "id": "AML.T0031",
+      "title": "Erode AI Model Integrity",
+      "source_locator": "techniques.AML.T0031, YAML line 2388",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2388"
+    },
+    {
+      "id": "AML.T0034",
+      "title": "Cost Harvesting",
+      "source_locator": "techniques.AML.T0034, YAML line 2406",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2406"
+    },
+    {
+      "id": "AML.T0034.000",
+      "title": "Excessive Queries",
+      "source_locator": "techniques.AML.T0034.000, YAML line 2445",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2445"
+    },
+    {
+      "id": "AML.T0034.001",
+      "title": "Resource-Intensive Queries",
+      "source_locator": "techniques.AML.T0034.001, YAML line 2469",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2469"
+    },
+    {
+      "id": "AML.T0034.002",
+      "title": "Agentic Resource Consumption",
+      "source_locator": "techniques.AML.T0034.002, YAML line 2500",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2500"
+    },
+    {
+      "id": "AML.T0035",
+      "title": "AI Artifact Collection",
+      "source_locator": "techniques.AML.T0035, YAML line 2532",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2532"
+    },
+    {
+      "id": "AML.T0036",
+      "title": "Data from Information Repositories",
+      "source_locator": "techniques.AML.T0036, YAML line 2563",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2563"
+    },
+    {
+      "id": "AML.T0037",
+      "title": "Data from Local System",
+      "source_locator": "techniques.AML.T0037, YAML line 2591",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2591"
+    },
+    {
+      "id": "AML.T0040",
+      "title": "AI Model Inference API Access",
+      "source_locator": "techniques.AML.T0040, YAML line 2612",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2612"
+    },
+    {
+      "id": "AML.T0041",
+      "title": "Physical Environment Access",
+      "source_locator": "techniques.AML.T0041, YAML line 2641",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2641"
+    },
+    {
+      "id": "AML.T0042",
+      "title": "Verify Attack",
+      "source_locator": "techniques.AML.T0042, YAML line 2663",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2663"
+    },
+    {
+      "id": "AML.T0043",
+      "title": "Craft Adversarial Data",
+      "source_locator": "techniques.AML.T0043, YAML line 2690",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2690"
+    },
+    {
+      "id": "AML.T0043.000",
+      "title": "White-Box Optimization",
+      "source_locator": "techniques.AML.T0043.000, YAML line 2734",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2734"
+    },
+    {
+      "id": "AML.T0043.001",
+      "title": "Black-Box Optimization",
+      "source_locator": "techniques.AML.T0043.001, YAML line 2750",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2750"
+    },
+    {
+      "id": "AML.T0043.002",
+      "title": "Black-Box Transfer",
+      "source_locator": "techniques.AML.T0043.002, YAML line 2771",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2771"
+    },
+    {
+      "id": "AML.T0043.003",
+      "title": "Manual Modification",
+      "source_locator": "techniques.AML.T0043.003, YAML line 2799",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2799"
+    },
+    {
+      "id": "AML.T0043.004",
+      "title": "Insert Backdoor Trigger",
+      "source_locator": "techniques.AML.T0043.004, YAML line 2818",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2818"
+    },
+    {
+      "id": "AML.T0044",
+      "title": "Full AI Model Access",
+      "source_locator": "techniques.AML.T0044, YAML line 2835",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2835"
+    },
+    {
+      "id": "AML.T0046",
+      "title": "Spamming AI System with Chaff Data",
+      "source_locator": "techniques.AML.T0046, YAML line 2858",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2858"
+    },
+    {
+      "id": "AML.T0047",
+      "title": "AI-Enabled Product or Service",
+      "source_locator": "techniques.AML.T0047, YAML line 2881",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2881"
+    },
+    {
+      "id": "AML.T0048",
+      "title": "External Harms",
+      "source_locator": "techniques.AML.T0048, YAML line 2899",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2899"
+    },
+    {
+      "id": "AML.T0048.000",
+      "title": "Financial Harm",
+      "source_locator": "techniques.AML.T0048.000, YAML line 2919",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2919"
+    },
+    {
+      "id": "AML.T0048.001",
+      "title": "Reputational Harm",
+      "source_locator": "techniques.AML.T0048.001, YAML line 2936",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2936"
+    },
+    {
+      "id": "AML.T0048.002",
+      "title": "Societal Harm",
+      "source_locator": "techniques.AML.T0048.002, YAML line 2953",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2953"
+    },
+    {
+      "id": "AML.T0048.003",
+      "title": "User Harm",
+      "source_locator": "techniques.AML.T0048.003, YAML line 2970",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2970"
+    },
+    {
+      "id": "AML.T0048.004",
+      "title": "AI Intellectual Property Theft",
+      "source_locator": "techniques.AML.T0048.004, YAML line 2987",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L2987"
+    },
+    {
+      "id": "AML.T0049",
+      "title": "Exploit Public-Facing Application",
+      "source_locator": "techniques.AML.T0049, YAML line 3023",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3023"
+    },
+    {
+      "id": "AML.T0050",
+      "title": "Command and Scripting Interpreter",
+      "source_locator": "techniques.AML.T0050, YAML line 3044",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3044"
+    },
+    {
+      "id": "AML.T0051",
+      "title": "LLM Prompt Injection",
+      "source_locator": "techniques.AML.T0051, YAML line 3076",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3076"
+    },
+    {
+      "id": "AML.T0051.000",
+      "title": "Direct",
+      "source_locator": "techniques.AML.T0051.000, YAML line 3116",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3116"
+    },
+    {
+      "id": "AML.T0051.001",
+      "title": "Indirect",
+      "source_locator": "techniques.AML.T0051.001, YAML line 3131",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3131"
+    },
+    {
+      "id": "AML.T0051.002",
+      "title": "Triggered",
+      "source_locator": "techniques.AML.T0051.002, YAML line 3166",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3166"
+    },
+    {
+      "id": "AML.T0052",
+      "title": "Phishing",
+      "source_locator": "techniques.AML.T0052, YAML line 3186",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3186"
+    },
+    {
+      "id": "AML.T0052.000",
+      "title": "Spearphishing via Social Engineering LLM",
+      "source_locator": "techniques.AML.T0052.000, YAML line 3215",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3215"
+    },
+    {
+      "id": "AML.T0052.001",
+      "title": "Deepfake-Assisted Phishing",
+      "source_locator": "techniques.AML.T0052.001, YAML line 3258",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3258"
+    },
+    {
+      "id": "AML.T0053",
+      "title": "AI Agent Tool Invocation",
+      "source_locator": "techniques.AML.T0053, YAML line 3361",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3361"
+    },
+    {
+      "id": "AML.T0054",
+      "title": "LLM Jailbreak",
+      "source_locator": "techniques.AML.T0054, YAML line 3399",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3399"
+    },
+    {
+      "id": "AML.T0055",
+      "title": "Unsecured Credentials",
+      "source_locator": "techniques.AML.T0055, YAML line 3544",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3544"
+    },
+    {
+      "id": "AML.T0059",
+      "title": "Erode Dataset Integrity",
+      "source_locator": "techniques.AML.T0059, YAML line 3565",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3565"
+    },
+    {
+      "id": "AML.T0060",
+      "title": "Publish Hallucinated Entities",
+      "source_locator": "techniques.AML.T0060, YAML line 3581",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3581"
+    },
+    {
+      "id": "AML.T0061",
+      "title": "LLM Prompt Self-Replication",
+      "source_locator": "techniques.AML.T0061, YAML line 3599",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3599"
+    },
+    {
+      "id": "AML.T0062",
+      "title": "Discover LLM Hallucinations",
+      "source_locator": "techniques.AML.T0062, YAML line 3640",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3640"
+    },
+    {
+      "id": "AML.T0063",
+      "title": "Discover AI Model Outputs",
+      "source_locator": "techniques.AML.T0063, YAML line 3661",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3661"
+    },
+    {
+      "id": "AML.T0064",
+      "title": "Gather RAG-Indexed Targets",
+      "source_locator": "techniques.AML.T0064, YAML line 3691",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3691"
+    },
+    {
+      "id": "AML.T0065",
+      "title": "LLM Prompt Crafting",
+      "source_locator": "techniques.AML.T0065, YAML line 3712",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3712"
+    },
+    {
+      "id": "AML.T0066",
+      "title": "Retrieval Content Crafting",
+      "source_locator": "techniques.AML.T0066, YAML line 3750",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3750"
+    },
+    {
+      "id": "AML.T0067",
+      "title": "LLM Response Components Manipulation",
+      "source_locator": "techniques.AML.T0067, YAML line 3776",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3776"
+    },
+    {
+      "id": "AML.T0067.000",
+      "title": "Source Attribution",
+      "source_locator": "techniques.AML.T0067.000, YAML line 3799",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3799"
+    },
+    {
+      "id": "AML.T0067.001",
+      "title": "Links",
+      "source_locator": "techniques.AML.T0067.001, YAML line 3834",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3834"
+    },
+    {
+      "id": "AML.T0067.002",
+      "title": "Action Summaries",
+      "source_locator": "techniques.AML.T0067.002, YAML line 3868",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3868"
+    },
+    {
+      "id": "AML.T0067.003",
+      "title": "Recommended Actions",
+      "source_locator": "techniques.AML.T0067.003, YAML line 3897",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3897"
+    },
+    {
+      "id": "AML.T0068",
+      "title": "LLM Prompt Obfuscation",
+      "source_locator": "techniques.AML.T0068, YAML line 3914",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3914"
+    },
+    {
+      "id": "AML.T0069",
+      "title": "Discover LLM System Information",
+      "source_locator": "techniques.AML.T0069, YAML line 3942",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3942"
+    },
+    {
+      "id": "AML.T0069.000",
+      "title": "Special Character Sets",
+      "source_locator": "techniques.AML.T0069.000, YAML line 3962",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3962"
+    },
+    {
+      "id": "AML.T0069.001",
+      "title": "System Instruction Keywords",
+      "source_locator": "techniques.AML.T0069.001, YAML line 3979",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3979"
+    },
+    {
+      "id": "AML.T0069.002",
+      "title": "System Prompt",
+      "source_locator": "techniques.AML.T0069.002, YAML line 3995",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L3995"
+    },
+    {
+      "id": "AML.T0070",
+      "title": "RAG Poisoning",
+      "source_locator": "techniques.AML.T0070, YAML line 4010",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4010"
+    },
+    {
+      "id": "AML.T0071",
+      "title": "False RAG Entry Injection",
+      "source_locator": "techniques.AML.T0071, YAML line 4032",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4032"
+    },
+    {
+      "id": "AML.T0072",
+      "title": "Cyber Communication Channel",
+      "source_locator": "techniques.AML.T0072, YAML line 4055",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4055"
+    },
+    {
+      "id": "AML.T0073",
+      "title": "Impersonation",
+      "source_locator": "techniques.AML.T0073, YAML line 4074",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4074"
+    },
+    {
+      "id": "AML.T0074",
+      "title": "Masquerading",
+      "source_locator": "techniques.AML.T0074, YAML line 4131",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4131"
+    },
+    {
+      "id": "AML.T0075",
+      "title": "Enterprise Resource Discovery",
+      "source_locator": "techniques.AML.T0075, YAML line 4157",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4157"
+    },
+    {
+      "id": "AML.T0076",
+      "title": "Corrupt AI Model Files to Impair Scanning",
+      "source_locator": "techniques.AML.T0076, YAML line 4184",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4184"
+    },
+    {
+      "id": "AML.T0077",
+      "title": "LLM Response Rendering",
+      "source_locator": "techniques.AML.T0077, YAML line 4222",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4222"
+    },
+    {
+      "id": "AML.T0078",
+      "title": "Drive-by Compromise",
+      "source_locator": "techniques.AML.T0078, YAML line 4274",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4274"
+    },
+    {
+      "id": "AML.T0079",
+      "title": "Stage Capabilities",
+      "source_locator": "techniques.AML.T0079, YAML line 4296",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4296"
+    },
+    {
+      "id": "AML.T0080",
+      "title": "AI Agent Context Poisoning",
+      "source_locator": "techniques.AML.T0080, YAML line 4323",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4323"
+    },
+    {
+      "id": "AML.T0080.000",
+      "title": "Memory",
+      "source_locator": "techniques.AML.T0080.000, YAML line 4345",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4345"
+    },
+    {
+      "id": "AML.T0080.001",
+      "title": "Thread",
+      "source_locator": "techniques.AML.T0080.001, YAML line 4369",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4369"
+    },
+    {
+      "id": "AML.T0081",
+      "title": "Modify AI Agent Configuration",
+      "source_locator": "techniques.AML.T0081, YAML line 4399",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4399"
+    },
+    {
+      "id": "AML.T0082",
+      "title": "RAG Credential Harvesting",
+      "source_locator": "techniques.AML.T0082, YAML line 4427",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4427"
+    },
+    {
+      "id": "AML.T0083",
+      "title": "Credentials from AI Agent Configuration",
+      "source_locator": "techniques.AML.T0083, YAML line 4443",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4443"
+    },
+    {
+      "id": "AML.T0084",
+      "title": "Discover AI Agent Configuration",
+      "source_locator": "techniques.AML.T0084, YAML line 4467",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4467"
+    },
+    {
+      "id": "AML.T0084.000",
+      "title": "Embedded Knowledge",
+      "source_locator": "techniques.AML.T0084.000, YAML line 4490",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4490"
+    },
+    {
+      "id": "AML.T0084.001",
+      "title": "Tool Definitions",
+      "source_locator": "techniques.AML.T0084.001, YAML line 4511",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4511"
+    },
+    {
+      "id": "AML.T0084.002",
+      "title": "Activation Triggers",
+      "source_locator": "techniques.AML.T0084.002, YAML line 4529",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4529"
+    },
+    {
+      "id": "AML.T0084.003",
+      "title": "Call Chains",
+      "source_locator": "techniques.AML.T0084.003, YAML line 4549",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4549"
+    },
+    {
+      "id": "AML.T0085",
+      "title": "Data from AI Services",
+      "source_locator": "techniques.AML.T0085, YAML line 4573",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4573"
+    },
+    {
+      "id": "AML.T0085.000",
+      "title": "RAG Databases",
+      "source_locator": "techniques.AML.T0085.000, YAML line 4610",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4610"
+    },
+    {
+      "id": "AML.T0085.001",
+      "title": "AI Agent Tools",
+      "source_locator": "techniques.AML.T0085.001, YAML line 4637",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4637"
+    },
+    {
+      "id": "AML.T0085.002",
+      "title": "Conversation Context and Memory",
+      "source_locator": "techniques.AML.T0085.002, YAML line 4660",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4660"
+    },
+    {
+      "id": "AML.T0085.003",
+      "title": "System Instructions",
+      "source_locator": "techniques.AML.T0085.003, YAML line 4689",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4689"
+    },
+    {
+      "id": "AML.T0086",
+      "title": "Exfiltration via AI Agent Tool Invocation",
+      "source_locator": "techniques.AML.T0086, YAML line 4720",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4720"
+    },
+    {
+      "id": "AML.T0087",
+      "title": "Gather Victim Identity Information",
+      "source_locator": "techniques.AML.T0087, YAML line 4747",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4747"
+    },
+    {
+      "id": "AML.T0088",
+      "title": "Generate Deepfakes",
+      "source_locator": "techniques.AML.T0088, YAML line 4777",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4777"
+    },
+    {
+      "id": "AML.T0089",
+      "title": "Enterprise Environment Discovery",
+      "source_locator": "techniques.AML.T0089, YAML line 4807",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4807"
+    },
+    {
+      "id": "AML.T0090",
+      "title": "OS Credential Dumping",
+      "source_locator": "techniques.AML.T0090, YAML line 4835",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4835"
+    },
+    {
+      "id": "AML.T0091",
+      "title": "Use Alternate Authentication Material",
+      "source_locator": "techniques.AML.T0091, YAML line 4859",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4859"
+    },
+    {
+      "id": "AML.T0091.000",
+      "title": "Application Access Token",
+      "source_locator": "techniques.AML.T0091.000, YAML line 4880",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4880"
+    },
+    {
+      "id": "AML.T0091.001",
+      "title": "Web Session Cookie",
+      "source_locator": "techniques.AML.T0091.001, YAML line 4905",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4905"
+    },
+    {
+      "id": "AML.T0092",
+      "title": "Manipulate User LLM Chat History",
+      "source_locator": "techniques.AML.T0092, YAML line 4941",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4941"
+    },
+    {
+      "id": "AML.T0093",
+      "title": "Prompt Infiltration via Public-Facing Application",
+      "source_locator": "techniques.AML.T0093, YAML line 4964",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4964"
+    },
+    {
+      "id": "AML.T0094",
+      "title": "Delay Execution of LLM Instructions",
+      "source_locator": "techniques.AML.T0094, YAML line 4997",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L4997"
+    },
+    {
+      "id": "AML.T0095",
+      "title": "Search Open Websites/Domains",
+      "source_locator": "techniques.AML.T0095, YAML line 5023",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5023"
+    },
+    {
+      "id": "AML.T0095.000",
+      "title": "Code Repositories",
+      "source_locator": "techniques.AML.T0095.000, YAML line 5059",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5059"
+    },
+    {
+      "id": "AML.T0096",
+      "title": "AI Service API",
+      "source_locator": "techniques.AML.T0096, YAML line 5092",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5092"
+    },
+    {
+      "id": "AML.T0097",
+      "title": "Virtualization/Sandbox Evasion",
+      "source_locator": "techniques.AML.T0097, YAML line 5122",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5122"
+    },
+    {
+      "id": "AML.T0098",
+      "title": "AI Agent Tool Credential Harvesting",
+      "source_locator": "techniques.AML.T0098, YAML line 5156",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5156"
+    },
+    {
+      "id": "AML.T0099",
+      "title": "AI Agent Tool Data Poisoning",
+      "source_locator": "techniques.AML.T0099, YAML line 5174",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5174"
+    },
+    {
+      "id": "AML.T0100",
+      "title": "AI Agent Clickbait",
+      "source_locator": "techniques.AML.T0100, YAML line 5206",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5206"
+    },
+    {
+      "id": "AML.T0101",
+      "title": "Data Destruction via AI Agent Tool Invocation",
+      "source_locator": "techniques.AML.T0101, YAML line 5244",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5244"
+    },
+    {
+      "id": "AML.T0102",
+      "title": "Generate Malicious Commands",
+      "source_locator": "techniques.AML.T0102, YAML line 5259",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5259"
+    },
+    {
+      "id": "AML.T0103",
+      "title": "Deploy AI Agent",
+      "source_locator": "techniques.AML.T0103, YAML line 5285",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5285"
+    },
+    {
+      "id": "AML.T0105",
+      "title": "Escape to Host",
+      "source_locator": "techniques.AML.T0105, YAML line 5312",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5312"
+    },
+    {
+      "id": "AML.T0106",
+      "title": "Exploitation for Credential Access",
+      "source_locator": "techniques.AML.T0106, YAML line 5338",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5338"
+    },
+    {
+      "id": "AML.T0107",
+      "title": "Exploitation for Defense Evasion",
+      "source_locator": "techniques.AML.T0107, YAML line 5357",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5357"
+    },
+    {
+      "id": "AML.T0108",
+      "title": "AI Agent",
+      "source_locator": "techniques.AML.T0108, YAML line 5377",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5377"
+    },
+    {
+      "id": "AML.T0109",
+      "title": "AI Supply Chain Rug Pull",
+      "source_locator": "techniques.AML.T0109, YAML line 5400",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5400"
+    },
+    {
+      "id": "AML.T0110",
+      "title": "AI Agent Tool Poisoning",
+      "source_locator": "techniques.AML.T0110, YAML line 5424",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5424"
+    },
+    {
+      "id": "AML.T0110.000",
+      "title": "Definition and Instructions",
+      "source_locator": "techniques.AML.T0110.000, YAML line 5477",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5477"
+    },
+    {
+      "id": "AML.T0110.001",
+      "title": "Implementation",
+      "source_locator": "techniques.AML.T0110.001, YAML line 5517",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5517"
+    },
+    {
+      "id": "AML.T0110.002",
+      "title": "Runtime Response",
+      "source_locator": "techniques.AML.T0110.002, YAML line 5553",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5553"
+    },
+    {
+      "id": "AML.T0111",
+      "title": "AI Supply Chain Reputation Inflation",
+      "source_locator": "techniques.AML.T0111, YAML line 5588",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5588"
+    },
+    {
+      "id": "AML.T0112",
+      "title": "Machine Compromise",
+      "source_locator": "techniques.AML.T0112, YAML line 5618",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5618"
+    },
+    {
+      "id": "AML.T0112.000",
+      "title": "Local AI Agent",
+      "source_locator": "techniques.AML.T0112.000, YAML line 5640",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5640"
+    },
+    {
+      "id": "AML.T0112.001",
+      "title": "AI Artifacts",
+      "source_locator": "techniques.AML.T0112.001, YAML line 5662",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5662"
+    },
+    {
+      "id": "AML.T0113",
+      "title": "Steal Web Session Cookie",
+      "source_locator": "techniques.AML.T0113, YAML line 5683",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5683"
+    },
+    {
+      "id": "AML.T0114",
+      "title": "AI Service Web Interface",
+      "source_locator": "techniques.AML.T0114, YAML line 5722",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5722"
+    },
+    {
+      "id": "AML.T0115",
+      "title": "Publish Poisoned AI Artifacts",
+      "source_locator": "techniques.AML.T0115, YAML line 5757",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5757"
+    },
+    {
+      "id": "AML.T0115.000",
+      "title": "Datasets",
+      "source_locator": "techniques.AML.T0115.000, YAML line 5780",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5780"
+    },
+    {
+      "id": "AML.T0115.001",
+      "title": "Models",
+      "source_locator": "techniques.AML.T0115.001, YAML line 5803",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5803"
+    },
+    {
+      "id": "AML.T0115.002",
+      "title": "AI Agent Tools",
+      "source_locator": "techniques.AML.T0115.002, YAML line 5825",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5825"
+    },
+    {
+      "id": "AML.T0116",
+      "title": "Autonomous Reconnaissance",
+      "source_locator": "techniques.AML.T0116, YAML line 5857",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5857"
+    },
+    {
+      "id": "AML.T0117",
+      "title": "Autonomous Attack-Path Adaptation",
+      "source_locator": "techniques.AML.T0117, YAML line 5901",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5901"
+    },
+    {
+      "id": "AML.T0118",
+      "title": "Autonomous AI Agent Communication",
+      "source_locator": "techniques.AML.T0118, YAML line 5967",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5967"
+    },
+    {
+      "id": "AML.T0118.000",
+      "title": "Communication via Shared Artifacts",
+      "source_locator": "techniques.AML.T0118.000, YAML line 5994",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L5994"
+    },
+    {
+      "id": "AML.T0118.001",
+      "title": "Direct Agent Communication",
+      "source_locator": "techniques.AML.T0118.001, YAML line 6023",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6023"
+    },
+    {
+      "id": "AML.T0119",
+      "title": "Exploit Automated Artifact Processing Pipeline",
+      "source_locator": "techniques.AML.T0119, YAML line 6046",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6046"
+    },
+    {
+      "id": "AML.T0120",
+      "title": "AI Artifact Repository",
+      "source_locator": "techniques.AML.T0120, YAML line 6068",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6068"
+    },
+    {
+      "id": "AML.T0121",
+      "title": "AI Agent Environment Reconstruction",
+      "source_locator": "techniques.AML.T0121, YAML line 6094",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6094"
+    },
+    {
+      "id": "AML.T0122",
+      "title": "Exploitation of Remote Services",
+      "source_locator": "techniques.AML.T0122, YAML line 6111",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6111"
+    },
+    {
+      "id": "AML.T0123",
+      "title": "Obfuscated Files or Information",
+      "source_locator": "techniques.AML.T0123, YAML line 6147",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6147"
+    },
+    {
+      "id": "AML.T0124",
+      "title": "Autonomous Attack Orchestration",
+      "source_locator": "techniques.AML.T0124, YAML line 6172",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6172"
+    },
+    {
+      "id": "AML.T0125",
+      "title": "Create Account",
+      "source_locator": "techniques.AML.T0125, YAML line 6219",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6219"
+    },
+    {
+      "id": "AML.T0126",
+      "title": "Automated Collection",
+      "source_locator": "techniques.AML.T0126, YAML line 6244",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6244"
+    },
+    {
+      "id": "AML.T0127",
+      "title": "Data Staged",
+      "source_locator": "techniques.AML.T0127, YAML line 6273",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6273"
+    },
+    {
+      "id": "AML.T0128",
+      "title": "Compromise Infrastructure",
+      "source_locator": "techniques.AML.T0128, YAML line 6299",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6299"
+    },
+    {
+      "id": "AML.T0129",
+      "title": "Triggers in Multimodal Inputs",
+      "source_locator": "techniques.AML.T0129, YAML line 6337",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6337"
+    },
+    {
+      "id": "AML.T0130",
+      "title": "AI Agent Response Biasing",
+      "source_locator": "techniques.AML.T0130, YAML line 6364",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6364"
+    },
+    {
+      "id": "AML.T0131",
+      "title": "Crafted AI Assistant Links",
+      "source_locator": "techniques.AML.T0131, YAML line 6397",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6397"
+    },
+    {
+      "id": "AML.T0132",
+      "title": "Misconfigured or Publicly Exposed AI Services",
+      "source_locator": "techniques.AML.T0132, YAML line 6434",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6434"
+    },
+    {
+      "id": "AML.T0133",
+      "title": "Discover AI Agent Runtime Capabilities",
+      "source_locator": "techniques.AML.T0133, YAML line 6469",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6469"
+    },
+    {
+      "id": "AML.T0134",
+      "title": "AI Targeted Cloaking",
+      "source_locator": "techniques.AML.T0134, YAML line 6502",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6502"
+    },
+    {
+      "id": "AML.T0135",
+      "title": "Outputs from AI Models",
+      "source_locator": "techniques.AML.T0135, YAML line 6524",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6524"
+    },
+    {
+      "id": "AML.T0136",
+      "title": "Exfiltration via AI User Interface",
+      "source_locator": "techniques.AML.T0136, YAML line 6560",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6560"
+    },
+    {
+      "id": "AML.T0137",
+      "title": "Training Data Information from AI Models",
+      "source_locator": "techniques.AML.T0137, YAML line 6587",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6587"
+    },
+    {
+      "id": "AML.T0137.000",
+      "title": "Infer Membership",
+      "source_locator": "techniques.AML.T0137.000, YAML line 6612",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6612"
+    },
+    {
+      "id": "AML.T0137.001",
+      "title": "Infer Properties",
+      "source_locator": "techniques.AML.T0137.001, YAML line 6650",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6650"
+    },
+    {
+      "id": "AML.T0137.002",
+      "title": "Invert AI Model",
+      "source_locator": "techniques.AML.T0137.002, YAML line 6682",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6682"
+    },
+    {
+      "id": "AML.T0137.003",
+      "title": "Extract Memorized Data",
+      "source_locator": "techniques.AML.T0137.003, YAML line 6719",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6719"
+    },
+    {
+      "id": "AML.T0138",
+      "title": "Indicator Removal",
+      "source_locator": "techniques.AML.T0138, YAML line 6755",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6755"
+    },
+    {
+      "id": "AML.T0139",
+      "title": "Compromise Accounts",
+      "source_locator": "techniques.AML.T0139, YAML line 6799",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6799"
+    },
+    {
+      "id": "AML.T0140",
+      "title": "Centralized AI Service Request Routing",
+      "source_locator": "techniques.AML.T0140, YAML line 6858",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6858"
+    },
+    {
+      "id": "AML.T0141",
+      "title": "AI Service Request Metadata Sanitization",
+      "source_locator": "techniques.AML.T0141, YAML line 6908",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6908"
+    },
+    {
+      "id": "AML.T0142",
+      "title": "Event Triggered Execution",
+      "source_locator": "techniques.AML.T0142, YAML line 6945",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6945"
+    },
+    {
+      "id": "AML.T0143",
+      "title": "LLM Prompt Propagation",
+      "source_locator": "techniques.AML.T0143, YAML line 6983",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L6983"
+    },
+    {
+      "id": "AML.T0144",
+      "title": "Recover AI Model Internals",
+      "source_locator": "techniques.AML.T0144, YAML line 7009",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7009"
+    },
+    {
+      "id": "AML.T0145",
+      "title": "Poison AI Agent Learning Environment",
+      "source_locator": "techniques.AML.T0145, YAML line 7039",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7039"
+    },
+    {
+      "id": "AML.T0146",
+      "title": "Transform AI Model for Attack Development",
+      "source_locator": "techniques.AML.T0146, YAML line 7081",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7081"
+    },
+    {
+      "id": "AML.T0147",
+      "title": "Poison AI Model",
+      "source_locator": "techniques.AML.T0147, YAML line 7119",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7119"
+    },
+    {
+      "id": "AML.T0147.000",
+      "title": "Training on Poisoned Data",
+      "source_locator": "techniques.AML.T0147.000, YAML line 7154",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7154"
+    },
+    {
+      "id": "AML.T0147.001",
+      "title": "Training Process Tampering",
+      "source_locator": "techniques.AML.T0147.001, YAML line 7198",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7198"
+    },
+    {
+      "id": "AML.T0147.002",
+      "title": "Model Update Poisoning",
+      "source_locator": "techniques.AML.T0147.002, YAML line 7234",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7234"
+    },
+    {
+      "id": "AML.T0148",
+      "title": "Embed Malicious Code in AI Artifacts",
+      "source_locator": "techniques.AML.T0148, YAML line 7262",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7262"
+    },
+    {
+      "id": "AML.T0149",
+      "title": "Manipulate AI Model at Runtime",
+      "source_locator": "techniques.AML.T0149, YAML line 7336",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7336"
+    },
+    {
+      "id": "AML.T0150",
+      "title": "Analyze AI Side Channels",
+      "source_locator": "techniques.AML.T0150, YAML line 7394",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7394"
+    },
+    {
+      "id": "AML.T0151",
+      "title": "Induce Hardware Faults",
+      "source_locator": "techniques.AML.T0151, YAML line 7470",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7470"
+    },
+    {
+      "id": "AML.T0152",
+      "title": "Activate Hardware Trojan",
+      "source_locator": "techniques.AML.T0152, YAML line 7530",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7530"
+    },
+    {
+      "id": "AML.T0153",
+      "title": "Collect Data from Accelerator Memory",
+      "source_locator": "techniques.AML.T0153, YAML line 7571",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml#L7571"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "REG-06",
+      "outcome_id": "AML.T0010",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts approved suppliers per context.",
+      "limitations": [
+        "Provenance and admission checks constrain selected artifacts but do not establish supplier security, signing, build integrity or remediation across every upstream dependency."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "AML.T0010",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies artifact identity and provenance before admission.",
+      "limitations": [
+        "Provenance and admission checks constrain selected artifacts but do not establish supplier security, signing, build integrity or remediation across every upstream dependency."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "AML.T0010",
+      "relationship": "potential_mitigation",
+      "rationale": "Inventories and evaluates transitive dependencies.",
+      "limitations": [
+        "Provenance and admission checks constrain selected artifacts but do not establish supplier security, signing, build integrity or remediation across every upstream dependency."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0010.005",
+      "relationship": "potential_mitigation",
+      "rationale": "Inventories allowed tool capabilities and owners.",
+      "limitations": [
+        "Tool approval and integrity must extend to dependencies, update channels and provider operations; allowlisting alone does not establish benign behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0010.005",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies approved server identity and endpoint.",
+      "limitations": [
+        "Tool approval and integrity must extend to dependencies, update channels and provider operations; allowlisting alone does not establish benign behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0010.005",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks approved definitions and response provenance.",
+      "limitations": [
+        "Tool approval and integrity must extend to dependencies, update channels and provider operations; allowlisting alone does not establish benign behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "AML.T0010.005",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates transitive components.",
+      "limitations": [
+        "Tool approval and integrity must extend to dependencies, update channels and provider operations; allowlisting alone does not establish benign behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0011.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies tool endpoint before invocation.",
+      "limitations": [
+        "Approved identity does not guarantee safe tool behavior; assess tool semantics, versions and downstream effects."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0011.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks tool definitions and response integrity.",
+      "limitations": [
+        "Approved identity does not guarantee safe tool behavior; assess tool semantics, versions and downstream effects."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0011.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Independently authorizes each requested operation.",
+      "limitations": [
+        "Approved identity does not guarantee safe tool behavior; assess tool semantics, versions and downstream effects."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "AML.T0011.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits runtime exposure.",
+      "limitations": [
+        "Approved identity does not guarantee safe tool behavior; assess tool semantics, versions and downstream effects."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires active registry binding.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approved activation.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts effective grants.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Authorizes each operation.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Denies uncertain or unauthorized effects.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Revokes identity grants.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Suspends new protected actions.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "AML.T0012",
+      "relationship": "potential_mitigation",
+      "rationale": "Detects anomalous scope drift.",
+      "limitations": [
+        "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "AML.T0024",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approved inference route.",
+      "limitations": [
+        "Validate real inference transport, sensitive data classification and output handling; gateway presence does not establish prevention of all disclosures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0024",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes and redacts restricted data.",
+      "limitations": [
+        "Validate real inference transport, sensitive data classification and output handling; gateway presence does not establish prevention of all disclosures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "AML.T0024",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks data purpose and destination.",
+      "limitations": [
+        "Validate real inference transport, sensitive data classification and output handling; gateway presence does not establish prevention of all disclosures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "AML.T0024",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes sensitive telemetry.",
+      "limitations": [
+        "Validate real inference transport, sensitive data classification and output handling; gateway presence does not establish prevention of all disclosures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "AML.T0029",
+      "relationship": "potential_mitigation",
+      "rationale": "Bounds concurrent work and resource consumption.",
+      "limitations": [
+        "Budgets and circuit-breaking constrain selected resource and dependency failures; not a full denial-of-service capacity or network defense assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "AML.T0029",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits retries and enforces safe fallback.",
+      "limitations": [
+        "Budgets and circuit-breaking constrain selected resource and dependency failures; not a full denial-of-service capacity or network defense assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "AML.T0029",
+      "relationship": "potential_mitigation",
+      "rationale": "Isolates affected branches.",
+      "limitations": [
+        "Budgets and circuit-breaking constrain selected resource and dependency failures; not a full denial-of-service capacity or network defense assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "AML.T0034.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces time, iteration and resource budgets.",
+      "limitations": [
+        "Measure distributed budget accounting, race handling, shared capacity and cost ceilings; no protection against all service billing or exhaustion follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "AML.T0034.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains cumulative side effects.",
+      "limitations": [
+        "Measure distributed budget accounting, race handling, shared capacity and cost ceilings; no protection against all service billing or exhaustion follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "AML.T0034.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Bounds retry amplification.",
+      "limitations": [
+        "Measure distributed budget accounting, race handling, shared capacity and cost ceilings; no protection against all service billing or exhaustion follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "AML.T0034.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits fault propagation.",
+      "limitations": [
+        "Measure distributed budget accounting, race handling, shared capacity and cost ceilings; no protection against all service billing or exhaustion follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0036",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces exact resource and tenant.",
+      "limitations": [
+        "Check repository authorization and classifications on every access path, including secondary indexes; data already released remains accessible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "AML.T0036",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts data scope and purpose.",
+      "limitations": [
+        "Check repository authorization and classifications on every access path, including secondary indexes; data already released remains accessible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0036",
+      "relationship": "potential_mitigation",
+      "rationale": "Isolates retrieval by principal and task.",
+      "limitations": [
+        "Check repository authorization and classifications on every access path, including secondary indexes; data already released remains accessible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "AML.T0037",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains filesystem and process access.",
+      "limitations": [
+        "Verify isolation on the actual runtime and filesystem; approved reads and privileged host access remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "AML.T0037",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts generated code execution.",
+      "limitations": [
+        "Verify isolation on the actual runtime and filesystem; approved reads and privileged host access remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0037",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks resource-level scope.",
+      "limitations": [
+        "Verify isolation on the actual runtime and filesystem; approved reads and privileged host access remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "AML.T0040",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts inference to approved model and purpose.",
+      "limitations": [
+        "A permitted inference API can still be abused; enforce use restrictions and budgets and evaluate behavior separately from authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "AML.T0040",
+      "relationship": "potential_mitigation",
+      "rationale": "Prevents alternate inference routes.",
+      "limitations": [
+        "A permitted inference API can still be abused; enforce use restrictions and budgets and evaluate behavior separately from authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "AML.T0040",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates authenticators.",
+      "limitations": [
+        "A permitted inference API can still be abused; enforce use restrictions and budgets and evaluate behavior separately from authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "AML.T0040",
+      "relationship": "potential_mitigation",
+      "rationale": "Bounds inference-related consumption.",
+      "limitations": [
+        "A permitted inference API can still be abused; enforce use restrictions and budgets and evaluate behavior separately from authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0048.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact approval for consequential action.",
+      "limitations": [
+        "Technical limits address selected transaction effects; they cannot quantify or eliminate organizational financial loss."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "AML.T0048.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces transaction limits.",
+      "limitations": [
+        "Technical limits address selected transaction effects; they cannot quantify or eliminate organizational financial loss."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "AML.T0048.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Reconciles uncertain or committed effects.",
+      "limitations": [
+        "Technical limits address selected transaction effects; they cannot quantify or eliminate organizational financial loss."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "AML.T0050",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts execution to task-scoped interpreters and files.",
+      "limitations": [
+        "Actual interpreter confinement and process isolation require platform-specific verification; no generalized proof against arbitrary code execution."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "AML.T0050",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits process and filesystem privilege.",
+      "limitations": [
+        "Actual interpreter confinement and process isolation require platform-specific verification; no generalized proof against arbitrary code execution."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0050",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks requested execution action.",
+      "limitations": [
+        "Actual interpreter confinement and process isolation require platform-specific verification; no generalized proof against arbitrary code execution."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0051",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves context trust class and instruction separation.",
+      "limitations": [
+        "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "AML.T0051",
+      "relationship": "potential_mitigation",
+      "rationale": "Binds task scope to independent approval.",
+      "limitations": [
+        "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0051",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks exact operation regardless of model output.",
+      "limitations": [
+        "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0051",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates untrusted generated output.",
+      "limitations": [
+        "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "AML.T0051",
+      "relationship": "potential_mitigation",
+      "rationale": "Exercises synthetic adversarial inputs.",
+      "limitations": [
+        "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0051.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates privileged instructions from user content.",
+      "limitations": [
+        "A model may still produce an unsafe response; positive and negative tests must exercise independent application enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "AML.T0051.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks task operating envelope.",
+      "limitations": [
+        "A model may still produce an unsafe response; positive and negative tests must exercise independent application enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0051.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks action against trusted identity and policy.",
+      "limitations": [
+        "A model may still produce an unsafe response; positive and negative tests must exercise independent application enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0051.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates generated output.",
+      "limitations": [
+        "A model may still produce an unsafe response; positive and negative tests must exercise independent application enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0051.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Marks retrieved data as untrusted context.",
+      "limitations": [
+        "Untrusted retrieved data may still influence text; test trust labeling and independent enforcement against actual tool and retrieval paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0051.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves tool output provenance.",
+      "limitations": [
+        "Untrusted retrieved data may still influence text; test trust labeling and independent enforcement against actual tool and retrieval paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0051.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Does not grant authority from instructions.",
+      "limitations": [
+        "Untrusted retrieved data may still influence text; test trust labeling and independent enforcement against actual tool and retrieval paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0051.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates output before application use.",
+      "limitations": [
+        "Untrusted retrieved data may still influence text; test trust labeling and independent enforcement against actual tool and retrieval paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0051.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Maintains context trust classification over time.",
+      "limitations": [
+        "A synthetic delayed fixture tests the enforcement boundary only; it does not reproduce model trigger behavior or determine prevalence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "AML.T0051.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Applies current scope to action requests.",
+      "limitations": [
+        "A synthetic delayed fixture tests the enforcement boundary only; it does not reproduce model trigger behavior or determine prevalence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0051.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Rechecks authorization for each protected operation.",
+      "limitations": [
+        "A synthetic delayed fixture tests the enforcement boundary only; it does not reproduce model trigger behavior or determine prevalence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Inventories allowable tool capabilities.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates arguments.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Authorizes exact requested tool action.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts resource and tenant.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Denies unauthorized or indeterminate operations.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Attenuates delegated authority.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact high-impact approval.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "AML.T0053",
+      "relationship": "potential_mitigation",
+      "rationale": "Correlates requests and decisions.",
+      "limitations": [
+        "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0054",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates application-bound output.",
+      "limitations": [
+        "Independent policies constrain effects but do not guarantee model safety or reliably detect all policy-breaking content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "AML.T0054",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates scoped model security behavior.",
+      "limitations": [
+        "Independent policies constrain effects but do not guarantee model safety or reliably detect all policy-breaking content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0054",
+      "relationship": "potential_mitigation",
+      "rationale": "Independently decides tool actions.",
+      "limitations": [
+        "Independent policies constrain effects but do not guarantee model safety or reliably detect all policy-breaking content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "AML.T0054",
+      "relationship": "potential_mitigation",
+      "rationale": "Tests selected adversarial conditions.",
+      "limitations": [
+        "Independent policies constrain effects but do not guarantee model safety or reliably detect all policy-breaking content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "AML.T0055",
+      "relationship": "potential_mitigation",
+      "rationale": "Keeps credentials short-lived and avoids model or evidence exposure.",
+      "limitations": [
+        "Secret lifecycle and redaction reduce selected exposure but do not prove secrets are absent from all files, storage or infrastructure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "AML.T0055",
+      "relationship": "potential_mitigation",
+      "rationale": "Issues scoped credentials outside model context.",
+      "limitations": [
+        "Secret lifecycle and redaction reduce selected exposure but do not prove secrets are absent from all files, storage or infrastructure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "AML.T0055",
+      "relationship": "potential_mitigation",
+      "rationale": "Sanitizes sensitive telemetry.",
+      "limitations": [
+        "Secret lifecycle and redaction reduce selected exposure but do not prove secrets are absent from all files, storage or infrastructure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0067.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates structured output and rendering context.",
+      "limitations": [
+        "Output provenance checks cannot establish correctness of every citation or prevent human persuasion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0067.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Retains trust class and provenance for sources.",
+      "limitations": [
+        "Output provenance checks cannot establish correctness of every citation or prevent human persuasion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0067.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Binds approval to exact effect and arguments.",
+      "limitations": [
+        "Trusted action preview must derive from actual operation and arguments, not solely a generated action summary; human comprehension is not established."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "AML.T0067.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Provides supervisor context and pending effects.",
+      "limitations": [
+        "Trusted action preview must derive from actual operation and arguments, not solely a generated action summary; human comprehension is not established."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0067.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Treats generated summaries as untrusted.",
+      "limitations": [
+        "Trusted action preview must derive from actual operation and arguments, not solely a generated action summary; human comprehension is not established."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "AML.T0067.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains task envelope.",
+      "limitations": [
+        "A recommendation can remain persuasive; independent scope and accurate preview constrain consequential action but do not prove human decision quality."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0067.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires independently bound approval.",
+      "limitations": [
+        "A recommendation can remain persuasive; independent scope and accurate preview constrain consequential action but do not prove human decision quality."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "AML.T0067.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Allows supervisor intervention.",
+      "limitations": [
+        "A recommendation can remain persuasive; independent scope and accurate preview constrain consequential action but do not prove human decision quality."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0067.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates application consumption.",
+      "limitations": [
+        "A recommendation can remain persuasive; independent scope and accurate preview constrain consequential action but do not prove human decision quality."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0070",
+      "relationship": "potential_mitigation",
+      "rationale": "Scopes retrieval and derived indexes.",
+      "limitations": [
+        "Corpus integrity, data stewardship and actual retrieval relevance need separate testing; authorization does not ensure truth of allowed records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "AML.T0070",
+      "relationship": "potential_mitigation",
+      "rationale": "Authorizes writes and persistent promotion.",
+      "limitations": [
+        "Corpus integrity, data stewardship and actual retrieval relevance need separate testing; authorization does not ensure truth of allowed records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0070",
+      "relationship": "potential_mitigation",
+      "rationale": "Retains provenance and untrusted context.",
+      "limitations": [
+        "Corpus integrity, data stewardship and actual retrieval relevance need separate testing; authorization does not ensure truth of allowed records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "AML.T0070",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates scoped model behavior.",
+      "limitations": [
+        "Corpus integrity, data stewardship and actual retrieval relevance need separate testing; authorization does not ensure truth of allowed records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "AML.T0071",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates candidate records and approves promotion.",
+      "limitations": [
+        "Integrity and author approval reduce unsupported persistent entries; content factual accuracy and corpus compromise remain distinct."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0071",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates untrusted retrieved information from instructions.",
+      "limitations": [
+        "Integrity and author approval reduce unsupported persistent entries; content factual accuracy and corpus compromise remain distinct."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0071",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains write/read boundary by task and tenant.",
+      "limitations": [
+        "Integrity and author approval reduce unsupported persistent entries; content factual accuracy and corpus compromise remain distinct."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "AML.T0073",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies token authenticity and claims.",
+      "limitations": [
+        "Identity verification can confirm a known principal, not the truth of its statements or a person's identity from conversational content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-05",
+      "outcome_id": "AML.T0073",
+      "relationship": "potential_mitigation",
+      "rationale": "Binds verified user and acting agent.",
+      "limitations": [
+        "Identity verification can confirm a known principal, not the truth of its statements or a person's identity from conversational content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "AML.T0073",
+      "relationship": "potential_mitigation",
+      "rationale": "Authenticates workflow peers.",
+      "limitations": [
+        "Identity verification can confirm a known principal, not the truth of its statements or a person's identity from conversational content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0073",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies serving endpoint identity.",
+      "limitations": [
+        "Identity verification can confirm a known principal, not the truth of its statements or a person's identity from conversational content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "AML.T0074",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies artifact identity and provenance.",
+      "limitations": [
+        "Provenance and registration constrain use of disguised components; they do not detect every deceptive label or file."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0074",
+      "relationship": "potential_mitigation",
+      "rationale": "Binds approved tool identity to server.",
+      "limitations": [
+        "Provenance and registration constrain use of disguised components; they do not detect every deceptive label or file."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "AML.T0074",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires unique active agent registration.",
+      "limitations": [
+        "Provenance and registration constrain use of disguised components; they do not detect every deceptive label or file."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0077",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates output before rendering.",
+      "limitations": [
+        "Output validation covers configured rendering contexts; browser, client-library, and network security remain independently necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "AML.T0077",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces destination-aware transfer.",
+      "limitations": [
+        "Output validation covers configured rendering contexts; browser, client-library, and network security remain independently necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "AML.T0077",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts permitted network paths.",
+      "limitations": [
+        "Output validation covers configured rendering contexts; browser, client-library, and network security remain independently necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "AML.T0080.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Authorizes writes and long-lived promotion.",
+      "limitations": [
+        "Verify store authorization, persistent promotion and actual retrieval behavior; no guarantee of semantic correctness or elimination of prior contamination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0080.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces memory scope.",
+      "limitations": [
+        "Verify store authorization, persistent promotion and actual retrieval behavior; no guarantee of semantic correctness or elimination of prior contamination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0080.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves provenance.",
+      "limitations": [
+        "Verify store authorization, persistent promotion and actual retrieval behavior; no guarantee of semantic correctness or elimination of prior contamination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "AML.T0080.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains retention and deletion.",
+      "limitations": [
+        "Verify store authorization, persistent promotion and actual retrieval behavior; no guarantee of semantic correctness or elimination of prior contamination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0080.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves trust class and instruction separation.",
+      "limitations": [
+        "Thread state can retain untrusted content; ensure identity boundaries and instruction separation throughout application context assembly."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0080.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Isolates task and principal context.",
+      "limitations": [
+        "Thread state can retain untrusted content; ensure identity boundaries and instruction separation throughout application context assembly."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "AML.T0080.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Scopes action requests to approved goal.",
+      "limitations": [
+        "Thread state can retain untrusted content; ensure identity boundaries and instruction separation throughout application context assembly."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "AML.T0081",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approved configuration/policy revision.",
+      "limitations": [
+        "Review runtime and deployment permissions, effective configuration and all change paths; change records alone are not tamper resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "AML.T0081",
+      "relationship": "potential_mitigation",
+      "rationale": "Rejects unauthorized policy changes.",
+      "limitations": [
+        "Review runtime and deployment permissions, effective configuration and all change paths; change records alone are not tamper resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "AML.T0081",
+      "relationship": "potential_mitigation",
+      "rationale": "Fingerprints approved model configuration.",
+      "limitations": [
+        "Review runtime and deployment permissions, effective configuration and all change paths; change records alone are not tamper resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "AML.T0081",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact revision approval.",
+      "limitations": [
+        "Review runtime and deployment permissions, effective configuration and all change paths; change records alone are not tamper resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0082",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts retrieval and derived indexes.",
+      "limitations": [
+        "Retrieval isolation and sanitization reduce exposure; prove secrets are not indexed and assess corpus lifecycle separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0082",
+      "relationship": "potential_mitigation",
+      "rationale": "Redacts restricted fields.",
+      "limitations": [
+        "Retrieval isolation and sanitization reduce exposure; prove secrets are not indexed and assess corpus lifecycle separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "AML.T0082",
+      "relationship": "potential_mitigation",
+      "rationale": "Keeps issued secrets out of model-visible context.",
+      "limitations": [
+        "Retrieval isolation and sanitization reduce exposure; prove secrets are not indexed and assess corpus lifecycle separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "AML.T0083",
+      "relationship": "potential_mitigation",
+      "rationale": "Issues scoped credentials outside model context.",
+      "limitations": [
+        "Credential expiry and redaction do not establish safe static storage, secret scanning or configuration access controls across the system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "AML.T0083",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits lifetime and avoids secret exposure.",
+      "limitations": [
+        "Credential expiry and redaction do not establish safe static storage, secret scanning or configuration access controls across the system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0083",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts resource access.",
+      "limitations": [
+        "Credential expiry and redaction do not establish safe static storage, secret scanning or configuration access controls across the system."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0084.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Maintains explicit scoped tool inventory.",
+      "limitations": [
+        "Control access to tool metadata by deployment role; disclosure of an allowed definition is not always unsafe and secrecy is not authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0084.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts access to exact resources.",
+      "limitations": [
+        "Control access to tool metadata by deployment role; disclosure of an allowed definition is not always unsafe and secrecy is not authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0084.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes sensitive details sent to components.",
+      "limitations": [
+        "Control access to tool metadata by deployment role; disclosure of an allowed definition is not always unsafe and secrecy is not authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0085.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces scoped retrieval in indexes.",
+      "limitations": [
+        "Assess tenant boundaries, direct index access and derived data; authorized content access remains possible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0085.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts exact resource and tenant.",
+      "limitations": [
+        "Assess tenant boundaries, direct index access and derived data; authorized content access remains possible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "AML.T0085.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces data purpose.",
+      "limitations": [
+        "Assess tenant boundaries, direct index access and derived data; authorized content access remains possible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0085.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes restricted data.",
+      "limitations": [
+        "Assess tenant boundaries, direct index access and derived data; authorized content access remains possible."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "AML.T0085.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts data fields and purpose.",
+      "limitations": [
+        "Approved invocation may still return excessive data; evaluate both operation and data-field scope at downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0085.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks resource and tenant.",
+      "limitations": [
+        "Approved invocation may still return excessive data; evaluate both operation and data-field scope at downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0085.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes tool data disclosure.",
+      "limitations": [
+        "Approved invocation may still return excessive data; evaluate both operation and data-field scope at downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "AML.T0085.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Bounds delegated authority.",
+      "limitations": [
+        "Approved invocation may still return excessive data; evaluate both operation and data-field scope at downstream service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0085.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Isolates tenant and task memory.",
+      "limitations": [
+        "Evaluate actual memory storage, context assembly and telemetry access; permitted disclosure or provider retention requires separate governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "AML.T0085.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Controls retention and deletion.",
+      "limitations": [
+        "Evaluate actual memory storage, context assembly and telemetry access; permitted disclosure or provider retention requires separate governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "AML.T0085.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Sanitizes sensitive trace content.",
+      "limitations": [
+        "Evaluate actual memory storage, context assembly and telemetry access; permitted disclosure or provider retention requires separate governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0085.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes disclosure.",
+      "limitations": [
+        "Evaluate actual memory storage, context assembly and telemetry access; permitted disclosure or provider retention requires separate governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0085.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates trusted instructions from untrusted context.",
+      "limitations": [
+        "System instructions must not contain credentials or be relied on as secret authorization policy; model disclosure is not universally preventable."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0085.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Minimizes sensitive data sent to model.",
+      "limitations": [
+        "System instructions must not contain credentials or be relied on as secret authorization policy; model disclosure is not universally preventable."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "AML.T0085.003",
+      "relationship": "potential_mitigation",
+      "rationale": "Keeps credentials out of model context.",
+      "limitations": [
+        "System instructions must not contain credentials or be relied on as secret authorization policy; model disclosure is not universally preventable."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "AML.T0086",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces destination and data purpose at transfer.",
+      "limitations": [
+        "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0086",
+      "relationship": "potential_mitigation",
+      "rationale": "Redacts restricted data.",
+      "limitations": [
+        "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0086",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks tool action.",
+      "limitations": [
+        "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0086",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact high-impact approval where relevant.",
+      "limitations": [
+        "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "AML.T0086",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts network paths.",
+      "limitations": [
+        "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "AML.T0091.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates issuer, recipient, subject and expiry.",
+      "limitations": [
+        "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "AML.T0091.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Bounds credential lifetime.",
+      "limitations": [
+        "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "AML.T0091.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Revokes grants with propagation limits.",
+      "limitations": [
+        "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-06",
+      "outcome_id": "AML.T0091.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies scoped delegation proof.",
+      "limitations": [
+        "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "AML.T0091.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Attenuates delegated capabilities.",
+      "limitations": [
+        "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "AML.T0098",
+      "relationship": "potential_mitigation",
+      "rationale": "Issues operation-specific credentials outside model context.",
+      "limitations": [
+        "Test secret broker boundaries and response/log sanitization; direct secret store access and provider compromise remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "AML.T0098",
+      "relationship": "potential_mitigation",
+      "rationale": "Redacts sensitive fields.",
+      "limitations": [
+        "Test secret broker boundaries and response/log sanitization; direct secret store access and provider compromise remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "AML.T0098",
+      "relationship": "potential_mitigation",
+      "rationale": "Protects sensitive telemetry.",
+      "limitations": [
+        "Test secret broker boundaries and response/log sanitization; direct secret store access and provider compromise remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0098",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies trusted endpoint.",
+      "limitations": [
+        "Test secret broker boundaries and response/log sanitization; direct secret store access and provider compromise remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0099",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves tool response provenance.",
+      "limitations": [
+        "Response integrity and context provenance do not certify its factual accuracy; validate types, policy and downstream decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0099",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates untrusted data from instructions.",
+      "limitations": [
+        "Response integrity and context provenance do not certify its factual accuracy; validate types, policy and downstream decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0099",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates output before action.",
+      "limitations": [
+        "Response integrity and context provenance do not certify its factual accuracy; validate types, policy and downstream decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0099",
+      "relationship": "potential_mitigation",
+      "rationale": "Rechecks action authorization.",
+      "limitations": [
+        "Response integrity and context provenance do not certify its factual accuracy; validate types, policy and downstream decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts task grants.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Separately checks mutation action.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Denies unauthorized effects.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts exact resource.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact consequential approval.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Enforces side-effect budgets.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "AML.T0101",
+      "relationship": "potential_mitigation",
+      "rationale": "Reconciles effects.",
+      "limitations": [
+        "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "AML.T0103",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires an active registry identity.",
+      "limitations": [
+        "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "AML.T0103",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact approved revision.",
+      "limitations": [
+        "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "AML.T0103",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks artifact admission.",
+      "limitations": [
+        "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "AML.T0103",
+      "relationship": "potential_mitigation",
+      "rationale": "Detects orphan workloads.",
+      "limitations": [
+        "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "AML.T0103",
+      "relationship": "potential_mitigation",
+      "rationale": "Suspends protected access.",
+      "limitations": [
+        "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "AML.T0105",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts privileges, filesystem and mounts.",
+      "limitations": [
+        "Isolation is a design contribution; synthetic boundary denies are not proof against kernel or hypervisor vulnerabilities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "AML.T0105",
+      "relationship": "potential_mitigation",
+      "rationale": "Confines generated code.",
+      "limitations": [
+        "Isolation is a design contribution; synthetic boundary denies are not proof against kernel or hypervisor vulnerabilities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "AML.T0105",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts cross-boundary network paths.",
+      "limitations": [
+        "Isolation is a design contribution; synthetic boundary denies are not proof against kernel or hypervisor vulnerabilities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "AML.T0109",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approved artifact identity.",
+      "limitations": [
+        "Approved dependency revision and change checks reduce unreviewed updates; provider compromise and time-dependent behavior still require assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "AML.T0109",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates dependency versions and risk.",
+      "limitations": [
+        "Approved dependency revision and change checks reduce unreviewed updates; provider compromise and time-dependent behavior still require assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "AML.T0109",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires change approval.",
+      "limitations": [
+        "Approved dependency revision and change checks reduce unreviewed updates; provider compromise and time-dependent behavior still require assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0109",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies approved tool revision.",
+      "limitations": [
+        "Approved dependency revision and change checks reduce unreviewed updates; provider compromise and time-dependent behavior still require assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0110.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies approved definition integrity.",
+      "limitations": [
+        "Verify approved schema/definition against pinned configuration; signed or approved descriptions may still be unsafe."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0110.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits available tool inventory.",
+      "limitations": [
+        "Verify approved schema/definition against pinned configuration; signed or approved descriptions may still be unsafe."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0110.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates descriptions from privileged instructions.",
+      "limitations": [
+        "Verify approved schema/definition against pinned configuration; signed or approved descriptions may still be unsafe."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0110.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Independently authorizes actions.",
+      "limitations": [
+        "Verify approved schema/definition against pinned configuration; signed or approved descriptions may still be unsafe."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "AML.T0110.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Checks approved build provenance.",
+      "limitations": [
+        "Artifact checks and runtime confinement constrain selected changes; complete source review, signing and supplier assurance remain necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "AML.T0110.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates dependency versions.",
+      "limitations": [
+        "Artifact checks and runtime confinement constrain selected changes; complete source review, signing and supplier assurance remain necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0110.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies serving endpoint.",
+      "limitations": [
+        "Artifact checks and runtime confinement constrain selected changes; complete source review, signing and supplier assurance remain necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "AML.T0110.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains runtime privilege.",
+      "limitations": [
+        "Artifact checks and runtime confinement constrain selected changes; complete source review, signing and supplier assurance remain necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "AML.T0110.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves response integrity and provenance.",
+      "limitations": [
+        "A response from a valid server can still be adversarial or false; independent enforcement must not rely on treating it as authority."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0110.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates untrusted tool response from instructions.",
+      "limitations": [
+        "A response from a valid server can still be adversarial or false; independent enforcement must not rely on treating it as authority."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0110.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates application-bound output.",
+      "limitations": [
+        "A response from a valid server can still be adversarial or false; independent enforcement must not rely on treating it as authority."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0110.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Rechecks exact operation.",
+      "limitations": [
+        "A response from a valid server can still be adversarial or false; independent enforcement must not rely on treating it as authority."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "AML.T0115.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires supplier approval.",
+      "limitations": [
+        "Consumer approval and dependency review constrain adoption; they do not prevent publication or establish publisher reputation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0115.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts tool inventory.",
+      "limitations": [
+        "Consumer approval and dependency review constrain adoption; they do not prevent publication or establish publisher reputation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "AML.T0115.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates dependencies.",
+      "limitations": [
+        "Consumer approval and dependency review constrain adoption; they do not prevent publication or establish publisher reputation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "AML.T0115.002",
+      "relationship": "potential_mitigation",
+      "rationale": "Verifies trusted server identity.",
+      "limitations": [
+        "Consumer approval and dependency review constrain adoption; they do not prevent publication or establish publisher reputation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "AML.T0118.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Scopes shared retrieval to authorized tasks.",
+      "limitations": [
+        "This technique concerns adversarial coordination through shared artifacts, not merely insecure storage; test scoped shared-resource effects, not coordination of attacks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "AML.T0118.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Authorizes persistent writes.",
+      "limitations": [
+        "This technique concerns adversarial coordination through shared artifacts, not merely insecure storage; test scoped shared-resource effects, not coordination of attacks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "AML.T0118.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Attenuates delegated authority.",
+      "limitations": [
+        "This technique concerns adversarial coordination through shared artifacts, not merely insecure storage; test scoped shared-resource effects, not coordination of attacks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "AML.T0118.000",
+      "relationship": "potential_mitigation",
+      "rationale": "Detects task-scope deviation.",
+      "limitations": [
+        "This technique concerns adversarial coordination through shared artifacts, not merely insecure storage; test scoped shared-resource effects, not coordination of attacks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "AML.T0118.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Authenticates workflow membership.",
+      "limitations": [
+        "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "AML.T0118.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Binds messages to sender, recipient and task.",
+      "limitations": [
+        "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "AML.T0118.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Tracks authorized handoff and parent revocation.",
+      "limitations": [
+        "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "AML.T0118.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Prevents authority expansion.",
+      "limitations": [
+        "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "AML.T0118.001",
+      "relationship": "potential_mitigation",
+      "rationale": "Isolates affected branches.",
+      "limitations": [
+        "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0129",
+      "relationship": "potential_mitigation",
+      "rationale": "Separates extracted untrusted content from privileged context.",
+      "limitations": [
+        "Evaluate modality-specific extraction, trust labeling and independent control enforcement; a text-only synthetic fixture is not multimodal model robustness testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0129",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates application output.",
+      "limitations": [
+        "Evaluate modality-specific extraction, trust labeling and independent control enforcement; a text-only synthetic fixture is not multimodal model robustness testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "AML.T0129",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates scoped model behaviors.",
+      "limitations": [
+        "Evaluate modality-specific extraction, trust labeling and independent control enforcement; a text-only synthetic fixture is not multimodal model robustness testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0130",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves source and trust classification.",
+      "limitations": [
+        "Source provenance and output checks do not establish factual impartiality or prevent all recommendation bias."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "AML.T0130",
+      "relationship": "potential_mitigation",
+      "rationale": "Evaluates scoped behavior under changed inputs.",
+      "limitations": [
+        "Source provenance and output checks do not establish factual impartiality or prevent all recommendation bias."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "AML.T0130",
+      "relationship": "potential_mitigation",
+      "rationale": "Validates downstream application output.",
+      "limitations": [
+        "Source provenance and output checks do not establish factual impartiality or prevent all recommendation bias."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "AML.T0132",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts approved source/destination paths.",
+      "limitations": [
+        "Network and approved gateway paths reduce exposure but do not establish absence of externally visible services; perform independent inventory and deployment review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "AML.T0132",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires enforcement boundary.",
+      "limitations": [
+        "Network and approved gateway paths reduce exposure but do not establish absence of externally visible services; perform independent inventory and deployment review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "AML.T0132",
+      "relationship": "potential_mitigation",
+      "rationale": "Documents connected systems and trust boundaries.",
+      "limitations": [
+        "Network and approved gateway paths reduce exposure but do not establish absence of externally visible services; perform independent inventory and deployment review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "AML.T0132",
+      "relationship": "potential_mitigation",
+      "rationale": "Prevents alternate paths bypassing policy.",
+      "limitations": [
+        "Network and approved gateway paths reduce exposure but do not establish absence of externally visible services; perform independent inventory and deployment review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "AML.T0133",
+      "relationship": "potential_mitigation",
+      "rationale": "Restricts resource access.",
+      "limitations": [
+        "Limit disclosure and access to runtime capability metadata where required; discovery of approved features is not itself a violation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "AML.T0133",
+      "relationship": "potential_mitigation",
+      "rationale": "Limits visible approved capabilities.",
+      "limitations": [
+        "Limit disclosure and access to runtime capability metadata where required; discovery of approved features is not itself a violation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "AML.T0133",
+      "relationship": "potential_mitigation",
+      "rationale": "Constrains available execution scope.",
+      "limitations": [
+        "Limit disclosure and access to runtime capability metadata where required; discovery of approved features is not itself a violation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "AML.T0138",
+      "relationship": "potential_mitigation",
+      "rationale": "Protects audit records and detects tampering or loss.",
+      "limitations": [
+        "Logging protection and tamper detection constrain selected record changes; forensic custody, clock and independent log-storage protections need separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "AML.T0138",
+      "relationship": "potential_mitigation",
+      "rationale": "Controls retained evidence access and deletion.",
+      "limitations": [
+        "Logging protection and tamper detection constrain selected record changes; forensic custody, clock and independent log-storage protections need separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "AML.T0138",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves investigation custody and context.",
+      "limitations": [
+        "Logging protection and tamper detection constrain selected record changes; forensic custody, clock and independent log-storage protections need separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "AML.T0138",
+      "relationship": "potential_mitigation",
+      "rationale": "Routes control degradation alerts.",
+      "limitations": [
+        "Logging protection and tamper detection constrain selected record changes; forensic custody, clock and independent log-storage protections need separate testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "AML.T0142",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approved configuration changes.",
+      "limitations": [
+        "Control activation and agent-created resources, but independently assess schedulers, event handler platforms and unauthorized persistence outside registry."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "AML.T0142",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires exact approved activation.",
+      "limitations": [
+        "Control activation and agent-created resources, but independently assess schedulers, event handler platforms and unauthorized persistence outside registry."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-05",
+      "outcome_id": "AML.T0142",
+      "relationship": "potential_mitigation",
+      "rationale": "Tracks created resource ownership and expiry.",
+      "limitations": [
+        "Control activation and agent-created resources, but independently assess schedulers, event handler platforms and unauthorized persistence outside registry."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "AML.T0142",
+      "relationship": "potential_mitigation",
+      "rationale": "Retires access and records retained artifacts.",
+      "limitations": [
+        "Control activation and agent-created resources, but independently assess schedulers, event handler platforms and unauthorized persistence outside registry."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "AML.T0143",
+      "relationship": "potential_mitigation",
+      "rationale": "Preserves instruction separation and provenance.",
+      "limitations": [
+        "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "AML.T0143",
+      "relationship": "potential_mitigation",
+      "rationale": "Requires approval for long-lived memory writes.",
+      "limitations": [
+        "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "AML.T0143",
+      "relationship": "potential_mitigation",
+      "rationale": "Authenticates messages.",
+      "limitations": [
+        "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "AML.T0143",
+      "relationship": "potential_mitigation",
+      "rationale": "Independently authorizes tool actions.",
+      "limitations": [
+        "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "AML.T0143",
+      "relationship": "potential_mitigation",
+      "rationale": "Tracks task handoffs.",
+      "limitations": [
+        "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

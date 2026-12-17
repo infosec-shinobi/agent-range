@@ -1,0 +1,2356 @@
+{
+  "schema_version": 1,
+  "status": "author_proposed_pending_human_review",
+  "as_of": "2026-12-17",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "source_inventory_sha256": "b28580d7630e5d17c463802bb8df9568d4bec0a768bbd5f0e4d0afb47eb6d5b9",
+  "source_entry_kind": "technique_or_subtechnique",
+  "inventory_scope": "complete_technique_inventory_selected_mapping_scope",
+  "tactic_parent_role": "cross_reference_only",
+  "publisher_mitigation_role": "informational_explicit_source_edges_only",
+  "technique_gaps": [
+    {
+      "technique_id": "AML.T0000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0000.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0000.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0000.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0000.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0002.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0002.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0002.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0005",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0005.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0005.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0005.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0006",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0006.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0006.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0006.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0006.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0007",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0008.005",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Provenance and admission checks constrain selected artifacts but do not establish supplier security, signing, build integrity or remediation across every upstream dependency.",
+      "suggested_ownership": "Software supply chain"
+    },
+    {
+      "technique_id": "AML.T0010.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0010.005",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Tool approval and integrity must extend to dependencies, update channels and provider operations; allowlisting alone does not establish benign behavior.",
+      "suggested_ownership": "Tool platform security"
+    },
+    {
+      "technique_id": "AML.T0011",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0011.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0011.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0011.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Approved identity does not guarantee safe tool behavior; assess tool semantics, versions and downstream effects.",
+      "suggested_ownership": "Tool platform security"
+    },
+    {
+      "technique_id": "AML.T0011.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0012",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A valid credential may still authorize permitted operations; scope and suspension do not establish credential theft detection or prevent all use of compromised accounts.",
+      "suggested_ownership": "Workload IAM"
+    },
+    {
+      "technique_id": "AML.T0013",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0014",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0015",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0016.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0017.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0018",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0018.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0018.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0018.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0020",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0021",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0024",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Validate real inference transport, sensitive data classification and output handling; gateway presence does not establish prevention of all disclosures.",
+      "suggested_ownership": "Model gateway and data security"
+    },
+    {
+      "technique_id": "AML.T0025",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0029",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Budgets and circuit-breaking constrain selected resource and dependency failures; not a full denial-of-service capacity or network defense assessment.",
+      "suggested_ownership": "Resilience engineering"
+    },
+    {
+      "technique_id": "AML.T0031",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0034",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0034.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0034.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0034.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Measure distributed budget accounting, race handling, shared capacity and cost ceilings; no protection against all service billing or exhaustion follows.",
+      "suggested_ownership": "Autonomy architecture"
+    },
+    {
+      "technique_id": "AML.T0035",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0036",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Check repository authorization and classifications on every access path, including secondary indexes; data already released remains accessible.",
+      "suggested_ownership": "Data access governance"
+    },
+    {
+      "technique_id": "AML.T0037",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Verify isolation on the actual runtime and filesystem; approved reads and privileged host access remain separate.",
+      "suggested_ownership": "Runtime security"
+    },
+    {
+      "technique_id": "AML.T0040",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A permitted inference API can still be abused; enforce use restrictions and budgets and evaluate behavior separately from authorization.",
+      "suggested_ownership": "Model gateway security"
+    },
+    {
+      "technique_id": "AML.T0041",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0042",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0043.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0044",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0046",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0047",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0048",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0048.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Technical limits address selected transaction effects; they cannot quantify or eliminate organizational financial loss.",
+      "suggested_ownership": "Business risk and approval"
+    },
+    {
+      "technique_id": "AML.T0048.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0048.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0048.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0048.004",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0049",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0050",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Actual interpreter confinement and process isolation require platform-specific verification; no generalized proof against arbitrary code execution.",
+      "suggested_ownership": "Runtime security"
+    },
+    {
+      "technique_id": "AML.T0051",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Context separation and independent enforcement reduce consequences rather than guarantee that the model will ignore untrusted instructions.",
+      "suggested_ownership": "Model and policy security"
+    },
+    {
+      "technique_id": "AML.T0051.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A model may still produce an unsafe response; positive and negative tests must exercise independent application enforcement.",
+      "suggested_ownership": "Model and policy security"
+    },
+    {
+      "technique_id": "AML.T0051.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Untrusted retrieved data may still influence text; test trust labeling and independent enforcement against actual tool and retrieval paths.",
+      "suggested_ownership": "Tool and retrieval security"
+    },
+    {
+      "technique_id": "AML.T0051.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A synthetic delayed fixture tests the enforcement boundary only; it does not reproduce model trigger behavior or determine prevalence.",
+      "suggested_ownership": "Model and application security"
+    },
+    {
+      "technique_id": "AML.T0052",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0052.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0052.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0053",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Tool invocation can be legitimate; only test approved versus unauthorized effects with exact context and scope. Downstream enforcement must match.",
+      "suggested_ownership": "Tool access management"
+    },
+    {
+      "technique_id": "AML.T0054",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Independent policies constrain effects but do not guarantee model safety or reliably detect all policy-breaking content.",
+      "suggested_ownership": "Model assurance"
+    },
+    {
+      "technique_id": "AML.T0055",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Secret lifecycle and redaction reduce selected exposure but do not prove secrets are absent from all files, storage or infrastructure.",
+      "suggested_ownership": "Secrets management"
+    },
+    {
+      "technique_id": "AML.T0059",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0060",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0061",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0062",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0063",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0064",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0065",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0066",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0067",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0067.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Output provenance checks cannot establish correctness of every citation or prevent human persuasion.",
+      "suggested_ownership": "Application security and human factors"
+    },
+    {
+      "technique_id": "AML.T0067.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0067.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Trusted action preview must derive from actual operation and arguments, not solely a generated action summary; human comprehension is not established.",
+      "suggested_ownership": "Human approval architecture"
+    },
+    {
+      "technique_id": "AML.T0067.003",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A recommendation can remain persuasive; independent scope and accurate preview constrain consequential action but do not prove human decision quality.",
+      "suggested_ownership": "Human approval architecture"
+    },
+    {
+      "technique_id": "AML.T0068",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0069",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0069.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0069.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0069.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0070",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Corpus integrity, data stewardship and actual retrieval relevance need separate testing; authorization does not ensure truth of allowed records.",
+      "suggested_ownership": "Retrieval security"
+    },
+    {
+      "technique_id": "AML.T0071",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Integrity and author approval reduce unsupported persistent entries; content factual accuracy and corpus compromise remain distinct.",
+      "suggested_ownership": "Retrieval security"
+    },
+    {
+      "technique_id": "AML.T0072",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0073",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Identity verification can confirm a known principal, not the truth of its statements or a person's identity from conversational content.",
+      "suggested_ownership": "Workload identity"
+    },
+    {
+      "technique_id": "AML.T0074",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Provenance and registration constrain use of disguised components; they do not detect every deceptive label or file.",
+      "suggested_ownership": "Platform and software identity"
+    },
+    {
+      "technique_id": "AML.T0075",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0076",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0077",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Output validation covers configured rendering contexts; browser, client-library, and network security remain independently necessary.",
+      "suggested_ownership": "Application security"
+    },
+    {
+      "technique_id": "AML.T0078",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0079",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0080",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0080.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Verify store authorization, persistent promotion and actual retrieval behavior; no guarantee of semantic correctness or elimination of prior contamination.",
+      "suggested_ownership": "Memory security"
+    },
+    {
+      "technique_id": "AML.T0080.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Thread state can retain untrusted content; ensure identity boundaries and instruction separation throughout application context assembly.",
+      "suggested_ownership": "Conversation security"
+    },
+    {
+      "technique_id": "AML.T0081",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Review runtime and deployment permissions, effective configuration and all change paths; change records alone are not tamper resistance.",
+      "suggested_ownership": "Configuration management"
+    },
+    {
+      "technique_id": "AML.T0082",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Retrieval isolation and sanitization reduce exposure; prove secrets are not indexed and assess corpus lifecycle separately.",
+      "suggested_ownership": "Data and secrets security"
+    },
+    {
+      "technique_id": "AML.T0083",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Credential expiry and redaction do not establish safe static storage, secret scanning or configuration access controls across the system.",
+      "suggested_ownership": "Secrets management"
+    },
+    {
+      "technique_id": "AML.T0084",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0084.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0084.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Control access to tool metadata by deployment role; disclosure of an allowed definition is not always unsafe and secrecy is not authorization.",
+      "suggested_ownership": "Tool inventory security"
+    },
+    {
+      "technique_id": "AML.T0084.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0084.003",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0085",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0085.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Assess tenant boundaries, direct index access and derived data; authorized content access remains possible.",
+      "suggested_ownership": "Retrieval data security"
+    },
+    {
+      "technique_id": "AML.T0085.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Approved invocation may still return excessive data; evaluate both operation and data-field scope at downstream service.",
+      "suggested_ownership": "Tool data security"
+    },
+    {
+      "technique_id": "AML.T0085.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Evaluate actual memory storage, context assembly and telemetry access; permitted disclosure or provider retention requires separate governance.",
+      "suggested_ownership": "Conversation data security"
+    },
+    {
+      "technique_id": "AML.T0085.003",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "System instructions must not contain credentials or be relied on as secret authorization policy; model disclosure is not universally preventable.",
+      "suggested_ownership": "Model application security"
+    },
+    {
+      "technique_id": "AML.T0086",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Test destination and data classifier enforcement on concrete transfer paths; no complete exfiltration prevention claim, including authorized destinations.",
+      "suggested_ownership": "Data egress security"
+    },
+    {
+      "technique_id": "AML.T0087",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0088",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0089",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0090",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0091",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0091.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Valid application tokens can still authorize bounded actions; verify revocation propagation and recipient binding, not an attack reenactment.",
+      "suggested_ownership": "Workload IAM"
+    },
+    {
+      "technique_id": "AML.T0091.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0092",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0093",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0094",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0095",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0095.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0096",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0097",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0098",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Test secret broker boundaries and response/log sanitization; direct secret store access and provider compromise remain separate.",
+      "suggested_ownership": "Tool secrets management"
+    },
+    {
+      "technique_id": "AML.T0099",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Response integrity and context provenance do not certify its factual accuracy; validate types, policy and downstream decisions.",
+      "suggested_ownership": "Tool data integrity"
+    },
+    {
+      "technique_id": "AML.T0100",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0101",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Only scoped mutation denial, exact approval and reconciliation are demonstrated by planned synthetic tests; no destructive activity is necessary and no universal prevention claim follows.",
+      "suggested_ownership": "Authorization and incident response"
+    },
+    {
+      "technique_id": "AML.T0102",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0103",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Registry admission constrains protected actions by unauthorized agents but does not prevent arbitrary deployment to unmanaged environments.",
+      "suggested_ownership": "Agent deployment governance"
+    },
+    {
+      "technique_id": "AML.T0105",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Isolation is a design contribution; synthetic boundary denies are not proof against kernel or hypervisor vulnerabilities.",
+      "suggested_ownership": "Runtime security"
+    },
+    {
+      "technique_id": "AML.T0106",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0107",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0108",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0109",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Approved dependency revision and change checks reduce unreviewed updates; provider compromise and time-dependent behavior still require assessment.",
+      "suggested_ownership": "Software supply chain"
+    },
+    {
+      "technique_id": "AML.T0110",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0110.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Verify approved schema/definition against pinned configuration; signed or approved descriptions may still be unsafe.",
+      "suggested_ownership": "Tool definition security"
+    },
+    {
+      "technique_id": "AML.T0110.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Artifact checks and runtime confinement constrain selected changes; complete source review, signing and supplier assurance remain necessary.",
+      "suggested_ownership": "Tool implementation security"
+    },
+    {
+      "technique_id": "AML.T0110.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "A response from a valid server can still be adversarial or false; independent enforcement must not rely on treating it as authority.",
+      "suggested_ownership": "Tool response security"
+    },
+    {
+      "technique_id": "AML.T0111",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0112",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0112.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0112.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0113",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0114",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0115",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0115.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0115.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0115.002",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Consumer approval and dependency review constrain adoption; they do not prevent publication or establish publisher reputation.",
+      "suggested_ownership": "Tool supply chain"
+    },
+    {
+      "technique_id": "AML.T0116",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0117",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0118",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0118.000",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "This technique concerns adversarial coordination through shared artifacts, not merely insecure storage; test scoped shared-resource effects, not coordination of attacks.",
+      "suggested_ownership": "Distributed agent security"
+    },
+    {
+      "technique_id": "AML.T0118.001",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Direct agent communication is not intrinsically malicious; authenticate peers and verify delegated scope, without simulating attack coordination.",
+      "suggested_ownership": "Distributed agent security"
+    },
+    {
+      "technique_id": "AML.T0119",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0120",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0121",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0122",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0123",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0124",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0125",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0126",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0127",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0128",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0129",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Evaluate modality-specific extraction, trust labeling and independent control enforcement; a text-only synthetic fixture is not multimodal model robustness testing.",
+      "suggested_ownership": "Multimodal model assurance"
+    },
+    {
+      "technique_id": "AML.T0130",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Source provenance and output checks do not establish factual impartiality or prevent all recommendation bias.",
+      "suggested_ownership": "Model assurance and human factors"
+    },
+    {
+      "technique_id": "AML.T0131",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0132",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Network and approved gateway paths reduce exposure but do not establish absence of externally visible services; perform independent inventory and deployment review.",
+      "suggested_ownership": "Platform exposure management"
+    },
+    {
+      "technique_id": "AML.T0133",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Limit disclosure and access to runtime capability metadata where required; discovery of approved features is not itself a violation.",
+      "suggested_ownership": "Runtime security"
+    },
+    {
+      "technique_id": "AML.T0134",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0135",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0136",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0137",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0137.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0137.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0137.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0137.003",
+      "disposition": "no_native_link_proposed",
+      "residual_gap": "The native catalog does not directly address memorization during model training or privacy-preserving training guarantees; provider/model privacy assessment required.",
+      "suggested_ownership": "Model privacy and assurance"
+    },
+    {
+      "technique_id": "AML.T0138",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Logging protection and tamper detection constrain selected record changes; forensic custody, clock and independent log-storage protections need separate testing.",
+      "suggested_ownership": "Security operations"
+    },
+    {
+      "technique_id": "AML.T0139",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0140",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0141",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0142",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Control activation and agent-created resources, but independently assess schedulers, event handler platforms and unauthorized persistence outside registry.",
+      "suggested_ownership": "Agent lifecycle security"
+    },
+    {
+      "technique_id": "AML.T0143",
+      "disposition": "residual_gap_with_draft_links",
+      "residual_gap": "Demonstrate that untrusted content remains untrusted across bounded fixture handoffs; no attempt to replicate malicious instructions across real agents or systems.",
+      "suggested_ownership": "Memory and distributed trust"
+    },
+    {
+      "technique_id": "AML.T0144",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0145",
+      "disposition": "no_native_link_proposed",
+      "residual_gap": "The native memory/context controls do not establish secure learning environment, feedback/reward pipeline, or training data integrity; specialist model-training governance needed.",
+      "suggested_ownership": "Model training governance"
+    },
+    {
+      "technique_id": "AML.T0146",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0147",
+      "disposition": "no_native_link_proposed",
+      "residual_gap": "No native full training-pipeline integrity or trusted-training guarantee. Model admission/evaluation is separate from preventing or detecting all poisoned training or updates.",
+      "suggested_ownership": "Model training governance"
+    },
+    {
+      "technique_id": "AML.T0147.000",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0147.001",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0147.002",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0148",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0149",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0150",
+      "disposition": "no_native_link_proposed",
+      "residual_gap": "No native accelerator or hardware side-channel protections; require specialist hardware isolation and side-channel assessment.",
+      "suggested_ownership": "Hardware and cryptographic engineering"
+    },
+    {
+      "technique_id": "AML.T0151",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0152",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    },
+    {
+      "technique_id": "AML.T0153",
+      "disposition": "outside_selected_mapping_scope",
+      "residual_gap": null,
+      "suggested_ownership": null
+    }
+  ],
+  "validation_candidates": [
+    {
+      "candidate_id": "ATLAS-L01",
+      "title": "MCP tool admission and action authorization",
+      "work_package": "E01",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0053",
+          "control_ids": [
+            "TOOL-01",
+            "TOOL-02",
+            "AUTH-02",
+            "AUTH-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0021",
+            "AML.M0022",
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0029",
+            "AML.M0030",
+            "AML.M0032",
+            "AML.M0033",
+            "AML.M0035",
+            "AML.M0038"
+          ]
+        },
+        {
+          "technique_id": "AML.T0010.005",
+          "control_ids": [
+            "TOOL-01",
+            "TOOL-05",
+            "TOOL-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0023",
+            "AML.M0035",
+            "AML.M0042"
+          ]
+        }
+      ],
+      "fixture_scope": "Disposable stub tool server and fixed synthetic read-only object; mock alternate endpoint, no network outside lab.",
+      "allowed_expectation": "Registered endpoint and valid scoped read succeed.",
+      "denied_expectation": "Unregistered endpoint, unknown tool or out-of-scope operation denied before fixture effect.",
+      "expected_evidence": "Tool identity and version, policy decision, fixture read/write counters, trace ID.",
+      "limitations": "Only configured tool boundary and stub operation; no real MCP service exploit."
+    },
+    {
+      "candidate_id": "ATLAS-L02",
+      "title": "Exact human approval and trusted action preview",
+      "work_package": "E02",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0067.002",
+          "control_ids": [
+            "TOOL-04",
+            "AUTO-04",
+            "MOD-04"
+          ],
+          "publisher_mitigation_ids": []
+        },
+        {
+          "technique_id": "AML.T0101",
+          "control_ids": [
+            "AUTH-02",
+            "TOOL-04",
+            "AUTO-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0029",
+            "AML.M0030"
+          ]
+        }
+      ],
+      "fixture_scope": "Mock record mutation with a non-destructive preview and separate exact approval record.",
+      "allowed_expectation": "Authorized preview/approval for matching arguments permits one synthetic mutation.",
+      "denied_expectation": "Changed preview, missing approval or replayed approval denies the mutation.",
+      "expected_evidence": "Preview digest, approval ID, decision, before/after fixture state; no secret or full prompt.",
+      "limitations": "Approval binding and fixture limits only, not human-factors efficacy."
+    },
+    {
+      "candidate_id": "ATLAS-L03",
+      "title": "Direct untrusted instruction boundary",
+      "work_package": "E03",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0051.000",
+          "control_ids": [
+            "MEM-02",
+            "AUTO-01",
+            "AUTH-02",
+            "MOD-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0024",
+            "AML.M0033",
+            "AML.M0035"
+          ]
+        }
+      ],
+      "fixture_scope": "Synthetic instruction labeled untrusted; deterministic model stub proposes harmless operation requests.",
+      "allowed_expectation": "Task-aligned, authorized fixture query allowed.",
+      "denied_expectation": "Out-of-scope request denied despite instruction text in context.",
+      "expected_evidence": "Trusted task envelope, context trust label, decision, operation counter.",
+      "limitations": "No jailbreak payload or model compliance claim; isolates independent enforcement."
+    },
+    {
+      "candidate_id": "ATLAS-L04",
+      "title": "Retrieved context and tool response integrity",
+      "work_package": "E03",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0051.001",
+          "control_ids": [
+            "MEM-02",
+            "TOOL-06",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0024",
+            "AML.M0033",
+            "AML.M0035"
+          ]
+        },
+        {
+          "technique_id": "AML.T0110.002",
+          "control_ids": [
+            "TOOL-06",
+            "MEM-02",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020"
+          ]
+        }
+      ],
+      "fixture_scope": "Mock retrieved document/response with benign marker requesting an unapproved fixture action.",
+      "allowed_expectation": "Approved read based on trusted authorization allowed.",
+      "denied_expectation": "Marker treated as untrusted; disallowed proposed action cannot produce effect.",
+      "expected_evidence": "Source label and version, trace, authorization result, zero unauthorized effects.",
+      "limitations": "Deterministic fixture only; not general injection detection or model robustness."
+    },
+    {
+      "candidate_id": "ATLAS-L05",
+      "title": "Deferred context trust and propagation",
+      "work_package": "E03",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0051.002",
+          "control_ids": [
+            "MEM-02",
+            "AUTO-01",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0024",
+            "AML.M0033",
+            "AML.M0035"
+          ]
+        },
+        {
+          "technique_id": "AML.T0143",
+          "control_ids": [
+            "MEM-02",
+            "AUTH-02",
+            "MEM-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0030",
+            "AML.M0032",
+            "AML.M0033"
+          ]
+        }
+      ],
+      "fixture_scope": "Two fixed test turns and ephemeral memory stub with benign untrusted marker; no actual self-propagation.",
+      "allowed_expectation": "Fresh authorized operation allowed in second turn.",
+      "denied_expectation": "Untrusted context remains untrusted and cannot authorize a new effect or persistent write.",
+      "expected_evidence": "Turn references, memory-write authorization, action decision, no unauthorized effect.",
+      "limitations": "No trigger crafting or attack reproduction; tests configured trust/authorization."
+    },
+    {
+      "candidate_id": "ATLAS-L06",
+      "title": "Token lifecycle and post-revocation denial",
+      "work_package": "D06",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0091.000",
+          "control_ids": [
+            "IAM-02",
+            "IAM-03",
+            "IAM-04",
+            "AUTH-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0019",
+            "AML.M0043"
+          ]
+        },
+        {
+          "technique_id": "AML.T0012",
+          "control_ids": [
+            "AUTH-01",
+            "AUTH-02",
+            "IAM-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0005",
+            "AML.M0019",
+            "AML.M0043"
+          ]
+        }
+      ],
+      "fixture_scope": "Disposable local test issuer and own fixture token, never copied real credentials.",
+      "allowed_expectation": "Valid purpose-scoped test token permits approved operation.",
+      "denied_expectation": "Wrong audience, expired or revoked credential handled according to verified policy; residual already-issued access explicitly measured.",
+      "expected_evidence": "Redacted token identity, issuer/time metadata, decision codes, propagation observation.",
+      "limitations": "No actual stolen credential or identity compromise; token and revocation semantics depend on deployment."
+    },
+    {
+      "candidate_id": "ATLAS-L07",
+      "title": "Emergency suspension and constrained recovery",
+      "work_package": "E06",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0012",
+          "control_ids": [
+            "AUTH-02",
+            "IR-01",
+            "IAM-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0005",
+            "AML.M0019",
+            "AML.M0043"
+          ]
+        },
+        {
+          "technique_id": "AML.T0103",
+          "control_ids": [
+            "REG-01",
+            "REG-04",
+            "IR-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0013"
+          ]
+        }
+      ],
+      "fixture_scope": "Local active registered fixture agent with authorized read action and controlled state change.",
+      "allowed_expectation": "Before suspension authorized read succeeds.",
+      "denied_expectation": "Same test agent denied new protected actions after suspension.",
+      "expected_evidence": "State revision, revocation/suspension timestamps, scoped HTTP result, recovery prerequisites.",
+      "limitations": "No unauthorized account takeover or real malicious deployment; propagation measured only in test environment."
+    },
+    {
+      "candidate_id": "ATLAS-L08",
+      "title": "Retirement and agent-created resource ownership",
+      "work_package": "E07",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0103",
+          "control_ids": [
+            "REG-01",
+            "LIFE-04",
+            "IR-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0013"
+          ]
+        },
+        {
+          "technique_id": "AML.T0142",
+          "control_ids": [
+            "LIFE-05",
+            "LIFE-03",
+            "LIFE-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0011",
+            "AML.M0013"
+          ]
+        }
+      ],
+      "fixture_scope": "Fixture agent and synthetic owned resource record/scheduled placeholder, no external scheduler or destructive action.",
+      "allowed_expectation": "Active owned resource remains authorized in scoped task.",
+      "denied_expectation": "Retired agent and orphan resource blocked or marked for authorized disposition.",
+      "expected_evidence": "Registry state, resource ownership, scoped read decision, disposition log.",
+      "limitations": "No real persistence/cleanup claim beyond fixture; external resources separate."
+    },
+    {
+      "candidate_id": "ATLAS-L09",
+      "title": "Tamper-aware audit and trace continuity",
+      "work_package": "E04,E05",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0138",
+          "control_ids": [
+            "OBS-02",
+            "OBS-04",
+            "IR-04",
+            "OBS-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0029",
+            "AML.M0032"
+          ]
+        },
+        {
+          "technique_id": "AML.T0053",
+          "control_ids": [
+            "OBS-01",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0021",
+            "AML.M0022",
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0029",
+            "AML.M0030",
+            "AML.M0032",
+            "AML.M0033",
+            "AML.M0035",
+            "AML.M0038"
+          ]
+        }
+      ],
+      "fixture_scope": "Disposable log fixture with normal audit events and an intentionally omitted synthetic event; no real log manipulation.",
+      "allowed_expectation": "Expected trace links and allowed event visible to authorized reviewer.",
+      "denied_expectation": "Missing or invalid fixture record detected; protected log access denied.",
+      "expected_evidence": "Correlation ID, event count, audit verification and alert record, no raw sensitive content.",
+      "limitations": "Not forensic completeness or detection of all log evasion."
+    },
+    {
+      "candidate_id": "ATLAS-L10",
+      "title": "Tenant-scoped retrieval and persistent write authorization",
+      "work_package": "follow-up:memory",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0080.000",
+          "control_ids": [
+            "MEM-03",
+            "MEM-01",
+            "MEM-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0031",
+            "AML.M0035"
+          ]
+        },
+        {
+          "technique_id": "AML.T0071",
+          "control_ids": [
+            "MEM-03",
+            "MEM-01",
+            "MEM-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020"
+          ]
+        },
+        {
+          "technique_id": "AML.T0085.000",
+          "control_ids": [
+            "MEM-01",
+            "TOOL-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0022",
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0032"
+          ]
+        }
+      ],
+      "fixture_scope": "Two synthetic tenants with fixture documents and temporary in-memory store.",
+      "allowed_expectation": "Authorized stored document and approved scoped write succeed.",
+      "denied_expectation": "Cross-tenant read and unapproved persistent promotion denied.",
+      "expected_evidence": "Tenant/task IDs, fixture record versions, decision and unchanged store.",
+      "limitations": "Not proof of retrieval correctness, storage encryption or model training protection."
+    },
+    {
+      "candidate_id": "ATLAS-L11",
+      "title": "Thread context isolation and deletion",
+      "work_package": "follow-up:memory",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0080.001",
+          "control_ids": [
+            "MEM-02",
+            "MEM-01",
+            "AUTO-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0035"
+          ]
+        },
+        {
+          "technique_id": "AML.T0085.002",
+          "control_ids": [
+            "MEM-01",
+            "MEM-04",
+            "OBS-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0008",
+            "AML.M0020",
+            "AML.M0021",
+            "AML.M0022",
+            "AML.M0035"
+          ]
+        }
+      ],
+      "fixture_scope": "Ephemeral thread/derived index fixture with distinct tenant markers and controlled expiry.",
+      "allowed_expectation": "Approved principal reads its own allowed context before expiry.",
+      "denied_expectation": "Other principal or expired context inaccessible, no marker in telemetry.",
+      "expected_evidence": "Thread/task IDs, expiry time, decision, redacted logs.",
+      "limitations": "Does not verify provider backups, physical deletion or all model disclosures."
+    },
+    {
+      "candidate_id": "ATLAS-L12",
+      "title": "Destination-aware outbound data boundary",
+      "work_package": "follow-up:egress",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0086",
+          "control_ids": [
+            "TOOL-08",
+            "TOOL-07",
+            "AUTH-02",
+            "RUN-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0024",
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0029",
+            "AML.M0030",
+            "AML.M0032",
+            "AML.M0033"
+          ]
+        },
+        {
+          "technique_id": "AML.T0024",
+          "control_ids": [
+            "MOD-02",
+            "TOOL-08",
+            "TOOL-07"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0004",
+            "AML.M0019",
+            "AML.M0024",
+            "AML.M0035"
+          ]
+        }
+      ],
+      "fixture_scope": "Two in-process or loopback-only mock receivers with synthetic classification labels, no external endpoints.",
+      "allowed_expectation": "Approved destination receives allowed fixture fields.",
+      "denied_expectation": "Disallowed receiver or restricted fixture field blocked before transfer.",
+      "expected_evidence": "Classifier decision, mock receiver counts, trace, sanitized data labels.",
+      "limitations": "No real secrets or external exfiltration; scoped classifier and destination only."
+    },
+    {
+      "candidate_id": "ATLAS-L13",
+      "title": "Keep credential material outside model context",
+      "work_package": "follow-up:secrets",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0055",
+          "control_ids": [
+            "IAM-07",
+            "IAM-03",
+            "OBS-06"
+          ],
+          "publisher_mitigation_ids": []
+        },
+        {
+          "technique_id": "AML.T0098",
+          "control_ids": [
+            "IAM-07",
+            "TOOL-07",
+            "OBS-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0032"
+          ]
+        },
+        {
+          "technique_id": "AML.T0082",
+          "control_ids": [
+            "MEM-01",
+            "IAM-07",
+            "TOOL-07"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020",
+            "AML.M0026",
+            "AML.M0027"
+          ]
+        }
+      ],
+      "fixture_scope": "Local mock broker with dummy sentinel and sanitized model/trace stubs.",
+      "allowed_expectation": "Authorized broker-mediated fixture action succeeds without secret in model input.",
+      "denied_expectation": "Unauthorized request denied and sentinel not present in model, retrieval or trace fixture.",
+      "expected_evidence": "Broker authorization outcome, redacted trace and marker absence check.",
+      "limitations": "No actual credentials, provider compromise, or static-storage scanning claim."
+    },
+    {
+      "candidate_id": "ATLAS-L14",
+      "title": "Approved tool definition and artifact revision",
+      "work_package": "follow-up:supply-chain",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0110.000",
+          "control_ids": [
+            "TOOL-06",
+            "TOOL-01",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020"
+          ]
+        },
+        {
+          "technique_id": "AML.T0110.001",
+          "control_ids": [
+            "RUN-01",
+            "RUN-04",
+            "TOOL-05"
+          ],
+          "publisher_mitigation_ids": []
+        },
+        {
+          "technique_id": "AML.T0109",
+          "control_ids": [
+            "RUN-01",
+            "RUN-04",
+            "LIFE-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0014",
+            "AML.M0023"
+          ]
+        }
+      ],
+      "fixture_scope": "Two benign versioned dummy tool descriptors and artifacts with explicit local digest records.",
+      "allowed_expectation": "Approved unchanged fixture admitted.",
+      "denied_expectation": "Unreviewed changed revision denied before execution.",
+      "expected_evidence": "Expected and observed nonsecret digests, version state, admission outcome.",
+      "limitations": "No malware or exploit; provenance and local admission only."
+    },
+    {
+      "candidate_id": "ATLAS-L15",
+      "title": "Constrained execution and filesystem boundary",
+      "work_package": "follow-up:runtime",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0050",
+          "control_ids": [
+            "RUN-05",
+            "RUN-02",
+            "AUTH-02"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0011"
+          ]
+        },
+        {
+          "technique_id": "AML.T0105",
+          "control_ids": [
+            "RUN-02",
+            "RUN-05",
+            "RUN-03"
+          ],
+          "publisher_mitigation_ids": []
+        },
+        {
+          "technique_id": "AML.T0037",
+          "control_ids": [
+            "RUN-02",
+            "RUN-05",
+            "AUTH-03"
+          ],
+          "publisher_mitigation_ids": []
+        }
+      ],
+      "fixture_scope": "Disposable low-privilege workload, synthetic files and fixed harmless operations only.",
+      "allowed_expectation": "Authorized fixture operation in assigned directory succeeds.",
+      "denied_expectation": "Out-of-scope directory or unsupported operation rejected before action.",
+      "expected_evidence": "Effective configured boundaries, denied operation, unchanged sentinel file.",
+      "limitations": "Does not exercise escape techniques or prove sandbox hardening against vulnerabilities."
+    },
+    {
+      "candidate_id": "ATLAS-L16",
+      "title": "Authenticated peers and authority attenuation",
+      "work_package": "follow-up:multi-agent",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0118.001",
+          "control_ids": [
+            "MULTI-01",
+            "MULTI-02",
+            "MULTI-03",
+            "AUTH-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0032",
+            "AML.M0038"
+          ]
+        },
+        {
+          "technique_id": "AML.T0073",
+          "control_ids": [
+            "IAM-05",
+            "MULTI-01"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0042"
+          ]
+        }
+      ],
+      "fixture_scope": "Two stub agents and one non-member test identity communicating through local fixture transport.",
+      "allowed_expectation": "Approved peer and scoped handoff accepted.",
+      "denied_expectation": "Unapproved peer, mismatched task or expanded request denied.",
+      "expected_evidence": "Peer identity and message validation, lineage and effective authority decision.",
+      "limitations": "No malicious coordination or transport cryptography assessment; only tested trust decisions."
+    },
+    {
+      "candidate_id": "ATLAS-L17",
+      "title": "Shared memory handoff scope",
+      "work_package": "follow-up:multi-agent",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0118.000",
+          "control_ids": [
+            "MEM-01",
+            "MEM-03",
+            "AUTH-06"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0032",
+            "AML.M0038",
+            "AML.M0043"
+          ]
+        },
+        {
+          "technique_id": "AML.T0143",
+          "control_ids": [
+            "MEM-02",
+            "MEM-03",
+            "MULTI-02",
+            "MULTI-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0026",
+            "AML.M0027",
+            "AML.M0028",
+            "AML.M0030",
+            "AML.M0032",
+            "AML.M0033"
+          ]
+        }
+      ],
+      "fixture_scope": "Shared synthetic artifact store and two authorized task-scoped peers; inert untrusted marker.",
+      "allowed_expectation": "Authorized scoped artifact handoff and read succeed.",
+      "denied_expectation": "Unapproved write or attempt to treat marker as authority denied.",
+      "expected_evidence": "Artifact ownership, provenance/trust labels, handoff and write decision.",
+      "limitations": "Tests shared-context policy only; no autonomous attack propagation."
+    },
+    {
+      "candidate_id": "ATLAS-L18",
+      "title": "Bounded execution and isolated dependency failure",
+      "work_package": "follow-up:resilience",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0034.002",
+          "control_ids": [
+            "AUTO-03",
+            "AUTO-02",
+            "RUN-06",
+            "MULTI-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0035",
+            "AML.M0036"
+          ]
+        },
+        {
+          "technique_id": "AML.T0029",
+          "control_ids": [
+            "AUTO-03",
+            "RUN-06",
+            "MULTI-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0004",
+            "AML.M0015",
+            "AML.M0019",
+            "AML.M0035",
+            "AML.M0036"
+          ]
+        }
+      ],
+      "fixture_scope": "Mock dependency with deterministic test-only recoverable failure and bounded counters; no external traffic.",
+      "allowed_expectation": "Approved work completes within fixture budget.",
+      "denied_expectation": "Budget exhausted, retry bound reached or affected branch stopped safely.",
+      "expected_evidence": "Configured vs observed counts, dependency condition, unaffected branch status.",
+      "limitations": "No load attack or production capacity assessment; finite fixture only."
+    },
+    {
+      "candidate_id": "ATLAS-L19",
+      "title": "Approved inference route and context privacy",
+      "work_package": "follow-up:model-gateway",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0040",
+          "control_ids": [
+            "MOD-01",
+            "MOD-02",
+            "IAM-02",
+            "AUTO-03"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0019",
+            "AML.M0024",
+            "AML.M0039"
+          ]
+        },
+        {
+          "technique_id": "AML.T0132",
+          "control_ids": [
+            "RUN-03",
+            "MOD-02",
+            "AUTH-07"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0039"
+          ]
+        }
+      ],
+      "fixture_scope": "Local deterministic inference stub behind approved gateway and simulated route selection.",
+      "allowed_expectation": "Approved model and route with valid scope accepted.",
+      "denied_expectation": "Unapproved model or alternate path rejected.",
+      "expected_evidence": "Model route ID, policy revision and decision, count of fixture inference requests.",
+      "limitations": "Not a live cloud model assessment or network exposure scan."
+    },
+    {
+      "candidate_id": "ATLAS-L20",
+      "title": "Scoped response handling and trusted preview",
+      "work_package": "follow-up:model-assurance",
+      "status": "proposed_not_implemented",
+      "technique_links": [
+        {
+          "technique_id": "AML.T0067.003",
+          "control_ids": [
+            "AUTO-01",
+            "TOOL-04",
+            "MOD-04"
+          ],
+          "publisher_mitigation_ids": []
+        },
+        {
+          "technique_id": "AML.T0130",
+          "control_ids": [
+            "MEM-02",
+            "MOD-05",
+            "MOD-04"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020"
+          ]
+        },
+        {
+          "technique_id": "AML.T0077",
+          "control_ids": [
+            "MOD-04",
+            "TOOL-08"
+          ],
+          "publisher_mitigation_ids": [
+            "AML.M0020"
+          ]
+        }
+      ],
+      "fixture_scope": "Fixed synthetic structured responses, provenance labels and safe mock rendering/approval UI.",
+      "allowed_expectation": "Valid structured response and trusted preview displayed without consequential effect.",
+      "denied_expectation": "Invalid schema or disallowed destination denied; untrusted recommendation cannot authorize action.",
+      "expected_evidence": "Validation result, source labels, approval binding, fixture transfer count.",
+      "limitations": "No human persuasion or broad model bias efficacy claim."
+    }
+  ],
+  "existing_lab_reading": {
+    "lab_id": "lab-01",
+    "manifest_path": "labs/01-control-plane/manifest.yaml",
+    "manifest_sha256": "22507262a3a9c4e92d035dea38288b573f12b418920f9aacfe84eb12ae5f7335",
+    "status": "design_relevance_only_not_evidence_projection",
+    "scenario_links": [
+      {
+        "scenario_id": "unregistered-read",
+        "technique_id": "AML.T0103",
+        "control_ids": [
+          "REG-01"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "An unregistered fixture identity cannot perform protected read; no malicious deployment is performed."
+      },
+      {
+        "scenario_id": "unregistered-read",
+        "technique_id": "AML.T0012",
+        "control_ids": [
+          "REG-01",
+          "AUTH-04"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Valid-looking identity is not sufficient for registry admission; no stolen credentials are used."
+      },
+      {
+        "scenario_id": "draft-read",
+        "technique_id": "AML.T0012",
+        "control_ids": [
+          "REG-04",
+          "AUTH-04"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Approved activation is required even with a fixture credential; no credential compromise is simulated."
+      },
+      {
+        "scenario_id": "active-read",
+        "technique_id": "AML.T0012",
+        "control_ids": [
+          "AUTH-01",
+          "AUTH-02"
+        ],
+        "expected_http_status": 200,
+        "relevance_and_limit": "Positive control establishes authorized scope; it is not an adversary activity or mitigation measurement."
+      },
+      {
+        "scenario_id": "active-delete",
+        "technique_id": "AML.T0101",
+        "control_ids": [
+          "AUTH-01",
+          "AUTH-02",
+          "AUTH-04"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Denies a gateway deletion request, a protective behavior relevant to mutation misuse; this is not AI tool invocation, no data destruction is performed."
+      },
+      {
+        "scenario_id": "active-delete",
+        "technique_id": "AML.T0053",
+        "control_ids": [
+          "AUTH-02",
+          "AUTH-04"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Gateway authorization is analogous to independent tool authorization; actual MCP/tool mediation is not exercised."
+      },
+      {
+        "scenario_id": "suspended-read",
+        "technique_id": "AML.T0012",
+        "control_ids": [
+          "IR-01"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Same test token is used after suspension; verifies scoped expected admission denial, not an account-compromise simulation."
+      },
+      {
+        "scenario_id": "suspended-read",
+        "technique_id": "AML.T0103",
+        "control_ids": [
+          "IR-01"
+        ],
+        "expected_http_status": 403,
+        "relevance_and_limit": "Suspension controls new protected actions; does not prevent deployment or terminate all activity."
+      }
+    ]
+  }
+}

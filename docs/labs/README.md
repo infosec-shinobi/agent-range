@@ -2,6 +2,8 @@
 
 See the [development roadmap](../../ROADMAP.md) for the canonical work backlog and Agent Range milestones. New labs will include a machine-readable manifest, real automated assertions, evidence and interactive visualization alongside the manual walkthrough.
 
+Start from the [ATLAS defensive lab guide](../frameworks/mitre-atlas/2026.11/lab-guide.md) for optional Lab 01 manifest-pinned reading links and planned threat-motivated protection designs. E01–E03 prioritize synthetic MCP authorization, exact approval and prompt/context trust boundaries. The guide is not a run record or attack emulation, and the additional candidates are not yet implemented.
+
 The labs build on Docker Compose incrementally. Lab 01 was completed successfully by a Windows PowerShell user. Lab 02 has an automated SPIRE node bootstrap awaiting live Docker validation. Lab 03 passed native OpenBao checks for scoped reads and revocation. Its Docker runner awaits live validation. Workload SVID retrieval and SPIFFE-to-OpenBao integration are tracked in D02 and D05. [Cross-platform standard](cross-platform-standard.md) · [Validation to-do](../validation-todo.md)
 
 | Lab | Scenario | Proof |
