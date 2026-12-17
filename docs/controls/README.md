@@ -19,7 +19,9 @@ Controls are grouped by lifecycle domain and labeled foundational or advanced. E
 
 ## Framework crosswalks
 
-Native controls retain their stable IDs. Versioned [framework mapping packs](../adr/ADR-011-versioned-framework-mapping.md) relate those IDs to external outcomes, risks or threats with source/version provenance, scope, rationale, limitations and per-link review status. The [synthetic example](../../examples/framework-mapping.json) illustrates the format only; no reviewed external mappings or compliance conclusions are loaded yet.
+Native controls retain their stable IDs. Versioned [framework mapping packs](../adr/ADR-011-versioned-framework-mapping.md) relate those IDs to external outcomes, risks or threats with source/version provenance, scope, rationale, limitations and per-link review status. The [synthetic example](../../examples/framework-mapping.json) illustrates the format only; no reviewed external mappings or compliance conclusions are loaded yet. The [NIST AI RMF 1.0 diagnostic](../frameworks/nist-ai-rmf/1.0/gap-analysis.md) compares all 72 core outcomes to our proposed control intent, retains unmapped entries and marks every link draft.
+
+The roadmap now treats the canonical control framework as a first-class deliverable. G07 will compare gaps across industry sources; G08 will refine and extend the catalog (roughly 60–75 meaningful controls, not a quota); G09 will preserve catalog snapshots, revalidate mapping revisions and record human review. The 30 existing IDs remain stable. Foundational, sensitive-data, high-autonomy, multi-agent and organizational profiles will select canonical controls rather than clone them.
 
 ## Advanced areas
 

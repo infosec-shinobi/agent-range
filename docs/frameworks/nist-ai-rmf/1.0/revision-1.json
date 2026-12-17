@@ -1,0 +1,1101 @@
+{
+  "schema_version": 1,
+  "pack_id": "nist-ai-rmf-1-0",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "nist-ai-rmf",
+    "title": "NIST AI Risk Management Framework",
+    "publisher": "National Institute of Standards and Technology",
+    "version": "1.0",
+    "kind": "control_framework",
+    "origin": "public",
+    "source": {
+      "reference": "NIST AI 100-1, January 2023, section 5, tables 1–4",
+      "url": "https://doi.org/10.6028/NIST.AI.100-1"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.1",
+    "sha256": "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"
+  },
+  "scope": "All 72 core subcategories of the published AI RMF 1.0, compared to the 30 proposed Agent Range controls in catalog 0.1. Entries without links are intentionally retained for gap analysis.",
+  "limitations": [
+    "Agent Range is a technical agent-security range, not a complete AI governance, safety, model quality, privacy, fairness or environmental assessment program.",
+    "Outcome display titles are Agent Range paraphrases, not normative source text. Follow the exact ID and locator to the published framework.",
+    "All mapping relationships are source-checked proposals pending human control-intent review against the expanded catalog. They are not accepted alignment, implementation, testing, effectiveness or compliance claims.",
+    "A missing link means no meaningful relationship was proposed from this catalog revision, not that a framework outcome is inapplicable.",
+    "The draft successor to AI RMF 1.0 is outside this pinned release. No successor outcomes are silently mixed into this pack."
+  ],
+  "outcomes": [
+    {
+      "id": "GOVERN 1.1",
+      "title": "AI legal obligations",
+      "source_locator": "Table 1, printed p. 22, GOVERN 1.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=27"
+    },
+    {
+      "id": "GOVERN 1.2",
+      "title": "Trustworthiness in internal policy",
+      "source_locator": "Table 1, printed p. 22, GOVERN 1.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=27"
+    },
+    {
+      "id": "GOVERN 1.3",
+      "title": "Risk-tiered oversight",
+      "source_locator": "Table 1, printed p. 22, GOVERN 1.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=27"
+    },
+    {
+      "id": "GOVERN 1.4",
+      "title": "Transparent risk procedures",
+      "source_locator": "Table 1, printed p. 22, GOVERN 1.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=27"
+    },
+    {
+      "id": "GOVERN 1.5",
+      "title": "Recurring risk review and ownership",
+      "source_locator": "Table 1, printed p. 23, GOVERN 1.5",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 1.6",
+      "title": "AI asset inventory and resourcing",
+      "source_locator": "Table 1, printed p. 23, GOVERN 1.6",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 1.7",
+      "title": "Safe system phase-out",
+      "source_locator": "Table 1, printed p. 23, GOVERN 1.7",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 2.1",
+      "title": "Risk role clarity and communication",
+      "source_locator": "Table 1, printed p. 23, GOVERN 2.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 2.2",
+      "title": "Risk-management training",
+      "source_locator": "Table 1, printed p. 23, GOVERN 2.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 2.3",
+      "title": "Executive risk accountability",
+      "source_locator": "Table 1, printed p. 23, GOVERN 2.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 3.1",
+      "title": "Inclusive risk decisions",
+      "source_locator": "Table 1, printed p. 23, GOVERN 3.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 3.2",
+      "title": "Responsibilities for human oversight",
+      "source_locator": "Table 1, printed p. 23, GOVERN 3.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 4.1",
+      "title": "Safety-oriented organizational culture",
+      "source_locator": "Table 1, printed p. 23, GOVERN 4.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=28"
+    },
+    {
+      "id": "GOVERN 4.2",
+      "title": "Document and communicate potential harms",
+      "source_locator": "Table 1, printed p. 24, GOVERN 4.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "GOVERN 4.3",
+      "title": "Support evaluation and incident learning",
+      "source_locator": "Table 1, printed p. 24, GOVERN 4.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "GOVERN 5.1",
+      "title": "Gather external impact perspectives",
+      "source_locator": "Table 1, printed p. 24, GOVERN 5.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "GOVERN 5.2",
+      "title": "Incorporate resolved feedback",
+      "source_locator": "Table 1, printed p. 24, GOVERN 5.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "GOVERN 6.1",
+      "title": "Supplier and third-party risk governance",
+      "source_locator": "Table 1, printed p. 24, GOVERN 6.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "GOVERN 6.2",
+      "title": "High-risk supplier contingency planning",
+      "source_locator": "Table 1, printed p. 24, GOVERN 6.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=29"
+    },
+    {
+      "id": "MAP 1.1",
+      "title": "Purpose, users and operating context",
+      "source_locator": "Table 2, printed p. 26, MAP 1.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 1.2",
+      "title": "Cross-disciplinary context assessment",
+      "source_locator": "Table 2, printed p. 26, MAP 1.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 1.3",
+      "title": "Organizational AI goals",
+      "source_locator": "Table 2, printed p. 26, MAP 1.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 1.4",
+      "title": "Business-use justification",
+      "source_locator": "Table 2, printed p. 26, MAP 1.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 1.5",
+      "title": "Documented risk tolerance",
+      "source_locator": "Table 2, printed p. 26, MAP 1.5",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 1.6",
+      "title": "Stakeholder-derived system requirements",
+      "source_locator": "Table 2, printed p. 26, MAP 1.6",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 2.1",
+      "title": "Defined tasks and AI methods",
+      "source_locator": "Table 2, printed p. 26, MAP 2.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 2.2",
+      "title": "Knowledge boundaries and output oversight",
+      "source_locator": "Table 2, printed p. 26, MAP 2.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=31"
+    },
+    {
+      "id": "MAP 2.3",
+      "title": "Evaluation design and data suitability",
+      "source_locator": "Table 2, printed p. 27, MAP 2.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 3.1",
+      "title": "Expected benefits",
+      "source_locator": "Table 2, printed p. 27, MAP 3.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 3.2",
+      "title": "Costs of unreliable outcomes",
+      "source_locator": "Table 2, printed p. 27, MAP 3.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 3.3",
+      "title": "Intended application boundaries",
+      "source_locator": "Table 2, printed p. 27, MAP 3.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 3.4",
+      "title": "Operator competence and proficiency",
+      "source_locator": "Table 2, printed p. 27, MAP 3.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 3.5",
+      "title": "Defined and evaluated human supervision",
+      "source_locator": "Table 2, printed p. 27, MAP 3.5",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 4.1",
+      "title": "Component and third-party legal risk assessment",
+      "source_locator": "Table 2, printed p. 27, MAP 4.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 4.2",
+      "title": "Documented component safeguards",
+      "source_locator": "Table 2, printed p. 27, MAP 4.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 5.1",
+      "title": "Impact likelihood and magnitude",
+      "source_locator": "Table 2, printed p. 27, MAP 5.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=32"
+    },
+    {
+      "id": "MAP 5.2",
+      "title": "Ongoing impact feedback and engagement",
+      "source_locator": "Table 2, printed p. 28, MAP 5.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=33"
+    },
+    {
+      "id": "MEASURE 1.1",
+      "title": "Risk measurement selection and known gaps",
+      "source_locator": "Table 3, printed p. 29, MEASURE 1.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 1.2",
+      "title": "Reassess metrics and safeguards",
+      "source_locator": "Table 3, printed p. 29, MEASURE 1.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 1.3",
+      "title": "Independent assessment input",
+      "source_locator": "Table 3, printed p. 29, MEASURE 1.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.1",
+      "title": "Document evaluation instruments",
+      "source_locator": "Table 3, printed p. 29, MEASURE 2.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.2",
+      "title": "Protect and represent human participants",
+      "source_locator": "Table 3, printed p. 29, MEASURE 2.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.3",
+      "title": "Deployment-representative evaluation",
+      "source_locator": "Table 3, printed p. 29, MEASURE 2.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.4",
+      "title": "Monitor deployed system behavior",
+      "source_locator": "Table 3, printed p. 29, MEASURE 2.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.5",
+      "title": "Reliability and generalization boundaries",
+      "source_locator": "Table 3, printed p. 29, MEASURE 2.5",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=34"
+    },
+    {
+      "id": "MEASURE 2.6",
+      "title": "Safety validation and safe degradation",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.6",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.7",
+      "title": "Evaluate security and resilience",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.7",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.8",
+      "title": "Transparency and accountability risk",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.8",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.9",
+      "title": "Model interpretation and validation",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.9",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.10",
+      "title": "Privacy risk evaluation",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.10",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.11",
+      "title": "Fairness assessment",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.11",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.12",
+      "title": "Environmental footprint assessment",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.12",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 2.13",
+      "title": "Validate evaluation methodology",
+      "source_locator": "Table 3, printed p. 30, MEASURE 2.13",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 3.1",
+      "title": "Track evolving operational risks",
+      "source_locator": "Table 3, printed p. 30, MEASURE 3.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 3.2",
+      "title": "Track hard-to-quantify risks",
+      "source_locator": "Table 3, printed p. 30, MEASURE 3.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=35"
+    },
+    {
+      "id": "MEASURE 3.3",
+      "title": "Problem reporting and appeals",
+      "source_locator": "Table 3, printed p. 31, MEASURE 3.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36"
+    },
+    {
+      "id": "MEASURE 4.1",
+      "title": "Contextual measurement with user input",
+      "source_locator": "Table 3, printed p. 31, MEASURE 4.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36"
+    },
+    {
+      "id": "MEASURE 4.2",
+      "title": "Stakeholder-informed performance validation",
+      "source_locator": "Table 3, printed p. 31, MEASURE 4.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36"
+    },
+    {
+      "id": "MEASURE 4.3",
+      "title": "Track changes in measured performance",
+      "source_locator": "Table 3, printed p. 31, MEASURE 4.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36"
+    },
+    {
+      "id": "MANAGE 1.1",
+      "title": "Decide whether deployment should proceed",
+      "source_locator": "Table 4, printed p. 32, MANAGE 1.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 1.2",
+      "title": "Prioritize risk treatment",
+      "source_locator": "Table 4, printed p. 32, MANAGE 1.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 1.3",
+      "title": "Plan responses to priority risks",
+      "source_locator": "Table 4, printed p. 32, MANAGE 1.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 1.4",
+      "title": "Record downstream residual risks",
+      "source_locator": "Table 4, printed p. 32, MANAGE 1.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 2.1",
+      "title": "Consider alternatives and risk resources",
+      "source_locator": "Table 4, printed p. 32, MANAGE 2.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 2.2",
+      "title": "Sustain deployed-system value",
+      "source_locator": "Table 4, printed p. 32, MANAGE 2.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 2.3",
+      "title": "Response to newly discovered risks",
+      "source_locator": "Table 4, printed p. 32, MANAGE 2.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 2.4",
+      "title": "Remove unsuitable AI systems from service",
+      "source_locator": "Table 4, printed p. 32, MANAGE 2.4",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 3.1",
+      "title": "Ongoing third-party risk management",
+      "source_locator": "Table 4, printed p. 32, MANAGE 3.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 3.2",
+      "title": "Monitor reused pretrained models",
+      "source_locator": "Table 4, printed p. 32, MANAGE 3.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37"
+    },
+    {
+      "id": "MANAGE 4.1",
+      "title": "Operational monitoring and intervention plans",
+      "source_locator": "Table 4, printed p. 33, MANAGE 4.1",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=38"
+    },
+    {
+      "id": "MANAGE 4.2",
+      "title": "Measurable improvement with stakeholder input",
+      "source_locator": "Table 4, printed p. 33, MANAGE 4.2",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=38"
+    },
+    {
+      "id": "MANAGE 4.3",
+      "title": "Incident communication and documented recovery",
+      "source_locator": "Table 4, printed p. 33, MANAGE 4.3",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=38"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "REG-03",
+      "outcome_id": "GOVERN 1.3",
+      "relationship": "partially_supports",
+      "rationale": "Classification can distinguish agents that merit different degrees of security scrutiny.",
+      "limitations": [
+        "No defined enterprise risk appetite, tier thresholds or review process."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "GOVERN 1.4",
+      "relationship": "partially_supports",
+      "rationale": "A documented admission gate can apply risk-driven decisions before activation.",
+      "limitations": [
+        "Gate design does not establish transparent organization-wide risk policy or decision records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-02",
+      "outcome_id": "GOVERN 1.5",
+      "relationship": "partially_supports",
+      "rationale": "Recertifying agents provides a periodic review point for their access and continued need.",
+      "limitations": [
+        "The organization still needs risk-review frequency, ownership, and monitoring of risk processes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "GOVERN 1.6",
+      "relationship": "supports",
+      "rationale": "An agent inventory is a direct building block of AI asset discovery and registration.",
+      "limitations": [
+        "Limited to agents in the registry; completeness across all AI assets and risk-based resourcing are not established."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "GOVERN 1.6",
+      "relationship": "partially_supports",
+      "rationale": "Detecting orphaned agents helps reconcile the inventory against actual deployments.",
+      "limitations": [
+        "A discovery and reconciliation procedure, resourcing, and coverage of unmanaged AI systems remain unspecified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "GOVERN 1.7",
+      "relationship": "supports",
+      "rationale": "A retirement workflow gives agents an explicit exit from active service.",
+      "limitations": [
+        "Safe disposal, downstream dependencies, data deletion and residual risks need separate verification."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "GOVERN 2.1",
+      "relationship": "partially_supports",
+      "rationale": "An accountable agent owner provides a named responsibility for an asset.",
+      "limitations": [
+        "Does not define a complete RACI, escalation paths, or enterprise communication."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "GOVERN 3.2",
+      "relationship": "partially_supports",
+      "rationale": "Human approval of consequential tool actions distinguishes some decisions from agent execution.",
+      "limitations": [
+        "Does not establish oversight policies, responsible operators, stop authority or training."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "GOVERN 4.2",
+      "relationship": "partially_supports",
+      "rationale": "Risk classification can record the agent's assessed risk tier.",
+      "limitations": [
+        "A tier alone does not identify specific impacts or ensure their communication."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "GOVERN 4.3",
+      "relationship": "partially_supports",
+      "rationale": "Security alerting supports recognition of abnormal security events.",
+      "limitations": [
+        "Testing governance, incident sharing and reporting practices are outside the alert control."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "GOVERN 6.1",
+      "relationship": "partially_supports",
+      "rationale": "Artifact origin checks can inform third-party component trust decisions.",
+      "limitations": [
+        "Does not establish supplier governance, rights assessment or contractual diligence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "MAP 1.5",
+      "relationship": "partially_supports",
+      "rationale": "Assigning risk classifications can use organization-defined tolerances as inputs.",
+      "limitations": [
+        "The organization must separately approve and document tolerance thresholds."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "MAP 3.3",
+      "relationship": "partially_supports",
+      "rationale": "Resource-scoped permissions can constrain an agent to the intended subset of resources.",
+      "limitations": [
+        "Resource permissions cannot define the complete use case, capability limits, or deployment context."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "MAP 3.5",
+      "relationship": "partially_supports",
+      "rationale": "Approval for high-impact actions provides a concrete oversight checkpoint.",
+      "limitations": [
+        "Human review quality, coverage of other decisions and policy assessment require evidence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "MAP 4.2",
+      "relationship": "partially_supports",
+      "rationale": "Provenance checks identify a specific safeguard for deployable artifacts.",
+      "limitations": [
+        "Does not inventory all component-level controls or assess third-party systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "MAP 4.2",
+      "relationship": "partially_supports",
+      "rationale": "Isolation is an identifiable boundary for agent execution components.",
+      "limitations": [
+        "No complete component security assessment or documented third-party control set."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "MAP 4.2",
+      "relationship": "partially_supports",
+      "rationale": "Network segmentation is an identifiable control on communication among components.",
+      "limitations": [
+        "Segmentation alone does not document all component risks or controls."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "MAP 4.2",
+      "relationship": "partially_supports",
+      "rationale": "Tool inventory provides a starting set of components for identifying applicable safeguards.",
+      "limitations": [
+        "Does not document all tool controls, trust provenance or dependencies."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-02",
+      "outcome_id": "MEASURE 1.2",
+      "relationship": "partially_supports",
+      "rationale": "Periodic recertification provides an opportunity to reassess agent security permissions.",
+      "limitations": [
+        "Does not define risk metrics, testing methods, or control-effectiveness criteria."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "MEASURE 2.4",
+      "relationship": "supports",
+      "rationale": "Correlated traces can relate requests and decisions for ongoing behavioral monitoring.",
+      "limitations": [
+        "The lab traces do not demonstrate continuous production monitoring of all agent behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MEASURE 2.4",
+      "relationship": "partially_supports",
+      "rationale": "Alerts can surface security events during operation.",
+      "limitations": [
+        "No evidence of model-quality monitoring, monitoring coverage or alert response."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "MEASURE 2.6",
+      "relationship": "partially_supports",
+      "rationale": "Fail-closed authorization tests can examine whether unavailable decisions prevent protected actions.",
+      "limitations": [
+        "Does not assess broader safety hazards, reliability, residual risk or safety thresholds."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Proposed tests of unique identity can evaluate whether agents are distinguishable at trust boundaries.",
+      "limitations": [
+        "Does not evaluate the full identity issuance supply chain or broader resilience."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Authentication rejection tests can evaluate identity verification at a protected entry point.",
+      "limitations": [
+        "One entry-point test does not assess all issuer, token and authentication risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Expiry and rotation tests can evaluate credential freshness enforcement.",
+      "limitations": [
+        "Key compromise, renewal failures and all credential types require independent evaluation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Revocation tests can evaluate whether revoked identities lose access.",
+      "limitations": [
+        "Revocation propagation and cached credentials across services require additional tests."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Privilege-boundary tests can evaluate excessive permission exposure.",
+      "limitations": [
+        "Does not establish least privilege across every delegated identity or target resource."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Tool-action authorization tests can evaluate whether prohibited operations are rejected.",
+      "limitations": [
+        "Only tests covered actions; prompt manipulation and downstream policy bypass need separate tests."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Scope-boundary tests can evaluate unauthorized resource access.",
+      "limitations": [
+        "Resource enumeration and all cross-tenant or indirect access paths remain unassessed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Default-deny tests can evaluate rejection in the absence of an allow decision.",
+      "limitations": [
+        "Other failure modes and enforcement points need separate evaluation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Isolation tests can evaluate whether workload boundaries prevent unintended access.",
+      "limitations": [
+        "No comprehensive escape, host exposure or resource exhaustion assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Segmentation tests can evaluate permitted and prohibited network paths.",
+      "limitations": [
+        "No complete analysis of egress, alternate paths or resilience."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Invalid-input tests can evaluate schema enforcement at the tool boundary.",
+      "limitations": [
+        "Schema correctness does not establish goal integrity or semantic injection resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Audit integrity tests can evaluate whether alteration of security records is detectable.",
+      "limitations": [
+        "Does not establish complete telemetry coverage or independently protected storage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "MEASURE 2.7",
+      "relationship": "partially_supports",
+      "rationale": "Containment tests can evaluate whether affected identities and workloads lose access.",
+      "limitations": [
+        "Does not demonstrate resilience against all incidents or prove recovery procedures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MEASURE 2.8",
+      "relationship": "partially_supports",
+      "rationale": "Tamper-aware decision records can support later accountability analysis.",
+      "limitations": [
+        "Audit records do not establish that transparency or accountability risks have been assessed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "MEASURE 2.10",
+      "relationship": "partially_supports",
+      "rationale": "Data access restriction tests can examine unauthorized access as one privacy risk.",
+      "limitations": [
+        "Privacy impact assessment, consent, purpose limitation and non-access privacy harms require separate work."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MEASURE 3.1",
+      "relationship": "partially_supports",
+      "rationale": "Recurring security alerts can help detect changing operational risk signals.",
+      "limitations": [
+        "A formal risk register, staff, and processes for emergent risks remain unspecified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "MANAGE 1.1",
+      "relationship": "partially_supports",
+      "rationale": "Admission approval provides a control point to stop an agent from going live.",
+      "limitations": [
+        "Does not determine that intended purposes and trustworthiness objectives were actually met."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "MANAGE 1.2",
+      "relationship": "partially_supports",
+      "rationale": "Risk classification can inform prioritization of security treatments.",
+      "limitations": [
+        "Treatment decisions require documented likelihood, impact, resources and ownership."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "MANAGE 2.3",
+      "relationship": "partially_supports",
+      "rationale": "Suspension can reduce immediate exposure when a new risk is found.",
+      "limitations": [
+        "Does not establish a documented response and recovery procedure for emergent risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MANAGE 2.3",
+      "relationship": "partially_supports",
+      "rationale": "Recovery verification can test whether service restoration after containment is safe.",
+      "limitations": [
+        "Novel-risk triage, root cause analysis, and formal response ownership need separate validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "MANAGE 2.4",
+      "relationship": "supports",
+      "rationale": "Emergency suspension is a direct mechanism to remove an agent's ability to perform protected actions.",
+      "limitations": [
+        "Single-gateway suspension does not prove complete deactivation of all agent execution paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "MANAGE 2.4",
+      "relationship": "partially_supports",
+      "rationale": "Identity revocation can cut off one capability of an agent removed from service.",
+      "limitations": [
+        "Revocation alone does not terminate workloads or retire stored state."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "MANAGE 2.4",
+      "relationship": "partially_supports",
+      "rationale": "Retirement defines a planned exit path for agents no longer appropriate for their use case.",
+      "limitations": [
+        "No evidence of criteria for unsuitable performance or full shutdown across downstream systems."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "MANAGE 3.1",
+      "relationship": "partially_supports",
+      "rationale": "Artifact provenance can support trust monitoring of external dependencies.",
+      "limitations": [
+        "Does not monitor all external AI/data providers or reevaluate their changing risks and benefits."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "MANAGE 4.1",
+      "relationship": "partially_supports",
+      "rationale": "Correlated traces support one mechanism for monitoring deployed agent activity.",
+      "limitations": [
+        "Does not establish a complete monitoring, appeal, intervention and recovery plan."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "MANAGE 4.1",
+      "relationship": "partially_supports",
+      "rationale": "Suspension is an operational override mechanism for unsafe or unauthorized action.",
+      "limitations": [
+        "A deployed plan also needs trigger criteria, responsible staff, and coverage beyond a gateway."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "MANAGE 4.1",
+      "relationship": "partially_supports",
+      "rationale": "Credential and runtime containment contribute to incident-response intervention mechanisms.",
+      "limitations": [
+        "Does not establish documented monitoring schedules, appeals or change governance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "MANAGE 4.1",
+      "relationship": "partially_supports",
+      "rationale": "Version and change governance can support oversight of deployed agent modifications.",
+      "limitations": [
+        "Does not demonstrate approved post-deployment monitoring or feedback and rollback processes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-02",
+      "outcome_id": "MANAGE 4.1",
+      "relationship": "partially_supports",
+      "rationale": "Recertification supports periodic review of continued operation.",
+      "limitations": [
+        "Does not establish monitoring effectiveness or oversight of all required interventions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "MANAGE 4.3",
+      "relationship": "partially_supports",
+      "rationale": "Evidence retention can preserve records used to document security incidents and response activity.",
+      "limitations": [
+        "Does not establish notification, incident triage, or resilient recovery procedures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MANAGE 4.3",
+      "relationship": "partially_supports",
+      "rationale": "Recovery verification provides a possible documented test of successful remediation.",
+      "limitations": [
+        "Does not establish incident communications, tracking or an organization-wide recovery process."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

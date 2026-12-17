@@ -1,0 +1,15 @@
+# Framework alignment
+
+Agent Range's [canonical controls](../controls/README.md) are the source of truth. External outcomes and risk/threat taxonomies are related through the separately versioned [mapping contract](../adr/ADR-011-versioned-framework-mapping.md).
+
+| Pack | Published version | Mapping revision | Catalog | Status |
+| --- | --- | --- | --- | --- |
+| [NIST AI RMF](nist-ai-rmf/1.0/revision-1.json) | 1.0 (NIST AI 100-1, January 2023) | 1 | 0.1 | Source-checked diagnostic; all links draft |
+| NIST GenAI profile | Planned | — | — | G03 |
+| OWASP agentic risks | Planned | — | — | G03 |
+| NIST SP 800-53 | Planned, optional | — | — | G03 |
+| MITRE ATLAS | Planned, separate threat taxonomy | — | — | G03 |
+
+Start with the [NIST baseline gap analysis](nist-ai-rmf/1.0/gap-analysis.md). It inventories the complete Core and identifies where expansion and organizational coordination are needed. This is not a compliance assessment. No external pack has been activated in the dashboard.
+
+G07 compares gaps across industry sources; G08 refines and extends the controls; G09 revalidates versioned mappings against the expanded catalog and records review decisions. G04–G06 will then project existing evidence, support framework drilldown and enable organizational profiles.

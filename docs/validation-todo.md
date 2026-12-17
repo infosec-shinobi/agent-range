@@ -137,3 +137,20 @@ git pull --ff-only
 - [ ] The [ADR](adr/ADR-011-versioned-framework-mapping.md) and example make clear that this is a draft synthetic pack, not a real external framework or a compliance verdict. No new mapping appears in the dashboard until the later G packages.
 
 Equivalent Bash commands use `.venv/bin/python`. The existing dependency lock already includes jsonschema.
+
+
+## G02 · NIST AI RMF baseline diagnostic
+
+The offline validator and source-inventory tests passed. No Docker or frontend rebuild is needed for these optional desktop checks:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-ai-rmf/1.0/revision-1.json
+.\.venv\Scripts\python.exe -m unittest tools.test_nist_ai_rmf -v
+```
+
+- [ ] The validator reports `VALID: nist-ai-rmf-1-0 revision 1` and a SHA-256 digest; all four regression tests pass.
+- [ ] Review the [gap analysis](frameworks/nist-ai-rmf/1.0/gap-analysis.md): 72 outcomes, 53 draft links, 28 with proposed links, 44 without; every partial link has a limitation.
+- [ ] Spot-check the linked NIST source locators, e.g. GOVERN 1.6 and MANAGE 2.4, against the published 1.0 document. This is a diagnostic, not an accepted framework assessment. G09 tracks human review after catalog expansion.
+
+Equivalent Bash commands use `.venv/bin/python`. Frameworks remains a dashboard placeholder.

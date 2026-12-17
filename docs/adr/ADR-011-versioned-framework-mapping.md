@@ -1,6 +1,6 @@
 # ADR-011 — Versioned framework mapping packs
 
-Status: Accepted (G01); contract and offline validation implemented. No external framework crosswalk is loaded.
+Status: Accepted (G01); contract and offline validation implemented. G02 adds a source-checked NIST AI RMF 1.0 diagnostic pack; its links remain draft until human review after catalog expansion. No external framework crosswalk is loaded in the dashboard.
 
 ## Context
 

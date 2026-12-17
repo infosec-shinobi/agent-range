@@ -65,6 +65,7 @@ flowchart TB
 - `docs/branding/` — [brand guide, logo variants, and sharing assets](docs/branding/README.md)
 - `docs/architecture/` — lifecycle, planes, trust boundaries, diagrams
 - `docs/controls/` — foundational and advanced control catalog design; [versioned framework mapping contract](docs/adr/ADR-011-versioned-framework-mapping.md)
+- `docs/frameworks/` — [external framework packs and gap analysis](docs/frameworks/README.md); NIST AI RMF 1.0 baseline diagnostic, not accepted alignment or compliance
 - `docs/labs/` — lab progression and validation requirements
 - `labs/` — Lab 01 user-validated on Windows; [Lab 02 SPIRE](labs/02-spiffe-spire/README.md) experimental scaffold; [Lab 03 OpenBao](labs/03-openbao/README.md) unverified exercise
 - `infrastructure/` — Docker Compose configuration and lab integrations

@@ -4,10 +4,10 @@
 
 **Awaiting Docker validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container), [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap), and [D04 — OpenBao lab](docs/validation-todo.md#d04--openbao-policy-and-revocation).**
 
-**Next build · [G02 — NIST AI RMF crosswalk](#g--framework-alignment-and-assurance).** Verify the published framework version and subcategory references, and author a reviewed, scope-limited crosswalk to the canonical controls while Docker acceptance remains queued.
+**Next build · [G07 — Industry framework gap analysis](#g--framework-alignment-and-assurance).** Compare the [NIST baseline diagnostic](docs/frameworks/nist-ai-rmf/1.0/gap-analysis.md) and the existing controls against additional industry sources, then prioritize distinct agent-security controls and enterprise governance interfaces. G08 expands the catalog; G09 revalidates and reviews mappings before framework evidence projection.
 
 <!-- roadmap-snapshot:start -->
-**43 of 76 work packages complete (57%).**
+**44 of 79 work packages complete (56%).**
 
 | Track | Complete | Work packages |
 | --- | ---: | --- |
@@ -17,7 +17,7 @@
 | [D — Identity and credentials](#d--identity-and-credentials) | 0/7 | 🟨 ⬜ ⬜ 🟨 ⬜ ⬜ ⬜ |
 | [E — Remaining lab suite](#e--remaining-lab-suite) | 0/8 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [F — Evidence and release](#f--evidence-and-release) | 6/9 | 🟩 🟩 🟩 ⬜ ⬜ ⬜ 🟩 🟩 🟩 |
-| [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 1/6 | 🟩 ⬜ ⬜ ⬜ ⬜ ⬜ |
+| [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 2/9 | 🟩 🟩 ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
 | [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 5/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ 🟩 ⬜ ⬜ |
 | [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 10/12 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 ⬜ 🟩 ⬜ 🟩 |
@@ -31,7 +31,7 @@ The squares follow the work-package order in each track. Completion counts give 
 
 ## Vision
 
-Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutral lifecycle framework and control catalog with a planned suite of ten hands-on labs. Its four learning modes are Manual, Autopilot, Sandbox, and Free Lab. Core labs run without an LLM.
+Agent Range is a local-first lab for AI agent security. Its three complementary deliverables are a vendor-neutral, versioned control framework; reference architectures showing enforcement points; and a range of planned hands-on labs demonstrating and validating security behavior. Its four learning modes are Manual, Autopilot, Sandbox, and Free Lab. Core labs run without an LLM.
 
 ## Current baseline
 
@@ -39,7 +39,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 - **Components.** The reference catalog displays Compose dependencies and boundaries with separate host-loopback health annotations, a 30-second expiry, and links to approved local consoles. Lab 01 flow diagrams and independent side-by-side illustrative flow comparisons are available. Deployment attribution awaits scoped inventory.
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with topology overlays, an authored baseline versus the matching applied observation, and a same-operation observed denial versus simulated permissive alternative.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
-- **Framework alignment.** Versioned mapping packs now have an offline schema and validator, including catalog-pinned many-to-many relationships and review provenance. The example is synthetic; real crosswalks and evidence projection remain future work.
+- **Framework alignment.** Versioned mapping packs now have an offline schema and validator, including catalog-pinned many-to-many relationships and review provenance. The published NIST AI RMF 1.0 diagnostic includes all 72 core outcomes, 53 draft links and 44 entries without proposed links. Review, expansion, accepted crosswalks and evidence projection remain future work.
 - **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. Review dependencies, network membership, proposed or reserved host bindings, and the last scoped project inspection in interactive diagrams. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
 - **Identity and credentials.** The Lab 02 SPIRE bootstrap and Lab 03 OpenBao runner await live Compose verification. Scoped reads and revocation passed against native OpenBao. Workload issuance and trust integration are tracked in D02–D07.
 
@@ -117,7 +117,7 @@ D01 and D04 are independent hands-on infrastructure tasks.
 | F02 | Complete | Build control scorecard | 60–90m | F01,B07 | Searchable Controls workspace with coverage, scenario drilldowns, and exact-run evidence | Latest attempt and prior completed result show scenario IDs, dates, and associated evidence |
 | F03 | Complete | Browse and export historical evidence | 60–90m | F01,F02 | Evidence workspace with bounded cursor pagination, filters, and JSON and Markdown downloads | Exact run identity and manifest provenance, invalid reports isolated, saved history verified after restart |
 | F04 | Open | Cross-platform validation | 60–90m | B07 | Windows/Linux/macOS test matrix | Actual platform results recorded; untested combinations labeled |
-| F05 | Open | CI and release checklist | 60–90m | A06,F04 | CI, dependency checks and release notes | Tests run in CI; limitations documented |
+| F05 | Open | CI and release checklist | 60–90m | A06,F04 | CI, dependency checks and release notes | Tests run in CI; limitations documented; investigate recurring Settings concurrent-write test flake |
 | F06 | Open | Architecture and catalog review | 60–90m | F02 | Updated diagrams and advanced control backlog | Implemented vs proposed components clearly distinguished |
 | F07 | Complete | Persist global application settings | 45–60m | B07,F03 | Revisioned local settings API and evidence-retention defaults | Defaults leave retention disabled; acknowledged settings survive restart; stale and invalid writes are rejected |
 | F08 | Complete | Build evidence retention engine | 60–90m | F07,F03 | Count and age policy, persistent pins, revision-bound preview and activation, guarded cleanup, and audit records | Stale previews and active or unverified runs are excluded; verified exact-ID deletion and preservation using disposable reports |
@@ -130,13 +130,16 @@ The [evidence retention design](docs/architecture/evidence-retention.md) defines
 | ID | Status | Task | Timebox | Depends on | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- | --- |
 | G01 | Complete | Define versioned framework mapping contract | 45–60m | A02 | Versioned JSON schema, offline semantic validator, synthetic example and ADR-011 | Many-to-many links, source/version, exact catalog digest, rationale, limitations and review provenance validated. Control, risk and threat relationships distinct; canonical IDs unchanged; no external crosswalk or compliance assertion loaded. |
-| G02 | Open | Build NIST AI RMF crosswalk | 60–90m | G01 | Reviewed subcategory mappings for foundational controls | Source references verified; partial and unmapped outcomes explicit; no implied compliance |
-| G03 | Open | Add additional framework packs | 60–90m per pack | G01 | NIST AI 600-1, OWASP agentic risks and optional NIST SP 800-53 mappings; MITRE ATLAS as separate threat taxonomy | Versioned source references and reviewed relationships; threat coverage distinct from control coverage |
-| G04 | Open | Project evidence into framework outcomes | 60–90m | G02,F01 | Framework evidence aggregation | Existing run evidence reused; tested, failed, untested and unmapped distinguished; partial alignment never reported as full satisfaction |
+| G02 | Complete | Build NIST AI RMF baseline crosswalk and diagnostic | 60–90m | G01 | Source-checked 1.0 outcome inventory, draft control relationships and gap report | All 72 Core IDs/locators recorded; 53 draft links, 44 unmapped entries, explicit limitations; accepted review deferred to G09; no implied compliance |
+| G07 | Open | Industry framework gap analysis | 60–90m | G02 | Source-versioned gap register from NIST AI 600-1, OWASP agentic risks, selected NIST SP 800-53 and MITRE ATLAS | Each candidate has evidence of a distinct gap, rationale, priority, and extend/refine/coordinate/defer decision; risk/threat taxonomy distinct from control outcomes |
+| G08 | Open | Expand and refine canonical controls | 90–120m per iteration | G07 | ~60–75 meaningful controls, refined original definitions, owner and enforcement points, test/evidence criteria and profile applicability | Preserve all 30 IDs and historical definitions; no invented implementation/test coverage; review overlap and retain versioned catalog snapshot with migration plan |
+| G09 | Open | Revalidate expanded catalog and mappings | 60–90m | G08,G02 | Catalog-versioned updated pack, reviewed links and migration/regression validation | Exact catalog and pack digests, preserved historical evidence references, accepted/rejected/pending review provenance and explicit gaps; don't promote draft links without actual review |
+| G03 | Open | Add additional framework packs | 60–90m per pack | G09 | NIST AI 600-1, OWASP agentic risks and optional NIST SP 800-53 mappings; MITRE ATLAS as separate threat taxonomy | Versioned source references and reviewed relationships; threat coverage distinct from control coverage |
+| G04 | Open | Project evidence into framework outcomes | 60–90m | G09,F01 | Framework evidence aggregation | Existing run evidence reused; tested, failed, untested and unmapped distinguished; partial alignment never reported as full satisfaction |
 | G05 | Open | Build framework selector and drilldown | 60–90m | G04,F02 | Native and external framework views | Filter by framework outcome, trace to controls, scenarios, evidence and limitations |
-| G06 | Open | Support custom organizational profiles and exports | 60–90m | G05,F03 | Validated local mapping packs and reports | Import declarative mappings without executing code; versioned exports include provenance and gaps |
+| G06 | Open | Support control profiles and exports | 60–90m | G05,F03 | Foundational, sensitive-data, high-autonomy, multi-agent and custom organizational profiles; validated local packs and reports | Profiles select canonical IDs with scope and exceptions; import declarative mappings without executing code; versioned exports include provenance and gaps |
 
-The [G01 mapping contract and ADR](docs/adr/ADR-011-versioned-framework-mapping.md) establish the versioned pack and offline validation. G02 can run alongside the dashboard track. Pin published framework versions and review revisions separately. NIST AI RMF describes risk management outcomes. [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework) · [AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/)
+The [G01 mapping contract and ADR](docs/adr/ADR-011-versioned-framework-mapping.md) establish the versioned pack and offline validation. The source-checked [G02 diagnostic](docs/frameworks/nist-ai-rmf/1.0/gap-analysis.md) is separate from accepted alignment. The approved expansion sequence is G07 → G08 → G09, placed here before G03–G06; existing numeric IDs remain stable. The target catalog size is a planning range, not a coverage requirement. Pin published framework versions and review revisions separately. NIST AI RMF describes risk management outcomes. [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework) · [AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/)
 
 ### H — Full infrastructure observability and pluggable model gateways
 
