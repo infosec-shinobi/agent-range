@@ -1,0 +1,1324 @@
+{
+  "schema_version": 1,
+  "status": "author_reassessed_pending_human_review",
+  "as_of": "2026-12-17",
+  "baseline": {
+    "mapping_revision": 1,
+    "pack_sha256": "320ab9f1a7cee140d3489a9f898afa668e98f14812df5b954b022a597199206a",
+    "catalog": {
+      "schema_version": "0.1",
+      "sha256": "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"
+    }
+  },
+  "candidate": {
+    "mapping_revision": 2,
+    "pack_sha256": "43e586400f729bff68835a80d2e0fbc8af2df4852c64cfa46dc946d978dc94b1",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "decisions": [
+    {
+      "outcome_id": "GOVERN 1.3",
+      "control_id": "REG-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.4",
+      "control_id": "ASSUR-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.4",
+      "control_id": "REG-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.5",
+      "control_id": "ASSUR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.5",
+      "control_id": "LIFE-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.6",
+      "control_id": "LIFE-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.6",
+      "control_id": "MOD-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.6",
+      "control_id": "REG-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.7",
+      "control_id": "LIFE-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.7",
+      "control_id": "LIFE-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 1.7",
+      "control_id": "MEM-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 2.1",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 2.1",
+      "control_id": "REG-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 3.2",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 3.2",
+      "control_id": "TOOL-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 4.2",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 4.2",
+      "control_id": "REG-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 4.3",
+      "control_id": "ASSUR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 4.3",
+      "control_id": "OBS-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 6.1",
+      "control_id": "REG-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "GOVERN 6.1",
+      "control_id": "RUN-01",
+      "author_disposition": "withdrawn",
+      "human_review": "pending",
+      "withdrawal_reason": "Artifact admission provenance is not supplier governance; REG-06 is a better scoped contributor."
+    },
+    {
+      "outcome_id": "GOVERN 6.2",
+      "control_id": "RUN-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 1.1",
+      "control_id": "REG-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 1.5",
+      "control_id": "REG-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 1.6",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 2.1",
+      "control_id": "REG-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 2.2",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 2.2",
+      "control_id": "MOD-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 2.3",
+      "control_id": "ASSUR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 2.3",
+      "control_id": "MOD-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 3.3",
+      "control_id": "AUTH-03",
+      "author_disposition": "withdrawn",
+      "human_review": "pending",
+      "withdrawal_reason": "Object/tenant authorization is not documentation of intended application scope; REG-05 and AUTO-01 address distinct scope concepts."
+    },
+    {
+      "outcome_id": "MAP 3.3",
+      "control_id": "AUTO-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 3.3",
+      "control_id": "REG-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 3.5",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 3.5",
+      "control_id": "TOOL-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.1",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.1",
+      "control_id": "REG-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.1",
+      "control_id": "RUN-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "MEM-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "MOD-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "MOD-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "RUN-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "RUN-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "RUN-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "TOOL-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "TOOL-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "control_id": "TOOL-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MAP 5.1",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 1.1",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 1.1",
+      "control_id": "MOD-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 1.2",
+      "control_id": "ASSUR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 1.2",
+      "control_id": "LIFE-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.1",
+      "control_id": "ASSUR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.1",
+      "control_id": "MOD-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.3",
+      "control_id": "ASSUR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.4",
+      "control_id": "OBS-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.4",
+      "control_id": "OBS-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.4",
+      "control_id": "OBS-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "control_id": "AUTH-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "control_id": "AUTO-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "control_id": "AUTO-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "control_id": "MULTI-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "control_id": "RUN-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "ASSUR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTH-07",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTO-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTO-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "AUTO-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IAM-07",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "IR-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MEM-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MEM-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MEM-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MOD-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MOD-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MOD-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MULTI-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MULTI-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MULTI-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "MULTI-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "OBS-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "RUN-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "TOOL-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "TOOL-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "control_id": "TOOL-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.8",
+      "control_id": "OBS-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.8",
+      "control_id": "OBS-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "MEM-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "MEM-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "OBS-06",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "TOOL-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "TOOL-07",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "control_id": "TOOL-08",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 3.1",
+      "control_id": "ASSUR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 3.1",
+      "control_id": "OBS-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MEASURE 3.1",
+      "control_id": "OBS-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.1",
+      "control_id": "REG-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.2",
+      "control_id": "ASSUR-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.2",
+      "control_id": "REG-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.3",
+      "control_id": "ASSUR-01",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.3",
+      "control_id": "ASSUR-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 1.4",
+      "control_id": "ASSUR-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.3",
+      "control_id": "IR-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.3",
+      "control_id": "IR-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.3",
+      "control_id": "IR-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "control_id": "IAM-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "control_id": "IR-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "control_id": "IR-02",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "control_id": "LIFE-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 3.1",
+      "control_id": "ASSUR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 3.1",
+      "control_id": "MOD-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 3.1",
+      "control_id": "RUN-01",
+      "author_disposition": "withdrawn",
+      "human_review": "pending",
+      "withdrawal_reason": "Artifact admission is point-in-time and not ongoing third-party risk monitoring; MOD-03 and ASSUR-03 provide narrower lifecycle contributions."
+    },
+    {
+      "outcome_id": "MANAGE 3.2",
+      "control_id": "MOD-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 3.2",
+      "control_id": "MOD-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "AUTO-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "IR-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "IR-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "IR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "LIFE-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "LIFE-02",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "control_id": "OBS-01",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.2",
+      "control_id": "ASSUR-03",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.3",
+      "control_id": "IR-03",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.3",
+      "control_id": "IR-04",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.3",
+      "control_id": "IR-05",
+      "author_disposition": "added",
+      "human_review": "pending"
+    },
+    {
+      "outcome_id": "MANAGE 4.3",
+      "control_id": "OBS-04",
+      "author_disposition": "retained",
+      "human_review": "pending"
+    }
+  ],
+  "outcome_gaps": [
+    {
+      "outcome_id": "GOVERN 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Identify applicable laws, regulatory duties and resulting AI policies; no native legal control."
+    },
+    {
+      "outcome_id": "GOVERN 1.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Define organizational trustworthy-AI requirements and integrate them into policy, beyond technical security."
+    },
+    {
+      "outcome_id": "GOVERN 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Approve risk appetite and set the intensity of AI risk activities by risk tier."
+    },
+    {
+      "outcome_id": "GOVERN 1.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Document transparent program-wide policy, risk priorities and decision communication."
+    },
+    {
+      "outcome_id": "GOVERN 1.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Define program-level review roles, frequency and assessment of the risk process itself."
+    },
+    {
+      "outcome_id": "GOVERN 1.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI asset governance",
+      "residual_gap": "Reconcile complete AI inventory, prioritization and risk-based resourcing outside registered agents."
+    },
+    {
+      "outcome_id": "GOVERN 1.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Service ownership",
+      "residual_gap": "Plan safe phaseout, downstream transition and retained obligations across affected systems."
+    },
+    {
+      "outcome_id": "GOVERN 2.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Assign and communicate the full risk responsibility and escalation model."
+    },
+    {
+      "outcome_id": "GOVERN 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Provide role-based AI risk training and verify staff proficiency."
+    },
+    {
+      "outcome_id": "GOVERN 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Executive governance",
+      "residual_gap": "Establish executive accountability for AI risk decisions and escalation."
+    },
+    {
+      "outcome_id": "GOVERN 3.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Involve diverse disciplines, populations and perspectives in risk decisions."
+    },
+    {
+      "outcome_id": "GOVERN 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance and operations",
+      "residual_gap": "Define all human-AI roles and assess whether oversight is effective, accessible and staffed."
+    },
+    {
+      "outcome_id": "GOVERN 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Executive governance",
+      "residual_gap": "Establish risk-aware culture and evaluate actual organizational behavior."
+    },
+    {
+      "outcome_id": "GOVERN 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Document wider AI impacts and communicate risks to relevant actors."
+    },
+    {
+      "outcome_id": "GOVERN 4.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and governance",
+      "residual_gap": "Coordinate testing, incident identification and information sharing across the AI program."
+    },
+    {
+      "outcome_id": "GOVERN 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Stakeholder engagement",
+      "residual_gap": "Establish channels to collect external actor and affected-group feedback."
+    },
+    {
+      "outcome_id": "GOVERN 5.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Stakeholder engagement",
+      "residual_gap": "Demonstrate feedback incorporation in AI design and implementation decisions."
+    },
+    {
+      "outcome_id": "GOVERN 6.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk and legal",
+      "residual_gap": "Establish procurement and supplier risk policy, contracts, data and intellectual-property rights."
+    },
+    {
+      "outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk and continuity",
+      "residual_gap": "Plan and exercise business contingencies for high-risk supplier software and data failures."
+    },
+    {
+      "outcome_id": "MAP 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Product and AI risk",
+      "residual_gap": "Document societal context, applicable laws and norms, intended users and impacts, not just security boundaries."
+    },
+    {
+      "outcome_id": "MAP 1.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Include context-specific interdisciplinary expertise and diverse perspectives during risk mapping."
+    },
+    {
+      "outcome_id": "MAP 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Business ownership",
+      "residual_gap": "Connect AI use to organizational mission and strategic AI goals."
+    },
+    {
+      "outcome_id": "MAP 1.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Business ownership",
+      "residual_gap": "Define business value, use context and value assumptions."
+    },
+    {
+      "outcome_id": "MAP 1.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Determine and document authorized risk tolerance for this system."
+    },
+    {
+      "outcome_id": "MAP 1.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Product and stakeholder engagement",
+      "residual_gap": "Elicit and document requirements from relevant actors and socio-technical context."
+    },
+    {
+      "outcome_id": "MAP 2.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI engineering",
+      "residual_gap": "Document full task, AI method and implementation choices beyond the security envelope."
+    },
+    {
+      "outcome_id": "MAP 2.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and human factors",
+      "residual_gap": "Document model knowledge limits, appropriate output use and oversight expectations."
+    },
+    {
+      "outcome_id": "MAP 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Assess evaluation design, scientific validity, data suitability and representativeness."
+    },
+    {
+      "outcome_id": "MAP 3.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Business ownership",
+      "residual_gap": "Identify anticipated benefits against intended use and impacted parties."
+    },
+    {
+      "outcome_id": "MAP 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk and business",
+      "residual_gap": "Evaluate expected costs, negative impacts and errors within the intended context."
+    },
+    {
+      "outcome_id": "MAP 3.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Product ownership",
+      "residual_gap": "Validate intended functional scope and appropriateness for real-world use."
+    },
+    {
+      "outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and operations",
+      "residual_gap": "Define operator knowledge requirements and verify proficiency."
+    },
+    {
+      "outcome_id": "MAP 3.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Human factors and operations",
+      "residual_gap": "Assess, document and verify the design of oversight procedures in realistic conditions."
+    },
+    {
+      "outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk and legal",
+      "residual_gap": "Assess all relevant component risks including legal and intellectual-property obligations."
+    },
+    {
+      "outcome_id": "MAP 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Architecture and risk",
+      "residual_gap": "Document and verify internal controls across every identified risk and component."
+    },
+    {
+      "outcome_id": "MAP 5.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Impact assessment",
+      "residual_gap": "Evaluate likelihood and magnitude of impacts using deployment context and stakeholder inputs."
+    },
+    {
+      "outcome_id": "MAP 5.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Stakeholder engagement",
+      "residual_gap": "Engage relevant actors regularly to identify impacts and incorporate feedback."
+    },
+    {
+      "outcome_id": "MEASURE 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Choose and document metrics for all prioritized risks and explicitly identify risks that cannot be measured."
+    },
+    {
+      "outcome_id": "MEASURE 1.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Risk and assurance",
+      "residual_gap": "Assess appropriateness of metrics and effectiveness of all risk controls; freshness is not metric validity."
+    },
+    {
+      "outcome_id": "MEASURE 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance",
+      "residual_gap": "Include independent assessors, relevant experts and community input as appropriate."
+    },
+    {
+      "outcome_id": "MEASURE 2.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Document full evaluation test sets, measures and tools, not only synthetic security tests."
+    },
+    {
+      "outcome_id": "MEASURE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Research ethics and privacy",
+      "residual_gap": "Meet requirements for evaluations involving human participants."
+    },
+    {
+      "outcome_id": "MEASURE 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate performance and assurance under representative deployment conditions; lab results alone do not qualify."
+    },
+    {
+      "outcome_id": "MEASURE 2.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Operations and model risk",
+      "residual_gap": "Monitor deployed AI performance and risk behavior across the whole system, with thresholds and coverage verified."
+    },
+    {
+      "outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Assess validity, reliability and generalizability limits for intended use."
+    },
+    {
+      "outcome_id": "MEASURE 2.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Safety and domain experts",
+      "residual_gap": "Identify and measure safety hazards and assess safe degradation and failure across real-world contexts."
+    },
+    {
+      "outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security assurance",
+      "residual_gap": "Measure security and resilience risks identified in MAP with actual scoped evidence and production-relevant conditions; draft test intent is not a result."
+    },
+    {
+      "outcome_id": "MEASURE 2.8",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance and model risk",
+      "residual_gap": "Examine and document broader transparency and accountability risks including model and stakeholder transparency."
+    },
+    {
+      "outcome_id": "MEASURE 2.9",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and human factors",
+      "residual_gap": "Validate explanation, output interpretation and suitability within context."
+    },
+    {
+      "outcome_id": "MEASURE 2.10",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Assess and document privacy risks and lawful processing across all data flows and parties."
+    },
+    {
+      "outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Fairness and model risk",
+      "residual_gap": "Evaluate fairness and bias in context with appropriate measures and affected groups."
+    },
+    {
+      "outcome_id": "MEASURE 2.12",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Sustainability",
+      "residual_gap": "Assess environmental impacts of development, operation and supporting infrastructure."
+    },
+    {
+      "outcome_id": "MEASURE 2.13",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance",
+      "residual_gap": "Evaluate the effectiveness of evaluation metrics and methods themselves."
+    },
+    {
+      "outcome_id": "MEASURE 3.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk and operations",
+      "residual_gap": "Track evolving risks across the lifecycle including nonsecurity risks and documented treatment status."
+    },
+    {
+      "outcome_id": "MEASURE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk and evaluation",
+      "residual_gap": "Develop approaches to tracking risks that are difficult to measure or for which metrics are not available."
+    },
+    {
+      "outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Stakeholder engagement",
+      "residual_gap": "Establish feedback and appeal processes and integrate resulting risk metrics."
+    },
+    {
+      "outcome_id": "MEASURE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Risk and stakeholder engagement",
+      "residual_gap": "Use relevant stakeholder input in measurement design and review."
+    },
+    {
+      "outcome_id": "MEASURE 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and domain experts",
+      "residual_gap": "Interpret measurement results in context with relevant external expertise."
+    },
+    {
+      "outcome_id": "MEASURE 4.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Operations and stakeholder engagement",
+      "residual_gap": "Use field data and stakeholder consultation to evaluate improvement and change measures."
+    },
+    {
+      "outcome_id": "MANAGE 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Business and risk ownership",
+      "residual_gap": "Determine fitness for intended purpose and authorize go/no-go using complete risk and benefit assessment."
+    },
+    {
+      "outcome_id": "MANAGE 1.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Prioritize treatment using impact, likelihood and available resources across the full risk register."
+    },
+    {
+      "outcome_id": "MANAGE 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Risk ownership",
+      "residual_gap": "Approve and resource documented responses to every high-priority risk, beyond security exceptions."
+    },
+    {
+      "outcome_id": "MANAGE 1.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Business, legal and risk",
+      "residual_gap": "Document residual negative impacts and communicate them to downstream acquirers and users."
+    },
+    {
+      "outcome_id": "MANAGE 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Business and architecture",
+      "residual_gap": "Evaluate non-AI alternatives and available resources for managing risks."
+    },
+    {
+      "outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Business ownership",
+      "residual_gap": "Maintain mechanisms to sustain realized value of deployed AI over time."
+    },
+    {
+      "outcome_id": "MANAGE 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident management and risk",
+      "residual_gap": "Plan discovery, treatment and recovery of previously unidentified risks across the AI lifecycle."
+    },
+    {
+      "outcome_id": "MANAGE 2.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Operations and decision authority",
+      "residual_gap": "Define accountable suspension decisions and demonstrate effective stoppage across all relevant paths."
+    },
+    {
+      "outcome_id": "MANAGE 3.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Monitor supplier and third-party risks continuously, including contractual and data risks."
+    },
+    {
+      "outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and operations",
+      "residual_gap": "Monitor all relevant pretrained-model risks during regular maintenance, beyond security tests and version controls."
+    },
+    {
+      "outcome_id": "MANAGE 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Operations and product",
+      "residual_gap": "Establish complete post-deployment plans including user input, appeal, override, retirement, incident response and change."
+    },
+    {
+      "outcome_id": "MANAGE 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance and risk",
+      "residual_gap": "Implement measurable improvement based on risk management and relevant stakeholder engagement."
+    },
+    {
+      "outcome_id": "MANAGE 4.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Incident management, legal and communications",
+      "residual_gap": "Communicate incidents and errors to appropriate affected actors and maintain tracking, response and recovery documentation."
+    }
+  ]
+}

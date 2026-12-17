@@ -31,7 +31,7 @@ The existing mapping contract uses `schema_version` plus normalized SHA-256 for 
 
 - Default mapping validation rejects a historical pin even if all IDs still exist.
 - Explicit CLI `--historical` resolves a known archived catalog only. It verifies the archived version and immutable digest before validating the pack against that catalog. It is for inspection, not current activation or projection. Unknown version, drifted archive, changed catalog pin or newly introduced control ID in an older revision fails the appropriate validation.
-- G02 NIST RMF revision 1, G07 register and historical synthetic example revision 1 remain unchanged. The synthetic G01 example at its canonical path is revision 2 pinned to 0.2 and remains fictional. G09 will prepare the next proposed real crosswalk revision; relationships are not silently carried forward, accepted or otherwise promoted.
+- G02 NIST RMF revision 1, G07 register and historical synthetic example revision 1 remain unchanged. The synthetic G01 example at its canonical path is revision 2 pinned to 0.2 and remains fictional. G09 prepared the [next proposed real crosswalk revision](../frameworks/nist-ai-rmf/1.0/revision-2-gap-analysis.md) with explicit author dispositions and pending human review; relationships are not silently carried forward, accepted or otherwise promoted.
 - Lab manifests and evidence formats are unchanged; existing reports reference exact manifest digest and stable control IDs, not a recorded catalog definition version. Do not invent missing catalog provenance. The current scorecard reports current catalog version and digest alongside scoped mapped assertions, no inferred control effectiveness. Old run detail and exports remain exact assertion evidence; current contextual names/definitions are not retrospective historical assessment.
 - G04 must join only compatible, reviewed real mapping revisions and scoped evidence; evidence generated against a particular manifest cannot demonstrate additional expanded criteria without a relevant evaluation.
 
@@ -55,4 +55,4 @@ Regenerate derived handbook, matrix and profile design with `python -m tools.val
 
 ## Consequences and limits
 
-Canonical model now supports architecture review and future assessment, but substantive owner/reviewer approval is still required. No new Docker services, lab scenarios, framework activation or control-effectiveness assessment. G09 performs crosswalk revalidation and actual reviewer decisions; G06 delivers organization profile workflows. New dependencies are unnecessary.
+Canonical model now supports architecture review and future assessment, but substantive owner/reviewer approval is still required. No new Docker services, lab scenarios, framework activation or control-effectiveness assessment. G09 has performed technical crosswalk revalidation; authorized human decisions remain pending in the review register. G06 delivers organization profile workflows. New dependencies are unnecessary.

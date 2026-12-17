@@ -187,3 +187,21 @@ git pull --ff-only
 - [ ] Review foundational, overlay and capability selection guidance against your architecture patterns. G06 profile configuration and G09 external crosswalk review are still pending.
 
 Equivalent Bash commands use `.venv/bin/python`.
+
+
+## G09 · NIST AI RMF mapping revision 2
+
+Offline checks after pulling main (no Docker required):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping --historical docs/frameworks/nist-ai-rmf/1.0/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-ai-rmf/1.0/revision-2.json
+.\.venv\Scripts\python.exe -m tools.validate_nist_ai_rmf_revision
+.\.venv\Scripts\python.exe -m unittest tools.test_nist_ai_rmf_revision -v
+```
+
+- [ ] Confirm both revision pins validate only in their intended mode. Verify the migration report lists 141 draft links, 144 pending pair decisions and 72 explicit outcome gaps.
+- [ ] Read the [diagnostic](frameworks/nist-ai-rmf/1.0/revision-2-gap-analysis.md) and [decision register](frameworks/nist-ai-rmf/1.0/revision-2-review.json). Review each proposed retained/added/withdrawn relationship against the published source outcome, native control definition/criteria and scoped limitations. Record actual reviewer, date, decision and substantive rationale in a subsequent immutable review revision; do not revise historical files or approve by default.
+- [ ] Review proposed organizational gap ownership and assign accountable contacts where applicable. Do not treat unlinked outcomes as N/A or draft links as compliance or effectiveness.
+- [ ] Confirm no accepted mapping projection occurs before compatible reviewed relationships exist. Draft G03 authoring can proceed in parallel.
