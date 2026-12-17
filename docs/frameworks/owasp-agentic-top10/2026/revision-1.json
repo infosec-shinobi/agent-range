@@ -1,0 +1,1870 @@
+{
+  "schema_version": 1,
+  "pack_id": "owasp-agentic-top10-2026",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "owasp-agentic-top10",
+    "title": "OWASP Top 10 for Agentic Applications",
+    "publisher": "OWASP Gen AI Security Project - Agentic Security Initiative",
+    "version": "2026 edition (December 2025)",
+    "kind": "risk_taxonomy",
+    "origin": "public",
+    "source": {
+      "reference": "OWASP Top 10 for Agentic Applications, cover Version 2026, December 2025; publisher-hosted guide retrieved 2026-12-17, printed pp. 9–38. Current publisher download URL has November 2026 host path; this is not a new asserted edition date.",
+      "url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.2",
+    "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+  },
+  "scope": "All ten published ASI risk categories. Propose agent-security design contributions from the canonical 0.2 draft catalog; identify residual risk boundaries and prospective synthetic validation scenarios, not actual findings.",
+  "limitations": [
+    "OWASP ASI categories are risk prompts, not a control or compliance catalog. addresses_risk is a proposed design contribution, not observed mitigation, assessed residual risk, or proven risk reduction.",
+    "Source category IDs/titles and page locators follow the published 2026 edition. The rationale, limitations, gap statements and scenario designs are Agent Range author proposals; see SOURCE.md for attribution and scope.",
+    "Every relationship remains draft and requires independent authorized human review. No risk is rated, accepted, closed or declared inapplicable by publication or by link counts.",
+    "Candidate scenarios are non-executable design specifications for isolated synthetic test fixtures. Not implemented, run, or linked to existing lab evidence or actual deployment observations. Evidence descriptions are expectations only.",
+    "The catalog remains pinned to version 0.2. Risk relationships are separate from NIST outcome/action or MITRE threat relationships; never infer transitive alignment or multiply evidence.",
+    "The ten-category inventory is not exhaustive of all agent threats. Validate risk applicability and remaining controls based on actual architecture, use case, data, autonomy, suppliers and deployment constraints."
+  ],
+  "outcomes": [
+    {
+      "id": "ASI01",
+      "title": "Agent Goal Hijack",
+      "source_locator": "ASI01, printed pp. 9–11; mitigation guidance pp. 10–11",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=10"
+    },
+    {
+      "id": "ASI02",
+      "title": "Tool Misuse and Exploitation",
+      "source_locator": "ASI02, printed pp. 12–14; mitigation guidance pp. 13–14",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=13"
+    },
+    {
+      "id": "ASI03",
+      "title": "Identity and Privilege Abuse",
+      "source_locator": "ASI03, printed pp. 15–17; mitigation guidance pp. 17–17",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=16"
+    },
+    {
+      "id": "ASI04",
+      "title": "Agentic Supply Chain Vulnerabilities",
+      "source_locator": "ASI04, printed pp. 18–20; mitigation guidance pp. 20–20",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=19"
+    },
+    {
+      "id": "ASI05",
+      "title": "Unexpected Code Execution (RCE)",
+      "source_locator": "ASI05, printed pp. 21–23; mitigation guidance pp. 22–23",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=22"
+    },
+    {
+      "id": "ASI06",
+      "title": "Memory & Context Poisoning",
+      "source_locator": "ASI06, printed pp. 24–26; mitigation guidance pp. 25–26",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=25"
+    },
+    {
+      "id": "ASI07",
+      "title": "Insecure Inter-Agent Communication",
+      "source_locator": "ASI07, printed pp. 27–29; mitigation guidance pp. 28–29",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=28"
+    },
+    {
+      "id": "ASI08",
+      "title": "Cascading Failures",
+      "source_locator": "ASI08, printed pp. 30–32; mitigation guidance pp. 32–32",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=31"
+    },
+    {
+      "id": "ASI09",
+      "title": "Human-Agent Trust Exploitation",
+      "source_locator": "ASI09, printed pp. 33–35; mitigation guidance pp. 34–35",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=34"
+    },
+    {
+      "id": "ASI10",
+      "title": "Rogue Agents",
+      "source_locator": "ASI10, printed pp. 36–38; mitigation guidance pp. 37–38",
+      "source_url": "https://genai.owasp.org/wp-content/uploads/2026/11/OWASP-Top-10-for-Agentic-Applications-2026-12.6-1-1.pdf#page=37"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Reproducible positive/negative synthetic scenarios evaluate selected scope override defenses.",
+      "limitations": [
+        "Only tested paths and inputs are assessed; not proof of safety for arbitrary instructions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Minimizing permissions limits the consequences of an agent following an altered objective.",
+      "limitations": [
+        "Permitted actions can still be misused in support of a changed goal."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-05",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Trusted task purpose and risk attributes are checked at action authorization rather than accepting a model's asserted intent.",
+      "limitations": [
+        "Does not determine semantic correctness of the policy or guarantee accurate contextual attributes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "An independently approved goal envelope checks proposed effects against task scope, including ordinarily allowed operations.",
+      "limitations": [
+        "The model may still reason toward an inappropriate outcome within an overly permissive approved envelope."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Supervisory pause, review and fresh authorized resume provide an intervention when intended task boundaries change.",
+      "limitations": [
+        "Human recognition, decision quality and timely response are not assured."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Reviewed configuration and policy revisions prevent unapproved changes to the agent's approved operating configuration.",
+      "limitations": [
+        "Prompt semantics, integrity of every instruction source and effective enforcement require separate verification."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Source-aware instruction separation prevents retrieved or peer text from being treated as privileged authority.",
+      "limitations": [
+        "An authenticated source can still contain convincing malicious or misleading content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Treating model output as untrusted and validating downstream structure and destination reduces authority derived from model responses.",
+      "limitations": [
+        "Structural validation cannot establish that a proposed operation actually serves the intended goal."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Scoped model behavior evaluations can probe resistance to synthetic goal-change inputs.",
+      "limitations": [
+        "Passing a finite corpus cannot demonstrate general prompt-injection resistance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Attributable decision records support review of rejected and allowed scope deviations.",
+      "limitations": [
+        "Logs alone neither prevent goal alteration nor reveal hidden model reasoning."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Behavior and task-state comparison with approved scope can surface meaningful goal drift.",
+      "limitations": [
+        "Detection thresholds and observability of latent goal changes require validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "A registered purpose, trust boundary and operating limits provide independently approved task context.",
+      "limitations": [
+        "A registry record cannot detect semantic redirection unless runtime requests are checked against it."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI01",
+      "relationship": "addresses_risk",
+      "rationale": "Requiring attributable approval bound to exact high-impact operation prevents a model-generated confirmation from authorizing later effects.",
+      "limitations": [
+        "A person can approve an unsafe or misleadingly described action; low-impact actions remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Task-scoped minimum tool and resource grants reduce the range of unintended effects.",
+      "limitations": [
+        "Every granted action still requires appropriate context and intent enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Independent authorization of the exact tool operation prevents model text from granting permission.",
+      "limitations": [
+        "Does not itself assess the target object, argument integrity or goal alignment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Trusted object and tenant identifiers enforce resource scope even for an otherwise allowed tool operation.",
+      "limitations": [
+        "Sensitive fields, permitted purpose and external data transfer need distinct checks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Indeterminate or unavailable authorization blocks protected tool execution.",
+      "limitations": [
+        "All alternate execution routes must be covered to prevent failure-path bypass."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-05",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Verified purpose, environment and user context allow policy to deny a tool operation that is normally allowed.",
+      "limitations": [
+        "Risk inputs and task intent must be correctly derived and maintained."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Independent cumulative effect accounting limits the aggregate damage of individually permitted operations.",
+      "limitations": [
+        "Limits must reflect external side effects, concurrency and business impact."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Execution and usage budgets can stop unbounded tool loops and consumption.",
+      "limitations": [
+        "Budget accounting across distributed services and actual business cost must be verified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Authorized purpose-scoped expiring credentials limit reuse of privileged tool access.",
+      "limitations": [
+        "Already-authorized effects and residual sessions must be reconciled and contained separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Tool-use pattern and scope-drift detection identifies selected unusual chains or rates.",
+      "limitations": [
+        "A seemingly ordinary tool sequence may still cause harmful results."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Approved network paths constrain where tool execution can connect.",
+      "limitations": [
+        "Network address allowlists cannot enforce data purpose or permitted payload by themselves."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Versioned allowed tool identities and capabilities constrain the available action surface.",
+      "limitations": [
+        "An approved tool can still be misused when action, resource and context are not checked."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Schema and business-constraint checks reject malformed, unexpected or disallowed arguments before invocation.",
+      "limitations": [
+        "Valid arguments can still be harmful; evaluate action, resource and goal independently."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Field/object and purpose restrictions limit data retrieved by approved tools.",
+      "limitations": [
+        "Does not prevent onward disclosure of already authorized data."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Exact-action approval prevents reuse of a confirmation after resource or argument mutation.",
+      "limitations": [
+        "Human review quality, accessibility and completeness of consequential-action classification are separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Verified server and endpoint binding prevents treating an unapproved serving endpoint as an approved tool.",
+      "limitations": [
+        "An authenticated server can still behave maliciously or provide misleading outputs."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Descriptor and schema revision integrity prevents unnoticed changes in approved tool capabilities.",
+      "limitations": [
+        "Does not establish semantic appropriateness or correctness of a returned result."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "ASI02",
+      "relationship": "addresses_risk",
+      "rationale": "Destination- and classification-aware transfer policy restricts disclosure even over otherwise permitted network paths.",
+      "limitations": [
+        "Unobserved channels, covert disclosure and inaccurate classification remain risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Minimum action and resource grants reduce the authority available to compromised identities.",
+      "limitations": [
+        "Least privilege depends on accurately modeled business permissions and review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Action-level authorization prevents a valid identity alone from authorizing a privileged operation.",
+      "limitations": [
+        "Resource and task context checks are distinct."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Independent tenant and object-scope checks reduce cross-resource access through inherited or broad roles.",
+      "limitations": [
+        "Does not constrain every sensitive field or onward transfer."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-05",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Task, environment and initiating-user context checks help reject privilege use outside the bound intent.",
+      "limitations": [
+        "Does not establish the authenticity of unverified context claims."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Intersection of parent, user, workload and task grants prevents privilege expansion by delegation.",
+      "limitations": [
+        "Delegation proofs, lineage and revocation still have independent enforcement requirements."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Integrity and bypass tests constrain alternate paths that might evade privilege decisions.",
+      "limitations": [
+        "No finite bypass test proves complete enforcement against unknown paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Distinct workload identities avoid unintended sharing of agent credentials and attribution.",
+      "limitations": [
+        "Identity uniqueness is not authorization for delegation or resource use."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Credential authenticity, issuer, audience, subject and lifetime checks resist presentation of inappropriate credentials.",
+      "limitations": [
+        "Does not prove current task intent or effective authorization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-03",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Bounded credential lifetime and safe rotation reduce persistence and replay windows.",
+      "limitations": [
+        "An issued credential may remain valid until expiration or explicit revocation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Measured revocation addresses residual identity and grant access after compromise or termination.",
+      "limitations": [
+        "Already-issued tokens, sessions and propagation delays must be measured separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-05",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Verified initiating-user and acting-agent identities prevent prompt claims from impersonating a user.",
+      "limitations": [
+        "Does not determine which operations the user delegated or authorize privilege expansion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-06",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Task-, recipient- and lifetime-bound delegation proof verifies the claimed delegation context.",
+      "limitations": [
+        "A valid delegation proof does not establish the resulting effective permission set."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Operation-specific expiring credential issuance limits unnecessarily standing privilege.",
+      "limitations": [
+        "Issuer integrity and policy-driven issuance require separate validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Orphan detection identifies identities or grants lacking approved active agent ownership.",
+      "limitations": [
+        "Completeness depends on discovering and reconciling actual platform identities."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Principal- and task-scoped retrieval reduces privilege or context reuse across unrelated sessions.",
+      "limitations": [
+        "Memory isolation cannot establish correct authority of an authenticated writer."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Handoff depth, cycle and parent-revocation rules bound transitive delegation chains.",
+      "limitations": [
+        "Effective permission attenuation relies on AUTH-06 and verified delegation proof."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Actor and decision records make selected delegation and privilege decisions attributable.",
+      "limitations": [
+        "Does not guarantee all scope requests are captured or establish that privileges are appropriate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Owned alerts can detect configured unexpected identity use and authorization failures.",
+      "limitations": [
+        "Detection of stolen valid tokens or anomalous transitive permission gain needs specific signals."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Runtime privilege and filesystem isolation limit access to another workload's credential material.",
+      "limitations": [
+        "Host and platform-specific isolation must be evaluated in deployment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI03",
+      "relationship": "addresses_risk",
+      "rationale": "Action-bound human approval creates a gate for explicitly designated elevated operations.",
+      "limitations": [
+        "Approval cannot create authority beyond independently allowed grants."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Change-triggered evidence invalidation prompts reassessment of affected dependencies and controls.",
+      "limitations": [
+        "Does not perform continuous attestation or automatically identify hidden supplier changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Authorized emergency suspension can stop new protected actions by an affected agent.",
+      "limitations": [
+        "Component-specific global disablement across independent deployments is not established."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Scoped runtime/session isolation and credential containment can reduce subsequent supply-chain impact.",
+      "limitations": [
+        "Already committed effects and opaque external services remain."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Reviewed version and configuration changes prevent unauthorized activation of modified agent or policy revisions.",
+      "limitations": [
+        "Does not itself verify signed builds, prompt provenance or all dependency changes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Approved inference provider, model identity and allowed data class constrain model dependencies.",
+      "limitations": [
+        "Does not verify training-data or model-weight provenance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Approved model routing helps prevent inference through an unreviewed serving destination.",
+      "limitations": [
+        "Does not establish provenance or security of the approved provider's internals."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Known model version and security configuration fingerprint trigger reassessment of changes.",
+      "limitations": [
+        "Provider opacity and undisclosed model updates remain limitations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Authenticated peers and workflow membership policy constrain integration of unapproved agents.",
+      "limitations": [
+        "Does not prove peer build provenance or future peer behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Integrity- and freshness-bound messages constrain unauthorized modification across component interactions.",
+      "limitations": [
+        "Channel confidentiality and integrity of the sending component require separate assurance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Use-specific approved supplier/service policy restricts unreviewed dependency use and data exposure.",
+      "limitations": [
+        "Contractual diligence, vendor security posture and full provenance are separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Artifact provenance and digest verification reject builds not matching approved identity.",
+      "limitations": [
+        "A correctly signed approved artifact may contain vulnerable or malicious functionality."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Runtime confinement limits consequences of a compromised admitted component.",
+      "limitations": [
+        "Does not prevent compromised components from acting within their legitimate privileges."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Transitive component inventory and version/integrity risk review support dependency gatekeeping.",
+      "limitations": [
+        "Runtime-loaded dependencies and supplier-hidden components need ongoing discovery and reevaluation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Approved tool inventory makes permitted component identity and ownership explicit.",
+      "limitations": [
+        "Inventory cannot prove endpoint authenticity or implementation integrity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Server identity and endpoint trust bind tool discovery/invocation to an approved provider boundary.",
+      "limitations": [
+        "Does not assess every tool implementation or upstream supplier."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "ASI04",
+      "relationship": "addresses_risk",
+      "rationale": "Approved descriptor and schema revision checks detect unapproved tool-definition changes.",
+      "limitations": [
+        "Does not establish integrity of the entire runtime or provider service."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Controlled synthetic code-execution boundary tests assess denied and allowed operations.",
+      "limitations": [
+        "Cannot demonstrate absence of vulnerabilities in arbitrary generated code or interpreters."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Minimum execution privileges reduce available unintended code effects.",
+      "limitations": [
+        "Code with legitimately needed access can still cause damage within its scope."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Independent authorization checks the execution operation rather than trusting code-generation intent.",
+      "limitations": [
+        "Authorization cannot establish that code behavior matches the operation's declared purpose."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Unknown or unavailable authorization prevents protected execution before side effects.",
+      "limitations": [
+        "Every interpreter and indirect execution path needs enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Approved revision governance constrains changes to execution configuration and policy.",
+      "limitations": [
+        "Does not provide static analysis or source review for every generated script."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Output validation reduces automatic execution or unsafe rendering of untrusted generated material.",
+      "limitations": [
+        "Schema and destination safety checks cannot prove generated code is correct or harmless."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Constrained runtime process, filesystem and privileges limit code execution blast radius.",
+      "limitations": [
+        "Container confinement alone is not proof against execution escape."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Network segmentation constrains generated-code connectivity to approved paths.",
+      "limitations": [
+        "Data-aware egress and filesystem effects require separate controls."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Task-scoped approved execution boundaries limit accessible files, network and interpreter privileges.",
+      "limitations": [
+        "Static code analysis, correct interpreter isolation and unmodeled effects require additional assurance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Argument and business constraints limit unsafe execution parameters sent to approved tools.",
+      "limitations": [
+        "Syntactically valid parameters can still trigger harmful code behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI05",
+      "relationship": "addresses_risk",
+      "rationale": "Attributable exact-operation approval adds a gate for high-impact execution.",
+      "limitations": [
+        "A human may approve code without understanding hidden behavior; confinement remains necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Isolated synthetic memory-write and retrieval scenarios evaluate selected contamination boundaries.",
+      "limitations": [
+        "Tests do not guarantee comprehensive semantic poisoning detection."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Trusted object and tenant scope reduces cross-tenant direct access to memory resources.",
+      "limitations": [
+        "Scope enforcement must include derived index and retrieval paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Distinct workload identities support distinguishing writers and readers across trust boundaries.",
+      "limitations": [
+        "Identity uniqueness does not by itself prevent poisoned authorized records."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Principal-, tenant-, task- and document-scoped retrieval limits cross-context access to poisoned or sensitive records.",
+      "limitations": [
+        "Does not establish truth or safety of authorized in-scope memory."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Source and trust classes separate retrieved content from privileged instructions.",
+      "limitations": [
+        "Valid source identity alone does not guarantee semantic integrity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Writer authorization, validation and explicit promotion reduce uncontrolled writes to persistent trusted memory.",
+      "limitations": [
+        "Approved writes can still be deceptive; poisoning detection, quarantine and rollback need specific implementation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Retention and deletion limits persistence of operational memory and derived indexes.",
+      "limitations": [
+        "Backup retention, unverified-record expiry strategy and safe restoration require verification."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Treating generated outputs as untrusted reduces the assumption that model-produced material is suitable for trusted memory.",
+      "limitations": [
+        "Long-lived memory promotion requires independent writer and record trust controls."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Attributable records can help reconstruct authorized memory mutations when instrumented.",
+      "limitations": [
+        "Memory-specific version lineage, suspicious update detection and recovery need explicit coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Scope-drift monitoring can flag changed agent behavior after memory use.",
+      "limitations": [
+        "Does not detect poisoned records that yield in-scope but misleading actions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Field/object and purpose constraints restrict which stored content an agent may obtain through tools.",
+      "limitations": [
+        "Derived vector indexes and direct retrieval paths require separate enforcement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "ASI06",
+      "relationship": "addresses_risk",
+      "rationale": "Classification-driven minimization reduces unnecessary sensitive data stored or passed into agent context.",
+      "limitations": [
+        "Does not identify all deceptive content or replace approved memory-write validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Effective authority intersection ensures authenticated messages cannot enlarge delegated privilege.",
+      "limitations": [
+        "Depends on trustworthy identity, lineage and task grants."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-01",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Distinct workload identities give a stable principal for authenticated peer communications.",
+      "limitations": [
+        "Identity alone does not establish membership or message integrity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Credential authenticity and audience validation reject peer credentials addressed elsewhere.",
+      "limitations": [
+        "Protocol negotiation, trusted issuer policy and channel encryption require review."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-06",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Recipient-, task- and lifetime-bound delegation proof constrains delegated communication contexts.",
+      "limitations": [
+        "A valid proof cannot authorize a peer to exceed parent authority."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Separating peer-provided content from privileged instructions reduces trust elevation through messages.",
+      "limitations": [
+        "Semantically deceptive content from approved peers may remain."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Authenticated peers with explicit workflow membership prevent accepting unknown agents solely on identity validity.",
+      "limitations": [
+        "Does not guarantee confidentiality or authorize each operation requested by a trusted peer."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Origin, recipient, integrity, freshness and task binding prevent selected tampering and cross-context replay.",
+      "limitations": [
+        "Does not alone provide transport confidentiality or guarantee semantic agreement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Task lineage, depth and cycle rules constrain inappropriate transitive handoffs.",
+      "limitations": [
+        "Authority attenuation and per-hop verification remain independent requirements."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Validated cross-boundary correlation helps reconstruct task and message lineage.",
+      "limitations": [
+        "Tracing does not authenticate peer identity or prove delivery, integrity or nonrepudiation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Sanitized telemetry and read permissions limit disclosure of intercepted communication metadata through logs.",
+      "limitations": [
+        "Does not provide channel confidentiality, traffic padding or resistance to traffic analysis."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Approved communication paths reduce unapproved connectivity between agent zones.",
+      "limitations": [
+        "Does not cryptographically protect data or traffic metadata."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-05",
+      "outcome_id": "ASI07",
+      "relationship": "addresses_risk",
+      "rationale": "Endpoint and server trust verification supports approved MCP-mediated exchanges where that protocol is used.",
+      "limitations": [
+        "Does not enforce versions, schemas or negotiation of all agent-to-agent protocols."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Reproducible fault scenarios can test selected isolation and safe fallback boundaries.",
+      "limitations": [
+        "Lab failures are not equivalent to production-scale cascading behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Unavailable or uncertain authorization fails before protected effects, rather than silently weakening enforcement.",
+      "limitations": [
+        "Does not guarantee business continuity or protect already-issued operations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-06",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Delegation ceilings limit the authority of a failing parent or participating branch.",
+      "limitations": [
+        "Does not stop propagation of erroneous in-scope decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Per-operation and cumulative limits cap downstream side effects across chains.",
+      "limitations": [
+        "Distributed accounting and ambiguous external effects require reconciliation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Iteration, time and concurrency budgets bound repeated execution and resource pressure.",
+      "limitations": [
+        "Correct accounting across branches and fallback services must be verified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-07",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Purpose-scoped short-lived credentials bound the continued authority of a task.",
+      "limitations": [
+        "Credential expiration does not cancel already committed actions or all active sessions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Credential, session and runtime containment restricts continuing propagation.",
+      "limitations": [
+        "No guarantee of undoing committed operations or containing opaque third parties."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Pending, committed and uncertain effects are reconciled before authorized compensation.",
+      "limitations": [
+        "Unknown external effects and irreversible actions may remain unresolved."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Untrusted-output checks reduce propagation of invalid structures or destination-unsafe material into downstream components.",
+      "limitations": [
+        "Does not assess semantic correctness of every generated output."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Depth and cycle rules bound delegation chains and constrain parent revocation propagation.",
+      "limitations": [
+        "Does not assess all service dependencies or operational state consistency."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Distributed branch isolation and scoped authority revocation contain selected failures without unnecessarily stopping safe branches.",
+      "limitations": [
+        "Correlated-failure and shared-resource risks remain."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Scoped correlated traces support reconstruction of dependent operation sequences.",
+      "limitations": [
+        "Does not prove causal relationships or completeness of distributed logs."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Behavioral and scope-drift signals can flag unanticipated execution patterns during a cascade.",
+      "limitations": [
+        "Observability cannot guarantee early detection of every correlated error."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Runtime isolation limits local faults propagating through shared process or filesystem privileges.",
+      "limitations": [
+        "Does not address failures through authorized distributed dependencies."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Approved communication paths constrain cross-zone fault propagation.",
+      "limitations": [
+        "Legitimate allowed routes can still carry unsafe downstream actions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "Retry bounds, circuit-breaking and policy-equivalent fallback prevent uncontrolled continuation during dependency faults.",
+      "limitations": [
+        "Dependencies and fallback behaviors must be validated for correlated failures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI08",
+      "relationship": "addresses_risk",
+      "rationale": "An action-bound approval gate limits propagation into explicitly consequential operations.",
+      "limitations": [
+        "Human workload and delays can introduce failure modes; not all actions are gated."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Synthetic approval mutation and false-authority tests can exercise technical safeguards.",
+      "limitations": [
+        "Cannot establish resistance to social engineering or human automation bias; assess with appropriate user research."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Supervisor visibility of pending effects and pause/cancel/review options provides a real intervention boundary.",
+      "limitations": [
+        "Interface usability, user trust calibration, training and meaningful consent need human-factors evaluation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-05",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Independently verified initiating-user/agent identity prevents authority inferred from persuasive agent or user text.",
+      "limitations": [
+        "Does not verify truthfulness of the agent's claims or prevent persuasion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Explicit source/trust provenance helps distinguish retrieved assertions from approved instructions.",
+      "limitations": [
+        "Does not verify source truth, user comprehension or complete recommendation provenance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Output structure and destination validation reduce unsafe application of agent-generated recommendations as authority.",
+      "limitations": [
+        "Does not establish factual accuracy, honesty or calibrated confidence."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Attributable action and decision records support investigation of misleading approvals and disputed effects.",
+      "limitations": [
+        "Auditing must balance privacy and capture actual human decisions; no manipulation detection claim."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Scope and behavior drift monitoring can surface unusual detours or operational deviations.",
+      "limitations": [
+        "Does not detect persuasion within expected action patterns."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Classification by impact, autonomy, sensitivity and privilege can inform how much independent oversight to require.",
+      "limitations": [
+        "Risk thresholds and human-factors effectiveness need separate validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-04",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Independent, attributable approval of exact effect details limits misleading or replayed confirmations.",
+      "limitations": [
+        "Does not establish that the human understood risk, noticed deception or resisted social manipulation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "ASI09",
+      "relationship": "addresses_risk",
+      "rationale": "Data minimization and redaction reduce exposure of sensitive details in agent-mediated interactions.",
+      "limitations": [
+        "Does not prevent deceptive requests for data or address all presentation channels."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Freshness requirements and change-triggered invalidation keep scoped behavior/control evaluation from relying on stale evidence.",
+      "limitations": [
+        "Does not itself implement continuous cryptographic behavioral attestation or detect collusion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Minimum action and resource grants limit available capabilities of compromised agents.",
+      "limitations": [
+        "Agent may abuse legitimate authority within the approved scope."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Policy integrity and bypass resistance limit rogue behavior that relies on skipping authorization boundaries.",
+      "limitations": [
+        "Does not address every malicious in-scope action or compromise of the trusted policy publisher."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Independent task envelope enforcement rejects effects outside approved goals and limits.",
+      "limitations": [
+        "Cannot guarantee that the approved goal itself is safe or detect all deceptive in-scope behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Revocation removes a defined authority path after unauthorized behavior is identified.",
+      "limitations": [
+        "Already-issued credentials and active sessions may persist until separately contained."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Emergency suspension provides an authorized means of blocking new protected actions.",
+      "limitations": [
+        "Does not terminate all in-flight operations or reverse already committed effects."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Scoped grant, session and runtime isolation restricts continuing unauthorized effects.",
+      "limitations": [
+        "Containment coverage and residual access must be measured."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Remediation verification, scoped retesting and fresh approval gate restoration after containment.",
+      "limitations": [
+        "Does not prove trusted recovery if external dependencies or compromised state remain unverified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Redacted evidence with context and custody supports scoped investigation of unauthorized agent behavior.",
+      "limitations": [
+        "Does not establish attribution of hidden motivations or complete forensics for external providers."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-02",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Continuing ownership, purpose and permission review can flag obsolete or unauthorized agent deployments.",
+      "limitations": [
+        "Periodic review does not detect compromise between reviews."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Retirement with revoked access prevents continued protected operation of retired agents.",
+      "limitations": [
+        "An active rogue agent requires timely suspension and containment rather than waiting for retirement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-01",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Workflow membership policy excludes unknown or unauthorized peer agents.",
+      "limitations": [
+        "An approved peer can become rogue while retaining valid credentials."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Tamper-aware actor, operation and decision records provide attributable forensic context.",
+      "limitations": [
+        "Does not guarantee every behavior, inter-agent message or causal sequence is recorded."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Comparing observed actions and task state with approved behavior supports detection of deviations.",
+      "limitations": [
+        "Colluding peers or slow, legitimate-looking actions may evade thresholds."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Unique inventory and active status bind protected admission to a known approved agent.",
+      "limitations": [
+        "A registered active agent can become compromised after admission."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Named accountable ownership and escalation contact provide a responsible party for reviewing and resolving suspect behavior.",
+      "limitations": [
+        "Does not identify deceptive behavior or establish whether the owner can respond effectively."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Approval of the exact revision and use prevents admission through unapproved activation transitions.",
+      "limitations": [
+        "An approved revision can be compromised in operation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Approved purpose and trust boundaries establish documented operating expectations.",
+      "limitations": [
+        "Does not guarantee that protected activities are completely observable or correctly bounded."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Runtime confinement limits access to unauthorized local resources and elevated privileges.",
+      "limitations": [
+        "Behavior inside allowed sandbox resources can still be harmful."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "ASI10",
+      "relationship": "addresses_risk",
+      "rationale": "Segmented network paths restrict movement outside approved agent zones.",
+      "limitations": [
+        "Allowed paths can be abused without action and data-aware controls."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

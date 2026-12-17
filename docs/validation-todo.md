@@ -221,3 +221,21 @@ git pull --ff-only
 - [ ] Verify the [review register](frameworks/nist-ai-600-1/2024-07/revision-1-review.json) pins catalog 0.2 and the exact AI RMF Core revision 2. Review the 164 draft link rationales and limitations against each source action and native control criterion; record actual reviewer, date, decision and notes in a subsequent immutable revision.
 - [ ] Determine action applicability based on AI actor, deployment, risk and lifecycle stage. Assign appropriate gap owners; do not treat absent links as N/A and do not infer Core alignment by parent cross-references.
 - [ ] Confirm no draft framework activation or evidence projection occurs. These checks require no Docker or dashboard rebuild.
+
+
+## G03 · OWASP 2026 draft risk pack and candidate designs
+
+Offline from the repository root after pulling main:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/owasp-agentic-top10/2026/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_owasp_agentic_top10
+.\.venv\Scripts\python.exe -m unittest tools.test_owasp_agentic_top10 -v
+```
+
+- [ ] Verify all ten exact ASI category IDs/titles and source locators against the [publisher guide](https://genai.owasp.org/top-10-for-agentic-applications-2026/), and confirm the [diagnostic](frameworks/owasp-agentic-top10/2026/gap-analysis.md) lists 148 draft relationships across 67 native controls, ten residual-gap discussions and 20 proposed candidates.
+- [ ] Review each `addresses_risk` relationship against source risk, native objective, criteria and actual enforcement boundaries. Retain the draft and record actual reviewer, date, decision and notes in a subsequent immutable revision.
+- [ ] Assess actual risk context and assign gap owners; no relationship or link count indicates risk reduction, assessment or closure.
+- [ ] Consider the [candidate register](frameworks/owasp-agentic-top10/2026/revision-1-review.json) for future lab build priorities. Select or revise candidates as separate lab packages; none has an implemented manifest or run. Confirm allowed/denied expectations and evidence design before building.
+- [ ] Confirm no framework activation, evidence projection, scored risk finding or inferred NIST/ATLAS relationship. No Docker or dashboard build is needed for these offline checks.
