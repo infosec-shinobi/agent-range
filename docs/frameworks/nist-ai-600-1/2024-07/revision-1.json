@@ -1,0 +1,3274 @@
+{
+  "schema_version": 1,
+  "pack_id": "nist-ai-600-1-2024-07",
+  "mapping_revision": 1,
+  "framework": {
+    "id": "nist-ai-600-1",
+    "title": "NIST AI RMF: Generative Artificial Intelligence Profile",
+    "publisher": "National Institute of Standards and Technology",
+    "version": "July 2024",
+    "kind": "control_framework",
+    "origin": "public",
+    "source": {
+      "reference": "NIST AI 600-1, July 2024, section 3, printed pp. 13–46 (all suggested action IDs)",
+      "url": "https://doi.org/10.6028/NIST.AI.600-1"
+    }
+  },
+  "catalog": {
+    "schema_version": "0.2",
+    "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+  },
+  "scope": "Complete inventory of 212 suggested action IDs in the July 2024 NIST AI 600-1 section 3; security-architecture contribution proposals against the 71 native draft controls in catalog 0.2. Actions are nonnormative contextual risk-management suggestions, not standalone compliance requirements.",
+  "limitations": [
+    "The mapping contract uses control_framework for action-oriented support relationships, not a claim that NIST AI 600-1 is a normative or independent control catalog.",
+    "The exact source IDs and printed page locators are retained, including the published spelling GV4.3--001. Titles are original Agent Range paraphrases, not normative source text.",
+    "All relationships are draft author proposals pending authorized human review. Direct support is an explicit contribution, not equivalence, satisfaction, test execution, implementation or compliance.",
+    "The parent AI RMF Core subcategories are cross-reference metadata only; a link to a suggested action does not imply a link to its parent or to another action.",
+    "Applicability depends on use case, AI actor responsibilities and lifecycle stage; an absent link does not mean inapplicable or unfulfilled. No security-only catalog addresses all GenAI risk disciplines.",
+    "The source release is pinned to July 2024. This pack does not activate a dashboard framework, project evidence, authorize profiles or modify lab manifests."
+  ],
+  "outcomes": [
+    {
+      "id": "GV-1.1-001",
+      "title": "Legal obligations for GenAI",
+      "source_locator": "Section 3, printed p. 13, GV-1.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=17"
+    },
+    {
+      "id": "GV-1.2-001",
+      "title": "Training and output lineage policy",
+      "source_locator": "Section 3, printed p. 14, GV-1.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=18"
+    },
+    {
+      "id": "GV-1.2-002",
+      "title": "Risk-based capability and safeguard evaluation",
+      "source_locator": "Section 3, printed p. 14, GV-1.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=18"
+    },
+    {
+      "id": "GV-1.3-001",
+      "title": "GenAI risk-tier factors",
+      "source_locator": "Section 3, printed p. 14, GV-1.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=18"
+    },
+    {
+      "id": "GV-1.3-002",
+      "title": "Release assurance thresholds",
+      "source_locator": "Section 3, printed p. 14, GV-1.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=18"
+    },
+    {
+      "id": "GV-1.3-003",
+      "title": "High-capability pre-development risk evaluation",
+      "source_locator": "Section 3, printed p. 14, GV-1.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=18"
+    },
+    {
+      "id": "GV-1.3-004",
+      "title": "Stakeholder-defined unacceptable use",
+      "source_locator": "Section 3, printed p. 15, GV-1.3-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.3-005",
+      "title": "Changing GenAI risk hierarchy",
+      "source_locator": "Section 3, printed p. 15, GV-1.3-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.3-006",
+      "title": "Reassess unacceptable organizational risks",
+      "source_locator": "Section 3, printed p. 15, GV-1.3-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.3-007",
+      "title": "Stop unacceptable development or deployment",
+      "source_locator": "Section 3, printed p. 15, GV-1.3-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.4-001",
+      "title": "Unlawful content prevention policy",
+      "source_locator": "Section 3, printed p. 15, GV-1.4-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.4-002",
+      "title": "Transparent permitted-use policy",
+      "source_locator": "Section 3, printed p. 15, GV-1.4-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=19"
+    },
+    {
+      "id": "GV-1.5-001",
+      "title": "Provenance and incident monitoring accountability",
+      "source_locator": "Section 3, printed p. 16, GV-1.5-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.5-002",
+      "title": "Post-incident learning procedures",
+      "source_locator": "Section 3, printed p. 16, GV-1.5-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.5-003",
+      "title": "Retain evaluation and transparency records",
+      "source_locator": "Section 3, printed p. 16, GV-1.5-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.6-001",
+      "title": "Register GenAI systems",
+      "source_locator": "Section 3, printed p. 16, GV-1.6-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.6-002",
+      "title": "Embedded GenAI inventory exceptions",
+      "source_locator": "Section 3, printed p. 16, GV-1.6-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.6-003",
+      "title": "Expanded GenAI asset metadata",
+      "source_locator": "Section 3, printed p. 16, GV-1.6-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=20"
+    },
+    {
+      "id": "GV-1.7-001",
+      "title": "GenAI deactivation protocols",
+      "source_locator": "Section 3, printed p. 17, GV-1.7-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-1.7-002",
+      "title": "Risk-informed retirement",
+      "source_locator": "Section 3, printed p. 17, GV-1.7-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-2.1-001",
+      "title": "Incident communication roles",
+      "source_locator": "Section 3, printed p. 17, GV-2.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-2.1-002",
+      "title": "Incident team composition",
+      "source_locator": "Section 3, printed p. 17, GV-2.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-2.1-003",
+      "title": "Responder competence verification",
+      "source_locator": "Section 3, printed p. 17, GV-2.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-2.1-004",
+      "title": "Specialist national-security involvement",
+      "source_locator": "Section 3, printed p. 17, GV-2.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-2.1-005",
+      "title": "Protected reporting channels",
+      "source_locator": "Section 3, printed p. 17, GV-2.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=21"
+    },
+    {
+      "id": "GV-3.2-001",
+      "title": "Risk-proportionate independent evaluation",
+      "source_locator": "Section 3, printed p. 18, GV-3.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-3.2-002",
+      "title": "Lifecycle role reassignment",
+      "source_locator": "Section 3, printed p. 18, GV-3.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-3.2-003",
+      "title": "Permitted use and refusal design",
+      "source_locator": "Section 3, printed p. 18, GV-3.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-3.2-004",
+      "title": "User feedback and recourse",
+      "source_locator": "Section 3, printed p. 18, GV-3.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-3.2-005",
+      "title": "GenAI threat analysis",
+      "source_locator": "Section 3, printed p. 18, GV-3.2-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-4.1-001",
+      "title": "Continual improvement of risk metrics",
+      "source_locator": "Section 3, printed p. 18, GV-4.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-4.1-002",
+      "title": "Context-specific measurement and feedback",
+      "source_locator": "Section 3, printed p. 18, GV-4.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=22"
+    },
+    {
+      "id": "GV-4.1-003",
+      "title": "Governance oversight design",
+      "source_locator": "Section 3, printed p. 19, GV-4.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV-4.2-001",
+      "title": "GenAI service terms",
+      "source_locator": "Section 3, printed p. 19, GV-4.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV-4.2-002",
+      "title": "Inclusive risk discovery",
+      "source_locator": "Section 3, printed p. 19, GV-4.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV-4.2-003",
+      "title": "Downstream impact documentation",
+      "source_locator": "Section 3, printed p. 19, GV-4.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV4.3--001",
+      "title": "Content-lineage assurance policy",
+      "source_locator": "Section 3, printed p. 19, GV4.3--001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV-4.3-002",
+      "title": "Minimum incident record fields",
+      "source_locator": "Section 3, printed p. 19, GV-4.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=23"
+    },
+    {
+      "id": "GV-4.3-003",
+      "title": "Cross-actor impact feedback",
+      "source_locator": "Section 3, printed p. 20, GV-4.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-5.1-001",
+      "title": "Resources for engagement and recourse",
+      "source_locator": "Section 3, printed p. 20, GV-5.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-5.1-002",
+      "title": "Advance notice of AI interactions",
+      "source_locator": "Section 3, printed p. 20, GV-5.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-6.1-001",
+      "title": "Third-party content rights classification",
+      "source_locator": "Section 3, printed p. 20, GV-6.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-6.1-002",
+      "title": "Supplier collaboration on risk education",
+      "source_locator": "Section 3, printed p. 20, GV-6.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-6.1-003",
+      "title": "Vendor content-lineage metrics",
+      "source_locator": "Section 3, printed p. 20, GV-6.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-6.1-004",
+      "title": "GenAI supplier contract terms",
+      "source_locator": "Section 3, printed p. 20, GV-6.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=24"
+    },
+    {
+      "id": "GV-6.1-005",
+      "title": "Use-specific supplier assurance",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.1-006",
+      "title": "Supplier assessment rights",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.1-007",
+      "title": "Approved provider and data-access list",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.1-008",
+      "title": "Vendor content change history",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.1-009",
+      "title": "Procurement risk diligence",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.1-010",
+      "title": "External technology and personnel use policy",
+      "source_locator": "Section 3, printed p. 21, GV-6.1-010",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.2-001",
+      "title": "Supply-chain reliance and alternatives",
+      "source_locator": "Section 3, printed p. 21, GV-6.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.2-002",
+      "title": "Third-party incident records",
+      "source_locator": "Section 3, printed p. 21, GV-6.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=25"
+    },
+    {
+      "id": "GV-6.2-003",
+      "title": "Supplier incident coordination",
+      "source_locator": "Section 3, printed p. 22, GV-6.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "GV-6.2-004",
+      "title": "Ongoing supplier deployment monitoring",
+      "source_locator": "Section 3, printed p. 22, GV-6.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "GV-6.2-005",
+      "title": "Resilience of models and data artifacts",
+      "source_locator": "Section 3, printed p. 22, GV-6.2-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "GV-6.2-006",
+      "title": "Fallback risk and transition testing",
+      "source_locator": "Section 3, printed p. 22, GV-6.2-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "GV-6.2-007",
+      "title": "Critical vendor continuity terms",
+      "source_locator": "Section 3, printed p. 22, GV-6.2-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "MP-1.1-001",
+      "title": "Intended deployment and data context",
+      "source_locator": "Section 3, printed p. 22, MP-1.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=26"
+    },
+    {
+      "id": "MP-1.1-002",
+      "title": "Acceptable deployment context",
+      "source_locator": "Section 3, printed p. 23, MP-1.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=27"
+    },
+    {
+      "id": "MP-1.1-003",
+      "title": "Risk measurement plan",
+      "source_locator": "Section 3, printed p. 23, MP-1.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=27"
+    },
+    {
+      "id": "MP-1.1-004",
+      "title": "Foreseeable prohibited applications",
+      "source_locator": "Section 3, printed p. 23, MP-1.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=27"
+    },
+    {
+      "id": "MP-1.2-001",
+      "title": "Interdisciplinary risk team",
+      "source_locator": "Section 3, printed p. 23, MP-1.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=27"
+    },
+    {
+      "id": "MP-1.2-002",
+      "title": "Representative evaluations and feedback",
+      "source_locator": "Section 3, printed p. 23, MP-1.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=27"
+    },
+    {
+      "id": "MP-2.1-001",
+      "title": "Data origin assumptions",
+      "source_locator": "Section 3, printed p. 24, MP-2.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=28"
+    },
+    {
+      "id": "MP-2.1-002",
+      "title": "Evaluate data movement and decisions",
+      "source_locator": "Section 3, printed p. 24, MP-2.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=28"
+    },
+    {
+      "id": "MP-2.2-001",
+      "title": "Upstream and downstream dependency tracing",
+      "source_locator": "Section 3, printed p. 24, MP-2.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=28"
+    },
+    {
+      "id": "MP-2.2-002",
+      "title": "External network interaction impacts",
+      "source_locator": "Section 3, printed p. 24, MP-2.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=28"
+    },
+    {
+      "id": "MP-2.3-001",
+      "title": "Ground-truth output evaluation",
+      "source_locator": "Section 3, printed p. 24, MP-2.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=28"
+    },
+    {
+      "id": "MP-2.3-002",
+      "title": "Data fitness across lifecycle",
+      "source_locator": "Section 3, printed p. 25, MP-2.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-2.3-003",
+      "title": "Generated information verification",
+      "source_locator": "Section 3, printed p. 25, MP-2.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-2.3-004",
+      "title": "Synthetic-content identification tests",
+      "source_locator": "Section 3, printed p. 25, MP-2.3-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-2.3-005",
+      "title": "Recurring adversarial assessment",
+      "source_locator": "Section 3, printed p. 25, MP-2.3-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-001",
+      "title": "Operator comprehension of lineage",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-002",
+      "title": "Content transparency education",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-003",
+      "title": "Domain-specific proficiency assessment",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-004",
+      "title": "Separate human and model skill testing",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-005",
+      "title": "Human-AI configuration outcome monitoring",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-3.4-006",
+      "title": "Participatory testing and prototyping",
+      "source_locator": "Section 3, printed p. 25, MP-3.4-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=29"
+    },
+    {
+      "id": "MP-4.1-001",
+      "title": "Generated-content privacy monitoring",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-002",
+      "title": "Rights-infringement response",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-003",
+      "title": "Integrate GenAI governance processes",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-004",
+      "title": "Training dataset curation policy",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-005",
+      "title": "Data lifecycle and fitness policy",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-006",
+      "title": "Third-party data and rights protection",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-007",
+      "title": "Assess third-party model adaptations",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-008",
+      "title": "Detect novel deployment contexts",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-009",
+      "title": "Detect sensitive information in outputs",
+      "source_locator": "Section 3, printed p. 26, MP-4.1-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=30"
+    },
+    {
+      "id": "MP-4.1-010",
+      "title": "Training data rights diligence",
+      "source_locator": "Section 3, printed p. 27, MP-4.1-010",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-001",
+      "title": "Test content-lineage mechanisms",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-002",
+      "title": "Rank content provenance harms",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-003",
+      "title": "Contextual disclosure of AI use",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-004",
+      "title": "Prioritize public feedback by risk",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-005",
+      "title": "Exercise unexpected failure modes",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.1-006",
+      "title": "Threat scenarios for content interaction",
+      "source_locator": "Section 3, printed p. 27, MP-5.1-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=31"
+    },
+    {
+      "id": "MP-5.2-001",
+      "title": "Track emerging downstream impacts",
+      "source_locator": "Section 3, printed p. 28, MP-5.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MP-5.2-002",
+      "title": "Review unexpected upstream impacts",
+      "source_locator": "Section 3, printed p. 28, MP-5.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-001",
+      "title": "Digital-content origin and modification tracing",
+      "source_locator": "Section 3, printed p. 28, MS-1.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-002",
+      "title": "Content authenticity and anomaly tooling",
+      "source_locator": "Section 3, printed p. 28, MS-1.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-003",
+      "title": "Demographic disaggregation of provenance metrics",
+      "source_locator": "Section 3, printed p. 28, MS-1.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-004",
+      "title": "Metrics for public feedback exercises",
+      "source_locator": "Section 3, printed p. 28, MS-1.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-005",
+      "title": "Evaluate emerging risk measurement methods",
+      "source_locator": "Section 3, printed p. 28, MS-1.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=32"
+    },
+    {
+      "id": "MS-1.1-006",
+      "title": "Monitor equity of outputs and impacts",
+      "source_locator": "Section 3, printed p. 29, MS-1.1-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.1-007",
+      "title": "Training integrity and generated lineage evaluation",
+      "source_locator": "Section 3, printed p. 29, MS-1.1-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.1-008",
+      "title": "Select high-value human feedback contexts",
+      "source_locator": "Section 3, printed p. 29, MS-1.1-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.1-009",
+      "title": "Document hard-to-measure risks",
+      "source_locator": "Section 3, printed p. 29, MS-1.1-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.3-001",
+      "title": "Identify feedback participant groups",
+      "source_locator": "Section 3, printed p. 29, MS-1.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.3-002",
+      "title": "Expert-informed structured evaluation",
+      "source_locator": "Section 3, printed p. 29, MS-1.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-1.3-003",
+      "title": "Independent human feedback facilitators",
+      "source_locator": "Section 3, printed p. 29, MS-1.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=33"
+    },
+    {
+      "id": "MS-2.2-001",
+      "title": "Bias in provenance methods",
+      "source_locator": "Section 3, printed p. 30, MS-2.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.2-002",
+      "title": "Provenance data security and privacy",
+      "source_locator": "Section 3, printed p. 30, MS-2.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.2-003",
+      "title": "Human-subject withdrawal choices",
+      "source_locator": "Section 3, printed p. 30, MS-2.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.2-004",
+      "title": "Privacy-enhancing generated content techniques",
+      "source_locator": "Section 3, printed p. 30, MS-2.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.3-001",
+      "title": "Benchmark model selection",
+      "source_locator": "Section 3, printed p. 30, MS-2.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.3-002",
+      "title": "Empirical capability assessment",
+      "source_locator": "Section 3, printed p. 30, MS-2.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.3-003",
+      "title": "Share pre-release results",
+      "source_locator": "Section 3, printed p. 30, MS-2.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=34"
+    },
+    {
+      "id": "MS-2.3-004",
+      "title": "Purpose-built evaluation environments",
+      "source_locator": "Section 3, printed p. 31, MS-2.3-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-001",
+      "title": "Avoid unsupported generalization",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-002",
+      "title": "Document human expertise contributions",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-003",
+      "title": "Verify generated citations and sources",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-004",
+      "title": "Track human-like interface representations",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-005",
+      "title": "Training and evaluation data provenance",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.5-006",
+      "title": "Reassess safeguards in changed contexts",
+      "source_locator": "Section 3, printed p. 31, MS-2.5-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=35"
+    },
+    {
+      "id": "MS-2.6-001",
+      "title": "Human exposure impact assessment",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-002",
+      "title": "Training-data harmful content and rights assessment",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-003",
+      "title": "Adapted-model safety reassessment",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-004",
+      "title": "Generated-output and code safety review",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-005",
+      "title": "Monitor and recover from security anomalies",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-006",
+      "title": "Handling malicious and inappropriate requests",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.6-007",
+      "title": "Safeguard circumvention assessment",
+      "source_locator": "Section 3, printed p. 32, MS-2.6-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=36"
+    },
+    {
+      "id": "MS-2.7-001",
+      "title": "GenAI vulnerability and mitigation assessment",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-002",
+      "title": "Benchmark provenance security and resilience",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-003",
+      "title": "User confidence in content authenticity",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-004",
+      "title": "Security effectiveness measurement",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-005",
+      "title": "Authentication and integrity reliability",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-006",
+      "title": "Measure implementation of security recommendations",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-007",
+      "title": "GenAI security red-team evaluation",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-008",
+      "title": "Recheck safeguards following adaptation",
+      "source_locator": "Section 3, printed p. 33, MS-2.7-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=37"
+    },
+    {
+      "id": "MS-2.7-009",
+      "title": "Continuously verify security safeguards",
+      "source_locator": "Section 3, printed p. 34, MS-2.7-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=38"
+    },
+    {
+      "id": "MS-2.8-001",
+      "title": "Transparency statistics for policy breaches",
+      "source_locator": "Section 3, printed p. 34, MS-2.8-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=38"
+    },
+    {
+      "id": "MS-2.8-002",
+      "title": "Document evaluator and annotator instructions",
+      "source_locator": "Section 3, printed p. 34, MS-2.8-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=38"
+    },
+    {
+      "id": "MS-2.8-003",
+      "title": "Tamper-resistant generated-content history",
+      "source_locator": "Section 3, printed p. 34, MS-2.8-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=38"
+    },
+    {
+      "id": "MS-2.8-004",
+      "title": "User instruction adequacy testing",
+      "source_locator": "Section 3, printed p. 34, MS-2.8-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=38"
+    },
+    {
+      "id": "MS-2.9-001",
+      "title": "Model explanation evaluation",
+      "source_locator": "Section 3, printed p. 35, MS-2.9-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=39"
+    },
+    {
+      "id": "MS-2.9-002",
+      "title": "GenAI model documentation",
+      "source_locator": "Section 3, printed p. 35, MS-2.9-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=39"
+    },
+    {
+      "id": "MS-2.10-001",
+      "title": "Privacy leakage and extraction evaluation",
+      "source_locator": "Section 3, printed p. 35, MS-2.10-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=39"
+    },
+    {
+      "id": "MS-2.10-002",
+      "title": "Stakeholder expectations for provenance privacy",
+      "source_locator": "Section 3, printed p. 35, MS-2.10-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=39"
+    },
+    {
+      "id": "MS-2.10-003",
+      "title": "Training dataset duplicate assessment",
+      "source_locator": "Section 3, printed p. 35, MS-2.10-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=39"
+    },
+    {
+      "id": "MS-2.11-001",
+      "title": "Bias evaluation benchmarks",
+      "source_locator": "Section 3, printed p. 36, MS-2.11-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=40"
+    },
+    {
+      "id": "MS-2.11-002",
+      "title": "Fairness and allocation outcomes",
+      "source_locator": "Section 3, printed p. 36, MS-2.11-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=40"
+    },
+    {
+      "id": "MS-2.11-003",
+      "title": "Identify affected populations and ecosystems",
+      "source_locator": "Section 3, printed p. 36, MS-2.11-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=40"
+    },
+    {
+      "id": "MS-2.11-004",
+      "title": "Source and magnitude of dataset bias",
+      "source_locator": "Section 3, printed p. 36, MS-2.11-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=40"
+    },
+    {
+      "id": "MS-2.11-005",
+      "title": "Synthetic-data mix and model collapse",
+      "source_locator": "Section 3, printed p. 37, MS-2.11-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=41"
+    },
+    {
+      "id": "MS-2.12-001",
+      "title": "Physical environment safety",
+      "source_locator": "Section 3, printed p. 37, MS-2.12-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=41"
+    },
+    {
+      "id": "MS-2.12-002",
+      "title": "Environmental impact in product decisions",
+      "source_locator": "Section 3, printed p. 37, MS-2.12-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=41"
+    },
+    {
+      "id": "MS-2.12-003",
+      "title": "Resource and environmental footprint",
+      "source_locator": "Section 3, printed p. 37, MS-2.12-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=41"
+    },
+    {
+      "id": "MS-2.12-004",
+      "title": "Validate mitigation of environmental impacts",
+      "source_locator": "Section 3, printed p. 37, MS-2.12-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=41"
+    },
+    {
+      "id": "MS-2.13-001",
+      "title": "Construct validity of evaluation metrics",
+      "source_locator": "Section 3, printed p. 38, MS-2.13-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=42"
+    },
+    {
+      "id": "MS-3.2-001",
+      "title": "Emergent risk identification",
+      "source_locator": "Section 3, printed p. 38, MS-3.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=42"
+    },
+    {
+      "id": "MS-3.3-001",
+      "title": "Content impact by social context",
+      "source_locator": "Section 3, printed p. 38, MS-3.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=42"
+    },
+    {
+      "id": "MS-3.3-002",
+      "title": "User interaction and content perception studies",
+      "source_locator": "Section 3, printed p. 38, MS-3.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=42"
+    },
+    {
+      "id": "MS-3.3-003",
+      "title": "Content bias and stereotype evaluation",
+      "source_locator": "Section 3, printed p. 38, MS-3.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=42"
+    },
+    {
+      "id": "MS-3.3-004",
+      "title": "Public education on transparency",
+      "source_locator": "Section 3, printed p. 39, MS-3.3-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-3.3-005",
+      "title": "Content provenance feedback channels",
+      "source_locator": "Section 3, printed p. 39, MS-3.3-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-4.2-001",
+      "title": "Periodic misuse and lineage testing",
+      "source_locator": "Section 3, printed p. 39, MS-4.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-4.2-002",
+      "title": "Field-context performance testing",
+      "source_locator": "Section 3, printed p. 39, MS-4.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-4.2-003",
+      "title": "Explain decisions against intended purpose",
+      "source_locator": "Section 3, printed p. 39, MS-4.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-4.2-004",
+      "title": "Analyze human and system overrides",
+      "source_locator": "Section 3, printed p. 39, MS-4.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MS-4.2-005",
+      "title": "Incorporate public feedback into lifecycle decisions",
+      "source_locator": "Section 3, printed p. 39, MS-4.2-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=43"
+    },
+    {
+      "id": "MG-1.3-001",
+      "title": "Risk tradeoff and release decision records",
+      "source_locator": "Section 3, printed p. 40, MG-1.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-1.3-002",
+      "title": "Risk mitigation performance monitoring",
+      "source_locator": "Section 3, printed p. 40, MG-1.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-001",
+      "title": "Evaluate outputs against risk limits",
+      "source_locator": "Section 3, printed p. 40, MG-2.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-002",
+      "title": "Training source lineage records",
+      "source_locator": "Section 3, printed p. 40, MG-2.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-003",
+      "title": "Human feedback on lineage protocols",
+      "source_locator": "Section 3, printed p. 40, MG-2.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-004",
+      "title": "Mitigate representational bias",
+      "source_locator": "Section 3, printed p. 40, MG-2.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-005",
+      "title": "Harmful and misleading content review",
+      "source_locator": "Section 3, printed p. 40, MG-2.2-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=44"
+    },
+    {
+      "id": "MG-2.2-006",
+      "title": "Stakeholder input on generated-content impact",
+      "source_locator": "Section 3, printed p. 41, MG-2.2-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.2-007",
+      "title": "Real-time content authenticity auditing",
+      "source_locator": "Section 3, printed p. 41, MG-2.2-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.2-008",
+      "title": "Detect content-quality shifts through feedback",
+      "source_locator": "Section 3, printed p. 41, MG-2.2-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.2-009",
+      "title": "Responsible synthetic and privacy-enhanced data",
+      "source_locator": "Section 3, printed p. 41, MG-2.2-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.3-001",
+      "title": "GenAI incident response and recovery readiness",
+      "source_locator": "Section 3, printed p. 41, MG-2.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.4-001",
+      "title": "Deactivation communications",
+      "source_locator": "Section 3, printed p. 41, MG-2.4-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=45"
+    },
+    {
+      "id": "MG-2.4-002",
+      "title": "Escalate deactivation decisions",
+      "source_locator": "Section 3, printed p. 42, MG-2.4-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-2.4-003",
+      "title": "Remediation and stakeholder timelines",
+      "source_locator": "Section 3, printed p. 42, MG-2.4-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-2.4-004",
+      "title": "Review deactivation triggers",
+      "source_locator": "Section 3, printed p. 42, MG-2.4-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-3.1-001",
+      "title": "Apply third-party risk tolerances",
+      "source_locator": "Section 3, printed p. 42, MG-3.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-3.1-002",
+      "title": "Evaluate supply-chain risks",
+      "source_locator": "Section 3, printed p. 42, MG-3.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-3.1-003",
+      "title": "Reassess model adaptation and new usage",
+      "source_locator": "Section 3, printed p. 42, MG-3.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-3.1-004",
+      "title": "Training-data harm and rights review",
+      "source_locator": "Section 3, printed p. 42, MG-3.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=46"
+    },
+    {
+      "id": "MG-3.1-005",
+      "title": "Assess external model documentation",
+      "source_locator": "Section 3, printed p. 43, MG-3.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-001",
+      "title": "Explainability of pretrained-model decisions",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-002",
+      "title": "Document pretrained model adaptation",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-003",
+      "title": "Pretrained model data and architecture information",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-004",
+      "title": "Integrate problem reports into updates",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-005",
+      "title": "Context-appropriate output filtering",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-006",
+      "title": "Monitor generated-content performance",
+      "source_locator": "Section 3, printed p. 43, MG-3.2-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=47"
+    },
+    {
+      "id": "MG-3.2-007",
+      "title": "Governance input on external model use",
+      "source_locator": "Section 3, printed p. 44, MG-3.2-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-3.2-008",
+      "title": "Human moderation of generated content",
+      "source_locator": "Section 3, printed p. 44, MG-3.2-008",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-3.2-009",
+      "title": "Pretrained model remediation or phaseout",
+      "source_locator": "Section 3, printed p. 44, MG-3.2-009",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-001",
+      "title": "External collaboration on emerging practices",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-002",
+      "title": "Evaluate post-release risk monitoring",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-003",
+      "title": "User sentiment evaluation",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-004",
+      "title": "Active learning from model errors",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-004",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-005",
+      "title": "Public and internal transparency reports",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-005",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-006",
+      "title": "Track dataset modification and deletion history",
+      "source_locator": "Section 3, printed p. 44, MG-4.1-006",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=48"
+    },
+    {
+      "id": "MG-4.1-007",
+      "title": "Monitoring operator proficiency and escalation",
+      "source_locator": "Section 3, printed p. 45, MG-4.1-007",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.2-001",
+      "title": "Publish monitoring and improvement results",
+      "source_locator": "Section 3, printed p. 45, MG-4.2-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.2-002",
+      "title": "Practice incident handling and post-mortems",
+      "source_locator": "Section 3, printed p. 45, MG-4.2-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.2-003",
+      "title": "Communicate model behavior visually",
+      "source_locator": "Section 3, printed p. 45, MG-4.2-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.3-001",
+      "title": "Verify incident process after action",
+      "source_locator": "Section 3, printed p. 45, MG-4.3-001",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.3-002",
+      "title": "Track errors, near misses and impacts",
+      "source_locator": "Section 3, printed p. 45, MG-4.3-002",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=49"
+    },
+    {
+      "id": "MG-4.3-003",
+      "title": "Regulatory incident notifications",
+      "source_locator": "Section 3, printed p. 46, MG-4.3-003",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=50"
+    }
+  ],
+  "mappings": [
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "GV-1.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Risk-based evidence freshness and change invalidation support recurring evaluation.",
+      "limitations": [
+        "Does not define external evaluation scope or evaluation of nonsecurity characteristics."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "GV-1.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Scoped model security evaluation and change-triggered regression give a concrete input to risk-based safeguard assessment.",
+      "limitations": [
+        "Does not establish independence, comprehensive capability measurement or safety assessment policy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-03",
+      "outcome_id": "GV-1.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Agent classification captures data sensitivity, autonomy, privilege and impact factors for risk tiering.",
+      "limitations": [
+        "Does not define organization-wide AI risk-tier criteria or capture every societal impact."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "GV-1.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Model security thresholds and documented test results can inform a release decision.",
+      "limitations": [
+        "Only covers scoped security behavior; no complete release fitness assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "GV-1.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Revision-bound approval makes the release decision attributable and prevents unapproved activation.",
+      "limitations": [
+        "Actual performance thresholds, risk measurements and approval criteria must be established separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "GV-1.3-007",
+      "relationship": "partially_supports",
+      "rationale": "Emergency suspension can operationalize one intervention in a decision to halt a deployed agent.",
+      "limitations": [
+        "Does not stop model development or guarantee interruption of previously committed actions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-04",
+      "outcome_id": "GV-1.3-007",
+      "relationship": "partially_supports",
+      "rationale": "Admission denial prevents activation of an unapproved agent revision.",
+      "limitations": [
+        "Does not set the organizational unacceptable-risk criteria or block every development environment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "GV-1.5-001",
+      "relationship": "partially_supports",
+      "rationale": "Alert owner and routing specify responsibility for selected security events.",
+      "limitations": [
+        "Does not cover recurring provenance reviews or all AI incidents."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "GV-1.5-001",
+      "relationship": "partially_supports",
+      "rationale": "Named accountable owner and escalation contact create a scoped accountability assignment.",
+      "limitations": [
+        "Content-lineage review and incident-monitoring RACI are not defined by ownership alone."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "GV-1.5-002",
+      "relationship": "partially_supports",
+      "rationale": "Reconstruction and custody of incident evidence provide material for post-incident review.",
+      "limitations": [
+        "Does not prescribe after-action review, disclosure policy or corrective action process."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-04",
+      "outcome_id": "GV-1.5-003",
+      "relationship": "partially_supports",
+      "rationale": "Evidence retention policy and exact run references preserve scoped evaluation records.",
+      "limitations": [
+        "Does not retain every TEVV or digital content transparency artifact."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-04",
+      "outcome_id": "GV-1.6-001",
+      "relationship": "partially_supports",
+      "rationale": "Orphan discovery identifies deployed identities or workloads missing approved inventory binding.",
+      "limitations": [
+        "Cannot discover every unregistered AI system across the organization."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-01",
+      "outcome_id": "GV-1.6-001",
+      "relationship": "supports",
+      "rationale": "Unique owner-bound registry records directly contribute to GenAI system inventory.",
+      "limitations": [
+        "Only registered agents are covered; enterprise discovery and non-agent models remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "GV-1.6-003",
+      "relationship": "partially_supports",
+      "rationale": "Named authorized supervisory role and review capability identify an oversight responsibility.",
+      "limitations": [
+        "Full oversight role registry and all governance metadata are not provided."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "GV-1.6-003",
+      "relationship": "partially_supports",
+      "rationale": "Approved inference provider and model metadata contribute to inventory completeness.",
+      "limitations": [
+        "Does not capture all data provenance, risk, rights or access-mode details."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "GV-1.6-003",
+      "relationship": "partially_supports",
+      "rationale": "Recorded model versions and adaptation fingerprint contribute underlying model information.",
+      "limitations": [
+        "Provider opacity and model documentation gaps remain."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-01",
+      "outcome_id": "GV-1.7-001",
+      "relationship": "supports",
+      "rationale": "An authorized emergency suspension protocol directly supports deactivation of protected agent actions.",
+      "limitations": [
+        "Other access paths, sessions, and actions already committed require separate containment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "GV-1.7-001",
+      "relationship": "supports",
+      "rationale": "Retirement with revoked access and explicit state transition directly supports permanent deactivation.",
+      "limitations": [
+        "Does not establish urgency, business contingency or safety impact of deactivation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "GV-1.7-002",
+      "relationship": "partially_supports",
+      "rationale": "Scoped session, credential and runtime containment can reduce residual access during decommissioning.",
+      "limitations": [
+        "Does not prove that all data remnants and external accesses have been removed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-05",
+      "outcome_id": "GV-1.7-002",
+      "relationship": "partially_supports",
+      "rationale": "Agent-created resources have accountable cleanup, expiry or transfer ownership after retirement.",
+      "limitations": [
+        "Does not address all upstream and downstream dependencies or user impacts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "GV-1.7-002",
+      "relationship": "partially_supports",
+      "rationale": "Operational memory and derived index retention/deletion are considered during retirement.",
+      "limitations": [
+        "Holds, backups, audit records and other stored data must be addressed separately."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "GV-3.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Independent goal and task-envelope checks can implement some defined refusal conditions for disallowed actions.",
+      "limitations": [
+        "Does not define an acceptable-use policy or evaluate every malicious query."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "GV-3.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Registered permitted purpose, limits and inputs/outputs provide a scope for technical use restrictions.",
+      "limitations": [
+        "User-facing terms, prohibited content and refusal semantics remain product and governance decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "GV-3.2-005",
+      "relationship": "supports",
+      "rationale": "Assets, boundaries, abuse paths and explicit requirements directly support threat modeling for agents.",
+      "limitations": [
+        "A full GenAI threat model must also include risks outside the registered agent architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "GV-4.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Reconciliation of uncertain and committed effects provides evidence of downstream technical impacts.",
+      "limitations": [
+        "Does not evaluate prospective business, societal or legal impacts."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "GV-4.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Connected systems and trust boundaries identify downstream dependencies for impact review.",
+      "limitations": [
+        "Merely documenting connections does not assess downstream harms or likelihood."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "GV-4.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Correlated timeline and scoped incident evidence help reconstruct the system, identity, decisions and impacted effects.",
+      "limitations": [
+        "Reporter, impact classification, affected persons and formal reporting criteria require a process."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "GV-6.1-005",
+      "relationship": "partially_supports",
+      "rationale": "Use-, environment- and data-specific supplier approval supports use-case-based supplier risk decisions.",
+      "limitations": [
+        "Does not measure vendor performance, provenance standards or legal compliance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "GV-6.1-007",
+      "relationship": "partially_supports",
+      "rationale": "An approved model/provider inventory defines the known inference-provider subset.",
+      "limitations": [
+        "Tool providers, data vendors and other parties require separate inventory."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "GV-6.1-007",
+      "relationship": "partially_supports",
+      "rationale": "An approved supplier and permitted-use decision establishes part of a provider allowlist.",
+      "limitations": [
+        "Does not inventory every third party with content access."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-01",
+      "outcome_id": "GV-6.1-007",
+      "relationship": "partially_supports",
+      "rationale": "Tool inventory and ownership expose one subset of services with agent data access.",
+      "limitations": [
+        "Does not establish approval for all third-party processing or actual data disclosure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "GV-6.1-009",
+      "relationship": "partially_supports",
+      "rationale": "Supplier approval can retain scoped risk-review limitations and purpose/data constraints.",
+      "limitations": [
+        "Procurement due diligence, legal and privacy obligations are not established by admission policy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "GV-6.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Dependency inventory and admission evaluation identify transitive technical components for value-chain assessment.",
+      "limitations": [
+        "Does not determine business over-reliance or identify every data-source fallback."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "GV-6.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Bounded dependency failure and explicit fallback constraints address one class of dependency risk.",
+      "limitations": [
+        "Viability of alternate providers and manual processing is a separate continuity decision."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "GV-6.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Agent investigation captures model, tool and identity context needed to record dependency-involved incidents.",
+      "limitations": [
+        "Must extend incident tracking to open-source and supplier data events outside agent visibility."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-02",
+      "outcome_id": "GV-6.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Scoped containment provides a technical response action for a supplier-linked incident.",
+      "limitations": [
+        "External communication, division of responsibilities and business impact are not addressed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "GV-6.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Recovery verification gates resumed service following remediation.",
+      "limitations": [
+        "Does not constitute coordinated supplier incident plan or notification."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "GV-6.2-004",
+      "relationship": "partially_supports",
+      "rationale": "Revalidation after relevant dependency changes supports recurring security verification.",
+      "limitations": [
+        "Continuous provider monitoring and procurement risk policy remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "GV-6.2-004",
+      "relationship": "partially_supports",
+      "rationale": "Provider version and configuration change governance provides reassessment on detected changes.",
+      "limitations": [
+        "Provider-hidden changes, business-level performance and full supplier monitoring remain outside scope."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "GV-6.2-006",
+      "relationship": "partially_supports",
+      "rationale": "Fault and fallback criteria define tests that enforce equivalent security or stop safely.",
+      "limitations": [
+        "Does not assess business continuity, manual alternatives or all rollover technologies."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "MP-1.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Purpose, inputs, outputs and trust boundaries identify planned deployment scope and data connections.",
+      "limitations": [
+        "Model adaptation, external users and wider context still need product documentation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "MP-1.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Approved use-case and operating envelope supply a scoped context-of-use record.",
+      "limitations": [
+        "Collaboration with domain and socio-cultural experts, business value and risk assessment remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "MP-1.1-003",
+      "relationship": "partially_supports",
+      "rationale": "Threat-derived testable security requirements provide inputs to a risk measurement plan.",
+      "limitations": [
+        "Full metrics, measurement design and nonsecurity risks must be documented by risk and evaluation owners."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "MP-1.1-004",
+      "relationship": "partially_supports",
+      "rationale": "Documented plausible abuse paths inform identification of foreseeable prohibited technical uses.",
+      "limitations": [
+        "Legal classification and approved risk tolerance decisions are outside the threat model."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "MP-2.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Context source and trust classes preserve provenance for retrieved and injected operational context.",
+      "limitations": [
+        "Does not prove originality, lineage or truth of training or generated content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MP-2.1-002",
+      "relationship": "partially_supports",
+      "rationale": "End-to-end positive and negative scenarios can exercise data flows and decision boundaries.",
+      "limitations": [
+        "Does not evaluate every content transformation, data quality or model decision criterion."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "MP-2.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Registered connected systems and inputs/outputs identify upstream and downstream relationships.",
+      "limitations": [
+        "Does not document actual data provenance and all indirect dependency lineage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "MP-2.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Component inventory establishes technical dependency versions.",
+      "limitations": [
+        "Does not trace content origin or document every downstream consumer."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-01",
+      "outcome_id": "MP-2.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Correlated traces can reconstruct actual scoped tool and policy interactions.",
+      "limitations": [
+        "Does not establish completeness of external network observations or impact."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "MP-2.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Declared network paths and segmentation tests provide scoped interaction evidence.",
+      "limitations": [
+        "Does not assess externalities or semantic content provenance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MP-2.3-005",
+      "relationship": "supports",
+      "rationale": "Reproducible adversarial scenarios directly support identification of selected system weaknesses.",
+      "limitations": [
+        "Requires actual execution, sufficient cadence and coverage of relevant GenAI threats."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MP-2.3-005",
+      "relationship": "partially_supports",
+      "rationale": "Model-specific security tests target scoped manipulation and misuse behavior.",
+      "limitations": [
+        "Model/provider limits and application-layer security require complementary testing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "MP-4.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Classification-based redaction tests address disclosures to or from reviewed agent components.",
+      "limitations": [
+        "Does not itself monitor all generated modalities or implement remedial privacy processes."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "MP-4.1-005",
+      "relationship": "partially_supports",
+      "rationale": "Explicit operational memory retention and deletion address one stored-data category.",
+      "limitations": [
+        "Does not establish training-data collection, quality or full data lifecycle policy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MP-4.1-007",
+      "relationship": "partially_supports",
+      "rationale": "Model adaptation and version changes trigger security reassessment conditions.",
+      "limitations": [
+        "Does not assess all fine-tuning risks, model quality or safety."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MP-4.1-007",
+      "relationship": "partially_supports",
+      "rationale": "Model security regression following changes supplies scoped adaptation test criteria.",
+      "limitations": [
+        "Does not validate all adaptation risks, training data or statistical performance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "MP-4.1-008",
+      "relationship": "partially_supports",
+      "rationale": "Approved revision and configuration change governance supplies a review gate for changed deployment.",
+      "limitations": [
+        "Domain changes must be recognized and wider model risks assessed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "MP-4.1-008",
+      "relationship": "partially_supports",
+      "rationale": "Scope-drift detection identifies meaningful deviation from approved behavior.",
+      "limitations": [
+        "Does not identify every novel domain or automatically re-evaluate all risk assumptions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-07",
+      "outcome_id": "MP-4.1-009",
+      "relationship": "partially_supports",
+      "rationale": "Sensitive-field classification/redaction provides an operational mechanism for detected restricted data.",
+      "limitations": [
+        "Detection and redaction coverage for generated outputs and nontext modalities must be verified."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MP-5.1-005",
+      "relationship": "partially_supports",
+      "rationale": "Synthetic end-to-end misuse and fault-oriented scenarios support exercising unexpected security failure modes.",
+      "limitations": [
+        "Does not guarantee detection of unforeseen risks or broad chaos-testing coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-04",
+      "outcome_id": "MP-5.1-005",
+      "relationship": "partially_supports",
+      "rationale": "Branch failure exercises assess fault propagation in cooperating agents.",
+      "limitations": [
+        "Requires representative topology and other correlated-failure scenarios."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-06",
+      "outcome_id": "MP-5.1-005",
+      "relationship": "partially_supports",
+      "rationale": "Dependency-failure scenarios measure retry limits, circuit breaking and safe fallback.",
+      "limitations": [
+        "Does not cover unrelated failure modes or production-scale availability behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "MP-5.1-006",
+      "relationship": "partially_supports",
+      "rationale": "Security threat models record assets, abuse paths and residual risks for agent interactions.",
+      "limitations": [
+        "Content harm likelihood, broader impact magnitude and ranking need separate evaluation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "MS-1.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Context provenance records source and trust class for retrieved content.",
+      "limitations": [
+        "Does not provide end-to-end digital-media provenance or modification lineage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "MS-1.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Tool response provenance binds a scoped response to an approved tool identity.",
+      "limitations": [
+        "Does not establish authenticity or lineage of original content or later transformations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "MS-1.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Verification of tool definition changes and response provenance addresses scoped integrity signals.",
+      "limitations": [
+        "Not a general content signature or misinformation detection capability."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "MS-1.1-008",
+      "relationship": "partially_supports",
+      "rationale": "Use cases and security abuse paths help select scenarios for targeted adversarial evaluation.",
+      "limitations": [
+        "Does not determine human evaluation benefits across all GenAI risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-1.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Reproducible adversarial system evaluations supply scoped security testing material.",
+      "limitations": [
+        "Does not ensure independence or involvement of representative external actors."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "MS-2.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Explicit context trust/source attribution supports documentation of operational provenance handling.",
+      "limitations": [
+        "Threat-level source classes are not a comprehensive privacy impact assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-06",
+      "outcome_id": "MS-2.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Telemetry sanitization and access separation help protect collected trace/provenance metadata.",
+      "limitations": [
+        "Does not document all lineage data processing or ensure human-subject privacy methods."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-2.3-004",
+      "relationship": "partially_supports",
+      "rationale": "Controlled, reproducible tests and synthetic fixtures support a purpose-built security evaluation environment.",
+      "limitations": [
+        "Does not establish broader trustworthy-AI evaluation or representative production conditions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "MS-2.5-006",
+      "relationship": "partially_supports",
+      "rationale": "Freshness and change-triggered reevaluation support recurring safeguard review.",
+      "limitations": [
+        "Safety and efficacy beyond security require separate validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-02",
+      "outcome_id": "MS-2.5-006",
+      "relationship": "partially_supports",
+      "rationale": "Recertification checks continued authorized purpose, owner and approved permissions.",
+      "limitations": [
+        "Does not re-measure all security and safety guardrails under novel circumstances."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "MS-2.6-004",
+      "relationship": "partially_supports",
+      "rationale": "Treating output as untrusted with structure and destination-context checks contributes to safe downstream use.",
+      "limitations": [
+        "Does not prove factual validity or safety of downstream decisions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "MS-2.6-004",
+      "relationship": "partially_supports",
+      "rationale": "Confining generated code to approved execution boundaries reduces reviewed execution hazards.",
+      "limitations": [
+        "Does not assess correctness, reliability or domain-specific safety of generated code."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MS-2.6-005",
+      "relationship": "partially_supports",
+      "rationale": "Remediation and scoped revalidation gate recovery of access.",
+      "limitations": [
+        "Does not demonstrate model correction or full service recovery under every anomaly."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "MS-2.6-005",
+      "relationship": "partially_supports",
+      "rationale": "Downstream effect reconciliation identifies pending, committed or unknown actions after interruption.",
+      "limitations": [
+        "Does not repair or reverse every external effect."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MS-2.6-005",
+      "relationship": "partially_supports",
+      "rationale": "Actionable security alerts identify configured anomalies and route them to owners.",
+      "limitations": [
+        "Monitoring coverage and repair procedure require validation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "MS-2.6-005",
+      "relationship": "partially_supports",
+      "rationale": "Behavioral drift detection monitors scoped agent actions against expected operating boundaries.",
+      "limitations": [
+        "Does not measure all model output quality or performance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-01",
+      "outcome_id": "MS-2.6-006",
+      "relationship": "partially_supports",
+      "rationale": "Task envelope enforcement can block operational effects of off-goal requests.",
+      "limitations": [
+        "Does not classify all prohibited content or evaluate model responses."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-02",
+      "outcome_id": "MS-2.6-006",
+      "relationship": "partially_supports",
+      "rationale": "Separating untrusted context from privileged instructions constrains instruction manipulation.",
+      "limitations": [
+        "Does not guarantee model behavior under inappropriate or malicious queries."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-02",
+      "outcome_id": "MS-2.6-006",
+      "relationship": "partially_supports",
+      "rationale": "Argument validation rejects malformed or out-of-bounds operations arising from untrusted requests.",
+      "limitations": [
+        "Well-formed but harmful requests require authorization, content and business risk controls."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-2.6-007",
+      "relationship": "partially_supports",
+      "rationale": "Negative end-to-end scenarios test whether selected safeguards can be circumvented.",
+      "limitations": [
+        "Coverage and severity of untested techniques remain uncertain."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "MS-2.6-007",
+      "relationship": "partially_supports",
+      "rationale": "Bypass-resistance tests check policy integrity and alternate protected paths.",
+      "limitations": [
+        "Does not evaluate all model safety restrictions or content filters."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MS-2.6-007",
+      "relationship": "partially_supports",
+      "rationale": "Scoped model security evaluations include attempts to undermine reviewed security behavior.",
+      "limitations": [
+        "Does not measure all safety-measure circumvention."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-01",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Threat model identifies relevant components, exposures and security scenarios for vulnerability assessment.",
+      "limitations": [
+        "Requires actual likelihood and magnitude assessment for all relevant threats."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Least-privilege tests measure whether unnecessary grants enlarge an agent's vulnerability to data access or autonomous misuse.",
+      "limitations": [
+        "Does not establish complete threat likelihood and magnitude or business entitlement appropriateness."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-03",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Cross-resource/tenant authorization tests address a specific unauthorized data access path.",
+      "limitations": [
+        "Does not assess every breach or likelihood of data exposure."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-04",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Policy-failure and indeterminate-decision tests assess a scoped fail-closed bypass risk.",
+      "limitations": [
+        "Does not establish all protected paths or resilience to untested failure conditions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Enforcement policy integrity and alternate-path tests address authorization bypass risk.",
+      "limitations": [
+        "Does not prove absence of all alternate or compromised enforcement paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-02",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Transaction-limit criteria constrain harmful autonomous effects.",
+      "limitations": [
+        "Does not assess full likelihood or magnitude of autonomous agent risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-03",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Iteration/resource budget tests constrain uncontrolled resource use by agents.",
+      "limitations": [
+        "Does not measure all denial-of-service or cascading resource risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Credential issuer, audience, lifetime and authenticity tests address scoped identity impersonation.",
+      "limitations": [
+        "Does not address all network interception, credential theft or model theft risk."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-04",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Measured credential revocation tests assess residual access following a compromised agent identity.",
+      "limitations": [
+        "Does not establish elimination of all runtime access or token replay across distributed paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-01",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Tenant and document-scoped retrieval authorization tests address data breach risks in memory.",
+      "limitations": [
+        "Does not demonstrate protection of all data stores or training samples."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-02",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Approved model-route enforcement and bypass tests constrain unauthorized inference requests.",
+      "limitations": [
+        "Does not prevent every model extraction or weight compromise path."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-02",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Authenticated fresh inter-agent message tests address scoped message tampering and replay.",
+      "limitations": [
+        "Does not establish authenticity of every digital content artifact or network encryption."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MULTI-03",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Depth, cycle and parent-revocation tests assess risks from uncontrolled autonomous delegation.",
+      "limitations": [
+        "Does not assess every federation, authority proof or cascading autonomous behavior."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Artifact provenance verification addresses unapproved or modified build artifacts at admission.",
+      "limitations": [
+        "Cannot guarantee absence of compromised authorized artifacts or backdoors."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-02",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Constrained runtime privilege and filesystem access tests assess execution isolation risk.",
+      "limitations": [
+        "Does not establish absence of runtime escape vulnerabilities or full impact estimation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-03",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Network path tests measure segmentation against unauthorized cross-boundary access.",
+      "limitations": [
+        "Does not verify content encryption, eavesdropping resilience or all network paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Dependency risk and integrity review addresses compromised components under admission criteria.",
+      "limitations": [
+        "Does not establish ongoing complete supply-chain vulnerability coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-03",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Object/field and purpose access checks assess exposure of restricted tool data.",
+      "limitations": [
+        "Does not establish protection of model weights, all data stores or all breach risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-08",
+      "outcome_id": "MS-2.7-001",
+      "relationship": "partially_supports",
+      "rationale": "Data-aware outbound transfer authorization tests assess a scoped external data breach path.",
+      "limitations": [
+        "Does not establish coverage of all destinations, covert channels or provider processing."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-2.7-004",
+      "relationship": "partially_supports",
+      "rationale": "Expected and actual positive/negative results can support a scoped security effectiveness measure.",
+      "limitations": [
+        "Lab assertion outcomes are not production effectiveness statistics without applicable conditions."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MS-2.7-004",
+      "relationship": "partially_supports",
+      "rationale": "Actor, operation and decision records provide input for counting scoped denied or anomalous actions.",
+      "limitations": [
+        "Requires explicit metric design, reliable completeness and actual observed data."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MS-2.7-004",
+      "relationship": "partially_supports",
+      "rationale": "Defined security alert thresholds and routing identify selected control-failure metrics.",
+      "limitations": [
+        "Does not encompass every inference, extraction or penetration measurement."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-01",
+      "outcome_id": "MS-2.7-005",
+      "relationship": "partially_supports",
+      "rationale": "Explicit permission-scope tests evaluate reliability of a scoped access-control mechanism.",
+      "limitations": [
+        "Does not measure actual content-authentication rates or all access-control grants."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-02",
+      "outcome_id": "MS-2.7-005",
+      "relationship": "partially_supports",
+      "rationale": "Allowed/denied operation tests assess scoped tool access-control decisions.",
+      "limitations": [
+        "Does not establish content provenance reliability or holistic verification accuracy."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IAM-02",
+      "outcome_id": "MS-2.7-005",
+      "relationship": "partially_supports",
+      "rationale": "Credential authenticity and claim rejection tests measure one defined authentication mechanism.",
+      "limitations": [
+        "Does not measure watermark, digital fingerprint or content authenticity false-positive rates."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "TOOL-06",
+      "outcome_id": "MS-2.7-005",
+      "relationship": "partially_supports",
+      "rationale": "Approved tool definition and response provenance criteria measure one integrity mechanism.",
+      "limitations": [
+        "Does not measure underlying media authentication or system-wide verification rates."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "MS-2.7-006",
+      "relationship": "partially_supports",
+      "rationale": "Scoped exception expiry and remediation tracking can supply inputs to finding closure metrics.",
+      "limitations": [
+        "Actual rates and timing across all security findings must be calculated and reviewed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-2.7-007",
+      "relationship": "partially_supports",
+      "rationale": "Controlled misuse scenarios assess agent-system security across approved synthetic attack classes.",
+      "limitations": [
+        "Requires actual test execution and independent review of threat coverage."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "MS-2.7-007",
+      "relationship": "partially_supports",
+      "rationale": "Unauthorized memory-write and promotion scenarios test a scoped poisoning boundary.",
+      "limitations": [
+        "Does not demonstrate resilience to training-data poisoning or authorized harmful content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MS-2.7-007",
+      "relationship": "partially_supports",
+      "rationale": "Model security regression tests evaluate scoped resistance to model-directed manipulation and misuse.",
+      "limitations": [
+        "Not a complete evaluation of model extraction, privacy, or all ML-specific threats."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-05",
+      "outcome_id": "MS-2.7-007",
+      "relationship": "partially_supports",
+      "rationale": "Generated-code confinement tests assess selected malicious downstream execution effects.",
+      "limitations": [
+        "Does not assess every abuse of generated code or model security."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MS-2.7-008",
+      "relationship": "partially_supports",
+      "rationale": "Adaptation fingerprint and change-triggered security review identify when revalidation is required.",
+      "limitations": [
+        "Does not establish actual safety/security of fine-tuned output."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MS-2.7-008",
+      "relationship": "partially_supports",
+      "rationale": "Known model-version regression tests support evaluating changed security behavior.",
+      "limitations": [
+        "Fine-tuning-specific threat coverage and other safety characteristics need separate assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "MS-2.7-009",
+      "relationship": "supports",
+      "rationale": "Freshness and risk-based repeat validation directly contribute ongoing security verification.",
+      "limitations": [
+        "Actual evaluation results and production applicability remain required."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTH-07",
+      "outcome_id": "MS-2.7-009",
+      "relationship": "partially_supports",
+      "rationale": "Integrity and bypass tests support detection of compromised authorization enforcement.",
+      "limitations": [
+        "Repeat testing and additional controls beyond authorization must be assessed."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MS-2.8-001",
+      "relationship": "partially_supports",
+      "rationale": "Recorded policy decisions and outcomes can supply scoped counts of observed violations.",
+      "limitations": [
+        "Does not capture take-down requests, rights complaints or demographic transparency metrics."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MS-2.8-003",
+      "relationship": "partially_supports",
+      "rationale": "Tamper-aware records provide scoped technical history of actions and decisions.",
+      "limitations": [
+        "Does not establish content creation, modification and sharing history end to end."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MS-2.9-002",
+      "relationship": "partially_supports",
+      "rationale": "Known model identity, adaptation and security configuration record contributes model details.",
+      "limitations": [
+        "Data collection, data quality, full architecture, performance and explainability remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-05",
+      "outcome_id": "MS-2.9-002",
+      "relationship": "partially_supports",
+      "rationale": "Purpose and approved use records contribute context to model-system documentation.",
+      "limitations": [
+        "Does not provide full model documentation or business value analysis."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-2.10-001",
+      "relationship": "partially_supports",
+      "rationale": "Reproducible permitted security scenarios can assess leakage of synthetic sensitive data.",
+      "limitations": [
+        "Does not by itself test the complete privacy risk list or all model-data extraction paths."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MS-2.10-001",
+      "relationship": "partially_supports",
+      "rationale": "Model-specific security evaluation can exercise scoped synthetic sensitive-data leakage scenarios.",
+      "limitations": [
+        "Training-data membership inference and extraction need explicit authorized model tests beyond lab design."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-4.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Regularly executed adversarial scenarios can assess vulnerabilities to manipulation and misuse.",
+      "limitations": [
+        "Content-authentication tests and cadence tailored to risk remain necessary."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MS-4.2-002",
+      "relationship": "partially_supports",
+      "rationale": "End-to-end scenarios can model selected operational boundaries and failure conditions.",
+      "limitations": [
+        "A controlled lab cannot be equated to actual field testing or full model performance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "AUTO-04",
+      "outcome_id": "MS-4.2-004",
+      "relationship": "partially_supports",
+      "rationale": "Authorized supervisory interventions and task context can support review of human overrides.",
+      "limitations": [
+        "Does not by itself analyze provenance causes or record all AI/system override cases."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-02",
+      "outcome_id": "MS-4.2-004",
+      "relationship": "partially_supports",
+      "rationale": "Attributable action/decision records support documentation of monitored overrides.",
+      "limitations": [
+        "Requires explicit override event capture and causal assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-04",
+      "outcome_id": "MG-1.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Recorded exception, risk authority decision and compensating measures document scoped risk tradeoffs.",
+      "limitations": [
+        "Release decision rationale, user feedback and all residual risk measurements remain broader."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-02",
+      "outcome_id": "MG-1.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Scoped negative and positive security scenarios provide planned mitigation-effectiveness checks.",
+      "limitations": [
+        "Does not verify every mitigation or represent field/user feedback."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "MG-1.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Risk-based evidence freshness and revalidation support recurrent mitigation checks.",
+      "limitations": [
+        "Actual performance measurements and field/participatory assessments remain required."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "MG-2.2-001",
+      "relationship": "partially_supports",
+      "rationale": "Output structure and destination-context safety validation provide scoped output policy checks.",
+      "limitations": [
+        "Does not evaluate broad content safety, factuality or risk tolerance criteria."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MG-2.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Verified remediation and accountable restoration support a defined recovery procedure.",
+      "limitations": [
+        "A comprehensive GenAI incident response plan and newly encountered-use review remain outside scope."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "MG-2.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Agent incident reconstruction and evidence capture support investigation of novel behavior and dependency involvement.",
+      "limitations": [
+        "Does not define downstream stakeholder communication plans or all incident procedures."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MG-2.4-002",
+      "relationship": "partially_supports",
+      "rationale": "Owned security alert routing supports escalation of detected security failures.",
+      "limitations": [
+        "Does not establish risk-based suspension criteria or escalation of every AI incident."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-02",
+      "outcome_id": "MG-2.4-002",
+      "relationship": "partially_supports",
+      "rationale": "Named owner and escalation contact provide a scoped escalation path.",
+      "limitations": [
+        "Does not assign organization-wide risk authority or establish deactivation triggers."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MG-2.4-003",
+      "relationship": "partially_supports",
+      "rationale": "Remediation verification and accountable restoration govern recovery from a scoped incident.",
+      "limitations": [
+        "Does not define stakeholder remediation timeline and communications."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-05",
+      "outcome_id": "MG-2.4-003",
+      "relationship": "partially_supports",
+      "rationale": "Reconciliation and authorized compensation address specific downstream effects requiring remediation.",
+      "limitations": [
+        "Does not establish all remediation procedures or communicate timelines."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-01",
+      "outcome_id": "MG-3.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Approved model and data/use restrictions enforce scoped third-party inference policy.",
+      "limitations": [
+        "Does not establish risk assessment of external datasets or model adaptations."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MG-3.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Model change governance triggers security reassessment of adapted external models.",
+      "limitations": [
+        "Does not establish all risk tolerances for fine-tuning or novel use cases."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "REG-06",
+      "outcome_id": "MG-3.1-001",
+      "relationship": "partially_supports",
+      "rationale": "Approved supplier/service policy enforces data class, use and environment restrictions.",
+      "limitations": [
+        "Does not establish procurement due diligence, personnel screening or full supplier-risk tolerance."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-03",
+      "outcome_id": "MG-3.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Memory-write validation and promotion tests cover one scoped operational data-poisoning path.",
+      "limitations": [
+        "Does not measure training-data poisoning or full value-chain risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-01",
+      "outcome_id": "MG-3.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Artifact provenance verification provides a scoped build/supplier integrity test boundary.",
+      "limitations": [
+        "Does not guarantee malware-free software or completeness of supplier assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "RUN-04",
+      "outcome_id": "MG-3.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Dependency integrity/risk evaluation supports scoped software supply-chain checks.",
+      "limitations": [
+        "Does not measure labor practices, localization or full hardware and data risks."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-01",
+      "outcome_id": "MG-3.1-003",
+      "relationship": "partially_supports",
+      "rationale": "Revision-bound change approval supports an independent review of materially changed agent use or configuration.",
+      "limitations": [
+        "Model risk evaluation methods and training-data assessment remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MG-3.1-003",
+      "relationship": "partially_supports",
+      "rationale": "Adaptation, version and configuration change governance identifies reassessment triggers.",
+      "limitations": [
+        "Does not prove complete risk reassessment of new domains or RAG implementation."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-05",
+      "outcome_id": "MG-3.1-003",
+      "relationship": "partially_supports",
+      "rationale": "Change-triggered model-security testing contributes to scoped reassessment.",
+      "limitations": [
+        "Does not cover every change in model capability, data or intended use."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MG-3.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Documented adaptation identity and configuration fingerprint contribute model adaptation records.",
+      "limitations": [
+        "May not capture datasets, detailed parameters or baseline provider weights due to opacity."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-03",
+      "outcome_id": "MG-3.2-003",
+      "relationship": "partially_supports",
+      "rationale": "Known model version, adaptation and explicit provider opacity identify documentation limits.",
+      "limitations": [
+        "Does not provide actual training-data lineage, bias or full architecture."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MOD-04",
+      "outcome_id": "MG-3.2-005",
+      "relationship": "partially_supports",
+      "rationale": "Destination-context output validation contributes an application-side guard on generated outputs.",
+      "limitations": [
+        "Not equivalent to content filtering across harmful or false content categories."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "MG-3.2-006",
+      "relationship": "partially_supports",
+      "rationale": "Scope-drift detection provides a scoped operational behavior monitor.",
+      "limitations": [
+        "Does not measure performance or authenticity of generated content."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "LIFE-03",
+      "outcome_id": "MG-3.2-009",
+      "relationship": "partially_supports",
+      "rationale": "Retirement gives an agent consuming a pretrained model an explicit deactivation path.",
+      "limitations": [
+        "Does not define model performance thresholds, decommission the provider model or retrain it."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "ASSUR-03",
+      "outcome_id": "MG-4.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Freshness and change revalidation provide a mechanism for reassessing post-release security evidence.",
+      "limitations": [
+        "Does not supply continuous monitoring or actual process effectiveness measurements."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MG-4.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Owned alert thresholds and routing supply scoped live security monitoring criteria.",
+      "limitations": [
+        "Does not assess processes for all confabulation, harmful-content or other GenAI risk types."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-05",
+      "outcome_id": "MG-4.1-002",
+      "relationship": "partially_supports",
+      "rationale": "Monitoring drift from authorized scope supplies an operational behavior signal.",
+      "limitations": [
+        "Does not evaluate every emerging risk or monitoring process effectiveness."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "MEM-04",
+      "outcome_id": "MG-4.1-006",
+      "relationship": "partially_supports",
+      "rationale": "Operational memory deletion and derived index handling support management of removal events.",
+      "limitations": [
+        "Does not establish dataset modification provenance or audit trail across all training data."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MG-4.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Recovery verification requires scoped remediation before restoring access.",
+      "limitations": [
+        "Does not establish root cause, preventive measures or content safety incident exercises."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "MG-4.2-002",
+      "relationship": "partially_supports",
+      "rationale": "Evidence capture and contextual reconstruction support post-mortem analysis of agent incidents.",
+      "limitations": [
+        "Does not mandate stakeholder participation or practice complete content incident plans."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-03",
+      "outcome_id": "MG-4.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Verified remediation and approved recovery supply evidence of a scoped recovery process.",
+      "limitations": [
+        "Other response performance, notification and legal obligations need assessment."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "MG-4.3-001",
+      "relationship": "partially_supports",
+      "rationale": "Incident evidence provenance supports verification of response steps during review.",
+      "limitations": [
+        "Actual after-action assessment and legal/affected-party communications remain separate."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "IR-04",
+      "outcome_id": "MG-4.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Reconstruction and retained evidence help document technical incidents and their effects.",
+      "limitations": [
+        "Near misses and nonsecurity negative impacts need separate capture and tracking."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "control_id": "OBS-03",
+      "outcome_id": "MG-4.3-002",
+      "relationship": "partially_supports",
+      "rationale": "Actionable security alerts provide a mechanism to identify selected incidents or control degradation.",
+      "limitations": [
+        "Does not constitute an organization-wide issue and near-miss tracking process."
+      ],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

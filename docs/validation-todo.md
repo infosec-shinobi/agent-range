@@ -205,3 +205,19 @@ git pull --ff-only
 - [ ] Read the [diagnostic](frameworks/nist-ai-rmf/1.0/revision-2-gap-analysis.md) and [decision register](frameworks/nist-ai-rmf/1.0/revision-2-review.json). Review each proposed retained/added/withdrawn relationship against the published source outcome, native control definition/criteria and scoped limitations. Record actual reviewer, date, decision and substantive rationale in a subsequent immutable review revision; do not revise historical files or approve by default.
 - [ ] Review proposed organizational gap ownership and assign accountable contacts where applicable. Do not treat unlinked outcomes as N/A or draft links as compliance or effectiveness.
 - [ ] Confirm no accepted mapping projection occurs before compatible reviewed relationships exist. Draft G03 authoring can proceed in parallel.
+
+## G03 · NIST AI 600-1 draft action pack
+
+Offline from repository root after pulling main:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-ai-600-1/2024-07/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_nist_ai_600_1
+.\.venv\Scripts\python.exe -m unittest tools.test_nist_ai_600_1 -v
+```
+
+- [ ] Confirm all 212 printed suggested-action IDs and page locators are present, including `GV4.3--001` as published, and the 164 proposed links, 129 unlinked actions, 212 gaps and 61 linked native controls agree with the [diagnostic](frameworks/nist-ai-600-1/2024-07/gap-analysis.md).
+- [ ] Verify the [review register](frameworks/nist-ai-600-1/2024-07/revision-1-review.json) pins catalog 0.2 and the exact AI RMF Core revision 2. Review the 164 draft link rationales and limitations against each source action and native control criterion; record actual reviewer, date, decision and notes in a subsequent immutable revision.
+- [ ] Determine action applicability based on AI actor, deployment, risk and lifecycle stage. Assign appropriate gap owners; do not treat absent links as N/A and do not infer Core alignment by parent cross-references.
+- [ ] Confirm no draft framework activation or evidence projection occurs. These checks require no Docker or dashboard rebuild.

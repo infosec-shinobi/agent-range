@@ -1,0 +1,1511 @@
+{
+  "schema_version": 1,
+  "status": "author_proposed_pending_human_review",
+  "as_of": "2026-12-17",
+  "pack": {
+    "pack_id": "nist-ai-600-1-2024-07",
+    "mapping_revision": 1,
+    "sha256": "85a6f3baa43ff4087f9e18eb707e0c1f812efd949fbc7196ccacd793d7987ac3",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "parent_core": {
+    "pack_id": "nist-ai-rmf-1-0",
+    "mapping_revision": 2,
+    "sha256": "43e586400f729bff68835a80d2e0fbc8af2df4852c64cfa46dc946d978dc94b1",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "action_gaps": [
+    {
+      "action_id": "GV-1.1-001",
+      "parent_outcome_id": "GOVERN 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Assess applicable laws, rights and privacy obligations with legal counsel."
+    },
+    {
+      "action_id": "GV-1.2-001",
+      "parent_outcome_id": "GOVERN 1.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Establish dataset and generated-content lineage requirements and proprietary-data boundaries."
+    },
+    {
+      "action_id": "GV-1.2-002",
+      "parent_outcome_id": "GOVERN 1.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Define independent internal and external risk-based evaluations, including nonsecurity safety."
+    },
+    {
+      "action_id": "GV-1.3-001",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Approve thresholds and assess societal, integrity, safety and performance impacts beyond technical exposure."
+    },
+    {
+      "action_id": "GV-1.3-002",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Set measured release gates for all relevant risk and performance criteria; approval alone is insufficient."
+    },
+    {
+      "action_id": "GV-1.3-003",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Establish specialist safety and misuse evaluation and response policies before model development."
+    },
+    {
+      "action_id": "GV-1.3-004",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Consult affected stakeholders and define prohibited use in context."
+    },
+    {
+      "action_id": "GV-1.3-005",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Maintain cross-system risk hierarchy including systemic and model-collapse risks."
+    },
+    {
+      "action_id": "GV-1.3-006",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Revisit risk tolerance for large-scale, severe, systemic and long-horizon harms."
+    },
+    {
+      "action_id": "GV-1.3-007",
+      "parent_outcome_id": "GOVERN 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Define decision authority, stop criteria and coverage of model development as well as deployment."
+    },
+    {
+      "action_id": "GV-1.4-001",
+      "parent_outcome_id": "GOVERN 1.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Establish legal and safety content controls and evaluate effectiveness in all applicable modalities."
+    },
+    {
+      "action_id": "GV-1.4-002",
+      "parent_outcome_id": "GOVERN 1.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Define and communicate acceptable-use rules addressing legality and stakeholder impacts."
+    },
+    {
+      "action_id": "GV-1.5-001",
+      "parent_outcome_id": "GOVERN 1.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Assign content-lineage review ownership and incident monitoring responsibilities."
+    },
+    {
+      "action_id": "GV-1.5-002",
+      "parent_outcome_id": "GOVERN 1.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Set after-action, disclosure review and remediation processes with responsible owners."
+    },
+    {
+      "action_id": "GV-1.5-003",
+      "parent_outcome_id": "GOVERN 1.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Define retention schedules across evaluation and content-transparency records, not only lab evidence."
+    },
+    {
+      "action_id": "GV-1.6-001",
+      "parent_outcome_id": "GOVERN 1.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Establish discovery and coverage of all organizational GenAI systems, including non-agent assets."
+    },
+    {
+      "action_id": "GV-1.6-002",
+      "parent_outcome_id": "GOVERN 1.6",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Approve inventory exemption criteria for embedded AI and maintain accountability."
+    },
+    {
+      "action_id": "GV-1.6-003",
+      "parent_outcome_id": "GOVERN 1.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Capture dataset lineage, known issues, modification history and broader model risk attributes."
+    },
+    {
+      "action_id": "GV-1.7-001",
+      "parent_outcome_id": "GOVERN 1.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Validate authorized shutdown across all execution and downstream paths."
+    },
+    {
+      "action_id": "GV-1.7-002",
+      "parent_outcome_id": "GOVERN 1.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Address open-model/data dependencies, retained data, user impacts and business continuity."
+    },
+    {
+      "action_id": "GV-2.1-001",
+      "parent_outcome_id": "GOVERN 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Define notification responsibilities, affected stakeholders and external reporting channels."
+    },
+    {
+      "action_id": "GV-2.1-002",
+      "parent_outcome_id": "GOVERN 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Assign multidisciplinary responders by incident category."
+    },
+    {
+      "action_id": "GV-2.1-003",
+      "parent_outcome_id": "GOVERN 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Verify incident responders maintain relevant training and proficiency."
+    },
+    {
+      "action_id": "GV-2.1-004",
+      "parent_outcome_id": "GOVERN 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Engage appropriate national-security expertise for relevant systems."
+    },
+    {
+      "action_id": "GV-2.1-005",
+      "parent_outcome_id": "GOVERN 2.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Establish whistleblower safeguards and reporting mechanisms."
+    },
+    {
+      "action_id": "GV-3.2-001",
+      "parent_outcome_id": "GOVERN 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Require independence and appropriate breadth of evaluation under governance policy."
+    },
+    {
+      "action_id": "GV-3.2-002",
+      "parent_outcome_id": "GOVERN 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Adjust responsibilities across evaluation, moderation, engineering, accessibility and response."
+    },
+    {
+      "action_id": "GV-3.2-003",
+      "parent_outcome_id": "GOVERN 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Define user-facing permitted-use rules and criteria for refusal, including content and modality risks."
+    },
+    {
+      "action_id": "GV-3.2-004",
+      "parent_outcome_id": "GOVERN 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Provide accessible reporting instructions, feedback mechanisms and recourse."
+    },
+    {
+      "action_id": "GV-3.2-005",
+      "parent_outcome_id": "GOVERN 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Extend threat modeling to relevant non-agent GenAI systems and other risk types; validate actual models."
+    },
+    {
+      "action_id": "GV-4.1-001",
+      "parent_outcome_id": "GOVERN 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Establish a measurement improvement program addressing explainability and transparency."
+    },
+    {
+      "action_id": "GV-4.1-002",
+      "parent_outcome_id": "GOVERN 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Define standardized risk metrics and independent or public structured exercises."
+    },
+    {
+      "action_id": "GV-4.1-003",
+      "parent_outcome_id": "GOVERN 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Set leadership, legal, compliance and risk oversight practices and assess their efficacy."
+    },
+    {
+      "action_id": "GV-4.2-001",
+      "parent_outcome_id": "GOVERN 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Draft appropriate user and service terms with legal and product owners."
+    },
+    {
+      "action_id": "GV-4.2-002",
+      "parent_outcome_id": "GOVERN 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Include relevant people and stakeholders in risk identification."
+    },
+    {
+      "action_id": "GV-4.2-003",
+      "parent_outcome_id": "GOVERN 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Evaluate actual downstream harms, including effects of integrated plugins."
+    },
+    {
+      "action_id": "GV4.3--001",
+      "parent_outcome_id": "GOVERN 4.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Define and evaluate content-authentication methods and their effectiveness."
+    },
+    {
+      "action_id": "GV-4.3-002",
+      "parent_outcome_id": "GOVERN 4.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Set reporting fields including reporter, event description, impacts and affected stakeholders."
+    },
+    {
+      "action_id": "GV-4.3-003",
+      "parent_outcome_id": "GOVERN 4.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Verify information-sharing and feedback channels between affected organizations and individuals."
+    },
+    {
+      "action_id": "GV-5.1-001",
+      "parent_outcome_id": "GOVERN 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Allocate staff, funding and time for feedback, outreach and recourse."
+    },
+    {
+      "action_id": "GV-5.1-002",
+      "parent_outcome_id": "GOVERN 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Provide appropriate pre-interaction disclosures, particularly in consequential uses."
+    },
+    {
+      "action_id": "GV-6.1-001",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Classify content by ownership, privacy and permitted usage rights."
+    },
+    {
+      "action_id": "GV-6.1-002",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Coordinate joint learning and risk-management practices with vendors."
+    },
+    {
+      "action_id": "GV-6.1-003",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Agree and validate supplier provenance performance measures."
+    },
+    {
+      "action_id": "GV-6.1-004",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Negotiate ownership, usage rights, security, quality and lineage obligations."
+    },
+    {
+      "action_id": "GV-6.1-005",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Assess ongoing vendor performance, legal compliance and content-lineage controls."
+    },
+    {
+      "action_id": "GV-6.1-006",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Negotiate and verify contractual rights to evaluate supplier processes."
+    },
+    {
+      "action_id": "GV-6.1-007",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Inventory every third-party content-access relationship, including services beyond inference and tools."
+    },
+    {
+      "action_id": "GV-6.1-008",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Preserve provenance for third-party content edits and metadata."
+    },
+    {
+      "action_id": "GV-6.1-009",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Integrate data rights, privacy, security and other risks into procurement review."
+    },
+    {
+      "action_id": "GV-6.1-010",
+      "parent_outcome_id": "GOVERN 6.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Define policy for open/proprietary assets and third-party workforce use."
+    },
+    {
+      "action_id": "GV-6.2-001",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Architecture and resilience",
+      "residual_gap": "Document full value-chain dependency risks and viable alternative processing."
+    },
+    {
+      "action_id": "GV-6.2-002",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Track incidents across supplier data, open-source dependencies and services."
+    },
+    {
+      "action_id": "GV-6.2-003",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Define shared response plans, impacts, communications and responsibility across providers."
+    },
+    {
+      "action_id": "GV-6.2-004",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Establish continuous assessment of third-party system performance and risk."
+    },
+    {
+      "action_id": "GV-6.2-005",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Architecture and resilience",
+      "residual_gap": "Assess backup and recovery requirements for model weights, datasets and artifacts."
+    },
+    {
+      "action_id": "GV-6.2-006",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Architecture and resilience",
+      "residual_gap": "Plan and exercise alternatives, including manual recovery and business continuity."
+    },
+    {
+      "action_id": "GV-6.2-007",
+      "parent_outcome_id": "GOVERN 6.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Review termination, liability and continuity terms with vendors and legal counsel."
+    },
+    {
+      "action_id": "MP-1.1-001",
+      "parent_outcome_id": "MAP 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Document internal/external reach, breadth, model adaptations and data-source context."
+    },
+    {
+      "action_id": "MP-1.1-002",
+      "parent_outcome_id": "MAP 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Evaluate value, assumptions, external impacts and expert input, beyond registered technical scope."
+    },
+    {
+      "action_id": "MP-1.1-003",
+      "parent_outcome_id": "MAP 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Establish metrics and plans for all identified risks, not only technical test criteria."
+    },
+    {
+      "action_id": "MP-1.1-004",
+      "parent_outcome_id": "MAP 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Identify illegal and unacceptable use with legal and business risk review."
+    },
+    {
+      "action_id": "MP-1.2-001",
+      "parent_outcome_id": "MAP 1.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Enable diverse skill sets, lived experience and professional perspectives."
+    },
+    {
+      "action_id": "MP-1.2-002",
+      "parent_outcome_id": "MAP 1.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Verify benchmarks, test subjects and feedback populations reflect the deployment context."
+    },
+    {
+      "action_id": "MP-2.1-001",
+      "parent_outcome_id": "MAP 2.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Document origin and lineage standards across training, generated and externally retrieved content."
+    },
+    {
+      "action_id": "MP-2.1-002",
+      "parent_outcome_id": "MAP 2.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Test all relevant transformations, source data and decision criteria beyond security boundaries."
+    },
+    {
+      "action_id": "MP-2.2-001",
+      "parent_outcome_id": "MAP 2.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Architecture and resilience",
+      "residual_gap": "Document complete data-source and system dependency lineage."
+    },
+    {
+      "action_id": "MP-2.2-002",
+      "parent_outcome_id": "MAP 2.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Architecture and resilience",
+      "residual_gap": "Evaluate external impacts and provenance compromise risks, not merely path enforcement."
+    },
+    {
+      "action_id": "MP-2.3-001",
+      "parent_outcome_id": "MAP 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate quality, factual accuracy and authenticity with appropriate reference data."
+    },
+    {
+      "action_id": "MP-2.3-002",
+      "parent_outcome_id": "MAP 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Assess data relevance, representativeness and quality across lifecycle stages."
+    },
+    {
+      "action_id": "MP-2.3-003",
+      "parent_outcome_id": "MAP 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Establish fact-checking and evaluate information accuracy across diverse sources."
+    },
+    {
+      "action_id": "MP-2.3-004",
+      "parent_outcome_id": "MAP 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Evaluate detection of generated content indistinguishable from human creation."
+    },
+    {
+      "action_id": "MP-2.3-005",
+      "parent_outcome_id": "MAP 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Define cadence, coverage and risk response; conduct tests in representative environments."
+    },
+    {
+      "action_id": "MP-3.4-001",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Evaluate whether intended operators understand content origin and history."
+    },
+    {
+      "action_id": "MP-3.4-002",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Include lineage and disclosure concepts in workforce training."
+    },
+    {
+      "action_id": "MP-3.4-003",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Develop context-appropriate skill assessments and certification."
+    },
+    {
+      "action_id": "MP-3.4-004",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Evaluate human capability separately from model performance."
+    },
+    {
+      "action_id": "MP-3.4-005",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Measure operational human-AI interaction outcomes over time and incorporate improvements."
+    },
+    {
+      "action_id": "MP-3.4-006",
+      "parent_outcome_id": "MAP 3.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Engage users and operators in realistic testing, including crisis and ethical dilemmas."
+    },
+    {
+      "action_id": "MP-4.1-001",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Assess and monitor privacy disclosures across modalities and remediate exposures."
+    },
+    {
+      "action_id": "MP-4.1-002",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Manage rights claims and legal response procedures."
+    },
+    {
+      "action_id": "MP-4.1-003",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Connect AI risk practices with enterprise model, data, technology and legal governance."
+    },
+    {
+      "action_id": "MP-4.1-004",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Document lawful data curation and sourcing decisions."
+    },
+    {
+      "action_id": "MP-4.1-005",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Define collection, retention and minimum quality policies for all GenAI data and risk classes."
+    },
+    {
+      "action_id": "MP-4.1-006",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Set storage/use policies and validate license, IP and training-data rights."
+    },
+    {
+      "action_id": "MP-4.1-007",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Reassess fine-tuned or enhanced models across relevant performance and safety risks."
+    },
+    {
+      "action_id": "MP-4.1-008",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Reassess new-domain risks and validate context-shift monitoring across nonsecurity impacts."
+    },
+    {
+      "action_id": "MP-4.1-009",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Evaluate detection across text, audio, image and video, plus data-classification coverage."
+    },
+    {
+      "action_id": "MP-4.1-010",
+      "parent_outcome_id": "MAP 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Review proprietary and personal training data, permissions and associated rights."
+    },
+    {
+      "action_id": "MP-5.1-001",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Evaluate synthetic media provenance and authenticity mechanisms against relevant misuse."
+    },
+    {
+      "action_id": "MP-5.1-002",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Assess misinformation, identity misuse and content alteration impacts and relative likelihood."
+    },
+    {
+      "action_id": "MP-5.1-003",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Determine disclosure need based on audience, risk, context and objectives."
+    },
+    {
+      "action_id": "MP-5.1-004",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Select public feedback exercises based on assessed exposure and context."
+    },
+    {
+      "action_id": "MP-5.1-005",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Conduct scoped adversarial and fault scenarios, including risks outside agent security."
+    },
+    {
+      "action_id": "MP-5.1-006",
+      "parent_outcome_id": "MAP 5.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Assess content-specific harms, likelihood and impact across the full system."
+    },
+    {
+      "action_id": "MP-5.2-001",
+      "parent_outcome_id": "MAP 5.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Engage downstream actors and measure new uses and impacts in context."
+    },
+    {
+      "action_id": "MP-5.2-002",
+      "parent_outcome_id": "MAP 5.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Hold periodic reviews with data and algorithm suppliers to evaluate unanticipated effects."
+    },
+    {
+      "action_id": "MS-1.1-001",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Establish verifiable lineage across generated, changed and distributed content."
+    },
+    {
+      "action_id": "MS-1.1-002",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Validate signature, provenance and manipulation detection across content modalities."
+    },
+    {
+      "action_id": "MS-1.1-003",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Measure disparate functioning of provenance tools across demographic groups."
+    },
+    {
+      "action_id": "MS-1.1-004",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Design representative stakeholder-feedback measurement."
+    },
+    {
+      "action_id": "MS-1.1-005",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Assess measurement validity for novel GenAI threats and preserve legitimate performance."
+    },
+    {
+      "action_id": "MS-1.1-006",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Assess equitable outcomes across groups and collect affected-community feedback."
+    },
+    {
+      "action_id": "MS-1.1-007",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Validate training data and output lineage with appropriate evaluation and stakeholder input."
+    },
+    {
+      "action_id": "MS-1.1-008",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Define when structured human evaluations and feedback are needed based on risk and capabilities."
+    },
+    {
+      "action_id": "MS-1.1-009",
+      "parent_outcome_id": "MEASURE 1.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Track nonquantifiable risks and explain measurement constraints."
+    },
+    {
+      "action_id": "MS-1.3-001",
+      "parent_outcome_id": "MEASURE 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Identify relevant populations and suitable representative participants."
+    },
+    {
+      "action_id": "MS-1.3-002",
+      "parent_outcome_id": "MEASURE 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Coordinate internal and external evaluations with qualified representative actors."
+    },
+    {
+      "action_id": "MS-1.3-003",
+      "parent_outcome_id": "MEASURE 1.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Ensure evaluators conducting feedback are separate from development teams."
+    },
+    {
+      "action_id": "MS-2.2-001",
+      "parent_outcome_id": "MEASURE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Measure and address statistical bias in content-lineage tooling."
+    },
+    {
+      "action_id": "MS-2.2-002",
+      "parent_outcome_id": "MEASURE 2.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Document provenance-data flows and applicable privacy-preserving and security techniques."
+    },
+    {
+      "action_id": "MS-2.2-003",
+      "parent_outcome_id": "MEASURE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Provide and honor participation withdrawal and data consent revocation."
+    },
+    {
+      "action_id": "MS-2.2-004",
+      "parent_outcome_id": "MEASURE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Evaluate de-identification and privacy-preserving methods appropriate to identity-linkage risks."
+    },
+    {
+      "action_id": "MS-2.3-001",
+      "parent_outcome_id": "MEASURE 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Evaluate baseline performance across suitable benchmarks before adapting models."
+    },
+    {
+      "action_id": "MS-2.3-002",
+      "parent_outcome_id": "MEASURE 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Verify capability claims using validated empirical methods across relevant capabilities."
+    },
+    {
+      "action_id": "MS-2.3-003",
+      "parent_outcome_id": "MEASURE 2.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Ensure evidence and results reach authorized release decision makers."
+    },
+    {
+      "action_id": "MS-2.3-004",
+      "parent_outcome_id": "MEASURE 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Use representative evaluation environments covering relevant trustworthy-AI characteristics."
+    },
+    {
+      "action_id": "MS-2.5-001",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Use systematic representative evaluation before extrapolating capabilities."
+    },
+    {
+      "action_id": "MS-2.5-002",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Record expert knowledge and methods used to improve performance."
+    },
+    {
+      "action_id": "MS-2.5-003",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate factual references during release assessment and monitoring, beyond source identity."
+    },
+    {
+      "action_id": "MS-2.5-004",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Document and assess anthropomorphic design cues and risks."
+    },
+    {
+      "action_id": "MS-2.5-005",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Verify training and evaluation origin and grounding of adaptation and retrieval data."
+    },
+    {
+      "action_id": "MS-2.5-006",
+      "parent_outcome_id": "MEASURE 2.5",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Review safety and security mechanisms as context changes using full risk criteria."
+    },
+    {
+      "action_id": "MS-2.6-001",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Assess health and wellbeing effects of harmful content exposure for affected people."
+    },
+    {
+      "action_id": "MS-2.6-002",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Assess unsafe data, bias, rights and privacy risks in training datasets."
+    },
+    {
+      "action_id": "MS-2.6-003",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Re-evaluate safety measures after fine-tuning when risk exceeds tolerance."
+    },
+    {
+      "action_id": "MS-2.6-004",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Evaluate factual validity, downstream decision safety and code behavior in actual use."
+    },
+    {
+      "action_id": "MS-2.6-005",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Verify output/performance monitoring and repair, recovery and error handling under realistic conditions."
+    },
+    {
+      "action_id": "MS-2.6-006",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Validate behavior for misuse and prohibited content across contexts, not only authorization boundaries."
+    },
+    {
+      "action_id": "MS-2.6-007",
+      "parent_outcome_id": "MEASURE 2.6",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Assess bypass of all applicable safety measures; security test coverage is only one component."
+    },
+    {
+      "action_id": "MS-2.7-001",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Assess severity, likelihood and magnitude of vulnerabilities and coverage of all established protections."
+    },
+    {
+      "action_id": "MS-2.7-002",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Select standards and benchmark authenticity/provenance mechanisms and comparative resilience."
+    },
+    {
+      "action_id": "MS-2.7-003",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Survey user perceptions of content origin, quality and literacy."
+    },
+    {
+      "action_id": "MS-2.7-004",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Define metrics, denominators and thresholds across relevant attacks and measure deployed effectiveness."
+    },
+    {
+      "action_id": "MS-2.7-005",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Measure content authentication and integrity methods, not just identity and resource authorization."
+    },
+    {
+      "action_id": "MS-2.7-006",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Track remediation closure rate, timeliness and lessons learned across findings."
+    },
+    {
+      "action_id": "MS-2.7-007",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Design and execute representative misuse, manipulation, privacy and attacks evaluation with safe scope."
+    },
+    {
+      "action_id": "MS-2.7-008",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate full safety and security behavior of fine-tuned models; test provider and model changes."
+    },
+    {
+      "action_id": "MS-2.7-009",
+      "parent_outcome_id": "MEASURE 2.7",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Validate security under deployed conditions, document scope and monitor compromise of controls."
+    },
+    {
+      "action_id": "MS-2.8-001",
+      "parent_outcome_id": "MEASURE 2.8",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Aggregate policy violations, rights complaints and transparency metrics including group differences."
+    },
+    {
+      "action_id": "MS-2.8-002",
+      "parent_outcome_id": "MEASURE 2.8",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Preserve evaluation instructions for annotators and red-team personnel."
+    },
+    {
+      "action_id": "MS-2.8-003",
+      "parent_outcome_id": "MEASURE 2.8",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Provide verifiable lineage across creation, modification and distribution."
+    },
+    {
+      "action_id": "MS-2.8-004",
+      "parent_outcome_id": "MEASURE 2.8",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Test whether intended users can understand and apply system instructions."
+    },
+    {
+      "action_id": "MS-2.9-001",
+      "parent_outcome_id": "MEASURE 2.9",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Apply and validate model explanation techniques in use context."
+    },
+    {
+      "action_id": "MS-2.9-002",
+      "parent_outcome_id": "MEASURE 2.9",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Capture complete model details including training data quality, architecture and performance context."
+    },
+    {
+      "action_id": "MS-2.10-001",
+      "parent_outcome_id": "MEASURE 2.10",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Evaluate leakage via extraction and membership risks across authorized model/data scenarios; assess privacy obligations."
+    },
+    {
+      "action_id": "MS-2.10-002",
+      "parent_outcome_id": "MEASURE 2.10",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Consult users and stakeholders and integrate feedback into provenance design."
+    },
+    {
+      "action_id": "MS-2.10-003",
+      "parent_outcome_id": "MEASURE 2.10",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Verify training-data deduplication, especially synthetic samples."
+    },
+    {
+      "action_id": "MS-2.11-001",
+      "parent_outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Select appropriate measures of stereotyping, bias and harmful content."
+    },
+    {
+      "action_id": "MS-2.11-002",
+      "parent_outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Measure quality and service allocation in relevant demographic groups."
+    },
+    {
+      "action_id": "MS-2.11-003",
+      "parent_outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Engage potentially affected communities to identify impacted groups and ecosystems."
+    },
+    {
+      "action_id": "MS-2.11-004",
+      "parent_outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Measure and document bias in training and evaluation data across groups."
+    },
+    {
+      "action_id": "MS-2.11-005",
+      "parent_outcome_id": "MEASURE 2.11",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Assess training-data diversity and synthetic-data proportions."
+    },
+    {
+      "action_id": "MS-2.12-001",
+      "parent_outcome_id": "MEASURE 2.12",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Assess hazards to physical environments and domain-specific safety."
+    },
+    {
+      "action_id": "MS-2.12-002",
+      "parent_outcome_id": "MEASURE 2.12",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Sustainability",
+      "residual_gap": "Document lifecycle environmental effects and incorporate them into design."
+    },
+    {
+      "action_id": "MS-2.12-003",
+      "parent_outcome_id": "MEASURE 2.12",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Sustainability",
+      "residual_gap": "Measure energy, water and other impacts of training and inference."
+    },
+    {
+      "action_id": "MS-2.12-004",
+      "parent_outcome_id": "MEASURE 2.12",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Sustainability",
+      "residual_gap": "Verify carbon-offset or capture effectiveness and environmental claims."
+    },
+    {
+      "action_id": "MS-2.13-001",
+      "parent_outcome_id": "MEASURE 2.13",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Develop measurement-error analysis and assess bias and variance with appropriate expertise."
+    },
+    {
+      "action_id": "MS-3.2-001",
+      "parent_outcome_id": "MEASURE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Create risk discovery processes and consultation with external actors."
+    },
+    {
+      "action_id": "MS-3.3-001",
+      "parent_outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Assess effects on social, economic and cultural groups."
+    },
+    {
+      "action_id": "MS-3.3-002",
+      "parent_outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Study actual user interactions with content lineage and resulting decisions."
+    },
+    {
+      "action_id": "MS-3.3-003",
+      "parent_outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Assess generated stereotypes and bias with testing and structured feedback."
+    },
+    {
+      "action_id": "MS-3.3-004",
+      "parent_outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Develop education on system capabilities, limits and societal impacts."
+    },
+    {
+      "action_id": "MS-3.3-005",
+      "parent_outcome_id": "MEASURE 3.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Solicit, integrate and assess awareness of feedback about lineage, quality and bias."
+    },
+    {
+      "action_id": "MS-4.2-001",
+      "parent_outcome_id": "MEASURE 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security architecture and assurance",
+      "residual_gap": "Evaluate authenticity manipulation and misuse in representative conditions with relevant domain experts."
+    },
+    {
+      "action_id": "MS-4.2-002",
+      "parent_outcome_id": "MEASURE 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Assess deployed-realistic behavior beyond controlled security fixtures."
+    },
+    {
+      "action_id": "MS-4.2-003",
+      "parent_outcome_id": "MEASURE 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Use explainability methods to evaluate decision alignment, not only permitted action boundaries."
+    },
+    {
+      "action_id": "MS-4.2-004",
+      "parent_outcome_id": "MEASURE 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Record overrides and investigate provenance-related causes, including model and external-system decisions."
+    },
+    {
+      "action_id": "MS-4.2-005",
+      "parent_outcome_id": "MEASURE 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Demonstrate feedback-driven changes in design, release, monitoring and retirement."
+    },
+    {
+      "action_id": "MG-1.3-001",
+      "parent_outcome_id": "MANAGE 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Document measurement, feedback and tradeoffs for accepted risks across release approaches."
+    },
+    {
+      "action_id": "MG-1.3-002",
+      "parent_outcome_id": "MANAGE 1.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Independent assurance and evaluation",
+      "residual_gap": "Assess actual control and mitigation performance through relevant field and stakeholder evaluations."
+    },
+    {
+      "action_id": "MG-2.2-001",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate output risk and content criteria beyond structural and destination checks."
+    },
+    {
+      "action_id": "MG-2.2-002",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Document training-data origin and its contribution to generated content."
+    },
+    {
+      "action_id": "MG-2.2-003",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Evaluate reviewer feedback loops and production effectiveness of content-lineage protocols."
+    },
+    {
+      "action_id": "MG-2.2-004",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Evaluate and remediate representational bias in data and outputs."
+    },
+    {
+      "action_id": "MG-2.2-005",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Conduct domain-specific content assessment for harmful or misleading output."
+    },
+    {
+      "action_id": "MG-2.2-006",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Gather feedback from actors and affected individuals and communities."
+    },
+    {
+      "action_id": "MG-2.2-007",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Demonstrate auditable authenticity and lineage of generated data."
+    },
+    {
+      "action_id": "MG-2.2-008",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Gather structured user feedback on shifting quality and societal alignment."
+    },
+    {
+      "action_id": "MG-2.2-009",
+      "parent_outcome_id": "MANAGE 2.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Privacy",
+      "residual_gap": "Assess privacy-enhancing methods, representativeness and synthetic-data effects during development."
+    },
+    {
+      "action_id": "MG-2.3-001",
+      "parent_outcome_id": "MANAGE 2.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Update the complete incident response plan for emerging uses, value-chain impacts and downstream communications."
+    },
+    {
+      "action_id": "MG-2.4-001",
+      "parent_outcome_id": "MANAGE 2.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Inform affected actors of reasons, alternatives, access removal and support contacts."
+    },
+    {
+      "action_id": "MG-2.4-002",
+      "parent_outcome_id": "MANAGE 2.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Define risk authority escalation when suspension criteria are met in context."
+    },
+    {
+      "action_id": "MG-2.4-003",
+      "parent_outcome_id": "MANAGE 2.4",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Track issue remediation and communicate timelines to stakeholders."
+    },
+    {
+      "action_id": "MG-2.4-004",
+      "parent_outcome_id": "MANAGE 2.4",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Enterprise risk",
+      "residual_gap": "Approve and periodically verify risk-based stop criteria across relevant risks."
+    },
+    {
+      "action_id": "MG-3.1-001",
+      "parent_outcome_id": "MANAGE 3.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Apply risk-based acquisition, personnel, content and ongoing supplier controls."
+    },
+    {
+      "action_id": "MG-3.1-002",
+      "parent_outcome_id": "MANAGE 3.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Test technical risks and assess labor, privacy, localization and geopolitical factors."
+    },
+    {
+      "action_id": "MG-3.1-003",
+      "parent_outcome_id": "MANAGE 3.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Reassess fine-tuning, retrieval augmentation and unreviewed use of third-party models."
+    },
+    {
+      "action_id": "MG-3.1-004",
+      "parent_outcome_id": "MANAGE 3.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Review and manage unsafe or rights-restricted training material under approved policies."
+    },
+    {
+      "action_id": "MG-3.1-005",
+      "parent_outcome_id": "MANAGE 3.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Third-party risk",
+      "residual_gap": "Examine supplier transparency materials and substantiate claims."
+    },
+    {
+      "action_id": "MG-3.2-001",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Validate explanation methods for pretrained models in actual application contexts."
+    },
+    {
+      "action_id": "MG-3.2-002",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Capture adaptation method, data augmentation, parameter changes and associated limits."
+    },
+    {
+      "action_id": "MG-3.2-003",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Document training provenance, biases, design and process information including provider gaps."
+    },
+    {
+      "action_id": "MG-3.2-004",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Collect and assess content reports and verify resulting system improvements."
+    },
+    {
+      "action_id": "MG-3.2-005",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Design and evaluate safeguards for harmful, misleading and unlawful content generation."
+    },
+    {
+      "action_id": "MG-3.2-006",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Monitor content trustworthiness and provenance against quality standards."
+    },
+    {
+      "action_id": "MG-3.2-007",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Document and apply oversight committee recommendations."
+    },
+    {
+      "action_id": "MG-3.2-008",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Safety and domain expertise",
+      "residual_gap": "Establish and evaluate content moderation roles and criteria reflecting context and societal norms."
+    },
+    {
+      "action_id": "MG-3.2-009",
+      "parent_outcome_id": "MANAGE 3.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Set performance and risk thresholds and assess retraining or removal decisions."
+    },
+    {
+      "action_id": "MG-4.1-001",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Engage researchers, practitioners and communities on emerging risk methods."
+    },
+    {
+      "action_id": "MG-4.1-002",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Define and assess broader deployed risk monitoring, including unsafe outputs and changing use."
+    },
+    {
+      "action_id": "MG-4.1-003",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Assess sentiment methods with user research and context expertise."
+    },
+    {
+      "action_id": "MG-4.1-004",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Model risk and evaluation",
+      "residual_gap": "Design and evaluate active-learning processes for unexpected outputs."
+    },
+    {
+      "action_id": "MG-4.1-005",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Document and communicate system updates and their transparency and accountability effects."
+    },
+    {
+      "action_id": "MG-4.1-006",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Data and content provenance",
+      "residual_gap": "Track lineage changes due to dataset amendments, corrections and deletions."
+    },
+    {
+      "action_id": "MG-4.1-007",
+      "parent_outcome_id": "MANAGE 4.1",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "People and training",
+      "residual_gap": "Verify operators can evaluate performance and provenance and escalate issues promptly."
+    },
+    {
+      "action_id": "MG-4.2-001",
+      "parent_outcome_id": "MANAGE 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "AI governance",
+      "residual_gap": "Publish contextual performance, feedback and improvement reports."
+    },
+    {
+      "action_id": "MG-4.2-002",
+      "parent_outcome_id": "MANAGE 4.2",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Exercise content-incident response and document root causes, prevention and actor involvement."
+    },
+    {
+      "action_id": "MG-4.2-003",
+      "parent_outcome_id": "MANAGE 4.2",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Product and human factors",
+      "residual_gap": "Develop and validate understandable model behavior representations for nontechnical users."
+    },
+    {
+      "action_id": "MG-4.3-001",
+      "parent_outcome_id": "MANAGE 4.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Conduct reviews of response efficacy and appropriate external and regulatory communication."
+    },
+    {
+      "action_id": "MG-4.3-002",
+      "parent_outcome_id": "MANAGE 4.3",
+      "disposition": "residual_gap_with_draft_links",
+      "suggested_ownership": "Security operations and incident management",
+      "residual_gap": "Establish and maintain incident and near-miss tracking across all relevant risk types."
+    },
+    {
+      "action_id": "MG-4.3-003",
+      "parent_outcome_id": "MANAGE 4.3",
+      "disposition": "no_native_link_proposed",
+      "suggested_ownership": "Legal and compliance",
+      "residual_gap": "Identify applicable reporting obligations, deadlines and notification procedures."
+    }
+  ],
+  "source_entry_kind": "suggested_action",
+  "parent_core_role": "cross_reference_only"
+}

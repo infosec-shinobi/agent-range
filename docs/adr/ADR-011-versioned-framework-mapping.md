@@ -35,6 +35,8 @@ Consumers must retain the schema version, pack ID, mapping revision, framework I
 | Risk taxonomy | `addresses_risk` | Control design is relevant to reducing the named risk. No finding of actual reduction. |
 | Threat taxonomy | `potential_mitigation` | Control design could mitigate the named threat. No observed attack, prevention, or control-effectiveness claim. |
 
+**G03 source-type clarification:** NIST AI 600-1 is a contextual suggested-action profile of AI RMF 1.0. The profile uses existing `control_framework` contribution relationships with action-level external entries, not an assertion that the actions are normative standalone controls. Its separately pinned review register explicitly declares `source_entry_kind: suggested_action` and `parent_core_role: cross_reference_only`. No inherited Core relationship, action aggregation into Core satisfaction, or automatic action-to-sibling relationship is permitted. G04/G05 must distinguish action entries from Core outcomes, and future pack loaders must retain the companion metadata. The G01 pack shape and original version-1 packs are unchanged.
+
 There is no equivalence, compliance, or coverage-percentage relationship. Each link requires rationale and at least one limitation. The outcome inventory is separate from links so an explicitly in-scope outcome may have no mappings; missing outcomes outside the inventory are *not assessed*, not automatically unmapped or satisfied. A partial link remains partial regardless of how many lab assertions pass.
 
 ### Review and provenance

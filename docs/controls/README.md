@@ -30,7 +30,7 @@ Keep design, applicability, configuration, test execution, assertion pass/fail, 
 
 ## External framework alignment
 
-[Framework mapping packs](../frameworks/README.md) remain separate and independently versioned. The NIST AI RMF 1.0 diagnostic revision 1 is pinned to historical catalog 0.1; validate it explicitly with `--historical`. Default validation only accepts the current catalog pin. G09 published [NIST AI RMF revision 2](../frameworks/nist-ai-rmf/1.0/revision-2-gap-analysis.md), pinned to 0.2 with 141 proposed relationships, explicit residual gaps, and pending human review. G03–G06 will introduce additional sources, reviewed evidence projection and profile configuration. The synthetic example revision 2 demonstrates current pinning but does not represent external alignment.
+[Framework mapping packs](../frameworks/README.md) remain separate and independently versioned. The NIST AI RMF 1.0 diagnostic revision 1 is pinned to historical catalog 0.1; validate it explicitly with `--historical`. Default validation only accepts the current catalog pin. G09 published [NIST AI RMF revision 2](../frameworks/nist-ai-rmf/1.0/revision-2-gap-analysis.md), pinned to 0.2 with 141 proposed relationships, explicit residual gaps, and pending human review. G03 has added the [NIST AI 600-1 action-level draft](../frameworks/nist-ai-600-1/2024-07/gap-analysis.md) against the same native catalog. The remaining G03 packs will add further source perspectives; G04–G06 will introduce reviewed evidence projection and profile configuration. The synthetic example revision 2 demonstrates current pinning but does not represent external alignment.
 
 ## Regenerate and validate
 
