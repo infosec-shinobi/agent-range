@@ -1,5 +1,6 @@
 import type { SandboxObservation, VerifiedSandboxConfiguration } from '../../api';
-import { lab01 } from '../topology/lab01';
+import { lab01 } from '../topology/lab01.ts';
+import { matchesSandboxObservation, verifiedPolicyProjection } from './observations.ts';
 import type { TopologyDefinition, TopologyOverlay } from '../topology/model';
 
 export const sandboxDiagram: TopologyDefinition = {
@@ -15,14 +16,14 @@ export const sandboxDiagram: TopologyDefinition = {
 export function sandboxOverlay(
   configuration: VerifiedSandboxConfiguration | null,
   observation: SandboxObservation | null,
+  includeProjection = true,
 ): TopologyOverlay {
   const overlay: TopologyOverlay = {
     summary: 'No experiment observation for the current configuration.',
     nodes: {},
     edges: {},
   };
-  if (!configuration || !observation || configuration.environment_id !== observation.environment_id ||
-      configuration.revision !== observation.configuration_revision) {
+  if (!matchesSandboxObservation(configuration, observation)) {
     return overlay;
   }
 
@@ -65,9 +66,7 @@ export function sandboxOverlay(
   } else if (outcome !== 'unknown') {
     nodes.record = { status: 'not-reached', label: 'Not reached' };
     edges.allow = 'not-reached';
-    if (observation.policy_comparison.status === 'simulated' && outcome === 'policy_denied' &&
-        observation.gateway_http_status === 403 && observation.assertion === 'pass' &&
-        observation.scenario === 'active-delete' && configuration.settings.policy_comparison === 'on') {
+    if (includeProjection && verifiedPolicyProjection(configuration, observation)) {
       edges.allow = 'simulated';
       overlay.summary += '. The dotted path to the record operation shows simulated reachability.';
     }

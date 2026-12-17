@@ -477,6 +477,14 @@ Run the C05 checks and watch **Sandbox topology** below the experiment. Inspect 
 
 Changing a draft setting leaves the acknowledged settings and observed paths tied to the previous revision until Apply succeeds. A changed revision clears the overlay until you run again. The diagram shows activity inside the isolated fixture. Use **Services** for live infrastructure health.
 
+## J12 — Architecture comparisons
+
+- **Components → Compare flows** opens independent reference and comparison diagrams, initially showing Allowed read and Blocked delete. Both are authored examples, not measured runs. Change each flow, step, play/pause, inspect, and zoom independently. Fit shows the whole drawing; Readable size and Enlarged allow local scrolling. On narrow screens the panels stack. Existing **Lab 01 flows** and **Catalog & health** remain available.
+- **Sandbox → Compare architecture → Baseline vs applied** compares the selected scenario's expected behavior with the acknowledged switch settings and the matching isolated fixture observation. Run explicitly to populate the actual result. Draft changes do not change the applied revision; applying or resetting settings invalidates the old result.
+- Load **Compare delete policy**, apply, and run. A verified HTTP 403 denial enables **Enforcing vs permissive**. The left graph shows the actual blocked operation; the right shows hypothetical reachability. No permissive request is executed and there is no projected status code or assertion. Expand **Observation provenance** for the exact scope, revision, operation ID and timestamp.
+
+These views require no Docker services and issue no experiment or infrastructure requests merely to compare diagrams. They are not a historical evidence comparison or a live infrastructure health assessment. Run the typed model regressions with `cd dashboard/frontend` then `npm test`. The production build includes TypeScript checking; the frontend has no standalone lint command. [Desktop smoke checks](../docs/validation-todo.md#j12--architecture-comparison).
+
 ## J05 — Guided Lab 01 walkthrough
 
 In **Labs** or **Autopilot**, open **Guided walkthrough** under Manual mode. Choose **Bash** or **PowerShell**, then use **Back** and **Next** to move through all nine steps. Each step shows its commands and expected outcome from the original manual and highlights the relevant components. Run the selected commands in your own terminal. The SVG is an illustration of the current step.

@@ -17,15 +17,25 @@ function findNode(region: HTMLDivElement | null, nodeId: string) {
     .find(node => node.dataset.node === nodeId);
 }
 
-type TopologyProps = {
+export type TopologyProps = {
   data: TopologyDefinition;
   overlay?: TopologyOverlay;
   highlight?: TopologyHighlight;
+  initialFlowId?: string;
+  initialFlowMode?: FlowSelection['mode'];
+  viewportControls?: boolean;
+  context?: ReactNode;
   // Node-only annotations preserve authored geometry, edge semantics and selection.
   nodeAnnotations?: Partial<Record<string, { label: string; tone?: Node['tone']; details?: ReactNode }>>;
 };
 
-export default function Topology({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
+function initialSelection(data: TopologyDefinition, flowId?: string, mode: FlowSelection['mode'] = 'step'): Selection {
+  return data.flows.some(flow => flow.id === flowId)
+    ? { kind: 'flow', id: flowId!, mode, index: 0, playing: false } : allComponents;
+}
+
+export default function Topology(props: TopologyProps) {
+  const { data, initialFlowId, initialFlowMode } = props;
   const errors = validate(data);
   if (errors.length) {
     return (
@@ -35,21 +45,23 @@ export default function Topology({ data, overlay, highlight, nodeAnnotations }: 
       </section>
     );
   }
-  return <Diagram key={data.id} data={data} overlay={overlay} highlight={highlight} nodeAnnotations={nodeAnnotations} />;
+  return <Diagram key={JSON.stringify([data.id, initialFlowId, initialFlowMode])} {...props} />;
 }
 
-function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
+function Diagram({ data, overlay, highlight, nodeAnnotations, initialFlowId, initialFlowMode, viewportControls, context }: TopologyProps) {
   const id = useId();
   const region = useRef<HTMLDivElement>(null);
   const packet = useRef<SVGCircleElement>(null);
   const [stepDuration, setStepDuration] = useState(2000);
+  const [zoom, setZoom] = useState<'fit' | 'readable' | 'large'>(() =>
+    window.matchMedia('(min-width: 1200px)').matches ? 'fit' : 'readable');
   const [state, setState] = useState<{ data: TopologyDefinition; selection: Selection }>({
     data,
-    selection: allComponents,
+    selection: initialSelection(data, initialFlowId, initialFlowMode),
   });
-  const selection = state.data === data ? state.selection : allComponents;
+  const selection = state.data === data ? state.selection : initialSelection(data, initialFlowId, initialFlowMode);
   if (state.data !== data) {
-    setState({ data, selection: allComponents });
+    setState({ data, selection });
   }
 
   const selectedFlow = selection.kind === 'flow' ? selection : undefined;
@@ -152,17 +164,29 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
     if (nodeBounds.left < viewportBounds.left || nodeBounds.right > viewportBounds.right) {
       viewport.scrollLeft += (nodeBounds.left + nodeBounds.right - viewportBounds.left - viewportBounds.right) / 2;
     }
-  }, [step, scrollTarget]);
+  }, [step, scrollTarget, zoom]);
 
   return (
-    <section className="lab-card topology" onKeyDown={handleKey}>
-      <h2>{data.title}</h2>
+    <section className="lab-card topology" aria-labelledby={id + 'heading'} onKeyDown={handleKey}>
+      <h2 id={id + 'heading'}>{data.title}</h2>
       <p>{data.description}</p>
+      {context}
       {overlay && <p>{overlay.summary}</p>}
+      {viewportControls && <div className="topology-controls topology-zoom">
+        <label>Diagram zoom{' '}
+          <select aria-label="Diagram zoom" value={zoom}
+            onChange={event => setZoom(event.target.value as typeof zoom)}>
+            <option value="fit">Fit diagram</option>
+            <option value="readable">Readable size</option>
+            <option value="large">Enlarged</option>
+          </select>
+        </label>
+      </div>}
       {data.flows.length > 0 && <div className="topology-controls">
         <label>
           Flow{' '}
           <select
+            aria-label="Flow"
             value={selectedFlow?.id ?? ''}
             onChange={event => select(event.target.value
               ? { kind: 'flow', id: event.target.value, mode: 'step', index: 0, playing: false }
@@ -178,6 +202,7 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
         <label>
           Speed{' '}
           <select
+            aria-label="Playback speed"
             value={stepDuration}
             disabled={!flow}
             onChange={event => setStepDuration(Number(event.target.value))}
@@ -203,7 +228,7 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
         <button onClick={clear}>Clear</button>
       </div>}
       <TopologyLegend observations={!!overlay} relationships={relationships} edgeTypes={data.edges.map(edge => edge.type ?? 'forward')} />
-      <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
+      <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology" data-zoom={viewportControls ? zoom : undefined}>
         <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
           <title id={id + 'title'}>{data.title}</title>
           <desc id={id + 'desc'}>{data.description}</desc>
@@ -320,7 +345,7 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
             <h3>{inspected.title}</h3>
             {inspected.description && <p>{inspected.description}</p>}
             <p>{inspected.group ?? inspected.subtitle}</p>
-            {overlay && <p>Observation · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
+            {overlay && <p>{overlay.nodes[inspected.id]?.status === 'simulated' ? 'Simulation' : 'Observation'} · {overlay.nodes[inspected.id]?.label ?? topologyStatuses.unknown}</p>}
             {Object.entries(inspected.metadata ?? {}).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
             {nodeAnnotations?.[inspected.id]?.details}
             <button onClick={closeInspector}>Close inspector</button>

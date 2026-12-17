@@ -100,3 +100,23 @@ git pull --ff-only
 - [ ] If Docker is unavailable or ownership cannot be confirmed, the graph shows unknown/unavailable or partial instead of claiming running services. Service health remains separate.
 
 No extra Docker deployment is needed for the preview-only checks. Leave any test environment stopped when finished.
+
+
+## J12 · Architecture comparison
+
+The packaged and Vite browser checks passed against the actual isolated Sandbox gateway fixture. These desktop checks do not require Docker.
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+- [ ] Open **Components → Compare flows**. Allowed read and Blocked delete appear side by side, with their whole paths highlighted and distinct expected outcomes. Both are marked illustrative.
+- [ ] Change the reference flow, play/pause, step, reset, select and close a node inspector, and change the zoom. The other panel retains its own selection, speed and zoom. Enter/Space selects a node; Escape closes the inspector; arrow keys step only the focused diagram.
+- [ ] Check light and dark themes, browser zoom, a narrow window (panels stack), and the operating system's reduced-motion setting (the packet disappears but step playback continues). Switch back to **Lab 01 flows** and **Catalog & health**.
+- [ ] In **Sandbox**, reset to baseline, select **Compare architecture**, and run the active read. Before running, the applied panel has no matching observed result. Afterward, the expected and actual HTTP 200 appear.
+- [ ] Load **OPA outage**. Before Apply, the previous applied read result remains attached to its original revision. Apply invalidates it; run again and confirm expected baseline 200 vs actual 503, with the protected operation not reached.
+- [ ] Load **Compare delete policy**, apply, and run. The actual 403 denial enables **Enforcing vs permissive**. Confirm observed denial on the left, simulated-only reachability on the right, no projected HTTP status or assertion, and the exact operation ID and revision under **Observation provenance**.
+- [ ] Enable the OPA fault while policy comparison is on, apply, and run. The permissive view is unavailable; actual 503 is distinct from a policy denial. Reset settings and confirm the old observation disappears. Selecting comparison modes and nodes never launches another experiment.
+
+Historical pairwise evidence comparison is not supported in this iteration. Leave Sandbox reset to baseline when finished.

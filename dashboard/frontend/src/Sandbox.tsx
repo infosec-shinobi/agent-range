@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   changeSandboxConfiguration, getSandboxConfiguration, runSandboxExperiment, sameSandboxSettings, sandboxBaseline, SandboxRequestError,
-  type SandboxConfiguration, type SandboxObservation, type SandboxScenario, type SandboxSettings,
+  type VerifiedSandboxConfiguration, type SandboxConfiguration, type SandboxObservation, type SandboxScenario, type SandboxSettings,
 } from './api';
 import Topology from './features/topology/Topology';
 import { sandboxDiagram, sandboxOverlay } from './features/sandbox/topology';
+import { matchesSandboxObservation, verifiedPolicyProjection } from './features/sandbox/observations';
+
+const SandboxComparison = lazy(() => import('./features/sandbox/SandboxComparison'));
 
 const switches: { key: keyof SandboxSettings; label: string }[] = [
   { key: 'opa_dependency_fault', label: 'OPA dependency fault' },
@@ -41,7 +44,9 @@ const progress: Record<Activity, string> = {
   experiment: 'Running experiment…',
 };
 
-function ExperimentOutcome({ result }: { result: SandboxObservation }) {
+function ExperimentOutcome({ result, configuration }: { result: SandboxObservation; configuration: VerifiedSandboxConfiguration }) {
+  const comparisonStatus = result.policy_comparison.status === 'simulated' && !verifiedPolicyProjection(configuration, result)
+    ? 'unavailable' : result.policy_comparison.status;
   return <article className="lab-card sandbox-result" aria-labelledby="sandbox-outcome">
     <h2 id="sandbox-outcome">Observed gateway outcome</h2>
     <p>{scenarios[result.scenario]} · Revision {result.configuration_revision} · Isolated fixture</p>
@@ -56,7 +61,7 @@ function ExperimentOutcome({ result }: { result: SandboxObservation }) {
       <div><dt>Live OPA availability</dt><dd>Unknown</dd></div>
     </dl>
     <h3>Policy comparison</h3>
-    <p>{comparisonText[result.policy_comparison.status]}</p>
+    <p>{comparisonText[comparisonStatus]}</p>
     <details>
       <summary>Observation details</summary>
       <p>Environment <code>{result.environment_id}</code></p>
@@ -71,6 +76,7 @@ export default function Sandbox() {
   const [draft, setDraft] = useState<SandboxSettings | null>(null);
   const [scenario, setScenario] = useState<SandboxScenario>('active-read');
   const [result, setResult] = useState<SandboxObservation | null>(null);
+  const [topologyView, setTopologyView] = useState<'observation' | 'comparison'>('observation');
   const [activity, setActivity] = useState<Activity | null>('read');
   const [refreshRequired, setRefreshRequired] = useState(false);
   const [error, setError] = useState('');
@@ -82,7 +88,7 @@ export default function Sandbox() {
     setDraft(next.settings);
     setRefreshRequired(false);
     setResult(previous => next.configuration_status === 'verified' &&
-      previous?.configuration_revision === next.revision ? previous : null);
+      matchesSandboxObservation(next, previous) ? previous : null);
   }
 
   async function perform(action: Activity, work: (signal: AbortSignal) => Promise<void>) {
@@ -132,6 +138,10 @@ export default function Sandbox() {
 
   const verified = configuration?.configuration_status === 'verified' && !refreshRequired ? configuration : null;
   const busy = activity !== null;
+  // A new configuration acknowledgment or experiment is needed before a
+  // pending request can alter the observed comparison.
+  const comparisonConfiguration = activity === 'apply' || activity === 'reset' || activity === 'read' ? null : verified;
+  const currentResult = matchesSandboxObservation(comparisonConfiguration, result, scenario) ? result : null;
   const ready = verified !== null && !busy;
   const dirty = !!(draft && configuration?.settings && !sameSandboxSettings(draft, configuration.settings));
 
@@ -224,7 +234,16 @@ export default function Sandbox() {
       {error && <p className="sandbox-error" role="alert">{error}</p>}
       <p role="status">{activity ? progress[activity] : notice}</p>
     </article>
-    {verified && result && <ExperimentOutcome result={result} />}
-    <Topology key={result?.operation_id ?? 'idle'} data={sandboxDiagram} overlay={sandboxOverlay(verified, result)} />
+    {comparisonConfiguration && currentResult && <ExperimentOutcome result={currentResult} configuration={comparisonConfiguration} />}
+    <div className="topology-controls" role="group" aria-label="Sandbox topology view">
+      <button aria-pressed={topologyView === 'observation'} onClick={() => setTopologyView('observation')}>Current observation</button>
+      <button aria-pressed={topologyView === 'comparison'} onClick={() => setTopologyView('comparison')}>Compare architecture</button>
+    </div>
+    {topologyView === 'observation'
+      ? <Topology key={currentResult?.operation_id ?? 'idle'} data={sandboxDiagram} overlay={sandboxOverlay(comparisonConfiguration, currentResult)} />
+      : <Suspense fallback={<p role="status">Loading architecture comparison…</p>}>
+        <SandboxComparison key={JSON.stringify([comparisonConfiguration?.environment_id, comparisonConfiguration?.revision, scenario, currentResult?.operation_id])}
+          configuration={comparisonConfiguration} result={currentResult} scenario={scenario} />
+      </Suspense>}
   </section>;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { getServices } from './api';
 import Topology from './features/topology/Topology';
 import { lab01 } from './features/topology/lab01';
@@ -6,6 +6,8 @@ import {
   acceptSamples, approvedUi, components, componentTopology, healthFor, healthLabels, healthTones,
   type Samples,
 } from './features/components/catalog';
+
+const FlowComparison = lazy(() => import('./features/topology/FlowComparison'));
 
 function ComponentCatalog() {
   const [samples, setSamples] = useState<Samples>(() => new Map());
@@ -104,12 +106,14 @@ function ComponentCatalog() {
 }
 
 export default function Components() {
-  const [view, setView] = useState<'catalog' | 'flows'>('catalog');
+  const [view, setView] = useState<'catalog' | 'flows' | 'compare'>('catalog');
   return <section>
     <div className="topology-controls component-view" role="group" aria-label="Component view">
       <button aria-pressed={view === 'catalog'} onClick={() => setView('catalog')}>Catalog &amp; health</button>
       <button aria-pressed={view === 'flows'} onClick={() => setView('flows')}>Lab 01 flows</button>
+      <button aria-pressed={view === 'compare'} onClick={() => setView('compare')}>Compare flows</button>
     </div>
-    {view === 'catalog' ? <ComponentCatalog /> : <Topology data={lab01} />}
+    {view === 'catalog' ? <ComponentCatalog /> : view === 'flows' ? <Topology data={lab01} /> :
+      <Suspense fallback={<p role="status">Loading flow comparison…</p>}><FlowComparison /></Suspense>}
   </section>;
 }

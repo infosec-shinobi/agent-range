@@ -447,3 +447,27 @@ code, pre {font-family:var(--font-mono);}
 .free-lab-plan-identity { margin-top: 12px; }
 .free-lab-plan-identity summary { color: var(--muted); cursor: pointer; font-size: .875rem; }
 .free-lab-plan-identity dd { overflow-wrap: anywhere; }
+
+/* Comparison panels are independent viewports, not shared interactive state. */
+.topology-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 16px 0;
+}
+.topology-comparison > .topology { margin: 0; padding: 16px; min-width: 0; }
+.topology-scroll[data-zoom="fit"] svg { min-width: 0; }
+.topology-scroll[data-zoom="readable"] svg { min-width: 760px; }
+.topology-scroll[data-zoom="large"] svg { min-width: 1040px; }
+.topology-zoom { margin: 12px 0; font-size: .875rem; }
+.topology-comparison .topology-controls { gap: 6px; }
+.topology-comparison .topology-controls button { padding: 7px 10px; }
+.topology-comparison .topology-node.active .topology-focus-ring { visibility: visible; }
+.topology-node[data-observation="simulated"] .topology-resource { stroke: var(--accent); stroke-dasharray: 2 4; }
+.sandbox-comparison { margin-top: 16px; }
+.comparison-source summary { cursor: pointer; color: var(--muted); }
+.comparison-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
+.comparison-facts dt { color: var(--muted); font-size: .875rem; }
+.comparison-facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.comparison-fact, .comparison-facts-block { font-size: .875rem; }
