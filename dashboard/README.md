@@ -501,13 +501,13 @@ $coverage.controls | Select-Object id, name, coverage
 $coverage.controls | Where-Object id -eq REG-01 | ConvertTo-Json -Depth 8
 ```
 
-In Bash, use `curl -fsS http://127.0.0.1:8090/api/v1/controls`. The endpoint shows all 30 canonical controls, mapped Lab 01 scenarios, and run IDs for their latest validated attempt and conclusive result. A fresh archive shows every control as `untested`. After a successful run against the current manifest, six controls show `assertions_passed`. The corresponding report remains available at `/api/v1/runs/{run_id}/evidence`. [Coverage rules](../docs/labs/evidence-format.md#f01--control-coverage)
+In Bash, use `curl -fsS http://127.0.0.1:8090/api/v1/controls`. The endpoint shows all 71 canonical draft controls (catalog version and digest included), mapped Lab 01 scenarios, and run IDs for their latest validated attempt and conclusive result. A fresh archive shows every control as `untested`. After a successful run against the current manifest, six controls show `assertions_passed`. The corresponding report remains available at `/api/v1/runs/{run_id}/evidence`. [Coverage rules](../docs/labs/evidence-format.md#f01--control-coverage)
 
 ## F02 — Controls scorecard
 
 Open **Controls** from the navigation or Overview. Search by control ID or name, or filter by coverage. Select a control to see its objective, enforcement point, and mapped lab scenarios. Each scenario shows the expected HTTP status and the latest recorded attempt when available. If a newer attempt was inconclusive, the earlier completed assertion remains visible with its own timestamp and run ID.
 
-To validate the view with your existing results, choose **REG-01** and open **View run evidence** on its unregistered-read scenario. A passing result should show expected and actual HTTP 403. The evidence panel should identify the same run. Choose **REG-02** to check that an unmapped control remains **Untested**. A fresh archive shows all 30 controls as Untested. **Refresh coverage** reloads the snapshot after a run.
+To validate the view with your existing results, choose **REG-01** and open **View run evidence** on its unregistered-read scenario. A passing result should show expected and actual HTTP 403. The evidence panel should identify the same run. Choose **REG-02** to check that an unmapped control remains **Untested**. A fresh archive shows all 71 controls as Untested. A passing historical Lab 01 fixture affects only its original six mapped controls, not expanded criteria. **Refresh coverage** reloads the snapshot after a run.
 
 The source counts flag reports from another manifest version, invalid evidence, and reports awaiting runner confirmation. Coverage describes the validated lab assertions. Control effectiveness remains unassessed.
 

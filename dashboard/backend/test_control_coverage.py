@@ -13,6 +13,7 @@ from dashboard.backend.results import MANIFEST
 from dashboard.backend.runs import Manager, Run
 from tools import evidence
 from tools.validate_manifest import load_manifest
+from tools.validate_framework_mapping import _load_catalog, catalog_identity
 
 URL = "/api/v1/controls"
 BASELINE_ID = "a" * 32
@@ -62,7 +63,10 @@ class ControlCoverageTests(unittest.TestCase):
 
     def test_empty_archive_returns_catalog_with_untested_controls(self):
         data, rows = self.coverage()
-        self.assertEqual(len(rows), 30)
+        self.assertEqual(len(rows), 71)
+        pin = catalog_identity(_load_catalog())
+        self.assertEqual(data["catalog_schema_version"], pin["schema_version"])
+        self.assertEqual(data["catalog_sha256"], pin["sha256"])
         self.assertEqual(data["matching_reports"], 0)
         self.assertEqual(data["invalid_reports"], 0)
         self.assertTrue(all(row["coverage"] == "untested" for row in rows.values()))
@@ -81,7 +85,9 @@ class ControlCoverageTests(unittest.TestCase):
         self.assertEqual(data["matching_reports"], 1)
         self.assertEqual(data["manifest_sha256"], json.loads(raw)["manifest_sha256"])
         self.assertEqual(sum(row["coverage"] == "assertions_passed" for row in rows.values()), 6)
-        self.assertEqual(sum(row["coverage"] == "untested" for row in rows.values()), 24)
+        self.assertEqual(sum(row["coverage"] == "untested" for row in rows.values()), 65)
+        self.assertEqual(rows["MOD-01"]["coverage"], "untested")
+        self.assertEqual(rows["MOD-01"]["scenarios"], [])
         tests = rows["AUTH-04"]["scenarios"]
         self.assertEqual([test["scenario_id"] for test in tests], ["unregistered-read", "draft-read", "active-delete"])
         self.assertEqual(tests[0]["latest_result"]["run_id"], BASELINE_ID)

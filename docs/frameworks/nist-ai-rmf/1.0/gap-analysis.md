@@ -3,7 +3,7 @@
 ## Source and scope
 
 - **Framework:** [NIST AI 100-1, January 2023, AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1), section 5, tables 1–4 (printed pp. 22–24, 26–28, 29–31 and 32–33).
-- **Mapping pack:** [revision 1](revision-1.json), pinned to control catalog 0.1 (30 proposed controls). The exact catalog digest is inside the pack.
+- **Mapping pack:** [revision 1](revision-1.json), pinned to the [historical 0.1 catalog](../../../controls/history/0.1.json) (30 proposed controls). G08 introduced current 0.2; G09 must produce a new mapping revision before current alignment. The exact catalog digest is inside the pack.
 - **As of December 16, 2026:** the published 1.0 release is the baseline for this work. NIST's [framework development](https://www.nist.gov/itl/ai-risk-management-framework) and [resource center](https://airc.nist.gov/) indicate a revision is underway; the successor draft is not substituted for the published 1.0 entries.
 - **Method:** check each of the 72 identifiers and table/page locators against the primary source; use short, original display labels, then compare each proposed relationship to the current native control intent and enforcement point. Do not assign links merely to make a gap disappear. All current links are draft, pending human review and the expanded catalog. NIST has not endorsed these mappings.
 
@@ -62,7 +62,7 @@ Compare the 30 controls and the NIST diagnostic against the published [NIST AI 6
 From repository root (PowerShell):
 
 ```powershell
-.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-ai-rmf/1.0/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping --historical docs/frameworks/nist-ai-rmf/1.0/revision-1.json
 .\.venv\Scripts\python.exe -m unittest tools.test_nist_ai_rmf -v
 ```
 

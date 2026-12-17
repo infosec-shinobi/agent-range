@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel
 from tools import evidence
 from tools.validate_manifest import ROOT, parse_manifest
+from tools.validate_framework_mapping import _load_catalog, catalog_identity
 from dashboard.backend.labs import Control, Scenario
 
 MAX_BYTES = 1000000
@@ -91,6 +92,8 @@ def read_report(directory, run_id):
 @dataclass(frozen=True)
 class ResultContract:
     manifest_sha256: str
+    catalog_schema_version: str
+    catalog_sha256: str
     scenarios: dict[str, Scenario]
     controls: dict[str, Control]
 
@@ -98,12 +101,15 @@ class ResultContract:
 def load_result_contract() -> ResultContract:
     raw = MANIFEST.read_bytes()
     manifest = parse_manifest(raw.decode("utf-8"))
-    catalog = json.loads((ROOT / "docs/controls/controls.json").read_text(encoding="utf-8"))["controls"]
-    controls = {c["id"]: Control(**c) for c in catalog}
-    if len(controls) != len(catalog):
+    catalog = _load_catalog()
+    pin = catalog_identity(catalog)
+    controls = {c["id"]: Control(**c) for c in catalog["controls"]}
+    if len(controls) != len(catalog["controls"]):
         raise ValueError("Duplicate controls")
     return ResultContract(
         manifest_sha256=hashlib.sha256(raw).hexdigest(),
+        catalog_schema_version=pin["schema_version"],
+        catalog_sha256=pin["sha256"],
         scenarios={s["id"]: Scenario(**s) for s in manifest["scenarios"]},
         controls=controls,
     )

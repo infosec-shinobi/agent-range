@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pack_id": "synthetic-assurance-example",
-  "mapping_revision": 1,
+  "mapping_revision": 2,
   "framework": {
     "id": "synthetic-assurance",
     "title": "Synthetic assurance framework (illustration only)",
@@ -14,8 +14,8 @@
     }
   },
   "catalog": {
-    "schema_version": "0.1",
-    "sha256": "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"
+    "schema_version": "0.2",
+    "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
   },
   "scope": "Three invented outcomes illustrate many-to-many alignment and an unmapped outcome.",
   "limitations": [

@@ -313,6 +313,8 @@ type ScenarioCoverage = {
 
 export type ControlCoverage = Control & { coverage: CoverageState; scenarios: ScenarioCoverage[] };
 export type CoverageView = {
+  catalog_schema_version: string;
+  catalog_sha256: string;
   matching_reports: number;
   manifest_mismatch_reports: number;
   invalid_reports: number;
@@ -337,6 +339,8 @@ const controlCoverage = (value: unknown): value is ControlCoverage =>
 
 const coverageView = (value: unknown): value is CoverageView =>
   obj(value) && value.schema_version === 1 && value.control_effectiveness === 'not_assessed' &&
+  typeof value.catalog_schema_version === 'string' && /^\d+\.\d+$/.test(value.catalog_schema_version) &&
+  typeof value.catalog_sha256 === 'string' && /^[a-f0-9]{64}$/.test(value.catalog_sha256) &&
   natural(value.matching_reports) && natural(value.manifest_mismatch_reports) &&
   natural(value.invalid_reports) && natural(value.pending_reports) &&
   Array.isArray(value.controls) && value.controls.every(controlCoverage) &&

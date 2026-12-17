@@ -55,7 +55,7 @@ Each mapped scenario includes the `latest_attempt` from the most recently finali
 | `assertions_passed` | Every mapped scenario's latest validated attempt passed. |
 | `assertion_failed` | At least one mapped scenario's latest validated attempt failed. |
 
-The response reports `control_effectiveness: not_assessed`. Coverage describes the saved assertions and their manifest scope. The response contains no file paths or raw diagnostics.
+The response reports `control_effectiveness: not_assessed`. Coverage describes the saved assertions and their manifest scope. Since G08, `catalog_schema_version` and `catalog_sha256` describe the **current** contextual catalog used for the scorecard, not a catalog version recorded by historical runs. The 71-control draft includes 41 new unmapped controls; old passing assertions do not validate refined objectives or new acceptance criteria. The response contains no file paths or raw diagnostics.
 
 The dashboard reads its own `data/evidence` directory and only considers exact lowercase run filenames. Discovery ignores unrelated files, isolates invalid reports, and defers a running dashboard attempt until the manager confirms its evidence. The response counts matching, mismatched, invalid, and pending reports. Limits are 4,096 directory entries, 512 candidate reports, 1,000,000 bytes per report, and 16,000,000 total scan bytes. An archive that exceeds an overall limit returns HTTP 503 to avoid presenting a partial sample as current coverage. The scan leaves the reports in place.
 

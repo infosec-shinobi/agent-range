@@ -66,7 +66,7 @@ class FrameworkMappingTests(unittest.TestCase):
         with patch.object(mapping, "_load_catalog", return_value=drifted):
             self.invalid(lambda p: None, "catalog version or digest")
         self.invalid(lambda p: p["catalog"].update(sha256="a"*64), "catalog version or digest")
-        self.invalid(lambda p: p["catalog"].update(schema_version="0.2"), "catalog version or digest")
+        self.invalid(lambda p: p["catalog"].update(schema_version="0.1"), "catalog version or digest")
 
     def test_unknown_and_duplicate_references(self):
         self.invalid(lambda p: p["mappings"][0].update(control_id="ZZZ-99"), "Unknown canonical")
@@ -172,7 +172,7 @@ class FrameworkMappingTests(unittest.TestCase):
                 with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
                     self.assertEqual(mapping.main(), 0 if valid else 1)
                 if valid:
-                    self.assertIn("VALID: synthetic-assurance-example revision 1", stdout.getvalue())
+                    self.assertIn("VALID: synthetic-assurance-example revision 2", stdout.getvalue())
                     self.assertIn("compliance are not verified", stdout.getvalue())
                 else:
                     self.assertIn("INVALID:", stderr.getvalue())

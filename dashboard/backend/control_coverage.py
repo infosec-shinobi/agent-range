@@ -41,6 +41,8 @@ class ControlCoverage(Control):
 class CoverageView(BaseModel):
     schema_version: Literal[1] = 1
     manifest_sha256: str
+    catalog_schema_version: str
+    catalog_sha256: str
     control_effectiveness: Literal["not_assessed"] = "not_assessed"
     matching_reports: int
     manifest_mismatch_reports: int
@@ -91,6 +93,8 @@ def aggregate_coverage(contract: ResultContract, archive: EvidenceArchive) -> Co
 
     return CoverageView(
         manifest_sha256=contract.manifest_sha256,
+        catalog_schema_version=contract.catalog_schema_version,
+        catalog_sha256=contract.catalog_sha256,
         matching_reports=len(matching),
         manifest_mismatch_reports=len(archive.reports) - len(matching),
         invalid_reports=archive.invalid_reports,

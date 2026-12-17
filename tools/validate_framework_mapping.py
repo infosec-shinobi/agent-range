@@ -16,6 +16,10 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 2 * 1024 * 1024
 CATALOG = ROOT / "docs/controls/controls.json"
+HISTORICAL_CATALOGS = {
+    "0.1": (ROOT / "docs/controls/history/0.1.json",
+            "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"),
+}
 SCHEMA = ROOT / "schemas/framework-mapping.schema.json"
 
 RELATIONSHIPS = {
@@ -66,8 +70,16 @@ def catalog_identity(catalog: dict) -> dict:
     return {"schema_version": catalog["schema_version"], "sha256": content_sha256(catalog)}
 
 
-def _load_catalog() -> dict:
-    with CATALOG.open("rb") as source:
+def _load_catalog(version: str | None = None) -> dict:
+    # Only the explicit, repository-owned historical snapshot paths are supported.
+    if version is None:
+        path = CATALOG
+    else:
+        known = HISTORICAL_CATALOGS.get(version)
+        if known is None:
+            raise ValueError("Unknown historical catalog version")
+        path, expected_digest = known
+    with path.open("rb") as source:
         catalog = _read_json(source.read(MAX_BYTES + 1))
     if not isinstance(catalog, dict) or not isinstance(catalog.get("schema_version"), str):
         raise ValueError("Invalid canonical control catalog")
@@ -80,6 +92,8 @@ def _load_catalog() -> dict:
         raise ValueError("Invalid canonical control catalog")
     if len({control["id"] for control in controls}) != len(controls):
         raise ValueError("Duplicate canonical control ID")
+    if version is not None and (catalog["schema_version"] != version or content_sha256(catalog) != expected_digest):
+        raise ValueError("Historical catalog version or digest mismatch")
     return catalog
 
 
@@ -113,7 +127,7 @@ def _validate_text(data):
             _validate_text(value)
 
 
-def validate(data: dict) -> None:
+def validate(data: dict, *, historical: bool = False) -> None:
     """Check the local schema, catalog pin and cross-object integrity.
 
     A valid pack is structurally usable, not necessarily factually correct or
@@ -128,9 +142,10 @@ def validate(data: dict) -> None:
     if type(data["schema_version"]) is not int or type(data["mapping_revision"]) is not int:
         raise ValueError("Schema version and mapping revision must be integers")
     _validate_text(data)
-    catalog = _load_catalog()
+    catalog = _load_catalog(data["catalog"]["schema_version"]) if historical else _load_catalog()
     if data["catalog"] != catalog_identity(catalog):
-        raise ValueError("Mapping catalog version or digest does not match the current canonical catalog")
+        scope = "historical catalog snapshot" if historical else "current canonical catalog"
+        raise ValueError(f"Mapping catalog version or digest does not match the {scope}")
     known_controls = {control["id"] for control in catalog["controls"]}
     if "url" in data["framework"]["source"]:
         _validate_source_url(data["framework"]["source"]["url"])
@@ -160,27 +175,30 @@ def validate(data: dict) -> None:
     content_sha256(data)
 
 
-def parse_mapping(raw: bytes) -> dict:
+def parse_mapping(raw: bytes, *, historical: bool = False) -> dict:
     data = _read_json(raw)
-    validate(data)
+    validate(data, historical=historical)
     return data
 
 
-def load_mapping(path: Path) -> dict:
+def load_mapping(path: Path, *, historical: bool = False) -> dict:
     with path.open("rb") as source:
-        return parse_mapping(source.read(MAX_BYTES + 1))
+        return parse_mapping(source.read(MAX_BYTES + 1), historical=historical)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mapping", type=Path)
+    parser.add_argument("--historical", action="store_true",
+                        help="Inspect an exact repository-owned historical catalog snapshot (not current alignment)")
     args = parser.parse_args()
     try:
-        pack = load_mapping(args.mapping)
+        pack = load_mapping(args.mapping, historical=args.historical)
     except (ValueError, OSError) as exc:
         print(f"INVALID: {exc}", file=sys.stderr)
         return 1
     print(f"VALID: {pack['pack_id']} revision {pack['mapping_revision']}")
+    print("Catalog mode: historical snapshot (not current alignment)" if args.historical else "Catalog mode: current")
     print(f"Mapping SHA-256: {content_sha256(pack)}")
     print("Structure and references validated; source accuracy, review and compliance are not verified.")
     return 0

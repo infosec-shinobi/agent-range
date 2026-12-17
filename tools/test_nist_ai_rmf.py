@@ -29,7 +29,7 @@ PAGE_RANGES = {
 class NistAiRmfTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.pack = mapping.load_mapping(PACK)
+        cls.pack = mapping.load_mapping(PACK, historical=True)
 
     def test_exact_published_inventory_and_locators(self):
         expected = {}
@@ -52,7 +52,7 @@ class NistAiRmfTests(unittest.TestCase):
         self.assertEqual(self.pack["mapping_revision"], 1)
 
     def test_baseline_catalog_and_all_native_ids_represented(self):
-        catalog = mapping._load_catalog()
+        catalog = mapping._load_catalog("0.1")
         self.assertEqual(catalog["schema_version"], "0.1")
         self.assertEqual(len(catalog["controls"]), 30)
         self.assertEqual(self.pack["catalog"], mapping.catalog_identity(catalog))

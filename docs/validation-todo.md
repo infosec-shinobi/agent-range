@@ -132,7 +132,7 @@ git pull --ff-only
 .\.venv\Scripts\python.exe -m unittest tools.test_framework_mapping -v
 ```
 
-- [ ] Validator reports `VALID: synthetic-assurance-example revision 1`, a SHA-256 digest and a source/review/compliance-not-verified disclaimer.
+- [ ] Validator reports `VALID: synthetic-assurance-example revision 2`, a SHA-256 digest and a source/review/compliance-not-verified disclaimer.
 - [ ] All ten G01 regression tests pass, including stale catalog pin, duplicate/unknown IDs, source/review metadata, invalid relationships and malformed input.
 - [ ] The [ADR](adr/ADR-011-versioned-framework-mapping.md) and example make clear that this is a draft synthetic pack, not a real external framework or a compliance verdict. No new mapping appears in the dashboard until the later G packages.
 
@@ -145,7 +145,7 @@ The offline validator and source-inventory tests passed. No Docker or frontend r
 
 ```powershell
 git pull --ff-only
-.\.venv\Scripts\python.exe -m tools.validate_framework_mapping docs/frameworks/nist-ai-rmf/1.0/revision-1.json
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping --historical docs/frameworks/nist-ai-rmf/1.0/revision-1.json
 .\.venv\Scripts\python.exe -m unittest tools.test_nist_ai_rmf -v
 ```
 
@@ -164,6 +164,26 @@ The offline register and report checks passed in the development workspace. Run 
 .\.venv\Scripts\python.exe -m unittest tools.test_industry_gap_register tools.test_nist_ai_rmf tools.test_framework_mapping -v
 ```
 
-- [ ] Read the [industry gap report](frameworks/industry-gap-analysis/README.md): verify the 41 proposed additions, 30 preserved baseline IDs, and five draft profile types reflect architecture priorities before G08 accepts the definitions.
+- [ ] Read the [industry gap report](frameworks/industry-gap-analysis/README.md): verify the 41 proposed additions, 30 preserved baseline IDs, and five draft profile types reflect architecture priorities as a follow-up to the G08 draft definitions.
 - [ ] Review candidate distinction, ownership boundaries and scope applicability. Record rejected/merged proposals and enterprise coordination decisions rather than treating the 71-control target as a quota.
-- [ ] During G08, snapshot catalog 0.1 before modifying it; make G02/G07 historical validation resolve that exact baseline independently from the expanded current catalog.
+- [ ] G08 preserved catalog 0.1 before modifying it; verify historical validation using the following checks.
+
+
+## G08 · Expanded canonical control framework
+
+From repository root after pulling main (no Docker required):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_control_catalog
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping examples/framework-mapping.json
+.\.venv\Scripts\python.exe -m tools.validate_framework_mapping --historical docs/frameworks/nist-ai-rmf/1.0/revision-1.json
+.\.venv\Scripts\python.exe -m unittest tools.test_control_catalog tools.test_framework_mapping tools.test_nist_ai_rmf tools.test_industry_gap_register -v
+```
+
+- [ ] Current catalog 0.2 validates with 71 draft controls and historical baseline digest preserved. Review [the handbook](controls/control-catalog.md), [profiles](controls/profiles.md) and [migration ADR](adr/ADR-012-canonical-control-catalog.md).
+- [ ] NIST revision 1 validates in explicit historical mode; omit `--historical` and verify it is rejected as incompatible with the current catalog. Current synthetic revision 2 validates normally.
+- [ ] Rebuild the dashboard and open **Controls** (no Compose needed). Current catalog v0.2 and 71 controls appear. Search MOD-01: no lab mappings, Untested. Existing saved Lab 01 evidence remains available with the original assertions; no scorecard state asserts expanded control effectiveness.
+- [ ] Review foundational, overlay and capability selection guidance against your architecture patterns. G06 profile configuration and G09 external crosswalk review are still pending.
+
+Equivalent Bash commands use `.venv/bin/python`.

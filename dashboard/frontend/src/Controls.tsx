@@ -117,7 +117,7 @@ export default function Controls() {
         setRefresh(value => value + 1);
       }}>Refresh coverage</button>
     </div>
-    <p>Coverage reflects the latest validated attempts for the current lab manifest. Control effectiveness is unassessed.</p>
+    <p>Current control definitions are shown with mapped assertions for the current lab manifest. Historical assertions do not validate expanded objectives. Control effectiveness is unassessed.</p>
     {load.kind === 'loading' && <p role="status">Loading control coverage…</p>}
     {load.kind === 'error' && <p role="alert" className="scorecard-error">{load.message}</p>}
 
@@ -129,6 +129,7 @@ export default function Controls() {
         </div>)}
       </dl>
       <p className="scorecard-sources">
+        <span title={coverage.catalog_sha256}>Current catalog v{coverage.catalog_schema_version}</span>
         <span>{coverage.matching_reports} matching {coverage.matching_reports === 1 ? 'report' : 'reports'}</span>
         {coverage.manifest_mismatch_reports > 0 && <span>{coverage.manifest_mismatch_reports} manifest mismatch</span>}
         {coverage.invalid_reports > 0 && <span>{coverage.invalid_reports} invalid</span>}

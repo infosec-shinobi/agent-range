@@ -97,8 +97,8 @@ def validate(data, catalog, rmf):
 
 def read_inputs():
     data = json.loads(REGISTER.read_text(encoding="utf-8"))
-    # G08 must preserve a historical baseline catalog snapshot before changing controls.json.
-    catalog = _load_catalog()
+    # G07 is a historical diagnostic pinned to the preserved 0.1 catalog.
+    catalog = _load_catalog("0.1")
     rmf = json.loads((ROOT / "docs/frameworks/nist-ai-rmf/1.0/revision-1.json").read_text(encoding="utf-8"))
     return data, catalog, rmf
 

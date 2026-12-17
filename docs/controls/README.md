@@ -1,32 +1,45 @@
-# Control catalog design
+# Agent Range canonical control framework
 
-Controls are grouped by lifecycle domain and labeled foundational or advanced. Each control will have a stable ID, objective, threats addressed, accountable owner, enforcement point, test procedure, evidence schema, open-source options, commercial options, and relevant framework crosswalks.
+The native control catalog is a versioned, vendor-neutral **draft design framework** for architecture reviews, scoped control assessment and hands-on security labs. It does not establish an organization's compliance, control effectiveness or product capability.
 
-## Foundational groups (30 proposed controls)
+## Current catalog
 
-| Domain | IDs | Count |
-| --- | --- | --- |
-| Registry and governance | REG-01 through REG-04 | 4 |
-| Identity and trust | IAM-01 through IAM-04 | 4 |
-| Authorization | AUTH-01 through AUTH-04 | 4 |
-| Runtime and supply chain | RUN-01 through RUN-03 | 3 |
-| Tool and data security | TOOL-01 through TOOL-04 | 4 |
-| Observability | OBS-01 through OBS-04 | 4 |
-| Incident response | IR-01 through IR-03 | 3 |
-| Lifecycle | LIFE-01 through LIFE-04 | 4 |
+| Version | Domains | Controls | Status |
+| --- | ---: | ---: | --- |
+| [0.2](controls.json) | 13 | 71 | Current draft; 30 refined original IDs and 41 new planned controls |
+| [0.1](history/0.1.json) | 8 | 30 | Immutable historical snapshot for G01, G02 and G07 |
 
-**Total: 30.** This table establishes namespaces and scope; individual control definitions require review before being called normative.
+- [Control matrix](control-matrix.md): concise overview of canonical IDs, profile membership, owners, enforcement points and lab status.
+- [Control handbook](control-catalog.md): full objectives, risks, architecture patterns, technology categories, positive/negative acceptance criteria and proposed evidence requirements.
+- [Control profile design](profiles.md): foundational + sensitive data, high autonomy and multi-agent overlays; additive custom organizational design; explicit capability triggers and architecture examples.
+- [Catalog schema](../../schemas/control-catalog.schema.json): declarative 0.2 contract.
+- [G07 industry gap register](../frameworks/industry-gap-analysis/README.md): design provenance for extensions and refinements; not an approved external mapping.
+- [ADR-012](../adr/ADR-012-canonical-control-catalog.md): migration, versioning and scope semantics.
 
-## Framework crosswalks
+## Control definition
 
-Native controls retain their stable IDs. Versioned [framework mapping packs](../adr/ADR-011-versioned-framework-mapping.md) relate those IDs to external outcomes, risks or threats with source/version provenance, scope, rationale, limitations and per-link review status. The [synthetic example](../../examples/framework-mapping.json) illustrates the format only; no reviewed external mappings or compliance conclusions are loaded yet. The [NIST AI RMF 1.0 diagnostic](../frameworks/nist-ai-rmf/1.0/gap-analysis.md) compares all 72 core outcomes to our proposed control intent, retains unmapped entries and marks every link draft.
+Every control has a stable ID/dedicated security objective, risk addressed, accountable owner, enforcement point, vendor-neutral architecture pattern and technology options, selected profile membership, capability applicability and scope. Positive and negative acceptance criteria are proposed assessments; `test` is the backwards-compatible text rendering of those criteria. `evidence_kind` distinguishes technical, manual and hybrid evaluations; `evidence` lists proposed artifact fields rather than an implemented evidence schema. The lab status remains independent of control definitions, implementation and assessment results.
 
-The roadmap now treats the canonical control framework as a first-class deliverable. The [G07 industry comparison](../frameworks/industry-gap-analysis/README.md) now proposes 41 additions and refinement of all 30 existing IDs for a 71-control target across 13 domains. G08 will review, refine and extend the catalog (roughly 60–75 meaningful controls, not a quota); G09 will preserve catalog snapshots, revalidate mapping revisions and record human review. The 30 existing IDs remain stable. Foundational, sensitive-data, high-autonomy, multi-agent and organizational profiles will select canonical controls rather than clone them.
+All 41 additions are accepted into the **draft native catalog** from G07. No new control claims lab coverage. The 30 old IDs, names, and earlier lab labels are preserved; their specific definitions are refined. The 0.1 snapshot retains the original data byte-for-byte. Technology categories are candidate implementation approaches, not feature or certification assertions; historical product examples are retained for traceability and remain unverified.
 
-## Advanced areas
+## Profiles and assessment
 
-Agent-to-agent trust, delegated user permissions, credential brokering, just-in-time privilege, contextual risk, MCP tool discovery, agent memory security, prompt injection containment, transaction limits, cross-agent delegation, dynamic containment, provenance, federation, policy simulation, and continuous validation.
+Foundational membership contains 50 selections, of which many are capability-conditional. The sensitive-data, high-autonomy and multi-agent profiles add 9, 13 and 13 direct members respectively, with overlaps. Capability triggers can independently require controls outside chosen profiles. Unknown capability scope is not an exemption; documented scope review is necessary before not-applicable status. Custom organizational profile import/export and enforcement are future G06 work.
 
-## Scorecard rule
+Keep design, applicability, configuration, test execution, assertion pass/fail, evidence freshness, exceptions and assessed control effectiveness separate. A configured or observed control is not a verified control. Preserve exact evidence identity and tested scope; never treat a passing old lab assertion as proof of an expanded objective.
 
-Track **implemented**, **tested**, **passed**, **failed**, **not applicable**, and **exception** separately. A configured control is not a verified control. Test evidence must reference agent version, policy version, environment and timestamp.
+## External framework alignment
+
+[Framework mapping packs](../frameworks/README.md) remain separate and independently versioned. The NIST AI RMF 1.0 diagnostic revision 1 is pinned to historical catalog 0.1; validate it explicitly with `--historical`. Default validation only accepts the current catalog pin. G09 will prepare/review updated external mapping revisions; G03–G06 will introduce additional sources, evidence projection and profile configuration. The synthetic example revision 2 demonstrates current pinning but does not represent external alignment.
+
+## Regenerate and validate
+
+From repository root:
+
+```bash
+python -m tools.validate_control_catalog
+python -m tools.validate_control_catalog --render
+python -m unittest tools.test_control_catalog -v
+```
+
+Edit the canonical JSON, regenerate derived Markdown, and use a new version and exact digest for a released definition change. This validator checks structure and G08 scope/provenance; source accuracy, applicability in a specific environment and human control review are separate.
