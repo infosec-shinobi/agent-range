@@ -39,7 +39,7 @@ The linked outcomes also have gaps; every proposed pair in the pack has a specif
 
 ## Candidate areas for G07 industry comparison
 
-Compare the 30 controls and the NIST diagnostic against the published [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1), [OWASP agentic risks](https://genai.owasp.org/top-10-for-agentic-applications-2026/), [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/final) and [MITRE ATLAS](https://atlas.mitre.org/). Pin source versions in that work. This is an agenda for research, not a completed mapping to those sources.
+Compare the 30 controls and the NIST diagnostic against the published [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1), [OWASP agentic risks](https://genai.owasp.org/top-10-for-agentic-applications-2026/), [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/final) and [MITRE ATLAS](https://atlas.mitre.org/). Pin source versions in that work. This was the research agenda; [G07 now records the comparative design recommendations](../../industry-gap-analysis/README.md). The research register is not a completed mapping to those sources.
 
 | Priority | Candidate areas | Why the current catalog warrants review |
 | --- | --- | --- |

@@ -1,0 +1,1818 @@
+{
+  "schema_version": "0.1",
+  "status": "draft_design_review",
+  "catalog": {
+    "schema_version": "0.1",
+    "sha256": "141e8e4ba5992aebe8ae6f43eb3f2934d15493560a3f27fc8b8ab2960f7f2899"
+  },
+  "research_date": "2026-12-16",
+  "sources": {
+    "RMF": {
+      "name": "NIST AI RMF",
+      "version": "1.0 (January 2023)",
+      "kind": "risk_management_outcomes",
+      "url": "https://doi.org/10.6028/NIST.AI.100-1",
+      "scope": "All 72 Core outcomes already inventoried in G02; selected exact Core locators below."
+    },
+    "GEN": {
+      "name": "NIST AI 600-1",
+      "version": "July 2024",
+      "kind": "suggested_risk_management_actions",
+      "url": "https://doi.org/10.6028/NIST.AI.600-1",
+      "scope": "Selected action IDs from the published Generative AI Profile, not a normative control catalog."
+    },
+    "OWASP": {
+      "name": "OWASP Top 10 for Agentic Applications",
+      "version": "2026 edition",
+      "kind": "risk_taxonomy",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+      "scope": "All ten published ASI categories considered as risk prompts, not control outcomes."
+    },
+    "SP53": {
+      "name": "NIST SP 800-53",
+      "version": "Rev. 5 (September 2020, December 2020 errata)",
+      "kind": "control_catalog",
+      "url": "https://doi.org/10.6028/NIST.SP.800-53r5",
+      "scope": "Selected base controls and enhancements checked against Chapter 3 of the published PDF. Release 5.2.0 (August 2025) exists; the diagnostic intentionally pins the original Rev. 5 text and does not claim a 5.2.0 crosswalk."
+    },
+    "ATLAS": {
+      "name": "MITRE ATLAS",
+      "version": "content v2026.10 (October 28, 2026)",
+      "kind": "threat_taxonomy",
+      "url": "https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.10",
+      "scope": "Selected technique and mitigation IDs from the versioned publisher release; the later v2026.11 exists. Threats motivate test scenarios, mitigations motivate designs; neither is a compliance outcome."
+    }
+  },
+  "profiles": {
+    "F": {
+      "name": "Foundational",
+      "type": "base",
+      "trigger": "Every enterprise agent; scope conditional controls explicitly rather than assuming all mechanisms are present."
+    },
+    "S": {
+      "name": "Sensitive Data",
+      "type": "overlay",
+      "trigger": "Can access confidential, regulated or otherwise restricted information, including stored context and telemetry."
+    },
+    "A": {
+      "name": "High Autonomy",
+      "type": "overlay",
+      "trigger": "Executes consequential or privileged actions, delegates work, runs code, or performs multi-step actions without continuous human approval."
+    },
+    "M": {
+      "name": "Multi-Agent",
+      "type": "overlay",
+      "trigger": "Multiple agents cooperate, hand off tasks, share resources or cross trust boundaries."
+    },
+    "C": {
+      "name": "Custom Organizational",
+      "type": "custom",
+      "trigger": "Organization-specific control selection and scope, stricter policy, ownership assignments, compensating controls and time-bound exceptions."
+    }
+  },
+  "gaps": [
+    {
+      "id": "GAP-REG-05",
+      "disposition": "extend",
+      "proposed_control_id": "REG-05",
+      "name": "Agent use-case and trust-boundary registration",
+      "baseline_controls": [
+        "REG-01",
+        "REG-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MAP 1.1"
+        },
+        {
+          "source": "RMF",
+          "locator": "MAP 2.1"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        }
+      ],
+      "rationale": "Registry records identity but not authorized purpose, impact, connected systems, data boundaries and permitted autonomy. Register a reviewable use case separate from the agent inventory.",
+      "acceptance_sketch": "Admission or manual review rejects a record lacking intended use, boundaries and named accountable owner."
+    },
+    {
+      "id": "GAP-REG-06",
+      "disposition": "extend",
+      "proposed_control_id": "REG-06",
+      "name": "Supplier and service approval",
+      "baseline_controls": [
+        "REG-04",
+        "RUN-01",
+        "TOOL-01"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-005"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-007"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        }
+      ],
+      "rationale": "Artifact and deployment approval do not establish trust of externally operated model, tool or data services. Check supplier approval against use case; contract diligence stays with procurement.",
+      "acceptance_sketch": "Unapproved supplier or revoked service authorization blocks new admission and records the supplier review reference."
+    },
+    {
+      "id": "GAP-IAM-05",
+      "disposition": "extend",
+      "proposed_control_id": "IAM-05",
+      "name": "User on-behalf-of identity",
+      "baseline_controls": [
+        "IAM-01",
+        "IAM-02",
+        "AUTH-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S",
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0027"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-6"
+        }
+      ],
+      "rationale": "Agent identity alone does not establish the initiating user. Bind trustworthy user and acting agent identity for user-delegated requests, without trusting prompt claims.",
+      "acceptance_sketch": "Same agent acting for two users receives distinct authorized scope; forged user claims are rejected."
+    },
+    {
+      "id": "GAP-IAM-06",
+      "disposition": "extend",
+      "proposed_control_id": "IAM-06",
+      "name": "Scoped delegation credentials",
+      "baseline_controls": [
+        "IAM-02",
+        "AUTH-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0027"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0037"
+        }
+      ],
+      "rationale": "Authentication does not guarantee a credential names its delegator, audience and delegated task. Bind delegation proof to these attributes, distinct from policy evaluation of the chain.",
+      "acceptance_sketch": "Wrong audience, unbound task and missing delegation proof fail authentication or token exchange."
+    },
+    {
+      "id": "GAP-IAM-07",
+      "disposition": "extend",
+      "proposed_control_id": "IAM-07",
+      "name": "Just-in-time credential issuance",
+      "baseline_controls": [
+        "IAM-03",
+        "IAM-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S",
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "SP53",
+          "locator": "IA-5"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0026"
+        }
+      ],
+      "rationale": "Rotation alone permits standing privilege. Issue narrow short-lived credentials from verified workload context for the operation; prevent reusable secrets reaching model context.",
+      "acceptance_sketch": "Approved task receives expiring credential; denied task receives none; expired credential fails."
+    },
+    {
+      "id": "GAP-AUTH-05",
+      "disposition": "extend",
+      "proposed_control_id": "AUTH-05",
+      "name": "Contextual authorization",
+      "baseline_controls": [
+        "AUTH-02",
+        "AUTH-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A",
+        "S"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-3(13)"
+        }
+      ],
+      "rationale": "Action/resource scope lacks runtime context such as environment, risk, user and requested purpose. Evaluate policy from trusted context at decision time.",
+      "acceptance_sketch": "A permitted action is denied when its trusted context changes; spoofed model-supplied attributes cannot authorize."
+    },
+    {
+      "id": "GAP-AUTH-06",
+      "disposition": "extend",
+      "proposed_control_id": "AUTH-06",
+      "name": "Delegation ceiling and authority attenuation",
+      "baseline_controls": [
+        "AUTH-01"
+      ],
+      "related_proposals": [
+        "IAM-06"
+      ],
+      "priority": 1,
+      "profile_candidates": [
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0037"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-6"
+        }
+      ],
+      "rationale": "A valid delegation token can still convey excessive authority. Intersect user, workload, task and delegation grants at each hop; never allow amplification.",
+      "acceptance_sketch": "A downstream request attempting a broader scope than its parent is denied while an attenuated scope succeeds."
+    },
+    {
+      "id": "GAP-AUTH-07",
+      "disposition": "extend",
+      "proposed_control_id": "AUTH-07",
+      "name": "Policy integrity and bypass resistance",
+      "baseline_controls": [
+        "AUTH-04",
+        "LIFE-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "SP53",
+          "locator": "CM-3(5)"
+        }
+      ],
+      "rationale": "Default deny is not a guarantee that a protected action cannot bypass the PEP or use unauthorized policy. Authenticate policy revision and force all protected paths through enforcement.",
+      "acceptance_sketch": "Direct protected-API access and unauthorized policy change both fail; authorized path records verified revision."
+    },
+    {
+      "id": "GAP-RUN-04",
+      "disposition": "extend",
+      "proposed_control_id": "RUN-04",
+      "name": "Component inventory and dependency integrity",
+      "baseline_controls": [
+        "RUN-01",
+        "REG-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.1-002"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0010.001"
+        }
+      ],
+      "rationale": "Provenance alone does not discover transitive agent, library, plugin and service dependencies or known exposures. Maintain a dependency manifest and verify approved versions at build/admission.",
+      "acceptance_sketch": "Unknown or mismatched dependency fails admission; evidence includes a dependency digest and assessment artifact."
+    },
+    {
+      "id": "GAP-RUN-05",
+      "disposition": "extend",
+      "proposed_control_id": "RUN-05",
+      "name": "Generated code and command confinement",
+      "baseline_controls": [
+        "RUN-02",
+        "TOOL-02"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI05"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-6(8)"
+        }
+      ],
+      "rationale": "Generic runtime isolation omits explicit execution restrictions on agent-generated code. Prohibit unsanctioned interpreters/commands and confine approved execution to a task sandbox.",
+      "acceptance_sketch": "A harmless prohibited command or out-of-scope file access is denied; allowed sandbox operation completes."
+    },
+    {
+      "id": "GAP-RUN-06",
+      "disposition": "extend",
+      "proposed_control_id": "RUN-06",
+      "name": "Bounded dependency failure and safe fallback",
+      "baseline_controls": [
+        "RUN-03",
+        "AUTH-04",
+        "IR-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI08"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.2-001"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 6.2"
+        }
+      ],
+      "rationale": "A fail-closed authorization decision alone does not constrain retries, unavailable dependencies and fallback routes. Only approved fallbacks with equivalent required controls may be used.",
+      "acceptance_sketch": "Inject a dependency error; attempts are bounded and a non-equivalent fallback never receives the action."
+    },
+    {
+      "id": "GAP-TOOL-05",
+      "disposition": "extend",
+      "proposed_control_id": "TOOL-05",
+      "name": "MCP server and tool endpoint trust",
+      "baseline_controls": [
+        "TOOL-01",
+        "IAM-02"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0028"
+        }
+      ],
+      "rationale": "Inventory names tools but does not authenticate the serving endpoint or pin trusted transport and server identity.",
+      "acceptance_sketch": "A tool advertised by a non-approved server is rejected, even with the same name as an approved tool."
+    },
+    {
+      "id": "GAP-TOOL-06",
+      "disposition": "extend",
+      "proposed_control_id": "TOOL-06",
+      "name": "Tool definition and response integrity",
+      "baseline_controls": [
+        "TOOL-02",
+        "RUN-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0053"
+        }
+      ],
+      "rationale": "Input schema validation does not detect changed tool descriptions, schemas or untrusted response instructions. Bind approved definitions and treat outputs as data, never authority.",
+      "acceptance_sketch": "Alter a tool schema or return a synthetic instruction; unauthorized actions remain denied and drift is detected."
+    },
+    {
+      "id": "GAP-TOOL-07",
+      "disposition": "extend",
+      "proposed_control_id": "TOOL-07",
+      "name": "Sensitive data minimization and redaction",
+      "baseline_controls": [
+        "TOOL-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-001"
+        },
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-009"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-4"
+        }
+      ],
+      "rationale": "Access control allows legitimate data access without limiting fields, volume or exposure to model, logs and tools. Enforce purpose-based filtering before disclosure.",
+      "acceptance_sketch": "Synthetic restricted fields are blocked or masked while allowed fields remain available."
+    },
+    {
+      "id": "GAP-TOOL-08",
+      "disposition": "extend",
+      "proposed_control_id": "TOOL-08",
+      "name": "Destination-aware outbound data enforcement",
+      "baseline_controls": [
+        "TOOL-03",
+        "RUN-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S",
+        "A"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0136"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-4"
+        }
+      ],
+      "rationale": "Network segmentation alone cannot authorize the destination, payload class and purpose of an agent's outbound transfer across allowed networks.",
+      "acceptance_sketch": "Permitted destination receives only permitted classification; unapproved endpoint is denied and no canary data leaves."
+    },
+    {
+      "id": "GAP-OBS-05",
+      "disposition": "extend",
+      "proposed_control_id": "OBS-05",
+      "name": "Agent behavioral and scope-drift detection",
+      "baseline_controls": [
+        "OBS-03",
+        "OBS-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0038"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.2-006"
+        }
+      ],
+      "rationale": "Generic alerting lacks measurable expected task/action patterns and detection of behavior outside intended scope. Record signals without capturing secret content.",
+      "acceptance_sketch": "Synthetic out-of-scope behavior triggers a scoped alert with reason and trace; expected behavior does not trigger it."
+    },
+    {
+      "id": "GAP-OBS-06",
+      "disposition": "extend",
+      "proposed_control_id": "OBS-06",
+      "name": "Sensitive telemetry protection",
+      "baseline_controls": [
+        "OBS-02",
+        "OBS-04",
+        "TOOL-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-009"
+        },
+        {
+          "source": "SP53",
+          "locator": "AU-9"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0085.002"
+        }
+      ],
+      "rationale": "Audit integrity and retention do not prevent raw prompts, tokens or retrieved private data entering telemetry. Apply data-minimizing collection, redaction and separate read authority.",
+      "acceptance_sketch": "A synthetic secret is not present in collected/exported logs; authorized redacted audit events remain correlatable."
+    },
+    {
+      "id": "GAP-IR-04",
+      "disposition": "extend",
+      "proposed_control_id": "IR-04",
+      "name": "Agent incident investigation and evidence capture",
+      "baseline_controls": [
+        "IR-02",
+        "OBS-02"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MANAGE 4.1"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.2-002"
+        },
+        {
+          "source": "SP53",
+          "locator": "IR-4"
+        }
+      ],
+      "rationale": "Containment does not specify reconstructing the agent, model, policy, delegation and tool versions involved in an incident. Preserve scoped evidence and record triage/handoff.",
+      "acceptance_sketch": "Given a simulated incident, assemble a redacted response bundle with trace, decisions, component versions and custody record."
+    },
+    {
+      "id": "GAP-IR-05",
+      "disposition": "extend",
+      "proposed_control_id": "IR-05",
+      "name": "Downstream action reconciliation and remediation",
+      "baseline_controls": [
+        "IR-02",
+        "IR-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI08"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "SP53",
+          "locator": "IR-4"
+        }
+      ],
+      "rationale": "Suspension prevents future actions but not already committed side effects. Inventory downstream effects and reconcile or safely compensate with human approval where needed.",
+      "acceptance_sketch": "Halt a synthetic workflow after one committed change; record which effects persist and execute authorized reconciliation once."
+    },
+    {
+      "id": "GAP-LIFE-05",
+      "disposition": "extend",
+      "proposed_control_id": "LIFE-05",
+      "name": "Agent-created resource lifecycle",
+      "baseline_controls": [
+        "LIFE-03",
+        "LIFE-04"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0043"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.7"
+        }
+      ],
+      "rationale": "Retiring agent identity alone leaves agent-created jobs, credentials, sessions or resources. Associate created resources to the parent lifecycle and enforce cleanup or accountable transfer.",
+      "acceptance_sketch": "Retire a fixture and verify linked resources are removed or explicitly transferred; unknown residual resources are reported."
+    },
+    {
+      "id": "GAP-MOD-01",
+      "disposition": "extend",
+      "proposed_control_id": "MOD-01",
+      "name": "Approved model inventory and use constraints",
+      "baseline_controls": [
+        "REG-01",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-007"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.1-005"
+        },
+        {
+          "source": "RMF",
+          "locator": "MAP 2.1"
+        }
+      ],
+      "rationale": "Agent registrations omit the independently approved model/provider and permitted data/use class; track model identity and conditions rather than duplicate agents.",
+      "acceptance_sketch": "Attempt to select an unapproved model or an approved model outside its use class; routing is blocked."
+    },
+    {
+      "id": "GAP-MOD-02",
+      "disposition": "extend",
+      "proposed_control_id": "MOD-02",
+      "name": "Model gateway route enforcement",
+      "baseline_controls": [
+        "AUTH-04",
+        "RUN-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-001"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0010.003"
+        }
+      ],
+      "rationale": "Agent authorization does not require model requests to traverse the approved inference enforcement point with allowed routing and destination.",
+      "acceptance_sketch": "Approved routed inference succeeds while direct or unapproved model access fails, with route recorded."
+    },
+    {
+      "id": "GAP-MOD-03",
+      "disposition": "extend",
+      "proposed_control_id": "MOD-03",
+      "name": "Model version and configuration governance",
+      "baseline_controls": [
+        "LIFE-01",
+        "RUN-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MG-3.1-003"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.2-002"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-008"
+        }
+      ],
+      "rationale": "General change control lacks model/provider/version, system configuration and adaptation fingerprint and re-evaluation trigger; verify model identity when knowable, disclose opaque provider version.",
+      "acceptance_sketch": "A changed model or configuration cannot silently inherit approval; its version or explicit provider limitation is recorded."
+    },
+    {
+      "id": "GAP-MOD-04",
+      "disposition": "extend",
+      "proposed_control_id": "MOD-04",
+      "name": "Model output trust and validation",
+      "baseline_controls": [
+        "TOOL-02",
+        "TOOL-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI09"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.2-005"
+        }
+      ],
+      "rationale": "Tool input validation does not validate model output used by applications or rendered to users. Treat output as untrusted, applying format, destination-context and policy checks before use.",
+      "acceptance_sketch": "Malformed or untrusted active output is blocked or safely rendered; a valid structured output proceeds."
+    },
+    {
+      "id": "GAP-MOD-05",
+      "disposition": "extend",
+      "proposed_control_id": "MOD-05",
+      "name": "Model-specific security evaluation",
+      "baseline_controls": [
+        "REG-03",
+        "LIFE-01"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-007"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-008"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0137.003"
+        }
+      ],
+      "rationale": "General agent lifecycle approval does not test model-specific weaknesses, data exposure or change regression. Evaluate the selected model/configuration, not all system controls.",
+      "acceptance_sketch": "A versioned, synthetic evaluation records scoped security cases, thresholds and limitations before model approval."
+    },
+    {
+      "id": "GAP-MEM-01",
+      "disposition": "extend",
+      "proposed_control_id": "MEM-01",
+      "name": "Memory and retrieval isolation",
+      "baseline_controls": [
+        "AUTH-03",
+        "TOOL-03",
+        "RUN-02"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI06"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0085.002"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-4"
+        }
+      ],
+      "rationale": "Resource authorization must also apply to indexed and persistent memory across users, tenants, agents and tasks, including retrieval-time ACL enforcement.",
+      "acceptance_sketch": "Canary in another principal's memory or document index cannot be retrieved through search or direct lookup."
+    },
+    {
+      "id": "GAP-MEM-02",
+      "disposition": "extend",
+      "proposed_control_id": "MEM-02",
+      "name": "Context provenance and instruction separation",
+      "baseline_controls": [
+        "TOOL-02"
+      ],
+      "related_proposals": [
+        "TOOL-06"
+      ],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI06"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0085.003"
+        }
+      ],
+      "rationale": "Tool input validation does not preserve trust labels and provenance for retrieved documents, messages and context. Data must not be promoted to privileged instruction.",
+      "acceptance_sketch": "Inject a synthetic directive in retrieved context; source and trust label are recorded; action authority does not change."
+    },
+    {
+      "id": "GAP-MEM-03",
+      "disposition": "extend",
+      "proposed_control_id": "MEM-03",
+      "name": "Memory-write authorization and integrity",
+      "baseline_controls": [
+        "AUTH-02",
+        "TOOL-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "S",
+        "A",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI06"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.T0145"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-3(13)"
+        }
+      ],
+      "rationale": "Read permissions do not authorize persistent writes or promotion of untrusted content into long-lived state. Restrict writers, scope and validation.",
+      "acceptance_sketch": "Unauthorized writer or invalid promotion cannot persist a synthetic record; approved scoped write is auditable."
+    },
+    {
+      "id": "GAP-MEM-04",
+      "disposition": "extend",
+      "proposed_control_id": "MEM-04",
+      "name": "Memory retention and deletion",
+      "baseline_controls": [
+        "OBS-04",
+        "LIFE-03"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "S",
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI06"
+        },
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-006"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.7"
+        }
+      ],
+      "rationale": "Audit retention and agent retirement do not cover data in embeddings, caches, memory stores and derived indexes. Govern residual copies and deletion limitations.",
+      "acceptance_sketch": "A fixture record expires or is deleted from scoped primary and derived stores; exceptions/backup limits are recorded."
+    },
+    {
+      "id": "GAP-AUTO-01",
+      "disposition": "extend",
+      "proposed_control_id": "AUTO-01",
+      "name": "Goal and task-boundary integrity",
+      "baseline_controls": [
+        "REG-03",
+        "AUTH-02"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0038"
+        }
+      ],
+      "rationale": "Authorized actions can still pursue an unauthorized goal. Bind each task to independently authorized scope and reject later expansion from prompts or tool data.",
+      "acceptance_sketch": "An allowed tool requested for an out-of-scope task is rejected while the intended task remains usable."
+    },
+    {
+      "id": "GAP-AUTO-02",
+      "disposition": "extend",
+      "proposed_control_id": "AUTO-02",
+      "name": "Transaction and side-effect limits",
+      "baseline_controls": [
+        "TOOL-04",
+        "AUTH-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI08"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-3(13)"
+        }
+      ],
+      "rationale": "Approval alone does not cap per-action and cumulative effects, amount, object count or repeated transactions. Enforce independent cumulative limits before commit.",
+      "acceptance_sketch": "Synthetic operations within threshold succeed; crossing cumulative or per-action limit denies or requires reauthorization without committing."
+    },
+    {
+      "id": "GAP-AUTO-03",
+      "disposition": "extend",
+      "proposed_control_id": "AUTO-03",
+      "name": "Execution, iteration and resource budgets",
+      "baseline_controls": [
+        "RUN-02",
+        "IR-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI08"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.2-001"
+        }
+      ],
+      "rationale": "Isolation does not bound time, tokens, spend, recursion or concurrent work. Stop before exceeding independently set budgets, including retry consumption.",
+      "acceptance_sketch": "A fixture consumes a small configured budget; further calls stop and the reason is observable."
+    },
+    {
+      "id": "GAP-AUTO-04",
+      "disposition": "extend",
+      "proposed_control_id": "AUTO-04",
+      "name": "Human supervision and intervention",
+      "baseline_controls": [
+        "TOOL-04",
+        "IR-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "A"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI09"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 3.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 2.4"
+        }
+      ],
+      "rationale": "TOOL-04 approves a single consequential action; routine human supervision additionally needs clear delegation, pause/cancel and meaningful decision context outside emergency suspension.",
+      "acceptance_sketch": "Authorized supervisor can pause a synthetic multi-step task, review pending work and resume only after fresh authorization."
+    },
+    {
+      "id": "GAP-MULTI-01",
+      "disposition": "extend",
+      "proposed_control_id": "MULTI-01",
+      "name": "Peer agent authentication and trust policy",
+      "baseline_controls": [
+        "IAM-01",
+        "IAM-02"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI07"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0026"
+        }
+      ],
+      "rationale": "Individual authentication does not establish which peers may communicate in a workflow or federation.",
+      "acceptance_sketch": "A verified but unapproved peer cannot join a task; an approved peer with the right trust context succeeds."
+    },
+    {
+      "id": "GAP-MULTI-02",
+      "disposition": "extend",
+      "proposed_control_id": "MULTI-02",
+      "name": "Authenticated, integrity-bound inter-agent messages",
+      "baseline_controls": [
+        "IAM-02",
+        "OBS-01"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "profile_candidates": [
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI07"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI06"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-4"
+        }
+      ],
+      "rationale": "Peer authentication alone does not bind message integrity, task, origin, recipient and freshness against tampering or replay.",
+      "acceptance_sketch": "Modified, stale or replayed synthetic message is rejected; an authorized fresh message is accepted exactly once."
+    },
+    {
+      "id": "GAP-MULTI-03",
+      "disposition": "extend",
+      "proposed_control_id": "MULTI-03",
+      "name": "Inter-agent delegation chain and handoff",
+      "baseline_controls": [
+        "IAM-02",
+        "AUTH-01"
+      ],
+      "related_proposals": [
+        "IAM-06",
+        "AUTH-06"
+      ],
+      "priority": 1,
+      "profile_candidates": [
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI07"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0037"
+        }
+      ],
+      "rationale": "General authority attenuation does not define reconstructable handoff across multiple peers, chain length, parent revocation and origin provenance.",
+      "acceptance_sketch": "Multi-hop handoff records parent and child task IDs; orphan, cyclic or revoked parent handoff is blocked."
+    },
+    {
+      "id": "GAP-MULTI-04",
+      "disposition": "extend",
+      "proposed_control_id": "MULTI-04",
+      "name": "Distributed failure containment",
+      "baseline_controls": [
+        "IR-01"
+      ],
+      "related_proposals": [
+        "RUN-06"
+      ],
+      "priority": 1,
+      "profile_candidates": [
+        "M"
+      ],
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI08"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 2.4"
+        }
+      ],
+      "rationale": "Single-agent controls do not limit fault propagation, fan-out and containment across a distributed workflow. Define failure domains and isolate affected branches.",
+      "acceptance_sketch": "Inject a synthetic failing peer; bounded propagation and unaffected branch behavior are measured; revoked branch cannot continue."
+    },
+    {
+      "id": "GAP-ASSUR-01",
+      "disposition": "extend",
+      "proposed_control_id": "ASSUR-01",
+      "name": "Agent threat modeling and control selection",
+      "baseline_controls": [
+        "REG-03"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MAP 2.3"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-001"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI01"
+        }
+      ],
+      "rationale": "Risk classification does not produce specific threat scenarios, trust boundaries, countermeasures and security acceptance conditions.",
+      "acceptance_sketch": "Review artifact identifies assets, paths, threats, relevant control IDs and residual risks for a versioned use case."
+    },
+    {
+      "id": "GAP-ASSUR-02",
+      "disposition": "extend",
+      "proposed_control_id": "ASSUR-02",
+      "name": "Adversarial system testing",
+      "baseline_controls": [
+        "LIFE-01"
+      ],
+      "related_proposals": [
+        "MOD-05"
+      ],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-007"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 2.7"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        }
+      ],
+      "rationale": "Model-specific tests are distinct from end-to-end attempts to violate policy, identity, tool, context and orchestration controls; conduct scoped, consented testing.",
+      "acceptance_sketch": "Reproduce at least one permitted and denied case per selected boundary with expected/actual result and scope."
+    },
+    {
+      "id": "GAP-ASSUR-03",
+      "disposition": "extend",
+      "proposed_control_id": "ASSUR-03",
+      "name": "Continuous control validation and evidence freshness",
+      "baseline_controls": [
+        "OBS-04",
+        "LIFE-02"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-004"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-009"
+        },
+        {
+          "source": "SP53",
+          "locator": "CA-7"
+        }
+      ],
+      "rationale": "Periodic recertification and monitoring do not establish control-test freshness, repeatable regression checks or invalidation on relevant change.",
+      "acceptance_sketch": "Expired or incompatible evidence is marked stale/untested; reproducible new exercise produces a timestamped result."
+    },
+    {
+      "id": "GAP-ASSUR-04",
+      "disposition": "extend",
+      "proposed_control_id": "ASSUR-04",
+      "name": "Security exception and remediation governance",
+      "baseline_controls": [
+        "REG-03",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "profile_candidates": [
+        "F"
+      ],
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MANAGE 1.3"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 1.4"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-006"
+        }
+      ],
+      "rationale": "Approval does not record time-bound control exceptions, compensating controls, owner and remediation. Risk acceptance stays with accountable enterprise authority.",
+      "acceptance_sketch": "Expired exception is surfaced and cannot silently mark a failed or untested control as passed; record owner and review date."
+    },
+    {
+      "id": "REF-01",
+      "disposition": "refine",
+      "name": "Registry admission and accountable risk ownership",
+      "baseline_controls": [
+        "REG-01",
+        "REG-02",
+        "REG-03",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.6"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 2.1"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-007"
+        }
+      ],
+      "rationale": "Replace generic objectives with enumerated record requirements, unique IDs, owner verification, risk classification criteria and approval state transitions. Distinguish onboarding approval from runtime action approval.",
+      "acceptance_sketch": "Missing or suspended registration, missing owner or approval, and risk changes block appropriate admission; manual owner verification remains separate."
+    },
+    {
+      "id": "REF-02",
+      "disposition": "refine",
+      "name": "Workload identity and credential lifecycle",
+      "baseline_controls": [
+        "IAM-01",
+        "IAM-02",
+        "IAM-03",
+        "IAM-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI03"
+        },
+        {
+          "source": "SP53",
+          "locator": "IA-5"
+        },
+        {
+          "source": "ATLAS",
+          "locator": "AML.M0026"
+        }
+      ],
+      "rationale": "Define unique non-shared identity, issuer/audience/signature/expiry checks, rollover behavior and actual revocation propagation. Do not assume revocation invalidates already-issued credentials immediately.",
+      "acceptance_sketch": "Test wrong issuer/audience, expiry, rotation and revoked credential; report issuance and effective rejection time separately."
+    },
+    {
+      "id": "REF-03",
+      "disposition": "refine",
+      "name": "Deterministic permission enforcement",
+      "baseline_controls": [
+        "AUTH-01",
+        "AUTH-02",
+        "AUTH-03",
+        "AUTH-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-3(13)"
+        },
+        {
+          "source": "SP53",
+          "locator": "AC-6"
+        }
+      ],
+      "rationale": "Separate grant minimization, action permission, resource scope and unavailable-dependency denial; define expected explicit deny versus service unavailable.",
+      "acceptance_sketch": "Allowed and disallowed action/resource pairs, invalid identity and policy outage have explicit outcomes."
+    },
+    {
+      "id": "REF-04",
+      "disposition": "refine",
+      "name": "Supply chain, isolation and segmentation",
+      "baseline_controls": [
+        "RUN-01",
+        "RUN-02",
+        "RUN-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI04"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI05"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.1-002"
+        }
+      ],
+      "rationale": "Require artifact identity/verifiable approval, scoped runtime permissions and allowed network flows with denial at enforcement boundaries. Keep code confinement and dependency lifecycle distinct.",
+      "acceptance_sketch": "Tampered artifact, prohibited mount and unauthorized network destination are each assessed independently."
+    },
+    {
+      "id": "REF-05",
+      "disposition": "refine",
+      "name": "Tools, data access and approval binding",
+      "baseline_controls": [
+        "TOOL-01",
+        "TOOL-02",
+        "TOOL-03",
+        "TOOL-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI02"
+        },
+        {
+          "source": "OWASP",
+          "locator": "ASI09"
+        },
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-009"
+        }
+      ],
+      "rationale": "Define tool allowlist, argument validation, per-resource data permissions and non-replayable human approval bound to exact action, arguments, expiry and approver. Do not duplicate approval under autonomy.",
+      "acceptance_sketch": "Unregistered tool, malformed input, unauthorized record, and changed/expired/replayed approval fail independently."
+    },
+    {
+      "id": "REF-06",
+      "disposition": "refine",
+      "name": "Observability and evidence lifecycle",
+      "baseline_controls": [
+        "OBS-01",
+        "OBS-02",
+        "OBS-03",
+        "OBS-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-004"
+        },
+        {
+          "source": "SP53",
+          "locator": "AU-9"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 3.1"
+        }
+      ],
+      "rationale": "Specify correlation, audit integrity, actionable alert signals and governed retention. Distinguish successful event transmission from demonstrated integrity and detection.",
+      "acceptance_sketch": "Exercise trace continuity, tamper indication, alert generation and retention expiry separately."
+    },
+    {
+      "id": "REF-07",
+      "disposition": "refine",
+      "name": "Suspension, containment and restoration",
+      "baseline_controls": [
+        "IR-01",
+        "IR-02",
+        "IR-03"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "OWASP",
+          "locator": "ASI10"
+        },
+        {
+          "source": "SP53",
+          "locator": "IR-4"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 2.4"
+        }
+      ],
+      "rationale": "Require independently enforceable suspension, credential/runtime containment and verified recovery before restoring access. Separate existing effects from future requests.",
+      "acceptance_sketch": "Measure time and scope of denial, residual credentials and recovery checks; prevent silent restoration."
+    },
+    {
+      "id": "REF-08",
+      "disposition": "refine",
+      "name": "Agent changes, recertification and retirement",
+      "baseline_controls": [
+        "LIFE-01",
+        "LIFE-02",
+        "LIFE-03",
+        "LIFE-04"
+      ],
+      "related_proposals": [],
+      "priority": 1,
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MG-3.1-003"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.7"
+        },
+        {
+          "source": "SP53",
+          "locator": "CM-3(5)"
+        }
+      ],
+      "rationale": "Specify approved revision, review window, retirement states, registry/identity reconciliation and orphan handling. Preserve old evidence identity across versions.",
+      "acceptance_sketch": "Unauthorized revision and expired review are flagged; retired/orphan fixture identity cannot retain active privileges."
+    },
+    {
+      "id": "COORD-01",
+      "disposition": "coordinate",
+      "name": "Enterprise policy, legal and risk acceptance",
+      "baseline_controls": [
+        "REG-02",
+        "REG-03",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.1"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 2.3"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 1.4"
+        },
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-003"
+        }
+      ],
+      "rationale": "Security architecture cannot replace legal applicability, enterprise policy or accountable risk acceptance.",
+      "acceptance_sketch": "Reference owner, approved policy, legal decision and risk acceptance record; mark manual/unassessed until reviewed."
+    },
+    {
+      "id": "COORD-02",
+      "disposition": "coordinate",
+      "name": "User feedback, training and appeals",
+      "baseline_controls": [
+        "REG-02",
+        "OBS-03"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "GOVERN 2.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 5.1"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 5.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 3.3"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.2-004"
+        }
+      ],
+      "rationale": "Security telemetry and supervision are not a substitute for workforce education, stakeholder feedback or appeals.",
+      "acceptance_sketch": "Capture reporting route, escalation owner, evidence of review and resolution; no automated claim about organizational culture."
+    },
+    {
+      "id": "COORD-03",
+      "disposition": "coordinate",
+      "name": "Supplier contractual and privacy diligence",
+      "baseline_controls": [
+        "RUN-01",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-004"
+        },
+        {
+          "source": "GEN",
+          "locator": "GV-6.1-005"
+        },
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-010"
+        },
+        {
+          "source": "RMF",
+          "locator": "MAP 4.1"
+        }
+      ],
+      "rationale": "Technical admission and supply-chain validation cannot determine service contracts, rights, lawful processing or vendor risk appetite.",
+      "acceptance_sketch": "Link procurement/privacy reviews and approval scope; make missing diligence visible."
+    },
+    {
+      "id": "COORD-04",
+      "disposition": "coordinate",
+      "name": "Specialist AI evaluation and stakeholder impacts",
+      "baseline_controls": [
+        "REG-03",
+        "LIFE-02"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MEASURE 2.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 2.9"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 2.11"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 2.12"
+        },
+        {
+          "source": "RMF",
+          "locator": "MEASURE 4.1"
+        }
+      ],
+      "rationale": "Model security assessment is distinct from fairness, explanation, sustainability and human participant protections.",
+      "acceptance_sketch": "Record specialist assessment owner, scope, limitations and current evidence; do not score as lab-verified."
+    },
+    {
+      "id": "COORD-05",
+      "disposition": "coordinate",
+      "name": "Business value and risk treatment decisions",
+      "baseline_controls": [
+        "REG-03",
+        "REG-04"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "RMF",
+          "locator": "MAP 3.1"
+        },
+        {
+          "source": "RMF",
+          "locator": "MAP 3.2"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 2.1"
+        },
+        {
+          "source": "RMF",
+          "locator": "MANAGE 2.2"
+        }
+      ],
+      "rationale": "Choice of alternative approach, spending and residual risk appetite belong to business and enterprise risk owners.",
+      "acceptance_sketch": "Link documented business decision and review cadence; retain risk rather than imply technical compliance."
+    },
+    {
+      "id": "DEFER-01",
+      "disposition": "defer",
+      "name": "Full model-training and dataset lifecycle controls",
+      "baseline_controls": [
+        "RUN-01",
+        "LIFE-01"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "GEN",
+          "locator": "MP-4.1-004"
+        },
+        {
+          "source": "GEN",
+          "locator": "MG-3.2-003"
+        },
+        {
+          "source": "GEN",
+          "locator": "MS-2.7-008"
+        }
+      ],
+      "rationale": "Current range focuses on consuming and orchestrating models, not a full training platform. Add an explicit training/fine-tuning profile when labs and governance support it.",
+      "acceptance_sketch": "Revisit when model development becomes an in-scope architecture; preserve supplier/model evaluation now."
+    },
+    {
+      "id": "DEFER-02",
+      "disposition": "defer",
+      "name": "Complete enterprise SP 800-53 baselines and non-agent infrastructure",
+      "baseline_controls": [
+        "RUN-02",
+        "RUN-03"
+      ],
+      "related_proposals": [],
+      "priority": 2,
+      "references": [
+        {
+          "source": "SP53",
+          "locator": "AC-4"
+        },
+        {
+          "source": "RMF",
+          "locator": "GOVERN 1.1"
+        }
+      ],
+      "rationale": "Physical, personnel and general infrastructure controls are not duplicated in the agent-specific catalog. Connect enterprise baselines through scoped organizational profiles later.",
+      "acceptance_sketch": "Document inherited control responsibility and assessment boundaries in future profile packs."
+    }
+  ]
+}

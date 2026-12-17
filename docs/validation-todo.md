@@ -154,3 +154,16 @@ git pull --ff-only
 - [ ] Spot-check the linked NIST source locators, e.g. GOVERN 1.6 and MANAGE 2.4, against the published 1.0 document. This is a diagnostic, not an accepted framework assessment. G09 tracks human review after catalog expansion.
 
 Equivalent Bash commands use `.venv/bin/python`. Frameworks remains a dashboard placeholder.
+
+## G07 · Industry gap register
+
+The offline register and report checks passed in the development workspace. Run from repository root after pulling the updated `main`. No Docker or frontend rebuild is required for G07.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.render_industry_gap_register --check
+.\.venv\Scripts\python.exe -m unittest tools.test_industry_gap_register tools.test_nist_ai_rmf tools.test_framework_mapping -v
+```
+
+- [ ] Read the [industry gap report](frameworks/industry-gap-analysis/README.md): verify the 41 proposed additions, 30 preserved baseline IDs, and five draft profile types reflect architecture priorities before G08 accepts the definitions.
+- [ ] Review candidate distinction, ownership boundaries and scope applicability. Record rejected/merged proposals and enterprise coordination decisions rather than treating the 71-control target as a quota.
+- [ ] During G08, snapshot catalog 0.1 before modifying it; make G02/G07 historical validation resolve that exact baseline independently from the expanded current catalog.
