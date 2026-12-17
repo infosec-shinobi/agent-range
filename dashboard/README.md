@@ -168,6 +168,19 @@ If resources remain and you confirmed they belong to that disposable run, clean 
 
 Free Lab creates persistent local environments alongside Manual, Autopilot, and Sandbox. I04 connects the catalog and lifecycle controls to the packaged dashboard. I05 adds an optional experiment container with a persistent workspace and scoped API relay. [Experiment quickstart](../docs/labs/free-lab-experiment.md) · [Validation to-do](../docs/validation-todo.md) · [Roadmap](../ROADMAP.md) · [Provisioning boundary](../docs/adr/ADR-009-safe-service-provisioning.md) · [Environment design](../docs/adr/ADR-010-free-lab-environments.md)
 
+### J10 — Deployment topology
+
+In Free Lab, choose a preset and any optional services and bindings, then select **Preview deployment**. Beneath the reviewed plan, **Deployment topology** has two views.
+
+- **Dependencies** shows the selected services and their automatically included dependencies. Select any node to inspect its required services, conflicts, network membership, named volumes and endpoint declarations.
+- **Networks & bindings** shows each service once and its declared bridge attachments. The experiment container attaches only to the experiment network; the approved relay also attaches to control. A published gateway binding adds the ingress bridge and an exact proposed IPv4 loopback port. Lines describe configuration, not traffic or an authorization result.
+- **Plan identity** exposes the plan digest, catalog version and, after saving, exact environment ID, revision and generation. Saving reserves the reviewed bindings; Apply remains a separate explicit lifecycle action.
+- The saved graph shows the last matching aggregate Docker inspection. Running, stopped, absent, partial, unknown, pending, recovery and inspection failures stay distinct. Only a matched running inventory verifies active port publication; a stopped environment retains its reservation. Service responsiveness and control effectiveness are not assessed. Refresh environment to get a new inspection.
+
+Changing the draft invalidates the preview and its diagram. Importing a portable configuration resolves a fresh plan; selecting another saved environment resets diagram interaction. Pending adapters and declared conflicts remain in the configuration catalog. The diagrams make no extra service or Docker requests and do not replace the reviewed lifecycle controls.
+
+[Desktop checks](../docs/validation-todo.md#j10--free-lab-deployment-topology)
+
 ### I07 — Portable configurations
 
 Use **Export configuration** on a deployment preview or a saved environment to download its service selection. You can keep the file as a reusable preset. In **New environment**, choose **Import configuration** under **Presets**. Free Lab resolves the file against the current catalog, shows dependencies, and proposes any requested loopback port from current availability. Review the resulting plan, then choose **Save plan** to create a separate environment. **Apply environment** starts it.

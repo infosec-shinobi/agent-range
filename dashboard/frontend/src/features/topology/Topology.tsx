@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import {
-  bounds, isRelationship, membership, move, orderedContainers, path, relationshipPath, topologyStatuses, validate,
+  bounds, isDirected, isRelationship, membership, move, orderedContainers, path, relationshipPath, topologyStatuses, validate,
   type Node, type TopologyDefinition, type TopologyHighlight, type TopologyOverlay,
 } from './model';
 import TopologyLegend, { TopologyArrow } from './TopologyLegend';
@@ -202,7 +202,7 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
         </button>
         <button onClick={clear}>Clear</button>
       </div>}
-      <TopologyLegend observations={!!overlay} relationships={relationships} dependencies={data.edges.some(edge => edge.type === 'dependency')} />
+      <TopologyLegend observations={!!overlay} relationships={relationships} edgeTypes={data.edges.map(edge => edge.type ?? 'forward')} />
       <div className="topology-scroll" ref={region} tabIndex={0} aria-label="Scrollable topology">
         <svg viewBox={bounds(data)} role="group" aria-labelledby={id + 'title'} aria-describedby={id + 'desc'}>
           <title id={id + 'title'}>{data.title}</title>
@@ -228,14 +228,14 @@ function Diagram({ data, overlay, highlight, nodeAnnotations }: TopologyProps) {
                   data-observation={status}
                   d={path(edge)}
                   className={`topology-edge ${edge.type ?? 'forward'}${dimmed ? ' dim' : ''}`}
-                  markerEnd={isRelationship(edge.type) ? undefined : arrow}
+                  markerEnd={isDirected(edge.type) ? arrow : undefined}
                 />
               );
             })}
           </g>
           <g className="topology-highlighted-edges" pointerEvents="none" aria-hidden="true">
             {!overlay && data.edges.filter(edge => highlighted?.has(edge.id) || (!highlight && adjacentIds.has(edge.id))).map(edge => (
-              <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={isRelationship(edge.type) ? undefined : arrow} />
+              <path key={edge.id} d={path(edge)} className={`topology-edge active ${edge.type ?? 'forward'}`} markerEnd={isDirected(edge.type) ? arrow : undefined} />
             ))}
           </g>
           <g className="topology-nodes">

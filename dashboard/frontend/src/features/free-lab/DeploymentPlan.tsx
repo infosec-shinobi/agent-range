@@ -1,4 +1,5 @@
 import type { Plan } from './api';
+import { networksFor } from './planModel';
 
 export default function DeploymentPlan({ plan }: { plan: Plan }) {
   return <>
@@ -11,7 +12,7 @@ export default function DeploymentPlan({ plan }: { plan: Plan }) {
           <tr key={service.id}>
             <th scope="row">{service.name}</th>
             <td>{plan.requested_service_ids.includes(service.id) ? 'Selected' : 'Dependency'}</td>
-            <td>{service.networks.join(', ') || 'None'}</td>
+            <td>{networksFor(plan, service).join(', ') || 'None'}</td>
             <td>{service.volumes.length ? service.volumes.map(volume => <code key={volume}>{volume}</code>) : 'None'}</td>
           </tr>
         ))}</tbody>

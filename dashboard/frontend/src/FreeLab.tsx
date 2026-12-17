@@ -5,6 +5,8 @@ import {
 } from './features/free-lab/api';
 import type { Catalog, Environment, Observation, Operation, Plan, Selection, Service } from './features/free-lab/api';
 import DeploymentPlan from './features/free-lab/DeploymentPlan';
+import PlanTopology from './features/free-lab/PlanTopology';
+import { sameObservation } from './features/free-lab/planModel';
 import { downloadBlob } from './download';
 
 const presets = [
@@ -39,8 +41,12 @@ function errorMessage(error: unknown, fallback: string) {
 function remember(list: Environment[], environment: Environment) {
   const existing = list.find(item => item.id === environment.id);
   if (!existing) return [...list, environment];
-  return existing.revision > environment.revision ? list :
-    list.map(item => item.id === environment.id ? environment : item);
+  // Lifecycle transitions do not replace an approved plan or its assigned generation.
+  // Preserve the accepted plan if a competing response contradicts its identity.
+  if (existing.revision >= environment.revision || existing.project !== environment.project ||
+      existing.plan.plan_digest !== environment.plan.plan_digest ||
+      (existing.generation !== null && existing.generation !== environment.generation)) return list;
+  return list.map(item => item.id === environment.id ? { ...environment, plan: existing.plan } : item);
 }
 
 function eligibleEndpoints(services: Service[], serviceIds: string[]) {
@@ -232,8 +238,7 @@ export default function FreeLab() {
   }
 
   const selected = environments.find(item => item.id === selectedId);
-  const inspected = observation?.environment.id === selectedId &&
-    observation.environment.revision === selected?.revision ? observation : null;
+  const inspected = selected && sameObservation(selected, observation) ? observation : null;
   const observationStale = observation !== null && inspected === null;
   const available = catalog?.services.filter(service => service.status === 'preview') ?? [];
   const pending = catalog?.services.filter(service => service.status === 'pending') ?? [];
@@ -249,7 +254,7 @@ export default function FreeLab() {
     <div className="lab-heading free-lab-actions">
       <label className="free-lab-picker">
         Environment
-        <select value={selectedId} onChange={event => selectEnvironment(event.target.value)} disabled={unavailable}>
+        <select aria-label="Environment" value={selectedId} onChange={event => selectEnvironment(event.target.value)} disabled={unavailable}>
           <option value="">New environment</option>
           {environments.map(item => <option key={item.id} value={item.id}>
             {item.plan.services.filter(service => item.plan.requested_service_ids.includes(service.id))
@@ -278,7 +283,7 @@ export default function FreeLab() {
           </dd></div>
         </dl>
         {inspectionError && <p className="free-lab-error" role="alert">{inspectionError}</p>}
-        {observationStale && <p>The saved revision changed. Refresh to verify the current Docker state.</p>}
+        {observationStale && <p>The inspection does not match the saved environment. Refresh to verify the current Docker state.</p>}
         {inspected?.pending_operation_id && <div className="free-lab-warning" role="status">
           <strong>{inspected.recovery_required ? 'Recovery required' : 'Operation pending'}</strong>
           <p>Operation <code>{inspected.pending_operation_id}</code></p>
@@ -305,6 +310,8 @@ export default function FreeLab() {
           </button>}
         </div>
       </section>
+      <PlanTopology key={selected.id + ':' + selected.plan.plan_digest} plan={selected.plan} environment={selected}
+        observation={observation} checking={unavailable} failed={Boolean(inspectionError)} />
       <section className="lab-card">
         <div className="lab-heading free-lab-actions free-lab-card-heading">
           <h2>Saved deployment plan</h2>
@@ -364,7 +371,8 @@ export default function FreeLab() {
           {pending.length > 0 && <details>
             <summary>Pending adapters ({pending.length})</summary>
             <ul className="free-lab-pending">{pending.map(service => (
-              <li key={service.id}><strong>{service.name}</strong><p>{service.reason}</p></li>
+              <li key={service.id}><strong>{service.name}</strong><p>{service.reason}</p>
+                {service.conflicts.length > 0 && <p>Conflicts with: {service.conflicts.map(id => catalog.services.find(item => item.id === id)?.name ?? id).join(', ')}</p>}</li>
             ))}</ul>
           </details>}
         </section>
@@ -380,6 +388,7 @@ export default function FreeLab() {
           </> : <p>Preview your selection to review dependencies, persistent volumes, and proposed bindings.</p>}
         </section>
       </div>}
+      {review && <PlanTopology key={'preview:' + review.plan.plan_digest} plan={review.plan} />}
     </>}
   </section>;
 }

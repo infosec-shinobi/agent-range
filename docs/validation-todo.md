@@ -81,3 +81,22 @@ git pull --ff-only
 - [ ] Switch to **Lab 01 flows** and run Allowed read playback. Check both themes and horizontal scrolling on a narrow window.
 
 Do not start or change Compose infrastructure concurrently with an Autopilot execution. No Docker state changes are required by the catalog itself.
+
+
+## J10 · Free Lab deployment topology
+
+Fixture-driven Chromium checks passed in packaged and Vite modes. The first checks do not require Docker startup or provisioning. After pulling the latest main, rebuild the dashboard:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+- [ ] In **Free Lab → New environment**, choose **Core security**, add **Experiment container**, enable the optional gateway loopback binding, and preview. Dependencies shows six nodes and four directed dependency edges. Gateway and experiment are selected; the relay, registry, Keycloak and OPA are dependencies.
+- [ ] Switch to **Networks & bindings**. Each service appears once; control, workload, experiment and ingress networks are distinct. The experiment container attaches only to experiment, its relay attaches to experiment and control, and the gateway shows the exact proposed loopback port from the table.
+- [ ] Select nodes with a mouse and with Enter/Space; inspect the named volumes, port mappings and dependencies. Close the inspector, check both themes and narrow-window scrolling, and expand **Plan identity**. No deployment operation occurs when interacting with either diagram.
+- [ ] Change the draft to **Registry only**. The old preview, diagram and Save plan disappear. Preview again; the graph has no experiment relay, ingress or host binding. Expand **Pending adapters** to see the LiteLLM/Bifrost conflict.
+- [ ] During the existing I05 desktop validation (or using a previously reviewed registry-only environment), check that a saved plan identifies its environment and revision. Apply and refresh show the matched running project; Stop and refresh show stopped while keeping volumes and any saved reservations. Resume and reselect the environment; the observed state and exact plan remain associated. Do not run these lifecycle actions during an Autopilot execution.
+- [ ] If Docker is unavailable or ownership cannot be confirmed, the graph shows unknown/unavailable or partial instead of claiming running services. Service health remains separate.
+
+No extra Docker deployment is needed for the preview-only checks. Leave any test environment stopped when finished.

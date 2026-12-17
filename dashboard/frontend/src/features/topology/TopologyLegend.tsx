@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { topologyStatuses, type EdgeType, type RelationshipType } from './model';
+import { isDirected, topologyStatuses, type ConfigurationEdgeType, type EdgeType, type RelationshipType } from './model';
 
-const edgeLabels: Record<Exclude<EdgeType, RelationshipType | 'dependency'>, string> = {
+const edgeLabels: Record<Exclude<EdgeType, RelationshipType | ConfigurationEdgeType>, string> = {
   forward: 'Forward',
   return: 'Return',
   alternate: 'Alternate',
@@ -23,9 +23,21 @@ const relationshipLabels: Record<RelationshipType, string> = {
   catalog: 'Current catalog link',
 };
 
-export default function TopologyLegend({ observations, relationships, dependencies = false }: { observations: boolean; relationships: boolean; dependencies?: boolean }) {
+const configurationLabels: Record<ConfigurationEdgeType, string> = {
+  dependency: 'Declared dependency',
+  attachment: 'Network attachment',
+  binding: 'Published binding',
+};
+
+export default function TopologyLegend({ observations, relationships, edgeTypes }: {
+  observations: boolean; relationships: boolean; edgeTypes: EdgeType[];
+}) {
   const id = useId();
-  const labels = relationships ? relationshipLabels : observations ? topologyStatuses : dependencies ? { dependency: 'Declared dependency' } : edgeLabels;
+  const configuration = edgeTypes.some(type => type in configurationLabels);
+  const labels = relationships ? relationshipLabels : observations ? topologyStatuses :
+    configuration ? Object.fromEntries(Object.entries(configurationLabels).filter(([type]) => edgeTypes.includes(type as EdgeType))) :
+    edgeTypes.length ? edgeLabels : {};
+
 
   return (
     <div className="topology-legend" role="group" aria-labelledby={`${id}-title`}>
@@ -33,15 +45,16 @@ export default function TopologyLegend({ observations, relationships, dependenci
       <ul>
         {Object.entries(labels).map(([type, label]) => {
           const arrowId = `${id}-${type}`;
+          const directed = !relationships && (observations || isDirected(type as EdgeType));
           return (
             <li key={type}>
               <svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">
-                {!relationships && <TopologyArrow id={arrowId} />}
+                {directed && <TopologyArrow id={arrowId} />}
                 <path
                   className={`topology-edge ${observations ? '' : type}`}
                   data-observation={observations ? type : undefined}
                   d="M2 9 H42"
-                  markerEnd={relationships ? undefined : `url(#${arrowId})`}
+                  markerEnd={directed ? `url(#${arrowId})` : undefined}
                 />
               </svg>
               {label}
@@ -58,7 +71,7 @@ export default function TopologyLegend({ observations, relationships, dependenci
           <svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">
             <rect className="topology-resource active" x="9" y="2" width="26" height="14" rx="4" />
           </svg>
-          Active resource
+          {configuration ? 'Inspected resource' : 'Active resource'}
         </li>}
         {!relationships && <li>
           <svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">

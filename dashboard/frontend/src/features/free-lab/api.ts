@@ -1,3 +1,5 @@
+import { declaredNetworks, planIssues, type DeclaredNetwork } from './planModel';
+
 type Endpoint = {
   id: string;
   container_port: number;
@@ -10,13 +12,14 @@ export type Service = {
   status: 'preview' | 'dependency' | 'pending';
   reason: string;
   requires: string[];
-  networks: string[];
+  conflicts: string[];
+  networks: DeclaredNetwork[];
   volumes: string[];
   endpoints: Endpoint[];
 };
 export type Catalog = { schema_version: 1; catalog_version: string; services: Service[] };
 export type Selection = { catalog_version: string; service_ids: string[]; publish_endpoint_ids: string[] };
-type Binding = {
+export type Binding = {
   endpoint_id: string;
   service_id: string;
   host_address: '127.0.0.1';
@@ -47,27 +50,29 @@ const base = '/api/v1/free-lab';
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown): value is string => typeof value === 'string';
-const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(text);
+const identifier = (value: unknown): value is string => text(value) && value.length <= 64 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value);
+const strings = (value: unknown): value is string[] => Array.isArray(value) && value.length <= 64 && value.every(identifier);
 const id = (value: unknown): value is string => text(value) && /^[a-f0-9]{32}$/.test(value);
 const digest = (value: unknown): value is string => text(value) && /^[a-f0-9]{64}$/.test(value);
 const port = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535;
 const endpoint = (value: unknown): value is Endpoint =>
-  object(value) && text(value.id) && port(value.container_port) &&
+  object(value) && identifier(value.id) && port(value.container_port) &&
   (value.scope === 'internal' || value.scope === 'loopback_optional');
 const service = (value: unknown): value is Service =>
-  object(value) && text(value.id) && text(value.name) && text(value.reason) &&
-  (value.status === 'preview' || value.status === 'dependency' || value.status === 'pending') && strings(value.requires) &&
-  strings(value.networks) && strings(value.volumes) && Array.isArray(value.endpoints) && value.endpoints.every(endpoint);
+  object(value) && identifier(value.id) && text(value.name) && value.name.length <= 80 && text(value.reason) && value.reason.length <= 200 &&
+  (value.status === 'preview' || value.status === 'dependency' || value.status === 'pending') && strings(value.requires) && strings(value.conflicts) &&
+  strings(value.networks) && value.networks.every(network => declaredNetworks.some(name => name === network)) && strings(value.volumes) && Array.isArray(value.endpoints) && value.endpoints.length <= 16 && value.endpoints.every(endpoint);
 const catalog = (value: unknown): value is Catalog =>
   object(value) && value.schema_version === 1 && text(value.catalog_version) &&
-  Array.isArray(value.services) && value.services.every(service);
+  Array.isArray(value.services) && value.services.length > 0 && value.services.length <= 32 && value.services.every(service);
 const binding = (value: unknown): value is Binding =>
-  object(value) && text(value.endpoint_id) && text(value.service_id) && value.host_address === '127.0.0.1' &&
+  object(value) && identifier(value.endpoint_id) && identifier(value.service_id) && value.host_address === '127.0.0.1' &&
   value.protocol === 'tcp' && port(value.host_port) && port(value.container_port);
 const plan = (value: unknown): value is Plan =>
   object(value) && digest(value.plan_digest) && strings(value.requested_service_ids) &&
-  Array.isArray(value.bindings) && value.bindings.every(binding) && catalog(value);
+  Array.isArray(value.bindings) && value.bindings.length <= 64 && value.bindings.every(binding) && catalog(value) &&
+  planIssues(value as Plan).length === 0;
 const environment = (value: unknown): value is Environment =>
   object(value) && id(value.id) && value.project === `eas-free-${value.id}` &&
   typeof value.revision === 'number' && Number.isSafeInteger(value.revision) && value.revision >= 1 &&

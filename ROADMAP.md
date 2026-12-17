@@ -4,10 +4,10 @@
 
 **Awaiting Docker validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container), [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap), and [D04 — OpenBao lab](docs/validation-todo.md#d04--openbao-policy-and-revocation).**
 
-**Next build · [J10 — Free Lab topology and dependency plan](#j--interactive-diagrams-as-code).** Reuse the component diagram to show environment-specific plans and verified lifecycle state while Docker acceptance remains queued.
+**Next build · [J12 — Architecture comparison and visualization regression](#j--interactive-diagrams-as-code).** Finish the independent visualization foundation with a baseline/variant comparison and shared interaction regression checks while Docker acceptance remains queued.
 
 <!-- roadmap-snapshot:start -->
-**40 of 76 work packages complete (53%).**
+**41 of 76 work packages complete (54%).**
 
 | Track | Complete | Work packages |
 | --- | ---: | --- |
@@ -20,7 +20,7 @@
 | [G — Framework alignment and assurance](#g--framework-alignment-and-assurance) | 0/6 | ⬜ ⬜ ⬜ ⬜ ⬜ ⬜ |
 | [H — Full infrastructure observability and pluggable model gateways](#h--full-infrastructure-observability-and-pluggable-model-gateways) | 1/5 | 🟩 ⬜ ⬜ ⬜ ⬜ |
 | [I — Free Lab and custom experimentation](#i--free-lab-and-custom-experimentation) | 5/9 | 🟩 🟩 🟩 🟩 🟨 ⬜ 🟩 ⬜ ⬜ |
-| [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 8/12 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 ⬜ ⬜ ⬜ ⬜ |
+| [J — Interactive diagrams as code](#j--interactive-diagrams-as-code) | 9/12 | 🟩 🟩 🟩 🟩 🟩 🟩 🟩 🟩 ⬜ 🟩 ⬜ ⬜ |
 
 🟩 Complete · 🟦 In progress · 🟨 Awaiting validation · 🟥 Blocked · ⬜ Open
 <!-- roadmap-snapshot:end -->
@@ -39,7 +39,7 @@ Agent Range is a local-first lab for AI agent security. It pairs a vendor-neutra
 - **Components.** The reference catalog displays Compose dependencies and boundaries with separate host-loopback health annotations, a 30-second expiry, and links to approved local consoles. The original Lab 01 flow diagrams remain available. Deployment attribution awaits scoped inventory.
 - **Sandbox.** Presets stage settings for isolated policy and outage experiments, with a topology overlay for observed and simulated outcomes.
 - **Controls and Evidence.** The 30-control catalog shows coverage linked to exact runs. Saved evidence supports history, exports, retention, and relationship diagrams with run provenance.
-- **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
+- **Free Lab.** Choose services, preview and save a plan, then Apply, Stop, or Resume. Export and import service selections as portable configurations. Review dependencies, network membership, proposed or reserved host bindings, and the last scoped project inspection in interactive diagrams. The registry lifecycle was validated on Windows Docker Desktop. Live macOS and Linux validation is tracked in F04.
 - **Identity and credentials.** The Lab 02 SPIRE bootstrap and Lab 03 OpenBao runner await live Compose verification. Scoped reads and revocation passed against native OpenBao. Workload issuance and trust integration are tracked in D02–D07.
 
 ## Work packages
@@ -184,7 +184,7 @@ J01–J03 established the reusable renderer and interaction model. The feature a
 | J07 | Complete | Autopilot execution overlay | 60–90m | J02,B05 | Map structured events to known phases/assertions, run-scoped visual progress | Replay/dedup and run identity preserved; no packet traversal inferred from phase events; observation gaps explicit |
 | J08 | Complete | Sandbox topology integration | 60–90m | J02,C05 | Baseline versus acknowledged configuration and revision-bound observation overlays | Only observed fixture activity is highlighted as observed; deny, outage, and simulated reachability are distinct; fulfills C06 |
 | J09 | Open | Identity, lifecycle and containment walkthroughs | 60–90m per lab | J05,D07,E06 | Credential issuance, delegation, revocation and lifecycle datasets | Control/data plane distinct; no secrets; expected vs observed separated; reuse renderer |
-| J10 | Open | Free Lab topology and dependency plan | 60–90m | J04,I04 | Planned and deployed environment diagrams | Environment identity and dependency conflicts explicit; read-only visualization; provisioning remains existing safe API |
+| J10 | Complete | Free Lab topology and dependency plan | 60–90m | J04,I04 | Read-only dependency and network/binding diagrams for reviewed previews and saved environments | Exact plan and environment identity, conflicts, distinct proposed/reserved/verified bindings and unknown/partial/recovery states; tested with real planner and fixture lifecycle. Live desktop smoke checks queued. |
 | J11 | Open | Framework and threat relationship views | 60–90m | J06,G05 | Versioned mapping and threat/control relationships | Partial mappings and gaps explicit; no compliance inference; attack paths labeled hypothetical |
 | J12 | Open | Architecture comparison and visualization regression | 60–90m | J03,J08,J10 | Side-by-side baseline/variant views, reusable fixtures and accessibility regression | Independent diagram state, responsive zoom, keyboard, reduced motion, no misleading comparison across evidence versions |
 

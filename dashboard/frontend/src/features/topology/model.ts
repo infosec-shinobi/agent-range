@@ -1,6 +1,7 @@
 export type Point=[number,number];
 export type RelationshipType = 'mapping' | 'catalog';
-export type EdgeType='forward'|'return'|'blocked'|'alternate'|'dependency'|RelationshipType;
+export type ConfigurationEdgeType = 'dependency' | 'attachment' | 'binding';
+export type EdgeType='forward'|'return'|'blocked'|'alternate'|ConfigurationEdgeType|RelationshipType;
 type Rect={id:string;x:number;y:number;width:number;height:number;title:string;subtitle?:string};
 export type Node=Rect & {description?:string;group?:string;containerId?:string;metadata?:Record<string,string>;tone?:'positive'|'negative'|'warning'|'muted'};
 export type Container=Rect & {parentId?:string};
@@ -49,6 +50,10 @@ export type TopologyHighlight = {
 
 export function isRelationship(type: EdgeType | undefined): type is RelationshipType {
   return type === 'mapping' || type === 'catalog';
+}
+
+export function isDirected(type: EdgeType | undefined): boolean {
+  return !isRelationship(type) && type !== 'attachment' && type !== 'binding';
 }
 
 export function relationshipPath(edges: Edge[], nodeId: string): Edge[] {

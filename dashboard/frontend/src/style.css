@@ -433,3 +433,17 @@ code, pre {font-family:var(--font-mono);}
 .component-view { margin-top: 16px; }
 .component-catalog .topology-node.active .topology-focus-ring { visibility: visible; }
 .component-catalog .evidence-table :is(th, td) { border-bottom-color: var(--line); }
+
+/* Free Lab topology: configuration edges do not imply traffic or authorization. */
+.topology-edge.attachment { stroke-dasharray: 2 4; stroke-linecap: round; }
+.topology-edge.binding { stroke-dasharray: 8 4; }
+.free-lab-plan-graph { margin-top: 24px; min-width: 0; }
+.free-lab-topology-context > div:first-child p { margin: 6px 0 14px; }
+.free-lab-topology-state[data-plan-state="running"] { color: var(--good); }
+.free-lab-topology-state:is([data-plan-state="partial"], [data-plan-state="pending"], [data-plan-state="recovery"], [data-plan-state="stale"]) { color: var(--warning); }
+.free-lab-topology-state:is([data-plan-state="unknown"], [data-plan-state="unavailable"], [data-plan-state="stopped"], [data-plan-state="absent"]) { color: var(--muted); }
+.free-lab-plan-graph .topology-scroll svg { min-width: 820px; }
+.free-lab-plan-graph .topology-node.active .topology-focus-ring { visibility: visible; }
+.free-lab-plan-identity { margin-top: 12px; }
+.free-lab-plan-identity summary { color: var(--muted); cursor: pointer; font-size: .875rem; }
+.free-lab-plan-identity dd { overflow-wrap: anywhere; }
