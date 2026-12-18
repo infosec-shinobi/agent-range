@@ -14,6 +14,7 @@ from dashboard.backend.runs import router as runs_router
 from dashboard.backend.sandbox import router as sandbox_router
 from dashboard.backend.settings import router as settings_router
 from dashboard.backend.retention import router as retention_router
+from dashboard.backend.telemetry import router as telemetry_router
 
 app = FastAPI(title="Agent Range API", version="0.1.0")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
@@ -28,6 +29,7 @@ app.include_router(settings_router)
 app.include_router(retention_router)
 app.include_router(free_lab_router)
 app.include_router(free_lab_lifecycle_router)
+app.include_router(telemetry_router)
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"
