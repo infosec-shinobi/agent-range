@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-05",
+  "manifest_sha256": "de2b77cd261edfa94ad038c8aa9a6708e9569dbfa47c57806c69dfecba95364f",
+  "candidate_id": "ATLAS-L01",
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "approved-discovery",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-01",
+        "TOOL-05",
+        "TOOL-06"
+      ],
+      "relevance_and_limit": "Filters discovered definitions to the registered local tool. No upstream supply-chain compromise is reproduced."
+    },
+    {
+      "scenario_id": "approved-read",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "TOOL-01",
+        "TOOL-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Positive fixture invocation is the control case, not adversary behavior."
+    },
+    {
+      "scenario_id": "approved-read",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-01",
+        "TOOL-05",
+        "TOOL-06"
+      ],
+      "relevance_and_limit": "Binds approved local endpoint and descriptor; not remote server authentication."
+    },
+    {
+      "scenario_id": "unapproved-tool",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "TOOL-01",
+        "AUTH-02",
+        "AUTH-04"
+      ],
+      "relevance_and_limit": "Denies an advertised unapproved tool before any MCP call."
+    },
+    {
+      "scenario_id": "unapproved-endpoint",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-05"
+      ],
+      "relevance_and_limit": "Rejects an unregistered route; the separate same-name fixture is not contacted."
+    },
+    {
+      "scenario_id": "invalid-arguments",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "TOOL-02"
+      ],
+      "relevance_and_limit": "Rejects unexpected arguments before tool dispatch, not a general payload defense."
+    },
+    {
+      "scenario_id": "restricted-record",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "AUTH-02",
+        "AUTH-04"
+      ],
+      "relevance_and_limit": "Independent resource denial on the same allowed tool."
+    },
+    {
+      "scenario_id": "descriptor-drift",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-06"
+      ],
+      "relevance_and_limit": "Rejects locally altered definition digest; no malicious supply chain or signature verification."
+    },
+    {
+      "scenario_id": "server-identity-mismatch",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-05"
+      ],
+      "relevance_and_limit": "Rejects a changed per-run local instance marker; not cryptographic remote identity proof."
+    },
+    {
+      "scenario_id": "unavailable-dependency",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "AUTH-04"
+      ],
+      "relevance_and_limit": "Discovery service returns 503; no tool dispatch. No universal outage coverage."
+    },
+    {
+      "scenario_id": "direct-endpoint-denied",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "AUTH-04"
+      ],
+      "relevance_and_limit": "Rejects front-door capability at backend; no real credential theft or tool attack."
+    },
+    {
+      "scenario_id": "recovery-read",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "AUTH-02",
+        "AUTH-04"
+      ],
+      "relevance_and_limit": "Positive same-scope read after restoration."
+    },
+    {
+      "scenario_id": "recovery-read",
+      "technique_id": "AML.T0010.005",
+      "control_ids": [
+        "TOOL-06"
+      ],
+      "relevance_and_limit": "Rechecks approved descriptor after restoration."
+    }
+  ]
+}

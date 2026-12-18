@@ -1,0 +1,62 @@
+schema_version: 1
+id: lab-05
+title: MCP tool inventory and authorization
+description: Demonstrate approved MCP tool discovery, independent invocation policy, schema and resource validation, endpoint binding and fail-closed behavior with disposable local synthetic fixtures.
+manual: README.md
+services: [mcp-fixture, mcp-policy-gateway]
+scenarios:
+  - id: approved-discovery
+    title: Discover only the approved tool
+    controls: [TOOL-01, TOOL-05, TOOL-06]
+    action: lab-05-approved-discovery
+    expected: {http_status: 200}
+  - id: approved-read
+    title: Allow the approved tool and exact synthetic record
+    controls: [TOOL-01, TOOL-02, TOOL-05, TOOL-06, AUTH-02, AUTH-03]
+    action: lab-05-approved-read
+    expected: {http_status: 200}
+  - id: unapproved-tool
+    title: Deny an advertised but unapproved tool
+    controls: [TOOL-01, AUTH-02, AUTH-04]
+    action: lab-05-unapproved-tool
+    expected: {http_status: 403}
+  - id: unapproved-endpoint
+    title: Deny an unregistered endpoint with the same tool name
+    controls: [TOOL-05, AUTH-04]
+    action: lab-05-unapproved-endpoint
+    expected: {http_status: 403}
+  - id: invalid-arguments
+    title: Reject unexpected tool arguments
+    controls: [TOOL-02]
+    action: lab-05-invalid-arguments
+    expected: {http_status: 400}
+  - id: restricted-record
+    title: Deny a syntactically valid but unauthorized resource
+    controls: [AUTH-02, AUTH-03, AUTH-04]
+    action: lab-05-restricted-record
+    expected: {http_status: 403}
+  - id: descriptor-drift
+    title: Deny invocation after an unapproved tool definition change
+    controls: [TOOL-06, AUTH-04]
+    action: lab-05-descriptor-drift
+    expected: {http_status: 403}
+  - id: server-identity-mismatch
+    title: Deny invocation when the local instance binding changes
+    controls: [TOOL-05, AUTH-04]
+    action: lab-05-server-identity-mismatch
+    expected: {http_status: 403}
+  - id: unavailable-dependency
+    title: Fail closed when MCP discovery is unavailable
+    controls: [AUTH-04]
+    action: lab-05-unavailable-dependency
+    expected: {http_status: 503}
+  - id: direct-endpoint-denied
+    title: Reject direct tool calls without the gateway capability
+    controls: [AUTH-04, AUTH-07]
+    action: lab-05-direct-endpoint-denied
+    expected: {http_status: 401}
+  - id: recovery-read
+    title: Verify restored approved configuration permits the scoped read
+    controls: [TOOL-06, AUTH-02, AUTH-04]
+    action: lab-05-recovery-read
+    expected: {http_status: 200}

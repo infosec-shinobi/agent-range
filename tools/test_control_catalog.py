@@ -1,6 +1,7 @@
 """G08 structural, historical-resolution and applicability regressions."""
 from collections import Counter
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -134,14 +135,23 @@ class ControlCatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Historical catalog version or digest mismatch"):
                     mapping.validate(pack, historical=True)
 
-    def test_all_existing_lab_manifests_reference_preserved_ids(self):
+    def test_historical_lab01_manifest_preserves_baseline_ids(self):
         base_ids = {c["id"] for c in self.baseline["controls"]}
+        path = mapping.ROOT / "labs/01-control-plane/manifest.yaml"
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "22507262a3a9c4e92d035dea38288b573f12b418920f9aacfe84eb12ae5f7335")
+        for scenario in validate_manifest.load_manifest(path)["scenarios"]:
+            self.assertTrue(set(scenario["controls"]) <= base_ids)
+
+    def test_current_lab_manifests_reference_canonical_ids(self):
+        # New manifests may intentionally exercise catalog 0.2 additions;
+        # historical manifest identity and legacy IDs remain pinned above.
         manifests = list((mapping.ROOT / "labs").glob("*/manifest.yaml"))
         self.assertTrue(manifests)
         for path in manifests:
             data = validate_manifest.load_manifest(path)
             for scenario in data["scenarios"]:
-                self.assertTrue(set(scenario["controls"]) <= base_ids, path.name)
+                self.assertTrue(set(scenario["controls"]) <= self.by_id.keys(), path.name)
 
 
 if __name__ == "__main__":

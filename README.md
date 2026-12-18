@@ -2,9 +2,9 @@
 
 ![Agent Range — a hands-on lab for AI agent security](docs/branding/assets/agent-range-github-banner.png)
 
-An open-source, vendor-neutral framework for securing AI agents across their entire lifecycle, with practical Docker-based security labs.
+An open-source, vendor-neutral framework for securing AI agents across their entire lifecycle, with practical portable security labs (Docker-based and native local fixtures).
 
-Lab 01 is available in the local dashboard. It uses synthetic data and isolated lab environments.
+Lab 01 is available in the local dashboard. [Lab 05 MCP tool authorization](labs/05-mcp-tool-authorization/README.md) runs natively from the CLI and demonstrates eleven real loopback HTTP/MCP protection assertions with synthetic data. Its dashboard execution/evidence integration is planned.
 
 ## Learning modes
 

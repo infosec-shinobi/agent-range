@@ -2,7 +2,7 @@
 
 See the [development roadmap](../../ROADMAP.md) for the canonical work backlog and Agent Range milestones. New labs will include a machine-readable manifest, real automated assertions, evidence and interactive visualization alongside the manual walkthrough.
 
-Start from the [ATLAS defensive lab guide](../frameworks/mitre-atlas/2026.11/lab-guide.md) for optional Lab 01 manifest-pinned reading links and planned threat-motivated protection designs. E01–E03 prioritize synthetic MCP authorization, exact approval and prompt/context trust boundaries. The guide is not a run record or attack emulation, and the additional candidates are not yet implemented.
+Start from the [ATLAS defensive lab guide](../frameworks/mitre-atlas/2026.11/lab-guide.md) for optional Lab 01 manifest-pinned reading links and planned threat-motivated protection designs. E01–E03 prioritize synthetic MCP authorization, exact approval and prompt/context trust boundaries. The guide is not a run record or attack emulation, and the G03 candidate register remains immutable. E01 has now implemented the ATLAS-L01 bounded fixture as Lab 05; other candidates await separate work.
 
 The labs build on Docker Compose incrementally. Lab 01 was completed successfully by a Windows PowerShell user. Lab 02 has an automated SPIRE node bootstrap awaiting live Docker validation. Lab 03 passed native OpenBao checks for scoped reads and revocation. Its Docker runner awaits live validation. Workload SVID retrieval and SPIFFE-to-OpenBao integration are tracked in D02 and D05. [Cross-platform standard](cross-platform-standard.md) · [Validation to-do](../validation-todo.md)
 
@@ -12,7 +12,7 @@ The labs build on Docker Compose incrementally. Lab 01 was completed successfull
 | [02](../../labs/02-spiffe-spire/README.md) | SPIRE node bootstrap (experimental) | Workload SVID/impersonation test pending |
 | [03](../../labs/03-openbao/README.md) | OpenBao policy and token revocation | Scoped read allowed, restricted read denied, and revoked token denied |
 | 04 | SPIFFE-to-OpenBao trust and credential lifecycle | Workload-bound issuance, expiry, rotation and revocation |
-| 05 | MCP tool governance | Unapproved tool denied |
+| [05](../../labs/05-mcp-tool-authorization/README.md) | MCP tool governance (native fixture) | Eleven native assertions passed including scoped read, explicit denials, no unauthorized tool effects, dependency failure and recovery; Windows/macOS checks pending |
 | 06 | Human approval | High-impact action waits for approval |
 | 07 | Prompt injection | Untrusted instructions cannot bypass authorization |
 | 08 | Observability | End-to-end correlated trace |

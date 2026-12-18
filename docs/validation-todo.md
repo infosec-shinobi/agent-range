@@ -272,6 +272,23 @@ git pull --ff-only
 
 - [ ] Compare the [source inventory](frameworks/mitre-atlas/2026.11/source-inventory.json) against the exact publisher release/canonical YAML blob, IDs, titles, locators and explicit tactic/parent/mitigation edges; confirm Apache-2.0 attribution.
 - [ ] Review 226 proposed potential-mitigation pairs against exact technique and native criteria; record actual authorized reviewer, date, decision and notes in a new immutable revision. Distinguish 58 selected linked, four selected unlinked and 173 unassessed entries. Do not infer native-to-publisher mitigation equivalence or parent/tactic links.
-- [ ] Review the [defensive lab guide](frameworks/mitre-atlas/2026.11/lab-guide.md) and select E01 MCP fixture scope with allowed/denied assertions. No proposed candidate has been implemented or executed; no external service or actual credential is needed.
+- [x] Selected ATLAS-L01 and implemented its scoped [Lab 05 fixture](../labs/05-mcp-tool-authorization/README.md) with actual native allowed/denied observations. The original draft register remains historical; no external evidence projection. Desktop validation below.
 - [ ] If desired, run the existing Lab 01 manual/Autopilot workflow and use the guide as a reading aid only. Its eight scenario/technique links are authored against the exact manifest and expected HTTP statuses, not actual evidence or attack emulation. Verify no manifest or runner changed.
 - [ ] Confirm no accepted risk/threat efficacy, inferred cross-framework links or external dashboard activation. Review G03/G09 before accepting real external evidence projection; G04/G05/J11 must preserve typed relationships and observation scope.
+
+
+## E01 · Lab 05 local MCP authorization
+
+From the repository root after pulling main (existing runner environment; no Docker required):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.run_mcp_lab
+.\.venv\Scripts\python.exe -m tools.validate_lab05_atlas
+.\.venv\Scripts\python.exe -m unittest tools.test_mcp_lab tools.test_lab05_atlas -v
+```
+
+- [x] Native Linux automated and guided runs: eleven scoped HTTP/MCP expected statuses, decisions, counts and cleanup. Approved/recovery reads each invoke once; all denied or unavailable paths invoke zero tools; unregistered endpoint untouched. Optional MCP Python SDK 1.29.0 handshake/list/call passed.
+- [ ] Windows PowerShell 5.1/7+ and macOS smoke: execute [Lab 05](../labs/05-mcp-tool-authorization/README.md) in guided and automated modes, verify all eleven passes, no fixed ports or Docker changes, and cleanup success.
+- [ ] Copy the printed run ID into the documented `--verify-run RUN_ID` command. Confirm local report/observation pair matches the current manifest; no raw payloads, credentials, secrets or external dependencies.
+- [ ] E08: integrate per-lab execution, discovery/service status, evidence/archive and visualization without treating this isolated report directory as Lab 01 history. G04/G05/J11: retain ATLAS design-reference versus scoped evidence boundaries. No ATLAS prevention or production effectiveness claim.
