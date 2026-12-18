@@ -341,14 +341,27 @@ def run(*, guided=False, collector_port=None, output=OUTPUT, print_results=True)
     return code, run, report
 
 
+def check_report_directory(output, directory):
+    # Fixed local data directories; reject symlinked storage, not just file links.
+    for path in (output.parent, output, directory):
+        if path.is_symlink() or (path.exists() and not path.is_dir()):
+            raise ValueError("Invalid Lab 08 report directory")
+
+
 def read_saved_run(ident, output=OUTPUT):
     if not t.hex_id(ident, 32):
         raise ValueError("Invalid Lab 08 run ID")
     def read(folder):
-        path = output/folder/(ident+".json")
+        directory = output/folder
+        check_report_directory(output, directory)
+        path = directory/(ident+".json")
         if path.is_symlink() or not path.is_file() or path.stat().st_size > 256_000:
             raise ValueError("Invalid report")
-        return parse_json(path.read_bytes())
+        with path.open("rb") as file:
+            data = file.read(256_001)
+        if len(data) > 256_000:
+            raise ValueError("Invalid report size")
+        return parse_json(data)
     run, report = read("evidence"), read("observations")
     if run["run_id"] != ident or run["manifest_sha256"] != hashlib.sha256(MANIFEST.read_bytes()).hexdigest():
         raise ValueError("Lab 08 revision or ID mismatch")
