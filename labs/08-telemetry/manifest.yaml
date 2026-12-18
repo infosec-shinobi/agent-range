@@ -1,0 +1,47 @@
+schema_version: 1
+id: lab-08
+title: Correlated agent security telemetry
+description: Exercise independently verified OTLP HTTP JSON trace correlation across synthetic agent, gateway, policy, reviewer and tool calls.
+manual: README.md
+services: [telemetry-agent, telemetry-gateway, telemetry-policy, telemetry-tool, otlp-receiver]
+scenarios:
+  - id: approved-read
+    title: Correlate an approved read across all enforcement boundaries
+    controls: [OBS-01, OBS-06, AUTH-02, MEM-02]
+    action: lab-08-approved-read
+    expected: {http_status: 200}
+  - id: missing-approval
+    title: Correlate denial of a write without approval
+    controls: [OBS-01, OBS-06, AUTH-02, TOOL-04]
+    action: lab-08-missing-approval
+    expected: {http_status: 403}
+  - id: approved-write
+    title: Correlate reviewer approval consumption and one protected write
+    controls: [OBS-01, OBS-06, AUTH-02, TOOL-04]
+    action: lab-08-approved-write
+    expected: {http_status: 200}
+  - id: restricted-resource
+    title: Correlate resource-scope denial and deliberate absence of a tool call
+    controls: [OBS-01, OBS-06, AUTH-02, AUTH-03]
+    action: lab-08-restricted-resource
+    expected: {http_status: 403}
+  - id: policy-unavailable
+    title: Correlate unavailable policy and fail-closed gateway
+    controls: [OBS-01, OBS-06, AUTH-04]
+    action: lab-08-policy-unavailable
+    expected: {http_status: 503}
+  - id: tool-unavailable
+    title: Correlate allowed decision but failed downstream action
+    controls: [OBS-01, OBS-06, AUTH-04, AUTH-02]
+    action: lab-08-tool-unavailable
+    expected: {http_status: 503}
+  - id: missing-tool-span
+    title: Detect intentionally omitted tool span despite completed read
+    controls: [OBS-01, OBS-02, OBS-06, AUTH-02]
+    action: lab-08-missing-tool-span
+    expected: {http_status: 200}
+  - id: receiver-rejection
+    title: Detect OTLP partial-success rejection despite completed read
+    controls: [OBS-01, OBS-02, OBS-06, AUTH-02]
+    action: lab-08-receiver-rejection
+    expected: {http_status: 200}
