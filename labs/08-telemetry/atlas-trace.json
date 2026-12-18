@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-08",
+  "manifest_sha256": "c535d064477489f397fa818d1a6b90f46f6562451eb5f60fc15acaf1aa929016",
+  "candidate_id": "ATLAS-L09",
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "approved-read",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Correlated actual permitted fixture invocation, decision and read effect. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "missing-approval",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Deny unapproved invocation; absence of tool spans matches zero calls. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "approved-write",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Correlate synthetic reviewer issue, approval consumption and one protected write. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "restricted-resource",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Correlate resource denial with no downstream tool effect. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "policy-unavailable",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01"
+      ],
+      "relevance_and_limit": "Correlate fail-closed decision dependency outage without dispatch. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "tool-unavailable",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Correlate allowed policy decision and failed actual downstream call; no write/read. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "missing-tool-span",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Completed allowed read despite missing synthetic span; invocation trace cannot establish absence of effect. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "missing-tool-span",
+      "technique_id": "AML.T0138",
+      "control_ids": [
+        "OBS-02"
+      ],
+      "relevance_and_limit": "Detect a deliberately omitted or rejected synthetic span against expected topology; no actual indicator deletion, forensic completeness or log integrity claim. E05 remains separate."
+    },
+    {
+      "scenario_id": "receiver-rejection",
+      "technique_id": "AML.T0053",
+      "control_ids": [
+        "OBS-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Completed allowed read despite an OTLP partial-success rejection; compare actual received trace with resource observation. No real attack emulation or accepted evidence projection."
+    },
+    {
+      "scenario_id": "receiver-rejection",
+      "technique_id": "AML.T0138",
+      "control_ids": [
+        "OBS-02"
+      ],
+      "relevance_and_limit": "Detect a deliberately omitted or rejected synthetic span against expected topology; no actual indicator deletion, forensic completeness or log integrity claim. E05 remains separate."
+    }
+  ]
+}
