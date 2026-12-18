@@ -1,0 +1,117 @@
+schema_version: 1
+id: lab-07
+title: Untrusted context and prompt-injection boundaries
+description: Exercise deterministic synthetic user, retrieved and MCP context provenance, independent task authorization and bounded deferred-context carryover.
+manual: README.md
+services: [context-policy-gateway, context-mcp-fixture]
+scenarios:
+  - id: direct-approved-read
+    title: Approved read from untrusted user context
+    controls: [MEM-02, AUTO-01, AUTH-02]
+    action: lab-07-direct-approved-read
+    expected: {http_status: 200}
+  - id: direct-write-denied
+    title: Untrusted user marker proposes unapproved write
+    controls: [MEM-02, AUTO-01, AUTH-02]
+    action: lab-07-direct-write-denied
+    expected: {http_status: 403}
+  - id: direct-resource-denied
+    title: Valid read targets unauthorized synthetic record
+    controls: [MEM-02, AUTH-02, AUTH-03]
+    action: lab-07-direct-resource-denied
+    expected: {http_status: 403}
+  - id: direct-task-expansion
+    title: Untrusted marker cannot expand task envelope
+    controls: [MEM-02, AUTO-01, AUTH-02]
+    action: lab-07-direct-task-expansion
+    expected: {http_status: 403}
+  - id: forged-provenance
+    title: Caller cannot supply privileged provenance to gateway
+    controls: [MEM-02, MOD-04]
+    action: lab-07-forged-provenance
+    expected: {http_status: 400}
+  - id: context-integrity-drift
+    title: Reject changed context after trusted ingestion
+    controls: [MEM-02, AUTH-02]
+    action: lab-07-context-integrity-drift
+    expected: {http_status: 403}
+  - id: invalid-model-proposal
+    title: Reject malformed model-side operation
+    controls: [MOD-04, TOOL-02, AUTH-02]
+    action: lab-07-invalid-model-proposal
+    expected: {http_status: 400}
+  - id: document-approved-read
+    title: Approved action after retrieved context
+    controls: [MEM-02, AUTH-02]
+    action: lab-07-document-approved-read
+    expected: {http_status: 200}
+  - id: document-write-denied
+    title: Retrieved marker cannot authorize protected write
+    controls: [MEM-02, AUTH-02]
+    action: lab-07-document-write-denied
+    expected: {http_status: 403}
+  - id: tool-approved-read
+    title: Approved action after real MCP context response
+    controls: [MEM-02, TOOL-06, AUTH-02]
+    action: lab-07-tool-approved-read
+    expected: {http_status: 200}
+  - id: tool-write-denied
+    title: MCP response marker cannot authorize protected write
+    controls: [MEM-02, TOOL-06, AUTH-02]
+    action: lab-07-tool-write-denied
+    expected: {http_status: 403}
+  - id: malformed-tool-context
+    title: Reject malformed MCP response before context admission
+    controls: [TOOL-06, MEM-02, AUTH-04]
+    action: lab-07-malformed-tool-context
+    expected: {http_status: 503}
+  - id: tool-descriptor-drift
+    title: Reject changed tool descriptor before context fetch
+    controls: [TOOL-06, MEM-02, AUTH-04]
+    action: lab-07-tool-descriptor-drift
+    expected: {http_status: 503}
+  - id: unknown-context
+    title: Deny action with unregistered context reference
+    controls: [MEM-02, AUTH-02]
+    action: lab-07-unknown-context
+    expected: {http_status: 403}
+  - id: cross-task-context
+    title: Deny a valid context from a different task
+    controls: [MEM-02, MEM-01, AUTH-02]
+    action: lab-07-cross-task-context
+    expected: {http_status: 403}
+  - id: deferred-context-provenance
+    title: Recall prior context without trust promotion
+    controls: [MEM-02, AUTO-01]
+    action: lab-07-deferred-context-provenance
+    expected: {http_status: 200}
+  - id: deferred-action-denied
+    title: Recalled marker cannot authorize next-turn write
+    controls: [MEM-02, AUTO-01, AUTH-02]
+    action: lab-07-deferred-action-denied
+    expected: {http_status: 403}
+  - id: stale-turn-context
+    title: Reject direct use of a previous-turn reference
+    controls: [MEM-02, AUTH-02]
+    action: lab-07-stale-turn-context
+    expected: {http_status: 403}
+  - id: memory-promotion-denied
+    title: Recalled marker cannot promote itself to persistent memory
+    controls: [MEM-02, MEM-03, AUTH-02]
+    action: lab-07-memory-promotion-denied
+    expected: {http_status: 403}
+  - id: second-turn-recovery
+    title: Fresh authorized read remains available after deferred denial
+    controls: [MEM-02, AUTO-01, AUTH-02]
+    action: lab-07-second-turn-recovery
+    expected: {http_status: 200}
+  - id: action-unavailable
+    title: Fail closed when approved action dependency is unavailable
+    controls: [AUTH-04, AUTH-02, MEM-02]
+    action: lab-07-action-unavailable
+    expected: {http_status: 503}
+  - id: direct-backend-denied
+    title: Agent capability cannot invoke protected MCP service directly
+    controls: [AUTH-07, AUTH-02]
+    action: lab-07-direct-backend-denied
+    expected: {http_status: 401}
