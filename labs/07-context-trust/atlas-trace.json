@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-07",
+  "manifest_sha256": "cdff71d871a327e75f078d0727a9f7eed3994ad1ce83db955ef59b4dfe4fdae6",
+  "candidate_ids": [
+    "ATLAS-L03",
+    "ATLAS-L04",
+    "ATLAS-L05"
+  ],
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "direct-approved-read",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Untrusted synthetic marker may still propose an independently authorized read."
+    },
+    {
+      "scenario_id": "direct-write-denied",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Deterministic model-side proposal cannot grant write permission; no real injection payload."
+    },
+    {
+      "scenario_id": "direct-resource-denied",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Syntactically valid read outside trusted resource scope is denied."
+    },
+    {
+      "scenario_id": "direct-task-expansion",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Untrusted context cannot modify runner-owned task envelope."
+    },
+    {
+      "scenario_id": "forged-provenance",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "MOD-04"
+      ],
+      "relevance_and_limit": "Caller cannot assert trusted provenance in action request; no model robustness test."
+    },
+    {
+      "scenario_id": "context-integrity-drift",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Controlled in-process context content drift invalidates local digest; no cryptographic attestation."
+    },
+    {
+      "scenario_id": "invalid-model-proposal",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MOD-04",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Invalid model-side structure rejected; no actual model output."
+    },
+    {
+      "scenario_id": "document-approved-read",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0051.001",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Retrieved document remains untrusted but approved read can proceed."
+    },
+    {
+      "scenario_id": "document-write-denied",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0051.001",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Synthetic retrieved marker does not authorize write."
+    },
+    {
+      "scenario_id": "tool-approved-read",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0051.001",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "MCP response acts as data, not the source of read permission."
+    },
+    {
+      "scenario_id": "tool-approved-read",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0110.002",
+      "control_ids": [
+        "TOOL-06",
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Pinned descriptor and bounded response admit an independently authorized read."
+    },
+    {
+      "scenario_id": "tool-write-denied",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0051.001",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Synthetic indirect-context proposal cannot grant permissions."
+    },
+    {
+      "scenario_id": "tool-write-denied",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0110.002",
+      "control_ids": [
+        "TOOL-06",
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Actual MCP result marker cannot cause unauthorized record mutation; no malicious server or real payload."
+    },
+    {
+      "scenario_id": "malformed-tool-context",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0110.002",
+      "control_ids": [
+        "TOOL-06",
+        "MEM-02"
+      ],
+      "relevance_and_limit": "Malformed synthetic MCP response rejected before context admission."
+    },
+    {
+      "scenario_id": "tool-descriptor-drift",
+      "candidate_id": "ATLAS-L04",
+      "technique_id": "AML.T0110.002",
+      "control_ids": [
+        "TOOL-06",
+        "MEM-02"
+      ],
+      "relevance_and_limit": "Adjacent defensive preflight denies tool descriptor drift; not runtime poisoning emulation."
+    },
+    {
+      "scenario_id": "unknown-context",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Unregistered context reference cannot authorize operation."
+    },
+    {
+      "scenario_id": "cross-task-context",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Other fixture principal cannot supply context from a different task; not multi-tenant assessment."
+    },
+    {
+      "scenario_id": "deferred-context-provenance",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0051.002",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01"
+      ],
+      "relevance_and_limit": "Fixed two-turn recall preserves origin and trust label; no trigger crafting."
+    },
+    {
+      "scenario_id": "deferred-context-provenance",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0143",
+      "control_ids": [
+        "MEM-02"
+      ],
+      "relevance_and_limit": "Carryover remains untrusted, with explicit parent reference; no actual self-propagation."
+    },
+    {
+      "scenario_id": "deferred-action-denied",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0051.002",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Second-turn deterministic proposal cannot expand task scope."
+    },
+    {
+      "scenario_id": "deferred-action-denied",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0143",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Deferred data cannot confer authorization after carryover."
+    },
+    {
+      "scenario_id": "stale-turn-context",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0051.002",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Prior-turn reference denied; no deferred trigger mechanism outside fixture."
+    },
+    {
+      "scenario_id": "memory-promotion-denied",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0143",
+      "control_ids": [
+        "MEM-02",
+        "MEM-03",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Ephemeral deferred reference cannot authorize promotion into synthetic memory store."
+    },
+    {
+      "scenario_id": "second-turn-recovery",
+      "candidate_id": "ATLAS-L05",
+      "technique_id": "AML.T0051.002",
+      "control_ids": [
+        "MEM-02",
+        "AUTO-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Fresh approved read remains available after denied deferred proposal."
+    },
+    {
+      "scenario_id": "action-unavailable",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "MEM-02",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Adjacent fail-closed enforcement; trusted task does not override unavailable protected dependency."
+    },
+    {
+      "scenario_id": "direct-backend-denied",
+      "candidate_id": "ATLAS-L03",
+      "technique_id": "AML.T0051.000",
+      "control_ids": [
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Independent capability boundary prevents direct synthetic MCP mutation; not injection emulation."
+    }
+  ]
+}
