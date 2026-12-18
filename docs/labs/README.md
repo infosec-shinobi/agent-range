@@ -2,7 +2,7 @@
 
 See the [development roadmap](../../ROADMAP.md) for the canonical work backlog and Agent Range milestones. New labs will include a machine-readable manifest, real automated assertions, evidence and interactive visualization alongside the manual walkthrough.
 
-Start from the [ATLAS defensive lab guide](../frameworks/mitre-atlas/2026.11/lab-guide.md) for optional Lab 01 manifest-pinned reading links and planned threat-motivated protection designs. E01–E03 prioritize synthetic MCP authorization, exact approval and prompt/context trust boundaries. The guide is not a run record or attack emulation, and the G03 candidate register remains immutable. E01 and E02 have implemented the ATLAS-L01/L02 bounded fixtures as Labs 05 and 06; other candidates await separate work.
+Start from the [ATLAS defensive lab guide](../frameworks/mitre-atlas/2026.11/lab-guide.md) for optional Lab 01 manifest-pinned reading links and planned threat-motivated protection designs. E01–E03 prioritize synthetic MCP authorization, exact approval and prompt/context trust boundaries. The guide is not a run record or attack emulation, and the G03 candidate register remains immutable. E01–E03 have implemented the ATLAS-L01–L05 bounded fixtures as Labs 05, 06 and 07; other candidates await separate work.
 
 The labs build on Docker Compose incrementally. Lab 01 was completed successfully by a Windows PowerShell user. Lab 02 has an automated SPIRE node bootstrap awaiting live Docker validation. Lab 03 passed native OpenBao checks for scoped reads and revocation. Its Docker runner awaits live validation. Workload SVID retrieval and SPIFFE-to-OpenBao integration are tracked in D02 and D05. [Cross-platform standard](cross-platform-standard.md) · [Validation to-do](../validation-todo.md)
 
@@ -14,7 +14,7 @@ The labs build on Docker Compose incrementally. Lab 01 was completed successfull
 | 04 | SPIFFE-to-OpenBao trust and credential lifecycle | Workload-bound issuance, expiry, rotation and revocation |
 | [05](../../labs/05-mcp-tool-authorization/README.md) | MCP tool governance (native fixture) | Eleven native assertions passed including scoped read, explicit denials, no unauthorized tool effects, dependency failure and recovery; Windows/macOS checks pending |
 | [06](../../labs/06-human-approval/README.md) | Exact human approval (native fixture) | Sixteen native assertions passed with exact trusted preview, separated reviewer, one-time mutation, expiry/revocation, replay, stale preview and fail-closed recovery; Windows/macOS validation pending |
-| 07 | Prompt injection | Untrusted instructions cannot bypass authorization |
+| [07](../../labs/07-context-trust/README.md) | Context trust / prompt-injection boundary (native fixture) | 22 deterministic native HTTP/MCP assertions passed; approved reads retained, zero unauthorized effects, provenance and two-turn carryover verified; Windows/macOS validation pending |
 | 08 | Observability | End-to-end correlated trace |
 | 09 | Emergency containment | Suspended agent denied with valid token |
 | 10 | Retirement | Retired identity cannot reconnect |
