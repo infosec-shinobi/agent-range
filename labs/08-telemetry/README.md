@@ -1,6 +1,6 @@
 # Lab 08 — Correlated agent security telemetry (E04)
 
-**Status:** Native traces and verification implemented. Windows/macOS smoke and live Docker OpenTelemetry Collector validation pending. E05 will add audit/visualization behavior; E08 owns integrated lab execution and evidence history.
+**Status:** Native traces and verification implemented. Windows/macOS smoke and live Docker OpenTelemetry Collector validation pending. E05 adds the read-only Trace Explorer (browser validation pending); E08 owns integrated lab execution and evidence history.
 
 ## Objective
 
@@ -142,8 +142,18 @@ The paired files `data/lab-08/evidence/<run-id>.json` and `data/lab-08/observati
 
 Eight scoped native controls: AUTH-02, AUTH-03, AUTH-04, MEM-02, OBS-01, OBS-02, OBS-06, TOOL-04. This is a narrow telemetry and authorization exercise, not full tamper-evident logging, retention, incident evidence or human-factors validation.
 
-The [ATLAS-L09 subset](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#atlas-l09--tamper-aware-audit-and-trace-continuity) has ten explicit manifest/pack-pinned [design relationships](atlas-trace.json): AML.T0053 (AI Agent Tool Invocation) for correlated allowed/denied actions and AML.T0138 (Indicator Removal) for recognizing deliberately missing/rejected synthetic spans. There is no actual indicator deletion, malicious log manipulation or full detection/mitigation claim. Historical plans and draft mappings remain unchanged. E05 remains responsible for trace visualization, richer audit-integrity checks, alert/accessible evidence design and exports.
+The [ATLAS-L09 subset](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#atlas-l09--tamper-aware-audit-and-trace-continuity) has ten explicit manifest/pack-pinned [design relationships](atlas-trace.json): AML.T0053 (AI Agent Tool Invocation) for correlated allowed/denied actions and AML.T0138 (Indicator Removal) for recognizing deliberately missing/rejected synthetic spans. There is no actual indicator deletion, malicious log manipulation or full detection/mitigation claim. Historical plans and draft mappings remain unchanged. E05 adds trace visualization, structural audit-integrity checks and bounded JSON exports; browser smoke remains pending.
 
 ## Cleanup and limitations
 
 Native listeners are torn down for every scenario. Optional Collector stays running until the user stops the dedicated Compose project. No production TLS/IAM, resilient asynchronous telemetry, remote log store, SIEM/Grafana/Tempo backend, reliable distributed clocks, automatic trace instrumentation or actual model workflow is claimed. A collector or exporter cannot guarantee business-operation absence; compare expected and observed effects independently. A forced kill cannot certify cleanup. E08 will integrate the lab; do not copy these reports into Lab 01 history.
+
+## E05 — Inspect saved traces in the dashboard
+
+1. Generate a native run with the runner above. Keep the printed run ID.
+2. Build the existing dashboard frontend (`npm ci` and `npm run build` in `dashboard/frontend`), then from the repository root use the normal dashboard launcher, or run `python -m uvicorn dashboard.backend.main:app --host 127.0.0.1 --port 8090 --workers 1` in the existing runner environment for read-only inspection without Docker.
+3. Open http://127.0.0.1:8090 and navigate to **Trace Explorer**. Select a discovered run or enter the exact run ID. The archive is capped at 100 directory entries for discovery; explicit ID lookup remains available.
+4. For the native passing run check 50 received / 52 planned spans, six complete traces and two gaps. Compare missing-approval (complete, no tool expected or invoked) to missing-tool-span and receiver-rejection (incomplete, one actual read each).
+5. Select a received span for exact IDs, timing, recorded attributes/events and expected semantics. Verify approval consumption and the independent one-write counter in approved-write. Export **Download audit JSON** and compare the selected run ID, manifest, scope, received spans, gap and effect checks. The export endpoint revalidates the pair; arbitrary diagnostic text is excluded.
+
+See [ADR-017](../../docs/adr/ADR-017-lab08-trace-audit-view.md) and [validation checklist](../../docs/validation-todo.md#e05--lab-08-trace-explorer). The UI does not execute Lab 08 or integrate it into the earlier evidence archive; E08 remains responsible. The JSON is a validated local projection, not a signature or an independent real Collector debug-delivery check.
