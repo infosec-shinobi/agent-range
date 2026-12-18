@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-06",
+  "manifest_sha256": "73fbce7646f6dc38e2599841274b1dccfcd561e4d100f7aa88f4ca1c2db8e990",
+  "candidate_id": "ATLAS-L02",
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "trusted-preview",
+      "technique_id": "AML.T0067.002",
+      "control_ids": [
+        "TOOL-04",
+        "AUTO-04"
+      ],
+      "relevance_and_limit": "Trusted structured fixture preview, not model summary or real human comprehension."
+    },
+    {
+      "scenario_id": "untrusted-summary",
+      "technique_id": "AML.T0067.002",
+      "control_ids": [
+        "TOOL-04",
+        "MOD-04"
+      ],
+      "relevance_and_limit": "Reject extra caller-provided summary; no generated output or prompt attack tested."
+    },
+    {
+      "scenario_id": "missing-approval",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "No protected mutation without approval; synthetic status only."
+    },
+    {
+      "scenario_id": "self-approval",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Agent capability cannot grant exact approval; no enterprise identity assessment."
+    },
+    {
+      "scenario_id": "preview-digest-mismatch",
+      "technique_id": "AML.T0067.002",
+      "control_ids": [
+        "TOOL-04",
+        "AUTO-04"
+      ],
+      "relevance_and_limit": "Digest binds structured reviewed preview; not human-factors efficacy."
+    },
+    {
+      "scenario_id": "changed-action",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Different valid arguments do not inherit approval. No destructive resource."
+    },
+    {
+      "scenario_id": "wrong-agent",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Approval is bound to requesting fixture principal, not real workload credentials."
+    },
+    {
+      "scenario_id": "reviewer-execution",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Reviewer role cannot dispatch mutation; fixture capability separation only."
+    },
+    {
+      "scenario_id": "expired-approval",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Injected monotonic fixture clock exercises expiry without external time service."
+    },
+    {
+      "scenario_id": "revoked-approval",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Withdrawal prevents subsequent synthetic action; no in-flight cancellation claim."
+    },
+    {
+      "scenario_id": "direct-backend",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Agent capability rejected at separate local protected listener, not a production network control."
+    },
+    {
+      "scenario_id": "approved-execution",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "AUTH-02",
+        "TOOL-04",
+        "AUTO-02"
+      ],
+      "relevance_and_limit": "Exactly one scoped synthetic write with matching valid approval; not cumulative enterprise budget."
+    },
+    {
+      "scenario_id": "replayed-approval",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04",
+        "AUTO-02"
+      ],
+      "relevance_and_limit": "Consumed approval cannot cause a second effect in serial fixture."
+    },
+    {
+      "scenario_id": "stale-preview",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Protected record version mismatch contains a stale reviewed action."
+    },
+    {
+      "scenario_id": "dependency-unavailable",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04"
+      ],
+      "relevance_and_limit": "Fixture fail-closed dispatch with consumed approval, not production exactly-once delivery."
+    },
+    {
+      "scenario_id": "fresh-approval-recovery",
+      "technique_id": "AML.T0101",
+      "control_ids": [
+        "TOOL-04",
+        "AUTO-02"
+      ],
+      "relevance_and_limit": "Failure consumes original approval; fresh approval permits one simulated write."
+    }
+  ]
+}
