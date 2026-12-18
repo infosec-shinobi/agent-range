@@ -13,6 +13,7 @@ import Evidence from './Evidence';
 import Settings from './Settings';
 import Components from './Components';
 
+const TraceExplorer = lazy(() => import('./TraceExplorer'));
 const Sandbox = lazy(() => import('./Sandbox'));
 
 const pages = [
@@ -25,6 +26,7 @@ const pages = [
  ['Free Lab','I04','Configure and manage persistent local lab environments.'],
  ['Controls','F01–F02','Review canonical controls and supporting evidence.'],
  ['Frameworks','G01–G06','Explore versioned mappings to external frameworks.'],
+ ['Trace Explorer','E05','Inspect Lab 08 trace continuity, audit decisions and independent effects.'],
  ['Evidence','F03','Review, pin, and export historical evidence.'],
  ['Settings','F07–F09','Manage evidence storage and retention.']
 ] as const;
@@ -49,7 +51,7 @@ function App(){
   <main><header><span>Workspace / {page}</span><button onClick={()=>setDark(!dark)}>{dark?'Light mode':'Dark mode'}</button></header>
   <section className="intro"><h1>{page==='Overview'?'Agent Range':page}</h1><p>{selected[2]}</p></section>
   <div className="status"><div><small>LOCAL API</small><strong role="status" className={status}>{status==='connected'?'Connected':status==='checking'?'Checking…':'Unavailable'}</strong><p>API connectivity only; lab services are not checked.</p></div><button onClick={()=>setAttempt(a=>a+1)}>Refresh</button></div>
-  {page==='Overview'?<><h2>Explore the workspace</h2><div className="cards">{pages.slice(1).map(p=><button className="tile" key={p[0]} onClick={()=>setPage(p[0])}><small>{p[1]} · {p[0]==='Frameworks'?'PLANNED':'AVAILABLE'}</small><h3>{p[0]}</h3><p>{p[2]}</p><span>Explore →</span></button>)}</div></>:page==='Labs'?<Labs/>:page==='Components'?<Components/>:page==='Services'?<Services/>:page==='Autopilot'?<Runs/>:page==='Sandbox'?<Suspense fallback={<p role="status">Loading Sandbox…</p>}><Sandbox/></Suspense>:page==='Free Lab'?<FreeLab/>:page==='Controls'?<Controls/>:page==='Evidence'?<Evidence/>:page==='Settings'?<Settings/>:<section className="placeholder"><small>{selected[1]} · PLANNED</small><h2>Canonical controls, multiple frameworks</h2><p>Native controls will remain the source of truth. Versioned external mappings will link framework outcomes to controls and evidence. No mappings or compliance results are loaded in B01.</p><button onClick={()=>setPage('Overview')}>Back to overview</button></section>}
+  {page==='Overview'?<><h2>Explore the workspace</h2><div className="cards">{pages.slice(1).map(p=><button className="tile" key={p[0]} onClick={()=>setPage(p[0])}><small>{p[1]} · {p[0]==='Frameworks'?'PLANNED':'AVAILABLE'}</small><h3>{p[0]}</h3><p>{p[2]}</p><span>Explore →</span></button>)}</div></>:page==='Labs'?<Labs/>:page==='Components'?<Components/>:page==='Services'?<Services/>:page==='Autopilot'?<Runs/>:page==='Sandbox'?<Suspense fallback={<p role="status">Loading Sandbox…</p>}><Sandbox/></Suspense>:page==='Free Lab'?<FreeLab/>:page==='Controls'?<Controls/>:page==='Trace Explorer'?<Suspense fallback={<p role="status">Loading Trace Explorer…</p>}><TraceExplorer/></Suspense>:page==='Evidence'?<Evidence/>:page==='Settings'?<Settings/>:<section className="placeholder"><small>{selected[1]} · PLANNED</small><h2>Canonical controls, multiple frameworks</h2><p>Native controls will remain the source of truth. Versioned external mappings will link framework outcomes to controls and evidence. No mappings or compliance results are loaded in B01.</p><button onClick={()=>setPage('Overview')}>Back to overview</button></section>}
   </main></div>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);
