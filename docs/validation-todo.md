@@ -289,6 +289,26 @@ git pull --ff-only
 ```
 
 - [x] Native Linux automated and guided runs: eleven scoped HTTP/MCP expected statuses, decisions, counts and cleanup. Approved/recovery reads each invoke once; all denied or unavailable paths invoke zero tools; unregistered endpoint untouched. Optional MCP Python SDK 1.29.0 handshake/list/call passed.
-- [ ] Windows PowerShell 5.1/7+ and macOS smoke: execute [Lab 05](../labs/05-mcp-tool-authorization/README.md) in guided and automated modes, verify all eleven passes, no fixed ports or Docker changes, and cleanup success.
+- [ ] Windows PowerShell 5.1/7+ and macOS smoke (deferred by user; continue E02/E03 independently): execute [Lab 05](../labs/05-mcp-tool-authorization/README.md) in guided and automated modes, verify all eleven passes, no fixed ports or Docker changes, and cleanup success.
 - [ ] Copy the printed run ID into the documented `--verify-run RUN_ID` command. Confirm local report/observation pair matches the current manifest; no raw payloads, credentials, secrets or external dependencies.
 - [ ] E08: integrate per-lab execution, discovery/service status, evidence/archive and visualization without treating this isolated report directory as Lab 01 history. G04/G05/J11: retain ATLAS design-reference versus scoped evidence boundaries. No ATLAS prevention or production effectiveness claim.
+
+
+## E02 · Lab 06 exact human approval
+
+From the repository root after pulling main (existing runner environment; no Docker required):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_manifest labs/06-human-approval/manifest.yaml
+.\.venv\Scripts\python.exe -m tools.run_approval_lab
+.\.venv\Scripts\python.exe -m tools.run_approval_lab --guided
+.\.venv\Scripts\python.exe -m tools.validate_lab06_atlas
+.\.venv\Scripts\python.exe -m unittest tools.test_approval_lab tools.test_lab06_atlas -v
+```
+
+- [x] Linux automated and guided CLI-path assertions (scripted terminal inputs), 16 expected status/decision/state/counter results and cleanup; independent clients concurrently using the same approval result in one 200, one 409 and one write. Declining terminal approval stops before granting it.
+- [ ] Windows PowerShell 5.1/7+ and macOS smoke: run [Lab 06](../labs/06-human-approval/README.md) automated and guided. Verify exact server preview, role separation, 120-second simulated expiry, revoke, replays, changed action, stale version, bypass, outage, fresh approval recovery; 16 passes and cleanup. For macOS use the Bash commands in the manual.
+- [ ] In a fresh guided run, decline a requested approval rather than typing APPROVE. Confirm incomplete/error outcome and clean shutdown, not a passing report. Review the allowed/replay/stale mutation counts (0 → 1, 1 → 1, 1 → 1).
+- [ ] Run `--verify-run RUN_ID` using automated and guided run IDs; inspect paired files in `data/lab-06/` for scope/mode, preview digest, approval ID, reviewer label, bounded state/counters and no bearer capabilities or raw payloads. No files in Lab 01 history.
+- [ ] E08: integrate per-lab execution, reviewer interaction and evidence history; no automatic approval by model output. G04/G05/J11: keep ATLAS-L02 design references separate from approved mappings and actual scoped observations. No claim of production identity, remote trust, distributed exactly-once execution or technique prevention.
