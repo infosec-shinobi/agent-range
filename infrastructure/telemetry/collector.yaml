@@ -1,0 +1,18 @@
+# Disposable Lab 08 traces only. Local published HTTP port; no remote exporter.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+exporters:
+  debug:
+    verbosity: detailed
+    sampling_initial: 100
+    sampling_thereafter: 1
+    use_internal_logger: false
+    output_paths: [stderr]
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
