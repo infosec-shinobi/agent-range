@@ -4,7 +4,7 @@
 
 An open-source, vendor-neutral framework for securing AI agents across their entire lifecycle, with practical portable security labs (Docker-based and native local fixtures).
 
-Lab 01 is available in the local dashboard. [Lab 05 MCP tool authorization](labs/05-mcp-tool-authorization/README.md) runs natively from the CLI and demonstrates eleven real loopback HTTP/MCP protection assertions with synthetic data. [Lab 06 exact human approval](labs/06-human-approval/README.md) runs 16 synthetic HTTP assertions demonstrating transaction-bound, one-time approvals and protected mutation state. [Lab 07 context trust](labs/07-context-trust/README.md) runs 22 deterministic HTTP/MCP assertions comparing trusted task policy against untrusted user, retrieved, tool and deferred context. All three labs await desktop smoke checks and integrated dashboard execution/evidence.
+Lab 01 is available in the local dashboard. [Lab 05 MCP tool authorization](labs/05-mcp-tool-authorization/README.md) runs natively from the CLI and demonstrates eleven real loopback HTTP/MCP protection assertions with synthetic data. [Lab 06 exact human approval](labs/06-human-approval/README.md) runs 16 synthetic HTTP assertions demonstrating transaction-bound, one-time approvals and protected mutation state. [Lab 07 context trust](labs/07-context-trust/README.md) runs 22 deterministic HTTP/MCP assertions comparing trusted task policy against untrusted user, retrieved, tool and deferred context. [Lab 08 telemetry](labs/08-telemetry/README.md) adds eight correlated HTTP/OTLP assertions and an optional standalone OpenTelemetry Collector pipeline. These labs await desktop smoke checks and integrated dashboard execution/evidence; live Collector validation is pending.
 
 ## Learning modes
 
@@ -67,7 +67,7 @@ flowchart TB
 - `docs/controls/` — [71-control native draft framework](docs/controls/README.md), handbook, profile applicability, archived baseline and [versioned framework mapping contract](docs/adr/ADR-011-versioned-framework-mapping.md)
 - `docs/frameworks/` — [external framework packs and gap analysis](docs/frameworks/README.md); NIST AI RMF 1.0 baseline diagnostic and [industry gap analysis](docs/frameworks/industry-gap-analysis/README.md), including the proposed canonical expansion and profile design; not accepted alignment or compliance
 - `docs/labs/` — lab progression and validation requirements
-- `labs/` — Lab 01 user-validated on Windows; [Lab 02 SPIRE](labs/02-spiffe-spire/README.md) experimental scaffold; [Lab 03 OpenBao](labs/03-openbao/README.md) Docker validation pending; [Lab 05 MCP governance](labs/05-mcp-tool-authorization/README.md), [Lab 06 exact approval](labs/06-human-approval/README.md) and [Lab 07 context trust](labs/07-context-trust/README.md) native fixtures
+- `labs/` — Lab 01 user-validated on Windows; [Lab 02 SPIRE](labs/02-spiffe-spire/README.md) experimental scaffold; [Lab 03 OpenBao](labs/03-openbao/README.md) Docker validation pending; [Lab 05 MCP governance](labs/05-mcp-tool-authorization/README.md), [Lab 06 exact approval](labs/06-human-approval/README.md), [Lab 07 context trust](labs/07-context-trust/README.md) and [Lab 08 telemetry](labs/08-telemetry/README.md) native fixtures
 - `infrastructure/` — Docker Compose configuration and lab integrations
 - `dashboard/` — [Agent Range dashboard and startup instructions](dashboard/README.md); Lab 01 execution, control scorecard, and historical evidence downloads
 
