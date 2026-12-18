@@ -563,3 +563,9 @@ Open **Settings** to set the run target, maximum age, and protections. Leave eit
 The storage card shows report count, validated bytes, pins, and protected candidates. The preview lists the exact run IDs with their eligibility and protections. For manual cleanup, review the list and choose **Review manual cleanup**, then confirm the displayed removal count. Refresh the preview if settings, pins, or reports changed in another tab.
 
 In **Evidence**, expand a saved run and choose **Pin run** or **Unpin run**. Pins protect evidence when **Preserve pinned runs** is enabled. For a cleanup walkthrough, use disposable reports and check the removed IDs against the preview and audit log. [Retention safeguards](../docs/architecture/evidence-retention.md)
+
+## E05 — Lab 08 Trace Explorer
+
+Generate the native scenario evidence from the repository root with `python -m tools.run_telemetry_lab` and open **Trace Explorer** after compiling the frontend. It provides read-only saved run discovery/by-ID access, expected tree and recorded timing, gap filtering, actual policy/approval/effect attributes and independent tool-state comparisons, and a validated JSON audit export. No new service or Docker is needed for native inspection; see [Lab 08](../labs/08-telemetry/README.md#e05--inspect-saved-traces-in-the-dashboard) and [ADR-017](../docs/adr/ADR-017-lab08-trace-audit-view.md).
+
+Routes: GET `/api/v1/telemetry/lab-08/runs`, GET `/api/v1/telemetry/lab-08/runs/{run_id}`, GET `/api/v1/telemetry/lab-08/runs/{run_id}/export`. This isolated view is not Autopilot, the Lab 01 archive, or a Collector query. E08 owns generalized execution/archive integration.
