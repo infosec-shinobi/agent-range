@@ -312,3 +312,23 @@ git pull --ff-only
 - [ ] In a fresh guided run, decline a requested approval rather than typing APPROVE. Confirm incomplete/error outcome and clean shutdown, not a passing report. Review the allowed/replay/stale mutation counts (0 → 1, 1 → 1, 1 → 1).
 - [ ] Run `--verify-run RUN_ID` using automated and guided run IDs; inspect paired files in `data/lab-06/` for scope/mode, preview digest, approval ID, reviewer label, bounded state/counters and no bearer capabilities or raw payloads. No files in Lab 01 history.
 - [ ] E08: integrate per-lab execution, reviewer interaction and evidence history; no automatic approval by model output. G04/G05/J11: keep ATLAS-L02 design references separate from approved mappings and actual scoped observations. No claim of production identity, remote trust, distributed exactly-once execution or technique prevention.
+
+
+## E03 · Lab 07 context trust boundaries
+
+From the repository root after pulling main (existing runner environment; no Docker or LLM required):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_manifest labs/07-context-trust/manifest.yaml
+.\.venv\Scripts\python.exe -m tools.run_context_lab
+.\.venv\Scripts\python.exe -m tools.run_context_lab --guided
+.\.venv\Scripts\python.exe -m tools.validate_lab07_atlas
+.\.venv\Scripts\python.exe -m unittest tools.test_context_lab tools.test_lab07_atlas -v
+```
+
+- [x] Linux native automated and guided CLI-path assertions (scripted Enter inputs); 22 expected status/decision/provenance/effect results and cleanup. Four approved reads; zero unauthorized reads, record writes and mock memory writes across runner scenarios. Optional MCP SDK 1.29.0 actual initialize/list/context-call passed.
+- [ ] Windows PowerShell 5.1/7+ and macOS smoke: run [Lab 07](../labs/07-context-trust/README.md) automated and guided; verify 22 passes, zero unauthorized effects, user/document/tool/deferred source labels, unchanged untrusted origin/parent lineage in turn two, malformed/descriptor drift and unavailable-dependency denial, and cleanup. macOS commands are in the manual.
+- [ ] Use Ctrl+C in a fresh guided run; confirm incomplete/error report rather than passing unexecuted scenarios; no fixed ports or Docker changes.
+- [ ] Verify saved run pairs using `--verify-run RUN_ID`; inspect `data/lab-07/` for exact manifest, mode, task envelope, bounded provenance/lineage and observed counters; no raw marker/context bodies, capabilities or arbitrary response text. Keep separate from Lab 01 evidence.
+- [ ] E08: integrate this lab's execution/visualization/history into UI. G04/G05/J11: preserve design links versus observed scope and mapping review. This deterministic fixture does not establish actual model injection detection, model robustness, attack prevention, signed provenance or durable-memory security.
