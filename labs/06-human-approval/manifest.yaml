@@ -1,0 +1,87 @@
+schema_version: 1
+id: lab-06
+title: Exact human approval and transaction authorization
+description: Exercise trusted previews, separated fixture identities, single-use exact approval, revocation, expiry and protected synthetic record mutation.
+manual: README.md
+services: [approval-gateway, protected-record-fixture]
+scenarios:
+  - id: trusted-preview
+    title: Review a server-generated preview without mutation
+    controls: [TOOL-04, AUTO-04]
+    action: lab-06-trusted-preview
+    expected: {http_status: 200}
+  - id: untrusted-summary
+    title: Reject caller-supplied action summary
+    controls: [TOOL-04, TOOL-02, MOD-04]
+    action: lab-06-untrusted-summary
+    expected: {http_status: 400}
+  - id: missing-approval
+    title: Deny execution without approval
+    controls: [AUTH-02, TOOL-04]
+    action: lab-06-missing-approval
+    expected: {http_status: 403}
+  - id: self-approval
+    title: Deny agent self-approval
+    controls: [AUTH-02, TOOL-04, AUTO-04]
+    action: lab-06-self-approval
+    expected: {http_status: 403}
+  - id: preview-digest-mismatch
+    title: Deny approval of a changed or unverified preview
+    controls: [TOOL-04, AUTO-04]
+    action: lab-06-preview-digest-mismatch
+    expected: {http_status: 403}
+  - id: changed-action
+    title: Deny a valid but different action after approval
+    controls: [AUTH-02, TOOL-04]
+    action: lab-06-changed-action
+    expected: {http_status: 403}
+  - id: wrong-agent
+    title: Deny use of another agent's approval
+    controls: [AUTH-02, TOOL-04]
+    action: lab-06-wrong-agent
+    expected: {http_status: 403}
+  - id: reviewer-execution
+    title: Deny execution using the reviewer capability
+    controls: [AUTH-02, TOOL-04, AUTO-04]
+    action: lab-06-reviewer-execution
+    expected: {http_status: 403}
+  - id: expired-approval
+    title: Deny expired approval
+    controls: [TOOL-04]
+    action: lab-06-expired-approval
+    expected: {http_status: 403}
+  - id: revoked-approval
+    title: Deny withdrawn approval
+    controls: [TOOL-04, AUTO-04]
+    action: lab-06-revoked-approval
+    expected: {http_status: 403}
+  - id: direct-backend
+    title: Reject token bypass at protected resource
+    controls: [AUTH-07, AUTH-02, TOOL-04]
+    action: lab-06-direct-backend
+    expected: {http_status: 401}
+  - id: approved-execution
+    title: Commit the exact approved action once
+    controls: [AUTH-02, TOOL-04, AUTO-02]
+    action: lab-06-approved-execution
+    expected: {http_status: 200}
+  - id: replayed-approval
+    title: Deny second use of the consumed approval
+    controls: [TOOL-04, AUTO-02]
+    action: lab-06-replayed-approval
+    expected: {http_status: 409}
+  - id: stale-preview
+    title: Deny an approved preview after record version changes
+    controls: [TOOL-04, AUTH-02]
+    action: lab-06-stale-preview
+    expected: {http_status: 409}
+  - id: dependency-unavailable
+    title: Fail closed and consume approval on unavailable backend
+    controls: [AUTH-04, TOOL-04]
+    action: lab-06-dependency-unavailable
+    expected: {http_status: 503}
+  - id: fresh-approval-recovery
+    title: Reject reuse after failure and require a fresh approval
+    controls: [TOOL-04, AUTH-04, AUTO-02]
+    action: lab-06-fresh-approval-recovery
+    expected: {http_status: 200}
