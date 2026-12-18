@@ -332,3 +332,23 @@ git pull --ff-only
 - [ ] Use Ctrl+C in a fresh guided run; confirm incomplete/error report rather than passing unexecuted scenarios; no fixed ports or Docker changes.
 - [ ] Verify saved run pairs using `--verify-run RUN_ID`; inspect `data/lab-07/` for exact manifest, mode, task envelope, bounded provenance/lineage and observed counters; no raw marker/context bodies, capabilities or arbitrary response text. Keep separate from Lab 01 evidence.
 - [ ] E08: integrate this lab's execution/visualization/history into UI. G04/G05/J11: preserve design links versus observed scope and mapping review. This deterministic fixture does not establish actual model injection detection, model robustness, attack prevention, signed provenance or durable-memory security.
+
+
+## E04 · Lab 08 correlated telemetry
+
+From the repository root after pulling main (existing runner environment; native mode needs no Docker):
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m tools.validate_manifest labs/08-telemetry/manifest.yaml
+.\.venv\Scripts\python.exe -m tools.run_telemetry_lab
+.\.venv\Scripts\python.exe -m tools.run_telemetry_lab --guided
+.\.venv\Scripts\python.exe -m tools.validate_lab08_atlas
+.\.venv\Scripts\python.exe -m unittest tools.test_telemetry_lab tools.test_lab08_atlas -v
+```
+
+- [x] Native Linux automated and guided CLI path (scripted Enter inputs): eight assertions, six complete and two expected incomplete traces, 50/52 receiver spans, three reads and one exact write with actual state/version. Native graph/semantic/parent validation, OTLP partial rejection, optional HTTP mirror against a fixture receiver and synthetic detailed debug log comparison passed. YAML shape checked; actual Docker Collector not run in development workspace.
+- [ ] Windows PowerShell 5.1/7+ and macOS smoke: use [Lab 08 commands](../labs/08-telemetry/README.md); verify eight passes including incomplete trace status for missing and rejected tool spans; three authorized reads, one approved write; cleanup.
+- [ ] Verify native run pair with `--verify-run RUN_ID`; review received spans, trace/parent IDs, decision/context/approval/effect attributes and independent counters in `data/lab-08/`. No bearer capabilities, actual URLs, raw prompts or approval IDs. No integration into Lab 01 evidence.
+- [ ] Docker Collector: run the standalone `docker compose -f compose.telemetry.yaml config`, `up -d` and `ps`; ensure exact version-tag image/config starts and port 14318 is bound only to loopback (or use an unoccupied alternate port). Execute `python -m tools.run_telemetry_lab --collector-port 14318` in existing venv. Verify eight assertions, 50 mirror acknowledgements and the two explicit incomplete traces. Capture only dedicated synthetic Collector debug logs per manual and run `tools.check_lab08_collector RUN_ID data/lab-08/collector.log`; expected 50 matched with zero missing, unexpected, mismatched or duplicate spans. If debug output differs, inspect manually; report format mismatch and no automatic proof. Finally `docker compose -f compose.telemetry.yaml down`.
+- [ ] E05: use the local trace/effect contract for richer audit and visualization, distinguish expected lack of dispatch from collection gaps, and validate authorized evidence access and export. G04/G05/J11/E08: no accepted framework projection or multi-lab archive/runtime claims; preserve local scope.
