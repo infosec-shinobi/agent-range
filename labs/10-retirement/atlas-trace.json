@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-10",
+  "manifest_sha256": "9edb37b23fffe4deebf5d1f5a9e97650bd7de4ec9760be7f3eed1d73e03e9ed0",
+  "candidate_id": "ATLAS-L08",
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "active-read",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01",
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Active generation and owned record are linked. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "active-trigger",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "A real explicit fixture trigger dispatches authorized owned work. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "active-inventory",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01",
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Baseline inventory demonstrates reconciled active ownership. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "active-inventory",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Baseline inventory retains the owned job placeholder. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "retire",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01"
+      ],
+      "relevance_and_limit": "Retirement changes the registered identity state permanently. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "retired-inventory",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01",
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Inventory reports residual grants and orphaned ownership of retired generation. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "retired-inventory",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Retirement leaves the deferred job explicitly orphaned until disposition. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "orphan-trigger",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Triggered retired job is denied before gateway dispatch. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "partial-reconciliation",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Partial grant revocation does not clear unresolved orphan records. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "partial-reconciliation",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Deferred grant and job remain explicit exceptions. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "archive-record",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Custodian takes responsibility for the orphaned record; no external deletion. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "cancel-job",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Custodian cancels the retired generation's fixture job. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "cancelled-trigger",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-05",
+        "LIFE-03"
+      ],
+      "relevance_and_limit": "Cancelled job refuses a subsequent explicit trigger. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "reconciled-inventory",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01",
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Retained tombstone and accountable archive resolve the fixture orphan. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "reconciled-inventory",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Job cancellation and grant revocation resolve fixture exceptions. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "activate-successor",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01"
+      ],
+      "relevance_and_limit": "Distinct successor identity is admitted while original tombstone remains. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "old-job-after-successor",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-05",
+        "LIFE-03"
+      ],
+      "relevance_and_limit": "Successor activation does not revive the cancelled job. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "final-inventory",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "REG-01",
+        "LIFE-04"
+      ],
+      "relevance_and_limit": "Final inventory separates retired and successor generations. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "final-inventory",
+      "technique_id": "AML.T0142",
+      "control_ids": [
+        "LIFE-03",
+        "LIFE-05"
+      ],
+      "relevance_and_limit": "Final inventory preserves cancellation and disposition records. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    }
+  ]
+}

@@ -413,3 +413,69 @@ python -m tools.run_containment_lab --verify-run RUN_ID
 
 [Lab 09 guide](../labs/09-emergency-containment/README.md) ·
 [ADR-018](adr/ADR-018-local-emergency-containment.md)
+
+## E07 · Lab 10 retirement and recertification
+
+After pulling latest main, use the native fixture with Python 3.10+ and runner
+dependencies; no Docker, model, external scheduler or IAM required.
+
+Bash:
+
+```bash
+git pull --ff-only
+python -m pip install -r tools/runner-requirements.txt
+python -m tools.validate_manifest labs/10-retirement/manifest.yaml
+python -m tools.validate_lab10_atlas
+python -m tools.run_retirement_lab
+python -m tools.run_retirement_lab --guided
+python -m unittest tools.test_retirement_lab -v
+# Replace RUN_ID with each printed run identifier.
+python -m tools.run_retirement_lab --verify-run RUN_ID
+```
+
+PowerShell:
+
+```powershell
+git pull --ff-only
+python -m pip install -r tools/runner-requirements.txt
+python -m tools.validate_manifest labs/10-retirement/manifest.yaml
+python -m tools.validate_lab10_atlas
+python -m tools.run_retirement_lab
+python -m tools.run_retirement_lab --guided
+python -m unittest tools.test_retirement_lab -v
+# Replace RUN_ID with each printed run identifier.
+python -m tools.run_retirement_lab --verify-run RUN_ID
+```
+
+- [x] Linux existing environment: native and guided CLI path (scripted Enter)
+  return 0, 42 assertions each, final native run 55 actual audit events,
+  three reads (two original, one successor), one approved job dispatch and
+  successful listener cleanup. Exact paired report verification and eight
+  targeted regression tests passed.
+- [ ] Clean pinned dependency install and native smoke on Linux, Windows
+  PowerShell 5.1/7+ and macOS Bash: both runs pass all 42; no extra denied-case
+  reads or job dispatches.
+- [ ] Review retirement inventory: original state retired, two still-valid
+  residual grants and one orphan record plus one orphan job; reads and trigger
+  denied 403. Partial revocation retains the remaining grant and orphan
+  exceptions. Archive custody and job cancellation occur separately; residual
+  grant blocks review until explicit revocation. Reconciled inventory retains
+  tombstone and disposition with no unresolved fixture exceptions.
+- [ ] Confirm exact successor proposal/revision approval consumed on
+  activation and retained in activation history. Changed/replayed/unreviewed
+  activation 409. Old enrollment 403 and original grants 401 after activation;
+  cancelled job remains 403. Fresh successor reads only its own record;
+  archived record 403 and controlled authority outage 503. Final counts two
+  original reads, one successor read, one original job dispatch.
+- [ ] Verify both saved report pairs and inspect observed inventory, fixed
+  non-secret grant labels, received audit events and counters. No raw tokens,
+  URLs, exception bodies or arbitrary resource content.
+- [ ] Interrupt guided run after retirement; verify incomplete report retains
+  observed tombstone and no owned listeners remain. Repeat clean run.
+- [ ] D06 integrated identity lifecycle, actual external resource inventory
+  and scheduler, established periodic entitlement review (LIFE-02), and
+  E08/J09 dashboard integration are outside this native contract. Do not
+  assert production retirement completeness or accepted framework projection.
+
+[Lab 10 guide](../labs/10-retirement/README.md) ·
+[ADR-019](adr/ADR-019-local-retirement-recertification.md)

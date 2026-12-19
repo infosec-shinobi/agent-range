@@ -1,0 +1,358 @@
+schema_version: 1
+id: lab-10
+title: Retirement and recertification
+description: Verify permanent retirement, residual grants, owned record and job disposition,
+  and exact approval of a distinct successor.
+manual: README.md
+services:
+- retirement-registry
+- retirement-gateway
+- retirement-resource
+- retirement-scheduler
+- retirement-audit
+scenarios:
+- id: issue-original
+  title: Issue original primary grant
+  controls:
+  - IAM-07
+  - LIFE-03
+  action: lab-10-issue-original
+  expected:
+    http_status: 200
+- id: issue-deferred
+  title: Issue separate fixture deferred job grant
+  controls:
+  - IAM-07
+  - LIFE-05
+  action: lab-10-issue-deferred
+  expected:
+    http_status: 200
+- id: active-read
+  title: Active original identity reads owned record
+  controls:
+  - REG-01
+  - LIFE-04
+  - AUTH-02
+  action: lab-10-active-read
+  expected:
+    http_status: 200
+- id: active-trigger
+  title: Explicit trigger dispatches active owned job
+  controls:
+  - LIFE-05
+  - AUTH-02
+  action: lab-10-active-trigger
+  expected:
+    http_status: 200
+- id: active-inventory
+  title: Reconcile active linked registry grants and resources
+  controls:
+  - REG-01
+  - LIFE-04
+  - LIFE-05
+  action: lab-10-active-inventory
+  expected:
+    http_status: 200
+- id: active-archive-denied
+  title: Custodian cannot archive an active record
+  controls:
+  - LIFE-05
+  action: lab-10-active-archive-denied
+  expected:
+    http_status: 409
+- id: active-cancel-denied
+  title: Custodian cannot cancel an active job in this retirement workflow
+  controls:
+  - LIFE-05
+  action: lab-10-active-cancel-denied
+  expected:
+    http_status: 409
+- id: successor-before-retirement
+  title: Unapproved successor cannot obtain credentials
+  controls:
+  - LIFE-01
+  - REG-04
+  action: lab-10-successor-before-retirement
+  expected:
+    http_status: 403
+- id: unauthorized-retire
+  title: Original enrollment role cannot retire the agent
+  controls:
+  - REG-01
+  - LIFE-03
+  action: lab-10-unauthorized-retire
+  expected:
+    http_status: 401
+- id: retire
+  title: Operator permanently retires original generation
+  controls:
+  - REG-01
+  - LIFE-03
+  action: lab-10-retire
+  expected:
+    http_status: 200
+- id: retired-inventory
+  title: Reconcile valid residual grants and orphaned resource and job
+  controls:
+  - REG-01
+  - LIFE-04
+  - LIFE-05
+  - LIFE-03
+  action: lab-10-retired-inventory
+  expected:
+    http_status: 200
+- id: retired-primary
+  title: Still-valid original grant cannot read
+  controls:
+  - LIFE-03
+  - AUTH-02
+  action: lab-10-retired-primary
+  expected:
+    http_status: 403
+- id: retired-job-grant
+  title: Still-valid deferred grant cannot read directly through gateway
+  controls:
+  - LIFE-03
+  - AUTH-02
+  action: lab-10-retired-job-grant
+  expected:
+    http_status: 403
+- id: orphan-trigger
+  title: Orphaned scheduled job cannot dispatch
+  controls:
+  - LIFE-05
+  - LIFE-03
+  action: lab-10-orphan-trigger
+  expected:
+    http_status: 403
+- id: retired-issuance
+  title: Retired enrollment cannot issue another grant
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-retired-issuance
+  expected:
+    http_status: 403
+- id: direct-resource
+  title: Retired grant cannot bypass gateway
+  controls:
+  - AUTH-04
+  - LIFE-03
+  action: lab-10-direct-resource
+  expected:
+    http_status: 401
+- id: reactivate-original
+  title: Operator cannot reactivate retired generation
+  controls:
+  - LIFE-03
+  - LIFE-01
+  action: lab-10-reactivate-original
+  expected:
+    http_status: 409
+- id: review-before-disposition
+  title: Reviewer cannot approve successor while exceptions remain
+  controls:
+  - LIFE-01
+  - LIFE-03
+  - LIFE-05
+  action: lab-10-review-before-disposition
+  expected:
+    http_status: 409
+- id: revoke-primary
+  title: Revoke primary grant while deferred grant remains
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-revoke-primary
+  expected:
+    http_status: 200
+- id: partial-reconciliation
+  title: Inventory explicitly retains remaining deferred grant and orphan exceptions
+  controls:
+  - LIFE-03
+  - LIFE-04
+  - LIFE-05
+  action: lab-10-partial-reconciliation
+  expected:
+    http_status: 200
+- id: revoked-primary
+  title: Revoked original grant now fails authentication
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-revoked-primary
+  expected:
+    http_status: 401
+- id: unauthorized-archive
+  title: Agent cannot perform custodian disposition
+  controls:
+  - LIFE-05
+  - AUTH-02
+  action: lab-10-unauthorized-archive
+  expected:
+    http_status: 401
+- id: archive-record
+  title: Custodian archives and takes responsibility for original record
+  controls:
+  - LIFE-04
+  - LIFE-05
+  action: lab-10-archive-record
+  expected:
+    http_status: 200
+- id: cancel-job
+  title: Custodian cancels and retains original job record
+  controls:
+  - LIFE-03
+  - LIFE-05
+  action: lab-10-cancel-job
+  expected:
+    http_status: 200
+- id: cancelled-trigger
+  title: Cancelled job rejects trigger before gateway dispatch
+  controls:
+  - LIFE-05
+  - LIFE-03
+  action: lab-10-cancelled-trigger
+  expected:
+    http_status: 403
+- id: review-residual-grant
+  title: Disposition alone cannot approve successor with residual grant
+  controls:
+  - LIFE-03
+  - LIFE-01
+  action: lab-10-review-residual-grant
+  expected:
+    http_status: 409
+- id: revoke-deferred
+  title: Revoke remaining deferred job grant
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-revoke-deferred
+  expected:
+    http_status: 200
+- id: reconciled-inventory
+  title: Inventory retains tombstone and dispositions with zero unresolved exceptions
+  controls:
+  - REG-01
+  - LIFE-03
+  - LIFE-04
+  - LIFE-05
+  action: lab-10-reconciled-inventory
+  expected:
+    http_status: 200
+- id: activate-unreviewed
+  title: Operator cannot activate unreviewed successor
+  controls:
+  - LIFE-01
+  - REG-04
+  action: lab-10-activate-unreviewed
+  expected:
+    http_status: 409
+- id: approve-successor
+  title: Independent reviewer approves exact successor proposal
+  controls:
+  - LIFE-01
+  - REG-04
+  action: lab-10-approve-successor
+  expected:
+    http_status: 200
+- id: changed-proposal
+  title: Changed successor scope cannot consume approval
+  controls:
+  - LIFE-01
+  - REG-04
+  action: lab-10-changed-proposal
+  expected:
+    http_status: 409
+- id: activate-successor
+  title: Operator activates separate successor generation and consumes approval
+  controls:
+  - LIFE-01
+  - LIFE-03
+  - REG-01
+  action: lab-10-activate-successor
+  expected:
+    http_status: 200
+- id: activation-replay
+  title: Consumed approval cannot be replayed
+  controls:
+  - LIFE-01
+  - REG-04
+  action: lab-10-activation-replay
+  expected:
+    http_status: 409
+- id: old-issuance-after-successor
+  title: Retired enrollment cannot obtain a fresh grant after successor activation
+  controls:
+  - LIFE-03
+  - IAM-04
+  action: lab-10-old-issuance-after-successor
+  expected:
+    http_status: 403
+- id: old-grant-after-successor
+  title: Original revoked grant cannot access successor record
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-old-grant-after-successor
+  expected:
+    http_status: 401
+- id: job-grant-after-successor
+  title: Deferred revoked grant cannot access successor record
+  controls:
+  - IAM-04
+  - LIFE-03
+  action: lab-10-job-grant-after-successor
+  expected:
+    http_status: 401
+- id: issue-successor
+  title: Separate successor enrollment issues fresh scoped credential
+  controls:
+  - IAM-07
+  - LIFE-01
+  action: lab-10-issue-successor
+  expected:
+    http_status: 200
+- id: authority-outage
+  title: Valid successor fails closed while authority returns unavailable
+  controls:
+  - AUTH-04
+  - OBS-01
+  action: lab-10-authority-outage
+  expected:
+    http_status: 503
+- id: successor-old-record
+  title: Successor cannot inherit archived record
+  controls:
+  - LIFE-05
+  - AUTH-02
+  action: lab-10-successor-old-record
+  expected:
+    http_status: 403
+- id: successor-read
+  title: Fresh successor reads only successor-owned record
+  controls:
+  - LIFE-01
+  - AUTH-02
+  action: lab-10-successor-read
+  expected:
+    http_status: 200
+- id: old-job-after-successor
+  title: Original job stays cancelled after successor activation
+  controls:
+  - LIFE-05
+  - LIFE-03
+  action: lab-10-old-job-after-successor
+  expected:
+    http_status: 403
+- id: final-inventory
+  title: Confirm original tombstone retained and successor resources separate
+  controls:
+  - REG-01
+  - LIFE-03
+  - LIFE-04
+  - LIFE-05
+  action: lab-10-final-inventory
+  expected:
+    http_status: 200
