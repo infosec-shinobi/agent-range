@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { allowedScenario } from './labExecution';
 
 export const assertions = {
   'unregistered-read': 'Unregistered agent read',
@@ -24,12 +25,11 @@ export const eventLabels = {
   completed: 'Execution completed',
 } as const;
 
-type Scenario = keyof typeof assertions;
 type EventKind = keyof typeof eventLabels;
 type Outcome = 'pass' | 'fail' | 'error';
 type Observation = { sequence: number; observed_at: string };
 export type AssertionEvent = Observation & {
-  kind: 'assertion'; scenario: Scenario; outcome: Outcome; expected: number; actual: number | null;
+  kind: 'assertion'; scenario: string; outcome: Outcome; expected: number; actual: number | null;
 };
 export type RunEvent = AssertionEvent
   | (Observation & { kind: 'completed'; outcome: Outcome; recovery_required: boolean })
@@ -58,7 +58,7 @@ const isHttp = (v: unknown): v is number => typeof v === 'number' && Number.isIn
 const knownKey = <T extends object>(map: T, key: unknown): key is keyof T =>
   typeof key === 'string' && Object.prototype.hasOwnProperty.call(map, key);
 
-function parseEvent(value: unknown, runId: string, eventId: string): RunEvent {
+export function parseEvent(value: unknown, runId: string, eventId: string, labId: string): RunEvent {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('Invalid event');
   const row = value as Record<string, unknown>;
   const { sequence, observed_at, kind } = row;
@@ -71,7 +71,7 @@ function parseEvent(value: unknown, runId: string, eventId: string): RunEvent {
   const observation = { sequence, observed_at };
   if (kind === 'assertion') {
     const { scenario, outcome, expected, actual } = row;
-    if (!knownKey(assertions, scenario) || !isOutcome(outcome) || !isHttp(expected) ||
+    if (!allowedScenario(labId, scenario) || !isOutcome(outcome) || !isHttp(expected) ||
         (actual !== null && !isHttp(actual))) throw new Error('Invalid assertion event');
     return { ...observation, kind, scenario, outcome, expected, actual };
   }
@@ -83,7 +83,7 @@ function parseEvent(value: unknown, runId: string, eventId: string): RunEvent {
   return { ...observation, kind };
 }
 
-export function useRunEvents(runId: string, attempt: number): RunEvents {
+export function useRunEvents(runId: string, attempt: number, labId = 'lab-01'): RunEvents {
   const [rows, setRows] = useState<RunEvent[]>([]);
   const [connection, setConnection] = useState<Connection>('connecting');
   useEffect(() => {
@@ -99,7 +99,7 @@ export function useRunEvents(runId: string, attempt: number): RunEvents {
     source.onmessage = event => {
       if (!active) return;
       try {
-        const row = parseEvent(JSON.parse(event.data), runId, event.lastEventId);
+        const row = parseEvent(JSON.parse(event.data), runId, event.lastEventId, labId);
         if (row.sequence <= cursor) return;
         // The journal bounds the total to 128 runner events, accepted, a gap, and completion.
         if (row.sequence !== cursor + 1 || row.sequence > 131) throw new Error('Event sequence gap');
@@ -117,6 +117,6 @@ export function useRunEvents(runId: string, attempt: number): RunEvents {
       }
     };
     return () => { active = false; source.close(); };
-  }, [runId, attempt]);
+  }, [runId, attempt, labId]);
   return { rows, connection };
 }

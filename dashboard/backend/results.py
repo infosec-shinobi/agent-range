@@ -1,4 +1,4 @@
-"""Read-only, projected Lab 01 evidence; never return raw diagnostics."""
+"""Read-only, projected allowlisted lab evidence; never return raw diagnostics."""
 from dataclasses import dataclass
 import hashlib
 import json
@@ -28,6 +28,10 @@ SAFE_REASONS = evidence.COMPLETED_CLEANUP_ERRORS | {
     "Service or dependency failure", "HTTP timeout", "HTTP transport failure",
     "Unknown action", "Authentication required", "Not reached",
     "Scenario preparation or execution interrupted",
+    "All scoped fixture assertions passed", "Fixture execution or verification failed",
+    "Fixture startup, cleanup or execution failed", "Fixture execution interrupted or unavailable",
+    "Unexpected authentication or service failure", "Response or effect verification failed",
+    "Expected status, decision and fixture counters verified",
 }
 
 def safe_reason(value):
@@ -46,7 +50,7 @@ class Assertion(BaseModel):
 class ResultView(BaseModel):
     schema_version: Literal[1] = 1
     run_id: str
-    lab_id: Literal["lab-01"]
+    lab_id: Literal["lab-01", "lab-05"]
     outcome: Literal["pass","fail","error"]
     exit_code: int
     cleanup: Literal["success","error","not_required"]
@@ -91,6 +95,7 @@ def read_report(directory, run_id):
 
 @dataclass(frozen=True)
 class ResultContract:
+    lab_id: str
     manifest_sha256: str
     catalog_schema_version: str
     catalog_sha256: str
@@ -98,15 +103,19 @@ class ResultContract:
     controls: dict[str, Control]
 
 
-def load_result_contract() -> ResultContract:
-    raw = MANIFEST.read_bytes()
+def load_result_contract(lab_id="lab-01") -> ResultContract:
+    path = {"lab-01": MANIFEST, "lab-05": ROOT / "labs/05-mcp-tool-authorization/manifest.yaml"}[lab_id]
+    raw = path.read_bytes()
     manifest = parse_manifest(raw.decode("utf-8"))
+    if manifest["id"] != lab_id:
+        raise ValueError("Result contract lab mismatch")
     catalog = _load_catalog()
     pin = catalog_identity(catalog)
     controls = {c["id"]: Control(**c) for c in catalog["controls"]}
     if len(controls) != len(catalog["controls"]):
         raise ValueError("Duplicate controls")
     return ResultContract(
+        lab_id=lab_id,
         manifest_sha256=hashlib.sha256(raw).hexdigest(),
         catalog_schema_version=pin["schema_version"],
         catalog_sha256=pin["sha256"],
@@ -118,6 +127,8 @@ def load_result_contract() -> ResultContract:
 def project_report(report, contract: ResultContract | None = None):
     if contract is None:
         contract = load_result_contract()
+    if report["lab_id"] != contract.lab_id:
+        raise ValueError("Evidence lab mismatch")
     matches = report["manifest_sha256"] == contract.manifest_sha256
     rows = report["scenarios"]
     ids = [s["scenario"] for s in rows]

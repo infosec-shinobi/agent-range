@@ -3,12 +3,13 @@ import asyncio
 import json
 import threading
 from datetime import datetime, timezone
-from tools.operation_events import MAX_BYTES, MAX_EVENTS, normalize
+from tools.operation_events import MAX_BYTES, MAX_EVENTS, SCENARIOS, normalize
 
 class Journal:
-    def __init__(self, operation_id, mode="autopilot"):
+    def __init__(self, operation_id, mode="autopilot", scenarios=SCENARIOS):
         self.operation_id = operation_id
         self.mode = mode
+        self.scenarios = frozenset(scenarios)
         self.guard = threading.Lock()
         self.rows = []
         self.closed = False
@@ -40,7 +41,7 @@ class Journal:
                 self.offset += len(line)
                 if len(line)>1024:
                     raise ValueError("Event line limit")
-                row = normalize(json.loads(line))
+                row = normalize(json.loads(line), self.scenarios)
                 if row is None:
                     raise ValueError("Invalid event")
                 if self.read(0)[2] >= MAX_EVENTS + 1:

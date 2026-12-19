@@ -15,6 +15,7 @@ import yaml
 from jsonschema import ValidationError
 
 from tools import evidence
+from tools.operation_events import Emitter
 from tools import mcp_lab_fixture as fixture
 from tools.validate_manifest import ROOT, load_manifest
 
@@ -251,8 +252,11 @@ def save_observations(report, directory):
     return target
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True):
-    run_id = uuid.uuid4().hex
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+    run_id = uuid.uuid4().hex if run_id is None else run_id
+    if not re.fullmatch(r"[a-f0-9]{32}", run_id):
+        raise ValueError("Invalid Lab 05 run ID")
+    emitter = emitter or Emitter()
     run = evidence.new_run(run_id, "ar-mcp-local-"+run_id)
     run["lab_id"] = "lab-05"
     run["reason"] = "Execution incomplete"
@@ -265,8 +269,11 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         manifest = load_manifest(MANIFEST)
         validate_contract(manifest)
         evidence.initialize(run, manifest, MANIFEST)
+        emitter.emit("manifest_validated")
+        emitter.emit("provisioning")
         with fixture.lab_services() as services:
             provisioned = True
+            emitter.emit("services_ready")
             with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
                 code = 0
                 for case, entry in zip(CASES, run["scenarios"]):
@@ -289,7 +296,12 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
                         break
                     finally:
                         entry["finished_at"] = evidence.now()
+                        if entry["outcome"] != "not_run":
+                            emitter.emit("assertion", scenario=case.scenario, outcome=entry["outcome"],
+                                         expected=case.status, actual=entry["actual"])
+            emitter.emit("cleanup_started")
         run["cleanup"] = "success"
+        emitter.emit("cleanup_succeeded")
         run["reason"] = {0: "All scoped fixture assertions passed", 1: "Security assertion mismatch",
                          2: "Fixture execution or verification failed"}[code]
     except (OSError, ValueError, TypeError, RuntimeError, yaml.YAMLError, httpx.HTTPError, EOFError, KeyboardInterrupt):
@@ -298,6 +310,9 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         # Cleanup when failure interrupts the context is not independently
         # confirmed by this branch, so do not report successful teardown.
         run["cleanup"] = "error" if provisioned else "not_required"
+        emitter.emit("runner_error")
+        if provisioned:
+            emitter.emit("cleanup_failed")
     evidence.finish(run, code, started)
     report = {
         "schema_version": 1, "run_id": run_id, "lab_id": "lab-05", "manifest_sha256": run["manifest_sha256"],
@@ -313,6 +328,7 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         validate_observations(run, report)
         sidecar = save_observations(report, output/"observations")
         path = evidence.save(run, output/"evidence")
+        emitter.emit("evidence_saved")
     except (OSError, ValueError, ValidationError):
         if print_results:
             print("ERROR: local evidence could not be saved")

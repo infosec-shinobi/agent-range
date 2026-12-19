@@ -110,7 +110,7 @@ def evidence_history(
                 pinned=None if pins is None else report.run_id in pins,
             ) for _, report in page[:limit]
         ],
-        lab_ids=sorted(runs.ADAPTERS),
+        lab_ids=["lab-01"],
         matching_reports=len(matching), invalid_reports=archive.invalid_reports,
         pending_reports=archive.pending_reports, next_cursor=next_cursor,
     )
@@ -162,7 +162,7 @@ EXPORT_FIELDS = {
 @router.get("/{run_id}/export", response_class=Response)
 def export_evidence(run_id: str, format: ExportFormat):
     try:
-        report = runs.read_run_evidence(runs.manager, run_id)
+        report = runs.read_run_evidence(runs.manager, run_id, archive_only=True)
         validate_assertion_results(report)
     except HTTPException as error:
         raise HTTPException(error.status_code, error.detail, headers=NO_STORE) from None

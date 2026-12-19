@@ -2,6 +2,33 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.1 · Shared native adapter and Lab 05 Autopilot
+
+The Linux real API subprocess test passed all eleven fixture assertions, the evidence/sidecar checks, event replay, cross-lab lock and archive scope checks. Frontend tests and production build passed; Chromium launch failed because the installed wrapper has no Chromium executable and Playwright has no downloaded browser. The following desktop checks are still pending (do not report them passed before execution).
+
+From the repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_native_adapters -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux with the project virtual environment:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_native_adapters -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] Five native adapter tests pass. Open the packaged dashboard at http://127.0.0.1:8090; in Autopilot select Lab 05. Open the manual guide and confirm both shell variants and guided CLI instructions. Run the automatic Lab 05 from the dashboard without Docker or an LLM; expect PASS, exit 0, cleanup success, eleven actual HTTP results (200, 200, 403, 403, 400, 403, 403, 403, 503, 401, 200). Expand timeline and validated evidence; no Lab 01 topology, no missing events on a healthy stream.
+- [ ] Verify the exact run pair with `python -m tools.run_mcp_lab --verify-run <run-id>` (use the virtual environment interpreter). Expect 11 observed scenarios, cleanup success, two reads total and no denied-case read effects in the sidecar. Select Lab 01 without starting it; latest result remains Lab 05 and the manual changes. Check dark/light themes and narrow layout.
+- [ ] Navigate away/back and refresh during a run; latest run and events are recoverable while dashboard process remains running. No second run is offered while the lock is held. Repeat Lab 05 and confirm a new ID and separate pair; earlier native report remains verifiable via CLI, not the Lab 01 Evidence view, export or scorecard.
+- [ ] On a local Docker Desktop/Engine test host only, stop conflicting Lab 01 services safely, select Lab 01 in Autopilot, run original five assertions and verify its original Compose evidence and topology. Confirm no remaining disposable project resources. No Docker validation was executed for E08.1 in the development environment.
+
+[Integration milestones](architecture/e08-lab-integration.md) · [Dashboard guide](../dashboard/README.md#e081--lab-05-native-autopilot-pilot)
+
 ## I05 · Free Lab experiment container
 
 Run the opt-in checks first. They use disposable projects and can run with the dashboard stopped. Start Docker Desktop with Linux containers and Engine 28 or newer.

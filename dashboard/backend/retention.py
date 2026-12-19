@@ -334,7 +334,7 @@ def set_pin(run_id: str, body: SetPin, response: Response):
     try:
         with store.database(write=True) as connection:
             if body.pinned:
-                validate_assertion_results(runs.read_run_evidence(manager, run_id))
+                validate_assertion_results(runs.read_run_evidence(manager, run_id, archive_only=True))
             initialize_metadata(store, connection)
             if body.pinned:
                 connection.execute("INSERT OR IGNORE INTO evidence_pins (run_id) VALUES (?)", (run_id,))

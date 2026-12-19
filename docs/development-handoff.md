@@ -74,7 +74,7 @@ single-vendor demo or compliance attestation engine.
 ## Definition of a work session
 
 Implement one roadmap package at a time. Follow the roadmap's definition of
-done and these steps.
+done and these steps. Large packages may be subdivided into explicit milestones in a linked work-package plan (see [E08](architecture/e08-lab-integration.md)); do not inflate the formal roadmap count or mark the parent complete until its acceptance criteria are met. For native dashboard adapters, preserve each lab's evidence scope and cleanup contract; never silently add native reports to a legacy archive or reuse another lab's topology.
 
 1. Inspect the current code, acceptance criteria, dependencies and test patterns.
    Decide the smallest reviewable scope. Document any dependency substitution

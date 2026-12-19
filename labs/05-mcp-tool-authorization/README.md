@@ -1,6 +1,6 @@
 # Lab 05 — MCP tool inventory and authorization
 
-**Status:** E01 implemented local fixture; Linux native validation passed. Windows PowerShell 5.1/7+ and macOS smoke checks are pending. No Docker or LLM required. E08 will integrate automated execution and multi-lab evidence into the dashboard.
+**Status:** E01 implemented local fixture; Linux native validation passed. Windows PowerShell 5.1/7+ and macOS smoke checks are pending. No Docker or LLM required. E08.1 adds dashboard Autopilot and latest-run assertion evidence; historical integration and lab-specific visualization remain pending.
 
 ## What you will learn
 
@@ -130,7 +130,7 @@ Replace RUN_ID with the local run ID. The verification checks the matching repor
 | [AML.T0053 — AI Agent Tool Invocation](https://atlas.mitre.org/techniques/AML.T0053) | Tool discovery/admission, argument validation, independent authorization, fail-closed behavior | Scoped benign fixtures only; not adversarial model or tool invocation emulation |
 | [AML.T0010.005 — Supply Chain Compromise: AI Agent Tool](https://atlas.mitre.org/techniques/AML.T0010.005) | Registered local endpoint, instance and descriptor binding | No malicious code, signing, upstream or remote trust assessment |
 
-This is an implemented subset of [ATLAS-L01](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#atlas-l01--mcp-tool-admission-and-action-authorization); its immutable G03 planning register remains as originally proposed. The separate trace preserves explicit scenario/control/technique references but does not mark the draft mappings accepted, infer technique prevention, or serve as framework evidence projection. The dashboard can discover the new lab's manifest/manual; Autopilot, evidence history/projection, service probes and visualization remain E08/G04/G05/J11 work. Do not copy Lab 05 reports into the Lab 01 evidence directory.
+This is an implemented subset of [ATLAS-L01](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#atlas-l01--mcp-tool-admission-and-action-authorization); its immutable G03 planning register remains as originally proposed. The separate trace preserves explicit scenario/control/technique references but does not mark the draft mappings accepted, infer technique prevention, or serve as framework evidence projection. The dashboard discovers the lab's manifest/manual and can run the E08.1 native Autopilot pilot. The latest run has bounded execution events and validated assertion evidence; the full decision/counter sidecar remains local. Historical evidence, multi-lab scorecard projection, service probes and lab-specific visualization remain separate E08/G04/G05/J11 work. Do not copy Lab 05 reports into the Lab 01 evidence directory.
 
 ## Cleanup and troubleshooting
 

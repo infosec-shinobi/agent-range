@@ -504,3 +504,6 @@ code, pre {font-family:var(--font-mono);}
 .trace-no-timing { color:var(--muted); }
 .trace-span-detail { margin:12px 0; }
 @media(max-width:700px){.trace-comparison,.trace-state-grid {grid-template-columns:1fr}.trace-waterfall-head,.trace-waterfall-row{grid-template-columns:minmax(0,1fr) minmax(0,.65fr) minmax(0,1fr);gap:6px;padding:7px}.trace-waterfall-row>div:first-child{padding-left:0!important}}
+
+.autopilot-lab-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.autopilot-lab-picker select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 8px; border-radius: 8px; max-width: 100%; min-width: 0; }

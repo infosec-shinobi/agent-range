@@ -13,18 +13,18 @@ import time
 from fastapi.responses import StreamingResponse
 from dashboard.backend.events import Journal
 from dashboard.backend.local_requests import ORIGINS, is_local_json_action
-from dashboard.backend.results import linked, load_report, project_report, safe_reason, ResultView
+from dashboard.backend.results import linked, safe_reason, ResultView
+from dashboard.backend.run_adapters import ADAPTERS
 import uuid
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from jsonschema import ValidationError
+from yaml import YAMLError
 from tools.validate_manifest import ROOT
 from tools import evidence
 
-ADAPTERS = {"lab-01": ROOT / "tools/run_lab01.py"}
-TIMEOUT = 1000
 router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
 def now():
@@ -159,13 +159,16 @@ class Manager:
         if lab_id not in ADAPTERS:
             raise KeyError(lab_id)
         with self.guard:
+            if linked(self.directory):
+                raise OSError("Linked run state directory")
             run_id = uuid.uuid4().hex
-            run = Run(run_id=run_id, lab_id=lab_id, project="eas-a04-"+run_id,
+            adapter = ADAPTERS[lab_id]
+            run = Run(run_id=run_id, lab_id=lab_id, project=adapter.project_prefix+run_id,
                       status="running", started_at=now(), reason="Runner accepted")
             self._claim_marker({"run_id": run_id, "project": run.project})
             self.latest = run
             self.recovery_engine = None
-            self.journal = Journal(run_id)
+            self.journal = Journal(run_id, scenarios=adapter.scenarios)
             self.journal.append('accepted')
             try:
                 threading.Thread(target=self.worker, args=(run,), daemon=False).start()
@@ -176,23 +179,32 @@ class Manager:
             return run
 
     def execute(self, run):
-        try:
-            env = local_environment()
-        except (OSError, ValueError, subprocess.SubprocessError):
-            raise RunnerNotStarted("Local Docker context unavailable or unsupported") from None
-        try:
-            engine = docker_engine(env)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            # The runner handles preflight failures and writes its normal report.
-            engine = None
+        adapter = ADAPTERS[run.lab_id]
+        env = os.environ.copy()
+        engine = None
+        if adapter.requires_docker:
+            try:
+                env = local_environment()
+            except (OSError, ValueError, subprocess.SubprocessError):
+                raise RunnerNotStarted("Local Docker context unavailable or unsupported") from None
+            try:
+                engine = docker_engine(env)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                # The runner handles preflight failures and writes its normal report.
+                pass
+        else:
+            try:
+                adapter.check_output(self.directory, run.run_id)
+            except (OSError, ValueError):
+                raise RunnerNotStarted("Native output directory unavailable or unsafe") from None
         path = self.directory / ("events-"+run.run_id+".jsonl")
         with path.open("xb"):
             pass
         try:
-            with subprocess.Popen([sys.executable, "-E", "-s", str(ADAPTERS[run.lab_id]), "--run-id", run.run_id, "--events"],
+            with subprocess.Popen([sys.executable, "-E", "-s", *adapter.command(run.run_id, self.directory)],
                 cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL) as child:
-                deadline = time.monotonic()+TIMEOUT
+                deadline = time.monotonic()+adapter.timeout
                 try:
                     while True:
                         self.journal.ingest(path)
@@ -201,7 +213,7 @@ class Manager:
                             self.journal.ingest(path)
                             return RunnerExit(code, engine)
                         if time.monotonic() >= deadline:
-                            raise subprocess.TimeoutExpired("trusted runner", TIMEOUT)
+                            raise subprocess.TimeoutExpired("trusted runner", adapter.timeout)
                         time.sleep(.25)
                 finally:
                     if child.poll() is None:
@@ -214,6 +226,7 @@ class Manager:
                 pass
 
     def worker(self, run):
+        adapter = ADAPTERS[run.lab_id]
         code = None
         recovery_engine = None
         updates = {"status":"error","reason":"Execution or evidence verification failed",
@@ -221,13 +234,13 @@ class Manager:
         try:
             result = self.launch(run)
             code = result.code if isinstance(result, RunnerExit) else result
-            report = load_report(self.directory, run.run_id)
+            report = adapter.read(self.directory, run.run_id)
             if report["exit_code"] != code:
                 raise ValueError("Evidence mismatch")
-            updates["evidence_path"] = "data/evidence/"+run.run_id+".json"
+            updates["evidence_path"] = adapter.evidence_path(run.run_id)
             if report["cleanup"] not in ("success","not_required"):
                 updates["reason"] = "Cleanup not confirmed. " + safe_reason(report["reason"])
-                if isinstance(result, RunnerExit) and report["reason"] in evidence.COMPLETED_CLEANUP_ERRORS:
+                if adapter.requires_docker and isinstance(result, RunnerExit) and report["reason"] in evidence.COMPLETED_CLEANUP_ERRORS:
                     recovery_engine = result.engine
                 return
             updates.update(status=report["outcome"], reason=safe_reason(report["reason"]),
@@ -235,13 +248,14 @@ class Manager:
         except RunnerNotStarted as exc:
             updates.update(reason=str(exc), recovery_required=False)
         except subprocess.TimeoutExpired:
-            updates["reason"] = "Runner deadline exceeded; inspect disposable project"
-        except (OSError, ValueError, ValidationError, subprocess.SubprocessError, KeyError, TypeError, RecursionError):
+            updates["reason"] = ("Runner deadline exceeded; inspect disposable project" if adapter.requires_docker
+                                 else "Runner deadline exceeded; confirm native process stopped before recovery")
+        except (OSError, ValueError, ValidationError, YAMLError, subprocess.SubprocessError, KeyError, TypeError, RecursionError):
             pass
         finally:
             finished_at = now()
             try:
-                if not updates["recovery_required"] and updates.get("evidence_path"):
+                if adapter.requires_docker and not updates["recovery_required"] and updates.get("evidence_path"):
                     from dashboard.backend.retention import after_completed_run
                     completed = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
                     after_completed_run(self.directory, completed)
@@ -390,19 +404,23 @@ def run_evidence(run_id: str, request: Request, response: Response):
     return read_run_evidence(manager, run_id)
 
 
-def read_run_evidence(current_manager: Manager, run_id: str) -> ResultView:
+def read_run_evidence(current_manager: Manager, run_id: str, *, archive_only=False) -> ResultView:
     latest = current_manager.snapshot().latest
     if latest and latest.run_id == run_id:
+        if archive_only and latest.lab_id != "lab-01":
+            raise HTTPException(404, "Evidence not found in Lab 01 archive")
         if latest.status == "running":
             raise HTTPException(409, "Run still executing")
         if not latest.evidence_path:
             raise HTTPException(404, "Validated evidence unavailable")
     try:
-        report = load_report(current_manager.directory, run_id)
+        # Historical fallback remains Lab 01 only until multi-lab archive work.
+        adapter = ADAPTERS[latest.lab_id] if latest and latest.run_id == run_id else ADAPTERS["lab-01"]
+        report = adapter.read(current_manager.directory, run_id)
         if latest and latest.run_id == run_id and report["exit_code"] != latest.exit_code:
             raise ValueError("Evidence exit code mismatch")
-        return project_report(report)
+        return adapter.project(report)
     except FileNotFoundError:
         raise HTTPException(404, "Evidence not found") from None
-    except (OSError, ValueError, ValidationError, KeyError, TypeError, RecursionError):
+    except (OSError, ValueError, ValidationError, YAMLError, KeyError, TypeError, RecursionError):
         raise HTTPException(422, "Evidence invalid or unavailable") from None

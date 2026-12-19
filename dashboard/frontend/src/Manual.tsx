@@ -50,7 +50,7 @@ export default function Manual({ labId }: { labId: string }) {
 
   return <section className="lab-card">
     <h3>Manual mode</h3>
-    <p>Run commands yourself from the repository root. Use one shell variant per step. Never run manual Compose concurrently with Autopilot. Confirm project ownership before destructive reset. Do not paste tokens into logs.</p>
+    <p>Run commands yourself from the repository root. Use one shell variant per step. Never run manual labs concurrently with Autopilot. {labId==='lab-01'?'Confirm project ownership before destructive reset. Do not paste tokens into logs.':'Use the native terminal guide for its interactive prompts and local evidence verification.'}</p>
     <div className="manual-controls">
       <button aria-expanded={view === 'guide'} aria-controls={id} onClick={() => toggle('guide')}>
         {view === 'guide' ? 'Hide manual guide' : 'Open Bash / PowerShell guide'}

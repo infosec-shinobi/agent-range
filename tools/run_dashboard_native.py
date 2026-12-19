@@ -1,0 +1,31 @@
+"""Internal, allowlisted subprocess entry for dashboard-owned native lab runs."""
+import argparse
+from pathlib import Path
+import re
+
+from tools import run_mcp_lab
+from tools.operation_events import Emitter
+
+# Only explicitly reviewed native entry points can be launched.
+NATIVE_RUNNERS = {"lab-05": (run_mcp_lab.run, frozenset(c.scenario for c in run_mcp_lab.CASES))}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lab-id", choices=sorted(NATIVE_RUNNERS), required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--data-dir", type=Path, required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[a-f0-9]{32}", args.run_id):
+        parser.error("Invalid run ID")
+    # All paths derive from the dashboard-owned data directory and run ID,
+    # not from an HTTP request or a user-configured executable.
+    runner, scenarios = NATIVE_RUNNERS[args.lab_id]
+    output = args.data_dir / args.lab_id
+    events = args.data_dir / ("events-" + args.run_id + ".jsonl")
+    return runner(output=output, run_id=args.run_id, print_results=False,
+                  emitter=Emitter(events, scenarios))[0]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
