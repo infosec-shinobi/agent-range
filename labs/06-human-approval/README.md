@@ -1,6 +1,14 @@
 # Lab 06 — Exact human approval and transaction authorization
 
-**Status:** E02 native fixture implemented; desktop validation pending. No Docker or LLM required. The automated mode uses a scripted reviewer; the guided CLI asks a terminal participant to review and approve the exact synthetic action. Dashboard Autopilot and integrated evidence are E08.
+**Status:** E02 native fixture implemented; desktop validation pending. No Docker or LLM required. The automated mode uses a scripted reviewer; the guided CLI asks a terminal participant to review and approve the exact synthetic action. E08.2a adds dashboard Autopilot (scripted reviewer) and validated latest-run results. Multi-lab history, control coverage and rich visualization are later E08 milestones.
+
+## Dashboard Autopilot (E08.2a)
+
+Open the packaged dashboard at http://127.0.0.1:8090, select **Autopilot → Lab 06 — Exact human approval and transaction authorization**, and run Lab 06. This is a fixed automated exercise using a scripted fixture reviewer, **not a request for live human approval in the browser**. The selected manual guide links to the guided terminal workflow. Do not run the terminal exercise concurrently with Autopilot.
+
+The same 16 assertions execute against fresh per-scenario local fixtures; the timeline reports provisioning, readiness, observed assertion and teardown for each fixture. The final run outcome requires successful cleanup and validation of the exact report pair, including the scripted reviewer mode and state/effect checks. The full sidecar remains local under `data/lab-06/observations/`; use the exact run ID and the verifier below. Detailed approval IDs and preview digests are not exposed by the generic dashboard result projection. Lab 06 is not yet included in the Lab 01 historical archive, exports, retention or scorecard.
+
+[Dashboard guide](../../dashboard/README.md#e082a--lab-06-exact-human-approval-autopilot) · [E08 integration milestones](../../docs/architecture/e08-lab-integration.md)
 
 ## Security objective
 

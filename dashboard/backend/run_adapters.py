@@ -5,7 +5,7 @@ from types import MappingProxyType
 from typing import Callable
 
 from dashboard.backend.results import linked, load_report, load_result_contract, project_report
-from tools import run_mcp_lab
+from tools import run_approval_lab, run_mcp_lab
 from tools.operation_events import SCENARIOS
 from tools.validate_manifest import ROOT
 
@@ -18,6 +18,7 @@ class Adapter:
     requires_docker: bool
     timeout: int
     native_reader: Callable | None = None
+    native_mode: str | None = None
 
     def command(self, run_id, directory):
         if self.requires_docker:
@@ -53,7 +54,9 @@ class Adapter:
                 raise ValueError("Linked native evidence rejected")
         if self.native_reader is None:
             raise ValueError("No native evidence reader")
-        report, _ = self.native_reader(run_id, output=root)
+        report, observations = self.native_reader(run_id, output=root)
+        if self.native_mode is not None and observations.get("mode") != self.native_mode:
+            raise ValueError("Native evidence execution mode mismatch")
         if (report["run_id"], report["lab_id"], report["project"]) != (
                 run_id, self.lab_id, self.project_prefix + run_id):
             raise ValueError("Native evidence identity mismatch")
@@ -70,4 +73,7 @@ ADAPTERS = MappingProxyType({
     "lab-05": Adapter("lab-05", "ar-mcp-local-",
                       frozenset(c.scenario for c in run_mcp_lab.CASES), False, 120,
                       run_mcp_lab.read_saved_run),
+    "lab-06": Adapter("lab-06", "ar-approval-local-",
+                      frozenset(c.id for c in run_approval_lab.CASES), False, 120,
+                      run_approval_lab.read_saved_run, "scripted_reviewer"),
 })

@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import ExecutionProgress from './features/autopilot/ExecutionProgress';
 import Results from './Results';
 import Timeline from './Timeline';
-import {executionLabs,isExecutionLab,type ExecutionLab} from './features/autopilot/labExecution';
+import {executionLabs,isExecutionLab,isNativeExecutionLab,type ExecutionLab} from './features/autopilot/labExecution';
 import {streamStatus,useRunEvents} from './features/autopilot/events';
 import Manual from './Manual';
 import {clearExecutionLock,getRuns,startRun,type Run, type RunEvidence, type RunSnapshot} from './api';
@@ -62,7 +62,7 @@ export default function Runs(){
    </select></label>
    <h2>{executionLabs[labId].name}</h2>
    <p>{executionLabs[labId].description}</p>
-   <button disabled={starting||recovering||!!error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId)} onClick={()=>void start()}>{starting?'Submitting…':labId==='lab-01'?'Run Lab 01':'Run Lab 05'}</button>
+   <button disabled={starting||recovering||!!error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId)} onClick={()=>void start()}>{starting?'Submitting…':executionLabs[labId].runLabel}</button>
    {snapshot?.blocked&&<p role="status">{latest?.status==='running'?'Lab execution in progress.'
      :latest?.recovery_required?'Execution is paused until recovery is complete.'
      :'Execution is locked. A previous run or evidence maintenance may need attention.'}</p>}
@@ -72,7 +72,7 @@ export default function Runs(){
    {snapshot?.blocked&&latest?.status!=='running'&&<details>
     <summary>Recovery instructions</summary>
     {snapshot.lock_recovery_run_id?<p>Keep the dashboard running. If project resources remain, inspect the exact disposable project shown below before cleaning it up, then retry.</p>
-     :<p>{latest?.lab_id==='lab-05'?'Confirm the exact native child process has stopped; do not run Docker recovery commands for it.':'Confirm the runner, any Compose commands, and evidence maintenance have stopped.'} Stop the dashboard and follow the guide to inspect <code>data/dashboard-run.lock</code>.</p>}
+     :<p>{latest&&isNativeExecutionLab(latest.lab_id)?'Confirm the exact native child process has stopped; do not run Docker recovery commands for it.':'Confirm the runner, any Compose commands, and evidence maintenance have stopped.'} Stop the dashboard and follow the guide to inspect <code>data/dashboard-run.lock</code>.</p>}
     <a href={recoveryGuide+(snapshot.lock_recovery_run_id?'#inspect-the-disposable-project':'#recover-an-autopilot-run-with-unconfirmed-cleanup')} target="_blank" rel="noopener noreferrer">Open the PowerShell recovery guide</a>
    </details>}
   </article>
@@ -98,7 +98,7 @@ function RunProgress({run}:{run:Run}){
  return <>
   {run.lab_id==='lab-01'?<ExecutionProgress run={run} evidence={evidence}/>:<NativeProgress run={run}/>}
   {run.status!=='running'&&run.evidence_path&&<Results runId={run.run_id} onEvidence={setEvidence}/>}
-  {run.lab_id==='lab-05'&&run.evidence_path&&<p>Fixture decisions and counters: <code>data/lab-05/observations/{run.run_id}.json</code>. This run is not part of the Lab 01 archive or scorecard.</p>}
+  {isNativeExecutionLab(run.lab_id)&&run.evidence_path&&<p>Fixture decisions and effects: <code>data/{run.lab_id}/observations/{run.run_id}.json</code>. This run is not part of the Lab 01 archive or scorecard.</p>}
  </>;
 }
 
@@ -108,6 +108,7 @@ function NativeProgress({run}:{run:Run}){
  const events=useRunEvents(run.run_id,attempt,run.lab_id);
  return <section className="lab-card">
   <h2>Execution progress</h2>
+  {run.lab_id==='lab-06'&&<p>Scripted reviewer (not a live human approval). Each scenario starts and tears down its own fixture; provisioning and cleanup events refer to those individual fixtures.</p>}
   <p role="status">{streamStatus(events)}</p>
   {(events.connection==='unavailable'||events.connection==='invalid')&&<button onClick={()=>setAttempt(a=>a+1)}>Replay execution events</button>}
   <Timeline rows={events.rows}/>

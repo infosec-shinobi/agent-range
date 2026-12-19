@@ -3,11 +3,14 @@ import argparse
 from pathlib import Path
 import re
 
-from tools import run_mcp_lab
+from tools import run_approval_lab, run_mcp_lab
 from tools.operation_events import Emitter
 
 # Only explicitly reviewed native entry points can be launched.
-NATIVE_RUNNERS = {"lab-05": (run_mcp_lab.run, frozenset(c.scenario for c in run_mcp_lab.CASES))}
+NATIVE_RUNNERS = {
+    "lab-05": (run_mcp_lab.run, frozenset(c.scenario for c in run_mcp_lab.CASES)),
+    "lab-06": (run_approval_lab.run, frozenset(c.id for c in run_approval_lab.CASES)),
+}
 
 
 def main():
@@ -23,7 +26,7 @@ def main():
     runner, scenarios = NATIVE_RUNNERS[args.lab_id]
     output = args.data_dir / args.lab_id
     events = args.data_dir / ("events-" + args.run_id + ".jsonl")
-    return runner(output=output, run_id=args.run_id, print_results=False,
+    return runner(guided=False, output=output, run_id=args.run_id, print_results=False,
                   emitter=Emitter(events, scenarios))[0]
 
 

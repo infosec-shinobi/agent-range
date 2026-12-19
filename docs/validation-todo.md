@@ -2,6 +2,33 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.2a · Lab 06 scripted-reviewer Autopilot
+
+Three new backend adapter tests passed on Linux, including the real API/child process run and switch back to Lab 05, rejection of mismatched reviewer mode and effect evidence, and injected startup failure. All 16 Lab 06 assertions passed, as did the existing independent concurrent execution regression. Frontend tests and production build passed; Playwright Chromium launch failed because the browser executable is absent. Desktop/browser verification remains pending.
+
+From the repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_approval_adapter tools.test_approval_lab -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_approval_adapter tools.test_approval_lab -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] 12 targeted tests pass. Open http://127.0.0.1:8090, enter Autopilot and choose Lab 06. Confirm **Run Lab 06**, scripted reviewer wording and matching manual guide; do not run manual CLI concurrently. Start with Docker stopped if convenient; expect PASS, exit 0, 16 passed assertions, cleanup success and actual HTTP sequence 200, 400, 403, 403, 403, 403, 403, 403, 403, 403, 401, 200, 409, 409, 503, 200.
+- [ ] Expand timeline and validated evidence. On a healthy complete stream expect 84 events (including 16 fixture provisioning/readiness/cleanup cycles and final completion). No live approval UI, Lab 01 topology, raw tokens, preview digests or approval IDs displayed. Select Lab 05 without starting it and confirm Lab 06 result remains selected by run ID. Run Lab 05 after Lab 06 finishes and verify separate run IDs and report pairs, earlier Lab 06 report still verifiable via CLI.
+- [ ] Verify Lab 06's exact report pair with `python -m tools.run_approval_lab --verify-run <run-id>` using the project virtual environment interpreter. Expect 16 observed scenarios, mode `scripted_reviewer`, cleanup success, four writes across isolated fixtures (two setup, two authorized actions), zero added writes for denied actions. Confirm no Lab 06 appearance in Lab 01 history/export/scorecard.
+- [ ] Verify light/dark theme, narrow-screen selector, refresh and timeline replay. Run the separate guided terminal exercise from the guide with Autopilot idle; explicitly decline an approval to verify the interrupted outcome, not an invented human approval. Use the existing E02 validation instructions for concurrent exact approval submission and platform-specific smoke checks.
+
+[Lab 06 guide](../labs/06-human-approval/README.md) · [Dashboard guide](../dashboard/README.md#e082a--lab-06-exact-human-approval-autopilot)
+
 ## E08.1 · Shared native adapter and Lab 05 Autopilot
 
 The Linux real API subprocess test passed all eleven fixture assertions, the evidence/sidecar checks, event replay, cross-lab lock and archive scope checks. Frontend tests and production build passed; Chromium launch failed because the installed wrapper has no Chromium executable and Playwright has no downloaded browser. The following desktop checks are still pending (do not report them passed before execution).
