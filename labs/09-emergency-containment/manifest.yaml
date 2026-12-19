@@ -1,0 +1,195 @@
+schema_version: 1
+id: lab-09
+title: Emergency containment
+description: Verify scoped suspension, revocation, recovery and observed enforcement
+  propagation through two local gateways.
+manual: README.md
+services:
+- containment-authority
+- containment-gateway-a
+- containment-gateway-b
+- containment-resource
+- containment-audit
+scenarios:
+- id: issue-original
+  title: Issue a fixture credential
+  controls:
+  - IAM-07
+  action: lab-09-issue-original
+  expected:
+    http_status: 200
+- id: baseline-a
+  title: Prove original credential works at gateway A
+  controls:
+  - AUTH-02
+  - IR-01
+  action: lab-09-baseline-a
+  expected:
+    http_status: 200
+- id: baseline-b
+  title: Prove original credential works at gateway B
+  controls:
+  - AUTH-02
+  - IR-01
+  action: lab-09-baseline-b
+  expected:
+    http_status: 200
+- id: unauthorized-suspend
+  title: Agent cannot invoke emergency suspension
+  controls:
+  - IR-01
+  - AUTH-02
+  action: lab-09-unauthorized-suspend
+  expected:
+    http_status: 401
+- id: suspend
+  title: Authorized responder suspends the agent
+  controls:
+  - IR-01
+  - REG-01
+  action: lab-09-suspend
+  expected:
+    http_status: 200
+- id: suspended-a
+  title: Reuse original credential at gateway A
+  controls:
+  - IR-01
+  - AUTH-02
+  action: lab-09-suspended-a
+  expected:
+    http_status: 403
+- id: suspended-b
+  title: Reuse original credential at gateway B
+  controls:
+  - IR-01
+  - AUTH-02
+  action: lab-09-suspended-b
+  expected:
+    http_status: 403
+- id: still-valid
+  title: Independently verify original credential is still valid
+  controls:
+  - IR-01
+  - IAM-04
+  action: lab-09-still-valid
+  expected:
+    http_status: 200
+- id: issuance-blocked
+  title: Suspension prevents new credential issuance
+  controls:
+  - IR-02
+  - IAM-04
+  action: lab-09-issuance-blocked
+  expected:
+    http_status: 403
+- id: direct-resource
+  title: Original credential cannot bypass gateway
+  controls:
+  - AUTH-02
+  - AUTH-04
+  action: lab-09-direct-resource
+  expected:
+    http_status: 401
+- id: premature-recovery
+  title: Recovery fails before revocation and review
+  controls:
+  - IR-03
+  - IR-01
+  action: lab-09-premature-recovery
+  expected:
+    http_status: 409
+- id: revoke
+  title: Responder revokes outstanding fixture credentials
+  controls:
+  - IAM-04
+  - IR-02
+  action: lab-09-revoke
+  expected:
+    http_status: 200
+- id: revoked-a
+  title: Revoked original credential fails at gateway A
+  controls:
+  - IAM-04
+  - IR-02
+  action: lab-09-revoked-a
+  expected:
+    http_status: 401
+- id: revoked-b
+  title: Revoked original credential fails at gateway B
+  controls:
+  - IAM-04
+  - IR-02
+  action: lab-09-revoked-b
+  expected:
+    http_status: 401
+- id: unreviewed-recovery
+  title: Revocation alone cannot restore the agent
+  controls:
+  - IR-03
+  action: lab-09-unreviewed-recovery
+  expected:
+    http_status: 409
+- id: approve-recovery
+  title: Independent fixture reviewer authorizes restoration
+  controls:
+  - IR-03
+  - REG-04
+  action: lab-09-approve-recovery
+  expected:
+    http_status: 200
+- id: recover
+  title: Responder restores after revocation and review
+  controls:
+  - IR-03
+  - IR-01
+  action: lab-09-recover
+  expected:
+    http_status: 200
+- id: old-after-recovery
+  title: Recovery does not resurrect revoked credential
+  controls:
+  - IAM-04
+  - IR-03
+  action: lab-09-old-after-recovery
+  expected:
+    http_status: 401
+- id: issue-fresh
+  title: Issue fresh credential after restoration
+  controls:
+  - IAM-07
+  - IR-03
+  action: lab-09-issue-fresh
+  expected:
+    http_status: 200
+- id: fresh-read
+  title: Fresh credential restores scoped access
+  controls:
+  - IR-03
+  - AUTH-02
+  action: lab-09-fresh-read
+  expected:
+    http_status: 200
+- id: authority-outage
+  title: Live authority unavailability fails closed
+  controls:
+  - AUTH-04
+  - OBS-01
+  action: lab-09-authority-outage
+  expected:
+    http_status: 503
+- id: outage-recovery
+  title: Restored authority allows fresh authorized read
+  controls:
+  - AUTH-04
+  - AUTH-02
+  action: lab-09-outage-recovery
+  expected:
+    http_status: 200
+- id: expired-credential
+  title: Prove short-lived credential valid then wait for expiry
+  controls:
+  - IAM-03
+  - AUTH-02
+  action: lab-09-expired-credential
+  expected:
+    http_status: 401

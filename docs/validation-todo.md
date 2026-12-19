@@ -361,3 +361,55 @@ git pull --ff-only
 - [ ] Select **Telemetry gaps**: both missing-tool-span and receiver-rejection appear. No tool.execute timing is fabricated; each has one actual read, drop versus receiver rejection distinct. Missing-approval has complete telemetry, no expected tool dispatch and zero calls/reads/writes. Approved-write has approval consumption, one tool write and changed record/version. Open spans to inspect parent IDs, precise timestamp/duration, events/attributes, and expected semantics.
 - [ ] Download audit JSON, compare displayed and exported run, observations and manifest; verify no raw diagnostics, secret material, capability tokens or external endpoints. Temporarily move one pair file (restore it afterward), attempt export, and confirm safe failure rather than stale success. Try nonexistent ID, refresh, switch runs and switch pages during loading. Confirm no data from the previous ID remains.
 - [ ] Check dark/light modes and narrow layout, keyboard navigation, focus and scroll. Confirm missing spans are identifiable without color and export is downloadable. Real Collector debug validation remains under E04. No enterprise control-effectiveness claims or E08 archive/runtime integration.
+
+## E06 · Lab 09 emergency containment
+
+After pulling latest main, run in Windows PowerShell 5.1 and 7+ and macOS Bash
+with Python 3.10+ and the runner dependencies installed. No Docker is required.
+
+Bash:
+
+```bash
+git pull --ff-only
+python -m pip install -r tools/runner-requirements.txt
+python -m tools.validate_manifest labs/09-emergency-containment/manifest.yaml
+python -m tools.validate_lab09_atlas
+python -m tools.run_containment_lab
+python -m tools.run_containment_lab --guided
+python -m unittest tools.test_containment_lab -v
+# Replace RUN_ID with each printed run identifier.
+python -m tools.run_containment_lab --verify-run RUN_ID
+```
+
+PowerShell:
+
+```powershell
+git pull --ff-only
+python -m pip install -r tools/runner-requirements.txt
+python -m tools.validate_manifest labs/09-emergency-containment/manifest.yaml
+python -m tools.validate_lab09_atlas
+python -m tools.run_containment_lab
+python -m tools.run_containment_lab --guided
+python -m unittest tools.test_containment_lab -v
+# Replace RUN_ID with each printed run identifier.
+python -m tools.run_containment_lab --verify-run RUN_ID
+```
+
+- [ ] Clean pinned dependency install and native smoke on Linux, Windows PowerShell 5.1, PowerShell 7+ and macOS Bash: both complete CLI runs
+  return 0; 23 assertions pass, four total protected reads, no additional
+  effects after suspension/revocation/expiry/outage, cleanup succeeds.
+- [ ] Confirm original credential A/B 200 before suspension, 403 after
+  suspension (introspection remains 200), 401 after revocation and after
+  recovery. Issuance blocked 403, premature and unreviewed recovery 409,
+  recovery with fresh credential 200, authority outage 503, expiry 401.
+- [ ] Four measured local commit-to-denial upper bounds are nonnegative, with
+  acknowledgement and probe offsets preserved; actual durations vary.
+  Verify both exact report pairs and no credentials in either report.
+- [ ] Interrupt guided mode and verify incomplete evidence and no owned
+  listeners remain. Repeat automated run from clean state.
+- [ ] Verify D06 separately against SPIRE/OpenBao, credential expiry/rotation,
+  residual already-issued credentials and issuance gating. Do **not** mark D06
+  complete from this native fixture. E08/J09 remain separate dashboard work.
+
+[Lab 09 guide](../labs/09-emergency-containment/README.md) ·
+[ADR-018](adr/ADR-018-local-emergency-containment.md)

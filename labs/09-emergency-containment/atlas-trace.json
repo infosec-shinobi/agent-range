@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab-09",
+  "manifest_sha256": "df44f59859c46281860bc3530f8d7c8e6b1301935effe64e34a0f85d67092cbe",
+  "candidate_id": "ATLAS-L07",
+  "status": "implemented_fixture_design_relevance_not_evidence_projection",
+  "pack": {
+    "pack_id": "mitre-atlas-2026-11",
+    "mapping_revision": 1,
+    "sha256": "956832c283963f696321b7220548a9950d2be53aa436efceea97b8755323cfe9",
+    "catalog": {
+      "schema_version": "0.2",
+      "sha256": "5ea3714b1d6a62c130abd5b23d4b72859d6f94c9e627a38efe8b663ce6d105a6"
+    }
+  },
+  "candidate_register_sha256": "3c4df0723875c21db00e6b726ac388053a73b62123d15773b518eead188f24e7",
+  "scenario_links": [
+    {
+      "scenario_id": "baseline-a",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "AUTH-02",
+        "IR-01"
+      ],
+      "relevance_and_limit": "Original fixture credential can read before suspension. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "baseline-b",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "AUTH-02",
+        "IR-01"
+      ],
+      "relevance_and_limit": "Second live enforcement point also permits original fixture credential before suspension. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "unauthorized-suspend",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "IR-01"
+      ],
+      "relevance_and_limit": "Agent role cannot activate emergency state. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "suspend",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "IR-01",
+        "REG-01"
+      ],
+      "relevance_and_limit": "Authorized responder changes fixture lifecycle state. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "suspended-a",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IR-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Same credential receives admission denial after suspension; no new read. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "suspended-b",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IR-01",
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Independent gateway listener observes denial for same credential. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "still-valid",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IR-01",
+        "IAM-04"
+      ],
+      "relevance_and_limit": "Independent credential validity check distinguishes suspension from revocation. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "issuance-blocked",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IAM-04"
+      ],
+      "relevance_and_limit": "Suspension also denies new issuance. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "premature-recovery",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "IR-01"
+      ],
+      "relevance_and_limit": "Recovery gate preserves suspended state until prerequisites. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "revoked-a",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IAM-04"
+      ],
+      "relevance_and_limit": "Revoked original fixture credential denied at gateway A. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "revoked-b",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IAM-04"
+      ],
+      "relevance_and_limit": "Revoked original fixture credential denied at gateway B. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "recover",
+      "technique_id": "AML.T0103",
+      "control_ids": [
+        "IR-01"
+      ],
+      "relevance_and_limit": "Separate reviewer and responder permit constrained synthetic recovery. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "old-after-recovery",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "IAM-04"
+      ],
+      "relevance_and_limit": "Previously revoked credential cannot regain access. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    },
+    {
+      "scenario_id": "fresh-read",
+      "technique_id": "AML.T0012",
+      "control_ids": [
+        "AUTH-02"
+      ],
+      "relevance_and_limit": "Fresh credential restores scoped access only after fixture recovery. Local design relevance only; no attack emulation, production efficacy or accepted projection."
+    }
+  ]
+}

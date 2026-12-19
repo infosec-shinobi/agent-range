@@ -1,0 +1,126 @@
+# Agent Range — persistent development handoff
+
+This is a living repository, not a prompt to recreate it. A new development
+session can begin with:
+
+> Continue development of infosec-shinobi/agent-range. Read the development
+> handoff, roadmap, and latest session log. Begin the next work package.
+
+## Source of truth and startup
+
+Repository: [infosec-shinobi/agent-range](https://github.com/infosec-shinobi/agent-range),
+branch `main`. Access the latest repository using GitHub or development tools,
+check the current branch/head and local changes before editing, and treat
+the current repository as authoritative over any earlier conversation or
+handoff. Do not reconstruct from scratch or assume access to previous chats.
+
+Read these first: [ROADMAP.md](../ROADMAP.md), [README.md](../README.md),
+[session log](roadmap-session-log.md) (newest records first),
+[validation to-do](validation-todo.md), applicable AGENTS.md and work-package
+docs/ADRs. Verify the Next line, status, prerequisites and acceptance criteria
+against the actual implementation. Continue from the current roadmap even if
+earlier notes are stale.
+
+## Vision
+
+Agent Range is a portable, interactive agent security laboratory and enterprise
+security architecture assessment platform for security architects, engineers,
+governance and other teams. It should enable users to:
+
+- Understand agent security architecture, the lifecycle and enforcement points.
+- Demonstrate protections using reproducible, hands-on labs.
+- Evaluate and compare technology solutions and identify security capability gaps.
+- Test control effectiveness within scoped experiments.
+- Collect, visualize and export evidence without overstating its meaning.
+- Develop custom control profiles and relate native controls to industry
+  frameworks and threat taxonomies.
+
+The project owner is a Principal Information Security Engineer/Architect.
+Build for both education and practical architectural evaluation, not a
+single-vendor demo or compliance attestation engine.
+
+## Persistent implementation principles
+
+- Python lab runners and FastAPI backend; React, TypeScript and Vite frontend.
+- Docker Compose where useful; lightweight, deterministic local fixtures when
+  full infrastructure is unnecessary. Core labs require no paid LLM or
+  external AI provider. Actual protected operations are synthetic and scoped.
+- Bash on Linux/macOS and Windows PowerShell 5.1/7+; follow the
+  [cross-platform standard](labs/cross-platform-standard.md).
+- Manual guided exercises and automated assertions, Sandbox and Free Lab are
+  distinct learning modes. Reuse existing manifest-driven scenario contracts,
+  canonical control IDs, versioned evidence, ADRs and regression tests.
+- Interactive diagrams as code: typed topology models and reusable SVG
+  renderers; keep expected/illustrative flows separate from observations.
+- Real observed responses and independently verified side effects, never
+  fabricated successful outcomes. Distinguish expected behavior, observation,
+  simulation, availability, policy enforcement, bounded control effectiveness,
+  and framework alignment.
+- Secure defaults: localhost bindings, synthetic data, scoped permissions,
+  bounded operations, explicit failure/recovery, no unrestricted Docker socket
+  or arbitrary dashboard command execution. Do not include real secrets or
+  sensitive data in evidence. User-authored code runs in separately scoped
+  experiment environments, not the privileged dashboard.
+- Use the [native control catalog](controls/README.md), preserve existing IDs
+  and historical evidence. Framework packs are versioned, source-linked and
+  reviewed. MITRE ATLAS defensive labs are particularly important: keep
+  technique-to-scenario design references distinct from actual observations.
+  Do not imply synthetic fixtures prove prevention of real attacks, production
+  readiness, comprehensive control effectiveness or framework compliance.
+- Do not conflate native fixture validation with real infrastructure, cross-
+  platform verification or human review. Scope work to the selected package;
+  leave future integration and framework projection to their designated IDs.
+
+## Definition of a work session
+
+Implement one roadmap package at a time. Follow the roadmap's definition of
+done and these steps.
+
+1. Inspect the current code, acceptance criteria, dependencies and test patterns.
+   Decide the smallest reviewable scope. Document any dependency substitution
+   and remaining limitations explicitly.
+2. Implement the changes and associated regression tests. Exercise real
+   positive/negative cases, effects, failure paths and cleanup.
+3. Run relevant assertions and regression suites, preserving actual output
+   counts, platform, failures and skips. Never mark unexecuted checks passed.
+4. Update manifest, README, ADRs, lab documentation and relevant architecture
+   documentation. Queue unavailable Windows, macOS, Docker, browser or human
+   validation in [validation-todo.md](validation-todo.md), including exact
+   commands, expected results and scope. Continue native development when
+   desktop validation is deferred, if dependencies permit.
+5. Update the roadmap package's **Status** and **Next build** line, leaving
+   ID and Status separate. New records go at the top of the existing
+   [session log table](roadmap-session-log.md), keeping its four columns.
+6. Regenerate and verify the visual progress snapshot from repository root:
+   `python tools/update_roadmap_snapshot.py` then
+   `python tools/update_roadmap_snapshot.py --check`. Awaiting validation is
+   not Complete and does not increase the completed-package count.
+7. Review diff and commit/publish verified changes to GitHub when available.
+   Confirm resulting remote state and report any uncommitted/unpublished
+   changes or publication blocker. Never overwrite unrelated changes.
+
+Standard Python suites (from root, Bash and PowerShell):
+
+```bash
+python -m unittest discover -s tools -p "test_*.py"
+python -m unittest discover -s dashboard/backend -p "test_*.py"
+```
+
+```powershell
+python -m unittest discover -s tools -p "test_*.py"
+python -m unittest discover -s dashboard/backend -p "test_*.py"
+```
+
+For relevant frontend changes, use the dashboard's pinned dependencies, inspect
+its npm scripts and run frontend tests, TypeScript/production build, and
+applicable browser checks. Do not claim live browser or Docker tests from
+static builds or mocks. Follow repository instructions for opt-in integration
+tests and do not deploy uncontrolled services.
+
+## Session closeout
+
+Summarize what changed, observed scenario outcomes, regression counts and
+skips, security architecture implications, limitations and remaining validation,
+commit/publication state, updated visual roadmap progress and recommended next
+work package. Keep dynamic progress in ROADMAP.md and the session log rather
+than hardcoding stale counts or next IDs in this persistent handoff.
