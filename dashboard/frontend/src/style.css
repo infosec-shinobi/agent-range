@@ -507,3 +507,14 @@ code, pre {font-family:var(--font-mono);}
 
 .autopilot-lab-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .autopilot-lab-picker select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 8px; border-radius: 8px; max-width: 100%; min-width: 0; }
+
+/* Multi-lab history uses the existing evidence layout with explicit scope. */
+.evidence-scope { margin-block: 16px; }
+.evidence-scope button[aria-pressed="true"] { border-color: var(--accent); font-weight: 700; }
+.historical-lookup, .historical-counts { margin-block: 16px; }
+.historical-lookup summary, .historical-counts summary { cursor: pointer; font-weight: 600; }
+.historical-metadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.historical-metadata dt { font-size: .875rem; font-weight: 600; }
+.historical-metadata dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.historical-id-input { flex: 1 1 260px; min-width: 0; }
+.history-disclosure code, .history-detail code { overflow-wrap: anywhere; }

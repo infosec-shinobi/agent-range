@@ -1,7 +1,7 @@
 # ADR-021 — Bounded read-only multi-lab historical evidence
 
-- Status: accepted for E08.3a; desktop verification queued
-- Scope: Labs 01, 05–10; read-only discovery and exact detail
+- Status: accepted for E08.3a–b; desktop verification queued
+- Scope: Labs 01, 05–10; read-only discovery, exact detail and exports
 
 ## Decision
 
@@ -18,6 +18,12 @@ Use the existing native readers to validate the exact current manifest hash, run
 
 This API intentionally does not serve raw sidecars, credentials, raw diagnostic strings, raw inventory, arbitrary paths, or arbitrary actions. Existing scoped Trace Explorer remains independent. Local permissions and a trusted administrator remain prerequisites; file identity checks are not cryptographic integrity/attestation or protection against a malicious local owner. Separate files are not a transactional database; concurrent CLI writes may temporarily present a missing or invalid pair. No archive-level authentication is added. Native historical counts do not change control scores or retention policies.
 
+## E08.3b — Historical dashboard and export
+
+A new GET `/api/v1/evidence/multi-lab/{lab_id}/{run_id}/export?format=json|markdown` reuses the exact-detail validator and local guard at request time. The response is a bounded sanitized projection, not the evidence files. JSON schema version 1 wraps the existing export fields under `evidence`, with `validation_scope`, `recorded_mode` and `guided` at the root. Exclude current catalog text, project IDs, raw sidecars and raw diagnostics. Markdown adds the same scope and mode context to the existing assertion-table format, with a structural-validation and effectiveness limitation. Both return attachment MIME type, no-store, nosniff, and composite filename `agent-range-{lab_id}-{run_id}.json|md`. The same 404, 409, 422 and 503 detail outcomes apply; a failed validation never generates an attachment. Export does not depend on a successful list scan and does not fall back to a different lab or latest run.
+
+The Evidence workspace defaults to a multi-lab read-only browser. Lab/outcome filters, cursor paging, invalid/pending counts before filters, exact lookup even on scan failure, validation scope, recorded mode/guided and manifest compatibility are explicit. Detail is keyed by the composite identity and fetched separately, with abort/retry on navigation. Downloads remain disabled/unmounted until validated detail exists, then independently revalidate at download time. Lab 08 links to its independently validated exact-ID Trace Explorer. Keep the original Lab 01 archive as a separate mode including date filters, pins, relationship diagram and its original API/download contract. Native report pairs are not added to the legacy archive or included in retention/pins. The absence of an assertion result, incomplete pair, and unavailable scan are not equivalent to a failed control. No actual attacker, production control-effectiveness or accepted framework projection.
+
 ## Follow-on
 
-E08.3b: dashboard historical browsing with explicit scope, invalid/pending/error states and safe JSON/Markdown export. E08.3c: design and verify explicit multi-lab retention/pinning semantics (including pair-safe deletion/retention), without silently broadening Lab 01's automatic policies. E08.4 separately owns multi-lab control coverage. Keep desktop and cross-platform validation queued until actually executed.
+E08.3c: design and verify explicit multi-lab retention/pinning semantics (including pair-safe deletion/retention), without silently broadening Lab 01's automatic policies. E08.4 separately owns multi-lab control coverage. Keep desktop and cross-platform validation queued until actually executed.

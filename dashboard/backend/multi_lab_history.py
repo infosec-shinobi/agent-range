@@ -17,7 +17,9 @@ from dashboard.backend import runs
 from dashboard.backend.evidence_archive import (
     ArchiveLimit, REPORT_NAME, file_identity, recorded_time, validate_assertion_results,
 )
-from dashboard.backend.evidence_history import NO_STORE, RunOutcome, require_local_origin
+from dashboard.backend.evidence_history import (
+    EXPORT_FIELDS, NO_STORE, ExportFormat, RunOutcome, markdown_report, require_local_origin,
+)
 from dashboard.backend.results import MAX_BYTES, RUN_ID_PATTERN, ResultView, linked
 from dashboard.backend.run_adapters import ADAPTERS, Adapter
 
@@ -344,9 +346,7 @@ def history(
                        matching_reports=len(matching), next_cursor=next_cursor)
 
 
-@router.get("/{lab_id}/{run_id}", response_model=HistoricalDetail)
-def detail(response: Response, lab_id: LabID, run_id: str):
-    response.headers.update(NO_STORE)
+def validated_detail(lab_id: LabID, run_id: str) -> HistoricalDetail:
     manager = runs.manager
     adapter = ADAPTERS[lab_id]
     try:
@@ -370,3 +370,46 @@ def detail(response: Response, lab_id: LabID, run_id: str):
     except INVALID:
         raise unavailable() from None
     return result
+
+
+@router.get("/{lab_id}/{run_id}", response_model=HistoricalDetail)
+def detail(response: Response, lab_id: LabID, run_id: str):
+    response.headers.update(NO_STORE)
+    return validated_detail(lab_id, run_id)
+
+
+@router.get("/{lab_id}/{run_id}/export", response_class=Response)
+def export_history(lab_id: LabID, run_id: str, format: ExportFormat):
+    # Revalidate the exact composite identity at download time. Never use a
+    # cached list entry, raw report/sidecar, or the legacy run-ID-only reader.
+    result = validated_detail(lab_id, run_id)
+    view = result.evidence
+    if format == "json":
+        content = json.dumps({
+            "schema_version": result.schema_version,
+            "validation_scope": result.validation_scope,
+            "recorded_mode": result.recorded_mode,
+            "guided": result.guided,
+            "evidence": view.model_dump(include=EXPORT_FIELDS),
+        }, indent=2) + "\n"
+        media_type, extension = "application/json", "json"
+    else:
+        guided = "Not recorded" if result.guided is None else ("Yes" if result.guided else "No")
+        scope = ("Legacy HTTP report only" if result.validation_scope == "legacy_http_report"
+                 else "Native report and observation pair")
+        heading, body = markdown_report(view).split("\n", 1)
+        content = "\n".join([
+            heading, "",
+            f"- Validation scope: {scope}",
+            f"- Recorded mode: `{result.recorded_mode}`",
+            f"- Guided: {guided}",
+            "- Local structural validation only; not attested provenance or production assurance.",
+            "- Native assertion failure can occur despite matching HTTP status when independent checks fail.",
+            body,
+        ])
+        media_type, extension = "text/markdown", "md"
+    return Response(content, media_type=media_type, headers={
+        **NO_STORE,
+        "Content-Disposition": f'attachment; filename="agent-range-{view.lab_id}-{view.run_id}.{extension}"',
+        "X-Content-Type-Options": "nosniff",
+    })

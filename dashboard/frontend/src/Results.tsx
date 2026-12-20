@@ -49,6 +49,13 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
     </summary>
     <button onClick={() => setAttempt(current => current + 1)}>Refresh evidence</button>
     {error ? <p role="alert">Evidence unavailable or invalid. Inspect the local report.</p> : !view ? <p role="status">Loading evidence…</p> : <>
+      <EvidenceDetails view={view} showRelationships={showRelationships} />
+    </>}
+  </details>;
+}
+
+export function EvidenceDetails({ view, showRelationships = false }: { view: RunEvidence; showRelationships?: boolean }) {
+  return <>
       <h3 className={`evidence-status ${view.outcome}`}>{view.outcome.toUpperCase()} — {view.reason}</h3>
       <p>Evidence exit code: {view.exit_code} · Cleanup: {view.cleanup} · Duration: {(view.duration_ms / 1000).toFixed(1)}s</p>
       <p>{view.manifest_matches ? 'Current manifest matches evidence.' : 'Manifest differs or was unavailable at execution; current coverage not established.'}</p>
@@ -60,7 +67,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
       {view.scenarios.length === 0 && <p>No scenario results recorded.</p>}
       <div className="evidence-table-wrap" role="region" aria-label="Scrollable assertion results" tabIndex={0}>
         <table className="evidence-table">
-          <thead><tr><th>Assertion</th><th>Result</th><th>Expected</th><th>Actual</th><th>Controls</th></tr></thead>
+          <thead><tr><th>Assertion</th><th>Result</th><th>Expected HTTP</th><th>Actual HTTP</th><th>Controls</th></tr></thead>
           <tbody>
             {view.scenarios.map(scenario => <tr key={scenario.scenario}>
               <td>{scenario.scenario}<small className="evidence-id">{scenario.reason}</small></td>
@@ -78,6 +85,5 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
         </div>)}
       </details>
       <p>Mappings include planned and unexecuted assertions. Current catalog labels are contextual. Control effectiveness not assessed; no compliance claim.</p>
-    </>}
-  </details>;
+    </>;
 }

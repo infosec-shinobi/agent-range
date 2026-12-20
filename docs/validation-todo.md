@@ -3,6 +3,32 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.3b · Multi-lab historical dashboard and exports
+
+Linux automated validation: 14 targeted history API tests, including three new tests that exercise exports of real native pairs and a legacy fixture, composite identity, exact revalidation and no changes to the report files. Frontend API tests and production TypeScript/Vite build passed; Chromium launch was unavailable (installed launcher has no browser executable and Playwright binary absent). Browser and Windows/macOS checks remain queued.
+
+From repository root:
+
+```bash
+python -m unittest dashboard.backend.test_multi_lab_history -v
+cd dashboard/frontend
+npm ci
+npm test
+npm run build
+cd ../..
+python dashboard/launch.py
+```
+
+Use the activated project virtual environment (Windows PowerShell: `.\.venv\Scripts\python.exe`; macOS/Linux: `.venv/bin/python`) or the setup launcher if dependencies are missing. Expect 14 targeted tests (filesystem cases may skip when unsupported), 35 frontend tests, and successful build.
+
+- [ ] Open Evidence in the packaged dashboard at http://127.0.0.1:8090 and Vite dev mode at http://127.0.0.1:5173 with API running. In both themes and at desktop/narrow widths, verify keyboard navigation, filters, loading/empty/unavailable distinction, counts, and next/previous pages with more than 20 disposable reports.
+- [ ] Run any native labs while idle; retain IDs. Switch Autopilot lab and restart dashboard. Verify Multi-lab history discovers saved results and exact lookup can resolve its lab/run identity independently of the latest run. Scope, mode, guided, UTC time, manifest hash/match and results must refer to the same run. Lab 05 displays mode/guided not recorded.
+- [ ] Expand two saved runs successively (including different labs); refresh and navigate while detail/download is in flight. No stale results, wrong download, or unhandled errors. On Lab 08 select Open exact trace audit; it must target that ID, not latest.
+- [ ] Download JSON and Markdown from a validated native run and legacy Lab 01 row. Confirm lab+run filenames, scope/mode/guided, expected/actual HTTP and assertion outcomes; no raw sidecar, project ID, diagnostic secret or compliance claim. The legacy archive still provides its original downloads and pins. Use a disposable copy only: delete its sidecar after expanding, then try download and refresh; both fail explicitly, no download. Exact lookup of an absent run reports not found; a marked/unconfirmed run reports pending; try a lab filter or exact lookup if the bounded catalog exceeds its limits. Restore/remove disposable data only.
+- [ ] Switch Evidence → Lab 01 archive & pins. Verify UTC date filters, existing pin/unpin flow, relationship drilldown and prior export names; native history must not enter that policy or the Controls scorecard. Settings behavior unchanged. No native deletion/pinning until E08.3c scope review.
+
+[Dashboard guide](../dashboard/README.md#e083b--multi-lab-historical-dashboard-and-exports) · [ADR-021](adr/ADR-021-multi-lab-historical-evidence.md#e083b--historical-dashboard-and-export)
+
 ## E08.3a · Multi-lab historical discovery API
 
 Linux automated tests exercise actual native report pairs, guided interruption, audit-loss failure, Lab 01 compatibility, pagination, invalid/orphan pairs, scan bounds and restart marker gating. Windows/macOS and packaged dashboard checks remain queued.
@@ -23,10 +49,10 @@ git pull --ff-only
 .venv/bin/python dashboard/launch.py --setup
 ```
 
-- [ ] Expect 11 targeted tests (symlink/hardlink cases may skip if unsupported). Run Autopilot Labs 05–10 sequentially with Docker stopped if convenient; expect 122 passing assertions and six successful cleanups. Retain the exact run IDs.
+- [ ] Expect 14 targeted tests including E08.3b (symlink/hardlink cases may skip if unsupported). Run Autopilot Labs 05–10 sequentially with Docker stopped if convenient; expect 122 passing assertions and six successful cleanups. Retain the exact run IDs.
 - [ ] Stop and restart the dashboard. Query `/api/v1/evidence/multi-lab` on localhost port 8090. Expect all new native runs, per-lab counts and scope native_report_pair, not just the latest run. Exact path `/api/v1/evidence/multi-lab/lab-10/<run-id>` returns its 42 scenarios, not_assessed control effectiveness and recorded automated/non-guided mode. Lab 05 mode is not_recorded. If the archive exceeds its scan budget, use a lab filter or exact detail instead.
 - [ ] With a disposable test copy of a native pair, remove one sidecar or change its manifest hash. Expect invalid count for the selected lab and exact HTTP 422; missing both returns 404. Restore the copy or remove the disposable test files. Do not modify original evidence. An active/unconfirmed dashboard run is pending (409 on exact read).
-- [ ] Check the old `/api/v1/evidence` and its existing UI still contain Lab 01 only. Native results do not enter its retention, pins or scorecard. Lab 08 Trace Explorer remains independent. No new frontend behavior in E08.3a; historical UI and export validation remain E08.3b.
+- [ ] Check the old `/api/v1/evidence` and its existing UI still contain Lab 01 only. Native results do not enter its retention, pins or scorecard. Lab 08 Trace Explorer remains independent. E08.3b adds the separate historical UI and export validation above.
 
 [API contract](adr/ADR-021-multi-lab-historical-evidence.md) · [Dashboard guide](../dashboard/README.md#e083a--multi-lab-historical-evidence-api)
 

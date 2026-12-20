@@ -6,6 +6,7 @@ import {
 import Results from './Results';
 import { pinEvidence } from './retentionApi';
 import { downloadBlob } from './download';
+import MultiLabEvidence from './MultiLabEvidence';
 
 const emptyFilters: HistoryFilters = { lab_id: '', outcome: '', from_date: '', to_date: '' };
 type PageRequest = { filters: HistoryFilters; cursors: [null, ...string[]] };
@@ -113,7 +114,7 @@ function HistoryRun({ run, expanded, toggle }: { run: SavedRun; expanded: boolea
   </li>;
 }
 
-export default function Evidence() {
+function LegacyEvidence() {
   const formId = useId();
   const [filters, setFilters] = useState<HistoryFilters>(emptyFilters);
   const [request, setRequest] = useState<PageRequest>({ filters: emptyFilters, cursors: [null] });
@@ -225,4 +226,16 @@ export default function Evidence() {
       </div>}
     </>}
   </section>;
+}
+
+
+export default function Evidence({ onOpenTrace }: { onOpenTrace: (id: string) => void }) {
+  const [scope, setScope] = useState<'multi' | 'legacy'>('multi');
+  return <>
+    <div className="history-actions evidence-scope" role="group" aria-label="Evidence archive scope">
+      <button aria-pressed={scope === 'multi'} onClick={() => setScope('multi')}>Multi-lab history</button>
+      <button aria-pressed={scope === 'legacy'} onClick={() => setScope('legacy')}>Lab 01 archive &amp; pins</button>
+    </div>
+    {scope === 'multi' ? <MultiLabEvidence onOpenTrace={onOpenTrace}/> : <LegacyEvidence/>}
+  </>;
 }

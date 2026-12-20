@@ -147,8 +147,12 @@ const sandboxObservation = (v: unknown): v is SandboxObservation =>
   );
 
 export class SandboxRequestError extends Error {
-  constructor(message: string, readonly configuration?: SandboxConfiguration, readonly busy = false) {
+  readonly configuration?: SandboxConfiguration;
+  readonly busy: boolean;
+  constructor(message: string, configuration?: SandboxConfiguration, busy = false) {
     super(message);
+    this.configuration = configuration;
+    this.busy = busy;
   }
 }
 
@@ -269,7 +273,7 @@ const evidenceAssertion = (value: unknown): value is EvidenceAssertion =>
   outcomeOf(value.outcome) && httpStatus(value.expected) && (value.actual === null || httpStatus(value.actual)) &&
   (value.finished_at == null || timestamp(value.finished_at));
 
-const runEvidence = (value: unknown): value is RunEvidence =>
+export const runEvidence = (value: unknown): value is RunEvidence =>
   obj(value) && value.schema_version === 1 && runId(value.run_id) && runOutcome(value.outcome) &&
   (value.exit_code === 0 || value.exit_code === 1 || value.exit_code === 2) &&
   (value.cleanup === 'success' || value.cleanup === 'error' || value.cleanup === 'not_required') &&

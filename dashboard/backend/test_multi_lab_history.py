@@ -216,6 +216,78 @@ class MultiLabHistoryTests(unittest.TestCase):
         self.assertEqual(self.get("lab-05").status_code, 422)
         self.assertEqual(self.page(lab_id="lab-05")["counts"][0]["invalid_reports"], 1)
 
+    def test_sanitized_exports_all_labs_with_composite_identity_and_no_writes(self):
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        for lab, adapter in ADAPTERS.items():
+            detail = self.get(lab).json()
+            response = self.client.get(f"{URL}/{lab}/{SAME_ID}/export", params={"format": "json"})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.headers["cache-control"], "no-store")
+            self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+            self.assertEqual(response.headers["content-disposition"],
+                             f'attachment; filename="agent-range-{lab}-{SAME_ID}.json"')
+            exported = response.json()
+            self.assertEqual(set(exported), {"schema_version", "validation_scope", "recorded_mode", "guided", "evidence"})
+            expected = detail["evidence"].copy()
+            del expected["controls"]  # contextual catalog text, not historical evidence
+            self.assertEqual(exported["evidence"], expected)
+            self.assertEqual(exported["validation_scope"], detail["validation_scope"])
+            self.assertEqual(exported["recorded_mode"], detail["recorded_mode"])
+            self.assertEqual(exported["guided"], detail["guided"])
+            self.assertNotIn("observations", exported)
+            self.assertNotIn("project", exported["evidence"])
+            markdown = self.client.get(f"{URL}/{lab}/{SAME_ID}/export?format=markdown")
+            self.assertEqual(markdown.status_code, 200)
+            self.assertTrue(markdown.headers["content-type"].startswith("text/markdown"))
+            self.assertEqual(markdown.headers["content-disposition"],
+                             f'attachment; filename="agent-range-{lab}-{SAME_ID}.md"')
+            self.assertIn(f"Lab: `{lab}`", markdown.text)
+            self.assertIn(f"Recorded mode: `{detail['recorded_mode']}`", markdown.text)
+            self.assertIn("Control effectiveness: Unassessed", markdown.text)
+            if lab == "lab-01":
+                self.assertIn("Diagnostic withheld; inspect local evidence", markdown.text)
+            self.assertIn("Legacy HTTP report only" if adapter.requires_docker else "Native report and observation pair",
+                          markdown.text)
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+        legacy = self.client.get(f"/api/v1/evidence/{SAME_ID}/export?format=json")
+        self.assertEqual(legacy.status_code, 200)
+        self.assertEqual(legacy.json()["lab_id"], "lab-01")
+        self.assertNotIn("validation_scope", legacy.json())
+
+    def test_exports_keep_equal_http_failure_and_interrupted_guided_mode(self):
+        response = self.client.get(f"{URL}/lab-10/{FAIL_ID}/export?format=json")
+        failed = response.json()["evidence"]
+        row = next(r for r in failed["scenarios"] if r["outcome"] == "fail")
+        self.assertEqual((failed["outcome"], row["expected"], row["actual"]), ("fail", 403, 403))
+        md = self.client.get(f"{URL}/lab-10/{FAIL_ID}/export?format=markdown").text
+        self.assertIn("| `orphan-trigger` | FAIL | 403 | 403 |", md)
+        guided = self.client.get(f"{URL}/lab-06/{GUIDED_ID}/export?format=json").json()
+        self.assertEqual((guided["recorded_mode"], guided["guided"], guided["evidence"]["outcome"]),
+                         ("guided_terminal_reviewer", True, "error"))
+
+    def test_export_revalidates_pairs_and_pending_marks_without_scan_or_fallback(self):
+        url = f"{URL}/lab-10/{SAME_ID}/export?format=json"
+        self.assertEqual(self.get("lab-10").status_code, 200)
+        with patch("dashboard.backend.multi_lab_history.MAX_CANDIDATES", 1):
+            self.assertEqual(self.client.get(URL).status_code, 503)
+            self.assertEqual(self.client.get(url).status_code, 200)
+        self.manager.marker.write_text(json.dumps({"project": ADAPTERS["lab-10"].project_prefix+SAME_ID,
+                                                   "run_id": SAME_ID}))
+        pending = self.client.get(url)
+        self.assertEqual(pending.status_code, 409)
+        self.assertNotIn("content-disposition", pending.headers)
+        self.manager.marker.unlink()
+        (self.root/"lab-10"/"observations"/(SAME_ID+".json")).unlink()
+        for fmt in ("json", "markdown"):
+            response = self.client.get(f"{URL}/lab-10/{SAME_ID}/export?format={fmt}")
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.headers["cache-control"], "no-store")
+            self.assertNotIn("content-disposition", response.headers)
+        self.assertEqual(self.client.get(f"{URL}/lab-10/{'f'*32}/export?format=json").status_code, 404)
+        self.assertEqual(self.client.get(f"{URL}/lab-02/{SAME_ID}/export?format=json").status_code, 422)
+        self.assertEqual(self.client.get(f"{URL}/lab-01/{SAME_ID}/export?format=html").status_code, 422)
+        self.assertEqual(self.client.get(url, headers={"Origin": "https://untrusted.example"}).status_code, 403)
+
     def test_file_identity_and_hardlink_rejection(self):
         path = self.root/"lab-08"/"evidence"/(SAME_ID+".json")
         from dashboard.backend.multi_lab_history import file_identity
