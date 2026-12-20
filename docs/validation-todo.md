@@ -2,6 +2,34 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.2e · Lab 10 retirement and recertification Autopilot; E08.2 closeout
+
+Six new adapter tests passed on Linux, including actual dashboard subprocess execution, sequential switch to Lab 09, rejection of changed guided mode/inventory/tombstone/review/audit/independent effects, cross-lab event rejection, actual orphan-trigger denial with injected audit loss, partial execution fault and startup/teardown faults. Existing eight E07 native tests passed. A separate sequential API smoke in one manager ran Labs 05–10 (122/122 scoped assertions, six successful cleanups, all six saved pairs verified independently afterward; Lab 08 exact-ID trace audit remained available). Frontend test suite and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Browser, Windows/macOS and clean dependency validation remain queued. D06, external schedulers and periodic recertification remain outside this fixture.
+
+From repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_retirement_adapter tools.test_retirement_lab -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_retirement_adapter tools.test_retirement_lab -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] Expect 14 targeted tests. Open http://127.0.0.1:8090 and select Lab 10 in Autopilot with Docker stopped if convenient. Confirm matching manual guide, one shared fixture, synthetic generations, explicit HTTP job trigger and scripted exact review; no real scheduler, IAM or periodic entitlement review. Start and expect PASS, exit 0, cleanup success, 42 assertions with HTTP sequence 200, 200, 200, 200, 200, 409, 409, 403, 401, 200, 200, 403, 403, 403, 403, 401, 409, 409, 200, 200, 401, 401, 200, 200, 403, 409, 200, 200, 409, 200, 409, 200, 409, 403, 401, 401, 200, 503, 403, 200, 403, 200.
+- [ ] Observe 50 events on complete journal: acceptance, manifest, one provisioning/readiness, 42 assertions, one cleanup start/success, evidence saved, completion. Expand results/control context and check replay, theme, refresh and narrow-screen layout. Generic results omit raw inventory, review, credential values and audit details; Lab 01 topology is not reused.
+- [ ] Verify the exact native pair with `python -m tools.run_retirement_lab --verify-run <run-id>` (virtual environment). Expect PASS and 42 observed scenarios; inspect `data/lab-10/observations/<run-id>.json`: guided false; 55 received fixture audit events. First retired inventory has two valid residual grants, one orphan record and job; partial revocation retains one residual grant; final inventory retains original tombstone, both original grants revoked, archived record under custodian, cancelled job, zero residual grants/orphan records/orphan jobs, active distinct successor with consumed exact review revision 4 at registry revision 5. Check two original reads, one successor read and one original dispatch; no extra denied-case effects. No old issuance, old-grant access, archived-record inheritance or cancelled trigger after successor activation.
+- [ ] Run all native Autopilot labs 05–10 sequentially (11, 16, 22, 8, 23, 42 expected passing assertions, 122 total and six successful cleanups). Verify exact original pairs using their per-lab CLI verifiers, not only latest UI results. Lab 08 audit is still independently accessible via its run ID; Lab 10 remains absent from Trace Explorer and Lab 01 archive/export/retention/scorecard. Changing the selected lab without starting must preserve latest evidence. Labs 02–03 remain separately scoped infrastructure labs; Lab 01 Docker smoke remains separate.
+- [ ] Guided terminal validation remains E07's separate checklist; run only when Autopilot is idle. E08.3–E08.6 still own history, coverage, richer visuals and comprehensive cross-lab failure/recovery/cancellation review.
+
+[Lab 10 guide](../labs/10-retirement/README.md) · [Dashboard guide](../dashboard/README.md#e082e--lab-10-retirement-and-recertification-autopilot)
+
 ## E08.2d · Lab 09 emergency containment Autopilot
 
 Five new adapter tests passed on Linux, including real dashboard-owned subprocess execution and switch to Lab 08, rejection of changed mode/state/audit/propagation evidence, cross-lab event rejection, actual denial with injected audit loss, and injected startup/teardown faults. Existing seven E06 native tests passed. Full frontend tests and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Desktop/browser verification remains pending; D06 integrated IAM and runtime isolation remain outside this fixture.

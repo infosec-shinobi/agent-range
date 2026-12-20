@@ -1,6 +1,6 @@
 # Lab 10 — Retirement and recertification
 
-**E07 · Native local fixture.** Retire one enrolled agent generation,
+**E07 / E08.2e · Native local fixture, CLI and dashboard Autopilot.** Retire one enrolled agent generation,
 account for all its fixture grants and owned work, and explicitly approve a
 distinct successor. Unlike Lab 09 suspension, retirement cannot be reversed
 in this fixture. No Docker, model, real IAM, external scheduler or production
@@ -168,6 +168,21 @@ underlying denial become an allow. This is local consistency verification,
 not a signed or tamper-proof audit trail. Run IDs and the manifest must match
 exactly. Partial and interrupted runs are preserved distinctly.
 
+### Dashboard Autopilot (E08.2e)
+
+Launch the normal [dashboard](../../dashboard/README.md#b07--packaged-host-startup),
+select **Lab 10 — Retirement and recertification**, and choose **Run Lab 10**.
+Autopilot uses the fixed non-guided route with a 120-second deadline and one
+shared fixture for all 42 assertions. A complete run emits 50 timeline events
+including manager acceptance/completion and one fixture lifecycle. The native
+report pair is independently validated against the current manifest, returned
+inventory, original tombstone, exact consumed successor review, protected reads,
+job dispatches and received audit. The generic latest-run projection omits raw
+inventory/review and audit details; inspect the exact local sidecar for these.
+Terminal guided execution is available separately when Autopilot is idle. No
+Lab 10 inclusion in the Lab 01 history, retention or scorecard or Lab 08 OTLP
+Trace Explorer. Desktop/browser smoke remains pending.
+
 ## Scope and cleanup
 
 - This is not a real identity provider, production entitlement review,
@@ -183,7 +198,7 @@ exactly. Partial and interrupted runs are preserved distinctly.
   remains outside the fixture; scope is exact successor-change review under
   LIFE-01 and associated registry, retirement, grant and resource controls.
 - D06 integrated SPIRE/OpenBao identity lifecycle remains open. Lab 09 is
-  unchanged. E08 and J09 own dashboard execution/evidence and typed views.
+  unchanged. E08.2e integrates native Autopilot; E08.3–E08.6 and J09 retain multi-lab history, coverage, specialized visualization and cross-lab verification.
 - [ATLAS-L08 design trace](atlas-trace.json) is pinned to the draft threat pack
   and candidate register, not an accepted external mapping or attack outcome.
 - Stop guided mode using Ctrl+C. The runner tears down only its own dynamic

@@ -77,3 +77,10 @@ boundaries without pretending integrated production identity functionality,
 and leaves D06 open. E08 owns multi-lab dashboard execution/history and J09
 typed diagrams; G03/G09 review and G04–G06 evidence projection remain separate.
 ATLAS-L08 scenario links remain pinned design relevance only.
+
+E08.2e follow-up: the dashboard-owned native subprocess preserves the shared
+fixture and exact non-guided report contract, with bounded lifecycle and
+assertion events. Latest-run evidence is projected only after native pair
+validation; raw inventory, review and audit details remain in the local sidecar.
+Generalized history/retention, coverage and specialized typed views remain
+E08.3–E08.6 and J09. See [ADR-020](ADR-020-dashboard-native-run-adapters.md).

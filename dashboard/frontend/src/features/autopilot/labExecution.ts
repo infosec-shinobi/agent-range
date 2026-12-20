@@ -58,6 +58,22 @@ export const executionLabs = {
       'approve-recovery', 'recover', 'old-after-recovery', 'issue-fresh', 'fresh-read',
       'authority-outage', 'outage-recovery', 'expired-credential'],
   },
+  'lab-10': {
+    runLabel: 'Run Lab 10',
+    name: 'Lab 10 — Retirement and recertification',
+    description: 'Runs 42 assertions in one disposable local HTTP fixture. Retains the retired generation tombstone, reconciles grants and orphaned work, and admits a distinct successor after exact scripted review. No Docker, LLM, real IAM, external scheduler or periodic entitlement review.',
+    confirmation: 'Start disposable Lab 10 with synthetic generations and scripted successor review? Ensure no other lab or manual run is executing.',
+    scenarios: ['issue-original', 'issue-deferred', 'active-read', 'active-trigger', 'active-inventory',
+      'active-archive-denied', 'active-cancel-denied', 'successor-before-retirement', 'unauthorized-retire',
+      'retire', 'retired-inventory', 'retired-primary', 'retired-job-grant', 'orphan-trigger',
+      'retired-issuance', 'direct-resource', 'reactivate-original', 'review-before-disposition',
+      'revoke-primary', 'partial-reconciliation', 'revoked-primary', 'unauthorized-archive',
+      'archive-record', 'cancel-job', 'cancelled-trigger', 'review-residual-grant', 'revoke-deferred',
+      'reconciled-inventory', 'activate-unreviewed', 'approve-successor', 'changed-proposal',
+      'activate-successor', 'activation-replay', 'old-issuance-after-successor', 'old-grant-after-successor',
+      'job-grant-after-successor', 'issue-successor', 'authority-outage', 'successor-old-record',
+      'successor-read', 'old-job-after-successor', 'final-inventory'],
+  },
 } as const;
 export type ExecutionLab = keyof typeof executionLabs;
 

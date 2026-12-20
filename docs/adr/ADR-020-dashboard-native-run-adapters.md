@@ -1,7 +1,7 @@
 # ADR-020 — Fixed dashboard run adapters and native pilot
 
-- Status: accepted for E08.1 and extended in E08.2a–d; desktop validation pending
-- Scope: Labs 01, 05–09
+- Status: accepted for E08.1 and extended in E08.2a–e; desktop validation pending
+- Scope: Labs 01, 05–10
 
 ## Context and decision
 
@@ -29,6 +29,10 @@ Lab 08 uses the same fixed launcher and deadline with `ar-telemetry-local-` iden
 
 Lab 09 requires exact `ar-containment-local-` identity, native non-guided report pair and 23 scoped scenario IDs. It differs from the per-case fixtures in Labs 06–08: a single live authority and protected resource must persist from baseline through suspension, revocation, recovery and expiry. The runner emits one provisioning/readiness/cleanup cycle and one assertion per actual case (31 total SSE events on success). The existing native reader rechecks state revisions, issued/revoked grants, protected reads, expected authenticated HTTP audit events and propagation arithmetic; no raw credentials, audit records or timing values enter generic results. The sidecar retains observed sequential local timings, including journal/HTTP/audit overhead; no distributed SLA, actual Collector integration, process termination or D06 claim. Startup/cleanup error retains the execution marker; successful cleanup after an assertion mismatch releases it. Guided CLI, Lab 08 Trace Explorer, general archive and scorecard scopes remain distinct.
 
+## E08.2e extension: permanent retirement and exact successor review
+
+Lab 10 uses the fixed internal launcher and deadline with `ar-retirement-local-` identity, non-guided report pair and 42 scopes. Like Lab 09, one live fixture and one provisioning/cleanup lifecycle preserve original grants, owned resources/job and tombstone across the sequence (50 SSE events on success). The native reader rechecks exact response/independent inventory, original tombstone, residual grants, orphan disposition, consumed revision-bound review, protected reads and job dispatches and authenticated audit. A failing audit assertion is not a failed authorization decision; a startup/cleanup error retains the marker and a partial error with verified cleanup releases it. Generic results do not expose raw inventory, proposal/review or audit records. The synthetic explicit job trigger, scripted review and immutable generation boundaries are not an external scheduler, periodic recertification or D06 integration. All six native adapters are implemented; desktop validation and E08.3–E08.6 remain separate.
+
 ## Alternatives
 
 - Run lab functions on API worker threads: rejected because bounded shutdown, independent process lifecycle and existing lock semantics matter.
@@ -38,6 +42,6 @@ Lab 09 requires exact `ar-containment-local-` identity, native non-guided report
 
 ## Consequences
 
-The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05–09 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
+The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05–10 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
 
-[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md) · [Lab 07](../../labs/07-context-trust/README.md) · [Lab 08](../../labs/08-telemetry/README.md) · [Lab 09](../../labs/09-emergency-containment/README.md)
+[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md) · [Lab 07](../../labs/07-context-trust/README.md) · [Lab 08](../../labs/08-telemetry/README.md) · [Lab 09](../../labs/09-emergency-containment/README.md) · [Lab 10](../../labs/10-retirement/README.md)

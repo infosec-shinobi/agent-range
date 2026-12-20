@@ -13,6 +13,7 @@ from jsonschema import ValidationError
 
 from tools import retirement_lab_fixture as f, evidence
 from tools.mcp_lab_fixture import parse_json
+from tools.operation_events import Emitter
 from tools.run_mcp_lab import save_observations
 from tools.run_telemetry_lab import check_report_directory
 from tools.telemetry_wire import hex_id
@@ -257,8 +258,11 @@ def validate_observations(run, report):
         last_end = row["finished_ns"]
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True):
-    ident = uuid.uuid4().hex
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+    ident = uuid.uuid4().hex if run_id is None else run_id
+    if not hex_id(ident, 32):
+        raise ValueError("Invalid Lab 10 run ID")
+    emitter = emitter or Emitter()
     result = evidence.new_run(ident, "ar-retirement-local-"+ident)
     result["lab_id"] = "lab-10"
     started = time.monotonic()
@@ -267,38 +271,51 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         manifest = load_manifest(MANIFEST)
         validate_contract(manifest)
         evidence.initialize(result, manifest, MANIFEST)
+        emitter.emit("manifest_validated")
         result["cleanup"] = "error"
+        emitter.emit("provisioning")
         with f.lab_services() as services, f.local_client() as client:
-            credentials = {}
-            code = 0
-            for item, entry in zip(CASES, result["scenarios"]):
-                if guided:
+            emitter.emit("services_ready")
+            try:
+                credentials = {}
+                code = 0
+                for item, entry in zip(CASES, result["scenarios"]):
+                    if guided:
+                        try:
+                            input(f"Next: {item.title} (HTTP {item.status}). Press Enter. ")
+                        except (EOFError, KeyboardInterrupt):
+                            code = 2
+                            break
+                    entry["started_at"] = evidence.now()
                     try:
-                        input(f"Next: {item.title} (HTTP {item.status}). Press Enter. ")
-                    except (EOFError, KeyboardInterrupt):
+                        obs = exercise(item, services, client, credentials)
+                        rows.append(obs)
+                        entry.update(actual=obs["actual"], outcome=obs["outcome"],
+                                     reason="HTTP, inventory, effects and audit verified" if obs["outcome"] == "pass" else "Retirement assertion mismatch")
+                        code = int(obs["outcome"] != "pass")
+                        if print_results:
+                            print(f"{item.id}: expected {item.status}, observed {obs['actual']} — {obs['outcome'].upper()}; {obs['decision']}; reads {sum(obs['state']['reads'].values())}", flush=True)
+                    except (httpx.HTTPError, ValueError, TypeError, KeyError, OSError, RuntimeError, KeyboardInterrupt):
                         code = 2
+                        entry.update(outcome="error", reason="Fixture operation interrupted or unavailable")
+                    finally:
+                        entry["finished_at"] = evidence.now()
+                        if entry["outcome"] != "not_run":
+                            emitter.emit("assertion", scenario=item.id, outcome=entry["outcome"],
+                                         expected=item.status, actual=entry["actual"])
+                    if code:
                         break
-                entry["started_at"] = evidence.now()
-                try:
-                    obs = exercise(item, services, client, credentials)
-                    rows.append(obs)
-                    entry.update(actual=obs["actual"], outcome=obs["outcome"],
-                                 reason="HTTP, inventory, effects and audit verified" if obs["outcome"] == "pass" else "Retirement assertion mismatch")
-                    code = int(obs["outcome"] != "pass")
-                    if print_results:
-                        print(f"{item.id}: expected {item.status}, observed {obs['actual']} — {obs['outcome'].upper()}; {obs['decision']}; reads {sum(obs['state']['reads'].values())}", flush=True)
-                except (httpx.HTTPError, ValueError, TypeError, KeyError, OSError, KeyboardInterrupt):
-                    code = 2
-                    entry.update(outcome="error", reason="Fixture operation interrupted or unavailable")
-                finally:
-                    entry["finished_at"] = evidence.now()
-                if code:
-                    break
+            finally:
+                emitter.emit("cleanup_started")
         result["cleanup"] = "success"
+        emitter.emit("cleanup_succeeded")
         result["reason"] = {0: "All scoped retirement assertions passed", 1: "Retirement assertion mismatch", 2: "Fixture execution failed"}[code]
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         result["reason"] = "Fixture startup, guided input or cleanup interrupted"
+        emitter.emit("runner_error")
+        if result["cleanup"] == "error":
+            emitter.emit("cleanup_failed")
     evidence.finish(result, code, started)
     report = {"schema_version": 1, "run_id": ident, "lab_id": "lab-10", "manifest_sha256": result["manifest_sha256"],
               "scope": SCOPE, "guided": guided, "observations": rows}
@@ -308,7 +325,9 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
             check_report_directory(output, output/name)
         sidecar = save_observations(report, output/"observations")
         path = evidence.save(result, output/"evidence")
+        emitter.emit("evidence_saved")
     except (OSError, ValueError, TypeError, KeyError, ValidationError):
+        emitter.emit("runner_error")
         if print_results:
             print("ERROR: local report pair could not be saved")
         return 2, result, report

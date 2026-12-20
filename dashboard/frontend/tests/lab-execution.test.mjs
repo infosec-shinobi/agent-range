@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { allowedScenario, executionLabs, isExecutionLab, isNativeExecutionLab } from '../src/features/autopilot/labExecution.ts';
 
 test('pilot selection and event scenario sets are isolated', () => {
-  assert.deepEqual(Object.keys(executionLabs), ['lab-01', 'lab-05', 'lab-06', 'lab-07', 'lab-08', 'lab-09']);
+  assert.deepEqual(Object.keys(executionLabs), ['lab-01', 'lab-05', 'lab-06', 'lab-07', 'lab-08', 'lab-09', 'lab-10']);
   assert.equal(executionLabs['lab-01'].scenarios.length, 5);
   assert.equal(executionLabs['lab-05'].scenarios.length, 11);
   assert.equal(executionLabs['lab-06'].scenarios.length, 16);
   assert.equal(executionLabs['lab-07'].scenarios.length, 22);
   assert.equal(executionLabs['lab-08'].scenarios.length, 8);
   assert.equal(executionLabs['lab-09'].scenarios.length, 23);
+  assert.equal(executionLabs['lab-10'].scenarios.length, 42);
   assert.equal(allowedScenario('lab-05', 'approved-read'), true);
   assert.equal(allowedScenario('lab-01', 'approved-read'), false);
   assert.equal(allowedScenario('lab-05', 'active-read'), false);
@@ -32,7 +33,8 @@ test('Lab 06 presents a scripted reviewer, not a live approval UI', () => {
   assert.equal(isNativeExecutionLab('lab-07'), true);
   assert.equal(isNativeExecutionLab('lab-08'), true);
   assert.equal(isNativeExecutionLab('lab-09'), true);
-  assert.equal(isNativeExecutionLab('lab-10'), false);
+  assert.equal(isNativeExecutionLab('lab-10'), true);
+  assert.equal(isNativeExecutionLab('lab-11'), false);
 });
 
 
@@ -71,4 +73,19 @@ test('Lab 09 has one shared fixture, scoped live checks and scripted recovery', 
     assert.equal(allowedScenario('lab-08', id),false);
   }
   assert.equal(allowedScenario('lab-09','missing-tool-span'),false);
+});
+
+test('Lab 10 scopes retirement, disposition, exact successor review and explicit trigger assertions', () => {
+  const lab=executionLabs['lab-10'];
+  assert.equal(lab.runLabel, 'Run Lab 10');
+  assert.match(lab.description, /one disposable local HTTP fixture/);
+  assert.match(lab.description, /No Docker, LLM, real IAM, external scheduler or periodic entitlement review/);
+  assert.match(lab.confirmation, /synthetic generations and scripted successor review/);
+  for(const id of ['retire','retired-inventory','partial-reconciliation','orphan-trigger',
+    'archive-record','cancel-job','review-residual-grant','activate-unreviewed','changed-proposal',
+    'activate-successor','activation-replay','successor-old-record','old-job-after-successor','final-inventory']){
+    assert.equal(allowedScenario('lab-10', id),true);
+    assert.equal(allowedScenario('lab-09', id),false);
+  }
+  assert.equal(allowedScenario('lab-10','recover'),false);
 });

@@ -44,6 +44,9 @@ SAFE_REASONS = evidence.COMPLETED_CLEANUP_ERRORS | {
     "Containment assertion mismatch",
     "Fixture operation interrupted or unavailable",
     "All scoped containment assertions passed",
+    "HTTP, inventory, effects and audit verified",
+    "Retirement assertion mismatch",
+    "All scoped retirement assertions passed",
     "Fixture execution failed",
     "Fixture startup, guided input or cleanup interrupted",
 }
@@ -64,7 +67,7 @@ class Assertion(BaseModel):
 class ResultView(BaseModel):
     schema_version: Literal[1] = 1
     run_id: str
-    lab_id: Literal["lab-01", "lab-05", "lab-06", "lab-07", "lab-08", "lab-09"]
+    lab_id: Literal["lab-01", "lab-05", "lab-06", "lab-07", "lab-08", "lab-09", "lab-10"]
     outcome: Literal["pass","fail","error"]
     exit_code: int
     cleanup: Literal["success","error","not_required"]
@@ -125,6 +128,7 @@ def load_result_contract(lab_id="lab-01") -> ResultContract:
         "lab-07": ROOT / "labs/07-context-trust/manifest.yaml",
         "lab-08": ROOT / "labs/08-telemetry/manifest.yaml",
         "lab-09": ROOT / "labs/09-emergency-containment/manifest.yaml",
+        "lab-10": ROOT / "labs/10-retirement/manifest.yaml",
     }[lab_id]
     raw = path.read_bytes()
     manifest = parse_manifest(raw.decode("utf-8"))
