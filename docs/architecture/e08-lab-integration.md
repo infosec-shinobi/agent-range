@@ -6,7 +6,7 @@ E08 remains one work package in the roadmap. The following milestones keep imple
 | --- | --- | --- |
 | E08.1 | Implemented; desktop validation queued | Fixed, shared runner adapter; real Lab 05 native pilot; manual guide, automated run, bounded events and latest-run validated evidence; Lab 01 behavior preserved. |
 | E08.2 | Implemented; desktop validation queued | E08.2a–e Labs 06–10 implemented. All six native adapters (including E08.1 Lab 05) expose 122 scoped assertions; native HTTP/OTLP and effects, observed events, terminal guides, latest-run evidence and independent Lab 08 Trace Explorer preserved. |
-| E08.3 | Planned | Multi-lab historical evidence and exports; exact lab/run/manifest/sidecar identities and bounded indexing, error states, retention/pinning design; preserve legacy evidence compatibility. |
+| E08.3 | In progress | E08.3a implemented: bounded multi-lab read-only list/detail and exact pair validation ([ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md)); E08.3b dashboard browse/export and E08.3c retention/pinning review next. Preserve legacy evidence compatibility. |
 | E08.4 | Planned | Multi-lab scoped native control coverage, including incomplete and untested states, no framework acceptance or production-effectiveness inference. |
 | E08.5 | Planned | Lab-specific decision/effect visualization and richer guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
 | E08.6 | Planned | Cross-lab execution, regression, failure/recovery and bounded cancellation review; packaged browser and cross-platform smoke checks. |
@@ -40,3 +40,10 @@ Lab 10 uses a fixed native non-guided subprocess, exact `ar-retirement-local-` i
 E08.1 and E08.2 implementation is now complete with desktop verification queued. Sequential API smoke through one manager passed all 122 native assertions across Labs 05–10 with six successful cleanups and independently validated report pairs after switching; exact Lab 08 audit remained available and Lab 01 history unchanged. This was a native happy-path sequence, not the broader E08.6 failure/cancellation review. Next E08.3: design and implement bounded multi-lab historical discovery, exact lab/run/pair validation and safe exports without changing existing Lab 01 archive, retention or pinning semantics prematurely. Split the milestone into reviewable work as needed; E08.4–E08.6 remain separate.
 
 [ADR-020](../adr/ADR-020-dashboard-native-run-adapters.md) · [Validation queue](../validation-todo.md) · [Roadmap](../../ROADMAP.md)
+
+## E08.3a — Validated multi-lab historical discovery
+
+Implemented the separate read-only list/detail API in [ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md). Uses composite lab/run identity, current native contract validation, sanitized projection, recorded mode, explicit invalid/pending counts, UTC stable ordering and bounded scanning. Both evidence and observation directories are considered, including orphan files. Actual native pass, equal-HTTP audit-loss failure and interrupted guided run are distinguishable after manager restart; Lab 01 history and automatic retention remain unchanged. Do not equate validation of local evidence with signed provenance or control effectiveness. Desktop checks are in the validation queue.
+
+- **E08.3b (next):** Build historical dashboard browse/filter/detail and sanitized JSON/Markdown export for the new API. Surface invalid/pending counts and unavailable states, native pair versus legacy HTTP-only scope, mode, and manifest compatibility. Preserve existing Lab 01 UI/export behavior and link exact Lab 08 audit separately.
+- **E08.3c:** Review/design pair-safe retention and pinning, composite identities, explicit policy scope, dry-run/delete safety, migration compatibility and recovery. Do not automatically include native data in Lab 01 policy. Continue E08.4–E08.6 only after scoped E08.3 acceptance checks.

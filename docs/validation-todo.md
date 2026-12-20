@@ -2,6 +2,34 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+
+## E08.3a · Multi-lab historical discovery API
+
+Linux automated tests exercise actual native report pairs, guided interruption, audit-loss failure, Lab 01 compatibility, pagination, invalid/orphan pairs, scan bounds and restart marker gating. Windows/macOS and packaged dashboard checks remain queued.
+
+From repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_multi_lab_history -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_multi_lab_history -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] Expect 11 targeted tests (symlink/hardlink cases may skip if unsupported). Run Autopilot Labs 05–10 sequentially with Docker stopped if convenient; expect 122 passing assertions and six successful cleanups. Retain the exact run IDs.
+- [ ] Stop and restart the dashboard. Query `/api/v1/evidence/multi-lab` on localhost port 8090. Expect all new native runs, per-lab counts and scope native_report_pair, not just the latest run. Exact path `/api/v1/evidence/multi-lab/lab-10/<run-id>` returns its 42 scenarios, not_assessed control effectiveness and recorded automated/non-guided mode. Lab 05 mode is not_recorded. If the archive exceeds its scan budget, use a lab filter or exact detail instead.
+- [ ] With a disposable test copy of a native pair, remove one sidecar or change its manifest hash. Expect invalid count for the selected lab and exact HTTP 422; missing both returns 404. Restore the copy or remove the disposable test files. Do not modify original evidence. An active/unconfirmed dashboard run is pending (409 on exact read).
+- [ ] Check the old `/api/v1/evidence` and its existing UI still contain Lab 01 only. Native results do not enter its retention, pins or scorecard. Lab 08 Trace Explorer remains independent. No new frontend behavior in E08.3a; historical UI and export validation remain E08.3b.
+
+[API contract](adr/ADR-021-multi-lab-historical-evidence.md) · [Dashboard guide](../dashboard/README.md#e083a--multi-lab-historical-evidence-api)
+
 ## E08.2e · Lab 10 retirement and recertification Autopilot; E08.2 closeout
 
 Six new adapter tests passed on Linux, including actual dashboard subprocess execution, sequential switch to Lab 09, rejection of changed guided mode/inventory/tombstone/review/audit/independent effects, cross-lab event rejection, actual orphan-trigger denial with injected audit loss, partial execution fault and startup/teardown faults. Existing eight E07 native tests passed. A separate sequential API smoke in one manager ran Labs 05–10 (122/122 scoped assertions, six successful cleanups, all six saved pairs verified independently afterward; Lab 08 exact-ID trace audit remained available). Frontend test suite and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Browser, Windows/macOS and clean dependency validation remain queued. D06, external schedulers and periodic recertification remain outside this fixture.

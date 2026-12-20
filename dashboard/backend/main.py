@@ -8,6 +8,7 @@ from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
 from dashboard.backend.control_coverage import router as controls_router
 from dashboard.backend.evidence_history import router as evidence_router
+from dashboard.backend.multi_lab_history import router as multi_lab_history_router
 from dashboard.backend.free_lab import router as free_lab_router
 from dashboard.backend.free_lab_lifecycle import router as free_lab_lifecycle_router
 from dashboard.backend.runs import router as runs_router
@@ -24,6 +25,7 @@ app.include_router(services_router)
 app.include_router(runs_router)
 app.include_router(controls_router)
 app.include_router(evidence_router)
+app.include_router(multi_lab_history_router)
 app.include_router(sandbox_router)
 app.include_router(settings_router)
 app.include_router(retention_router)

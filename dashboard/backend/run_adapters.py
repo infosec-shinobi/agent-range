@@ -48,6 +48,13 @@ class Adapter:
     def read(self, directory, run_id):
         if self.requires_docker:
             return load_report(directory, run_id)
+        report, _ = self.read_native_pair(directory, run_id, dashboard_owned=True)
+        # Verify the dashboard projection before accepting a native run.
+        self.project(report)
+        return report
+
+    def read_native_pair(self, directory, run_id, *, dashboard_owned=False):
+        """Validate a saved native pair; dashboard-owned runs additionally bind execution mode."""
         root = Path(directory) / self.lab_id
         for path in (Path(directory), root, root/"evidence", root/"observations",
                      root/"evidence"/(run_id+".json"), root/"observations"/(run_id+".json")):
@@ -59,16 +66,14 @@ class Adapter:
             report, observations = self.native_reader(run_id, output=root)
         except (IndexError, AttributeError) as exc:
             raise ValueError("Invalid native evidence shape") from exc
-        if self.native_mode is not None and observations.get("mode") != self.native_mode:
+        if dashboard_owned and self.native_mode is not None and observations.get("mode") != self.native_mode:
             raise ValueError("Native evidence execution mode mismatch")
-        if self.native_guided is not None and observations.get("guided") is not self.native_guided:
+        if dashboard_owned and self.native_guided is not None and observations.get("guided") is not self.native_guided:
             raise ValueError("Native evidence guided flag mismatch")
         if (report["run_id"], report["lab_id"], report["project"]) != (
                 run_id, self.lab_id, self.project_prefix + run_id):
             raise ValueError("Native evidence identity mismatch")
-        # Verify the dashboard projection before accepting a native run.
-        self.project(report)
-        return report
+        return report, observations
 
     def project(self, report):
         return project_report(report, load_result_contract(self.lab_id))

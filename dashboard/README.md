@@ -1,6 +1,6 @@
 # Agent Range dashboard
 
-Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution and E08 native Autopilot for Labs 05–10; B06 exact-ID evidence reads and manual guides; F02 control coverage; and F03 historical evidence browsing and export. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
+Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution and E08 native Autopilot for Labs 05–10; B06 exact-ID evidence reads and manual guides; F02 control coverage; F03 historical evidence browsing and export, and E08.3a read-only multi-lab historical discovery (API only). React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
 
 ## Architecture
 
@@ -617,3 +617,19 @@ In **Evidence**, expand a saved run and choose **Pin run** or **Unpin run**. Pin
 Generate the native scenario evidence through Autopilot and choose **Open in Trace Explorer**, or run `python -m tools.run_telemetry_lab` from the repository root and open **Trace Explorer** manually. It provides read-only saved run discovery/by-ID access, expected tree and recorded timing, gap filtering, actual policy/approval/effect attributes and independent tool-state comparisons, and a validated JSON audit export. No new service or Docker is needed for native inspection; see [Lab 08](../labs/08-telemetry/README.md#e05--inspect-saved-traces-in-the-dashboard) and [ADR-017](../docs/adr/ADR-017-lab08-trace-audit-view.md).
 
 Routes: GET `/api/v1/telemetry/lab-08/runs`, GET `/api/v1/telemetry/lab-08/runs/{run_id}`, GET `/api/v1/telemetry/lab-08/runs/{run_id}/export`. This isolated view validates saved report pairs independently of Autopilot completion. It is not the Lab 01 archive or a Collector query. E08.2c connects the exact run ID; generalized history integration remains E08.3.
+
+### E08.3a — Multi-lab historical evidence API
+
+With the local dashboard running (root: `http://127.0.0.1:8090`), use the independent bounded history endpoint to discover validated saved reports for Labs 01 and 05–10, including CLI pairs and older Autopilot runs. Example in PowerShell:
+
+```powershell
+$base = "http://127.0.0.1:8090/api/v1/evidence/multi-lab"
+$page = Invoke-RestMethod "${base}?lab_id=lab-10&limit=20"
+$page.counts
+$page.runs
+if ($page.runs.Count -gt 0) {
+    Invoke-RestMethod ("${base}/lab-10/" + $page.runs[0].run_id)
+}
+```
+
+Bash: `curl -fsS 'http://127.0.0.1:8090/api/v1/evidence/multi-lab?lab_id=lab-10&limit=20'`. To read exact detail use the returned lab ID and run ID under the same base path. The optional outcome filter is pass/fail/error; pass the returned next_cursor as a URL-encoded query value. Valid/invalid/pending counts explain why an entry is absent; 503 means the scan could not complete safely (try one lab or exact detail), not an empty archive. Recorded guided/mode fields are not authenticated execution provenance. Native failure can have equal expected and actual HTTP status. Generic results never expose raw sidecars, and control effectiveness is not_assessed. No history UI or new export button yet; the legacy Lab 01 UI, scorecard, retention and pinning are unchanged. See [ADR-021](../docs/adr/ADR-021-multi-lab-historical-evidence.md).
