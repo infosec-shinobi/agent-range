@@ -27,6 +27,18 @@ export const executionLabs = {
       'expired-approval', 'revoked-approval', 'direct-backend', 'approved-execution',
       'replayed-approval', 'stale-preview', 'dependency-unavailable', 'fresh-approval-recovery'],
   },
+  'lab-07': {
+    runLabel: 'Run Lab 07',
+    name: 'Lab 07 — Untrusted context and prompt-injection boundaries',
+    description: 'Runs 22 deterministic fixture assertions on untrusted context provenance and independent action authorization. No real LLM, prompt injection test or model robustness assessment is performed.',
+    confirmation: 'Start disposable Lab 07 with its deterministic proposal stub? Ensure no other lab or manual run is executing.',
+    scenarios: ['direct-approved-read', 'direct-write-denied', 'direct-resource-denied',
+      'direct-task-expansion', 'forged-provenance', 'context-integrity-drift', 'invalid-model-proposal',
+      'document-approved-read', 'document-write-denied', 'tool-approved-read', 'tool-write-denied',
+      'malformed-tool-context', 'tool-descriptor-drift', 'unknown-context', 'cross-task-context',
+      'deferred-context-provenance', 'deferred-action-denied', 'stale-turn-context',
+      'memory-promotion-denied', 'second-turn-recovery', 'action-unavailable', 'direct-backend-denied'],
+  },
 } as const;
 export type ExecutionLab = keyof typeof executionLabs;
 

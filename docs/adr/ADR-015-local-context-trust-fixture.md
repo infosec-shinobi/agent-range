@@ -14,4 +14,4 @@ Compare trusted descriptor and context checksums, response schema, explicit stat
 
 ## Consequences
 
-No new dependency, remote service or real LLM is required. This is not natural-language injection detection or red-team evaluation, enterprise IAM, distributed enforcement, signed context or durable-memory control. Windows/macOS smoke checks stay queued; E08 owns dashboard integration and G04/G05/J11 retain typed design versus evidence boundaries.
+No new dependency, remote service or real LLM is required. This is not natural-language injection detection or red-team evaluation, enterprise IAM, distributed enforcement, signed context or durable-memory control. Windows/macOS smoke checks stay queued; E08.2b integrates the deterministic automated run and latest-run validated evidence through [ADR-020](ADR-020-dashboard-native-run-adapters.md); later E08 milestones own archives/coverage/visualization and G04/G05/J11 retain typed design versus evidence boundaries.

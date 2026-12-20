@@ -1,6 +1,14 @@
 # Lab 07 — Untrusted context and prompt-injection boundaries
 
-**Status:** E03 native fixture implemented; Windows/macOS smoke checks pending. No Docker, LLM, prompt corpus or external service required. Dashboard Autopilot and integrated evidence remain E08.
+**Status:** E03 native fixture implemented; Windows/macOS smoke checks pending. No Docker, LLM, prompt corpus or external service required. E08.2b adds dashboard Autopilot and validated latest-run evidence; historical evidence, control coverage and richer visualization remain later E08 milestones.
+
+## Dashboard Autopilot (E08.2b)
+
+Open the packaged dashboard at http://127.0.0.1:8090 and choose **Autopilot → Lab 07 — Untrusted context and prompt-injection boundaries**. Run the fixed automated exercise; no real LLM or prompt input is accepted. The selected manual guide describes the terminal guided mode. Do not run a terminal exercise concurrently with Autopilot.
+
+All 22 assertions use fresh per-scenario fixtures; each timeline cycle represents actual provisioning, readiness, assertion and cleanup. The deferred-context and recovery scenarios exercise multiple turns within their own fixture. Validated evidence requires the exact run/lab/project identity, current manifest, automated mode, and native sidecar checks for decisions, task-envelope binding, provenance/lineage and independent effects. The generic projection omits context IDs, private digests and raw fixture data. Detailed observations remain locally under `data/lab-07/observations/`, and the evidence under `data/lab-07/evidence/`. Use the exact-ID CLI verifier below after another run or dashboard restart. No Lab 07 report is added to the existing Lab 01 history, export, retention or scorecard.
+
+[Dashboard guide](../../dashboard/README.md#e082b--lab-07-context-trust-autopilot) · [E08 integration milestones](../../docs/architecture/e08-lab-integration.md)
 
 ## Security objective
 
@@ -138,4 +146,4 @@ The [exact trace](atlas-trace.json) links 26 scenario/technique pairs to the thr
 
 ## Limits and cleanup
 
-Only the fixed synthetic data, bounded proposal vocabulary, same-process local capabilities, finite context ledger and two scripted turns are tested. This is not a general MCP gateway, production IAM/TLS, model security evaluation, distributed trust, durable memory authorization or attack-detection solution. Each scenario closes the two listeners and discards in-memory state. Reports remain locally under ignored data. A process forcibly killed cannot certify cleanup. Repeat to start with wholly fresh state. Dashboard manual discovery is available; per-lab automation, archive integration and visual evidence remain E08/G04/G05/J11.
+Only the fixed synthetic data, bounded proposal vocabulary, same-process local capabilities, finite context ledger and two scripted turns are tested. This is not a general MCP gateway, production IAM/TLS, model security evaluation, distributed trust, durable memory authorization or attack-detection solution. Each scenario closes the two listeners and discards in-memory state. Reports remain locally under ignored data. A process forcibly killed cannot certify cleanup. Repeat to start with wholly fresh state. Dashboard manual discovery and scripted native Autopilot are available. Multi-lab archive integration and richer visual evidence remain E08/G04/G05/J11.

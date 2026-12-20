@@ -5,7 +5,7 @@ from types import MappingProxyType
 from typing import Callable
 
 from dashboard.backend.results import linked, load_report, load_result_contract, project_report
-from tools import run_approval_lab, run_mcp_lab
+from tools import run_approval_lab, run_context_lab, run_mcp_lab
 from tools.operation_events import SCENARIOS
 from tools.validate_manifest import ROOT
 
@@ -76,4 +76,7 @@ ADAPTERS = MappingProxyType({
     "lab-06": Adapter("lab-06", "ar-approval-local-",
                       frozenset(c.id for c in run_approval_lab.CASES), False, 120,
                       run_approval_lab.read_saved_run, "scripted_reviewer"),
+    "lab-07": Adapter("lab-07", "ar-context-local-",
+                      frozenset(c.id for c in run_context_lab.CASES), False, 120,
+                      run_context_lab.read_saved_run, "automated"),
 })

@@ -2,6 +2,32 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.2b · Lab 07 deterministic context trust Autopilot
+
+Three new adapter tests passed on Linux, including actual API/child execution and switch to Lab 06, rejection of changed mode/provenance/task-envelope/lineage/effect evidence, cross-lab event rejection and injected startup failure. All 22 scoped assertions passed. Existing E03 native tests, including MCP SDK interoperability and guided interruption, passed. The frontend suite and production build passed; Chromium launch could not start because the Playwright executable is missing. Desktop/browser verification remains pending.
+
+From repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_context_adapter tools.test_context_lab -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_context_adapter tools.test_context_lab -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] 16 targeted tests pass (the independent MCP SDK interoperability check may skip if the pinned optional SDK is not installed; record any skip explicitly). Open http://127.0.0.1:8090, choose Lab 07 in Autopilot and confirm the matching manual guide, deterministic proposal stub wording and no real LLM/prompt input. Start with Docker stopped if convenient. Expect PASS, exit 0, cleanup success, 22 assertions and HTTP sequence 200, 403, 403, 403, 400, 403, 400, 200, 403, 200, 403, 503, 503, 403, 403, 200, 403, 403, 403, 200, 503, 401.
+- [ ] Expand timeline and validated evidence. On a complete stream expect 114 events including 22 actual fixture cycles and manager acceptance/completion, no missing observations, no Lab 01 topology or raw context content/IDs/digests. Select Lab 06 without starting; latest result remains Lab 07. Then run Lab 06 and confirm separate run IDs and both local report pairs. Check themes, narrow-screen selector, refresh and replay.
+- [ ] Verify Lab 07's exact report pair using `python -m tools.run_context_lab --verify-run <run-id>` (project virtual environment). Expect mode automated, 22 observed scenarios, four authorized reads, zero unauthorized reads/writes/memory promotions, record state unchanged, retained untrusted parent lineage in deferred and recovery cases. No Lab 07 appearance in Lab 01 history/export/scorecard. Run guided CLI separately with Autopilot idle; use E03 smoke steps and record interrupted outcomes accurately.
+
+[Lab 07 guide](../labs/07-context-trust/README.md) · [Dashboard guide](../dashboard/README.md#e082b--lab-07-context-trust-autopilot)
+
 ## E08.2a · Lab 06 scripted-reviewer Autopilot
 
 Three new backend adapter tests passed on Linux, including the real API/child process run and switch back to Lab 05, rejection of mismatched reviewer mode and effect evidence, and injected startup failure. All 16 Lab 06 assertions passed, as did the existing independent concurrent execution regression. Frontend tests and production build passed; Playwright Chromium launch failed because the browser executable is absent. Desktop/browser verification remains pending.

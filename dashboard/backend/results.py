@@ -35,6 +35,8 @@ SAFE_REASONS = evidence.COMPLETED_CLEANUP_ERRORS | {
     "Status, decision and effects verified", "Fixture assertion mismatch",
     "Fixture setup, execution or reviewer interrupted", "Fixture interrupted or unavailable",
     "Fixture startup or teardown failed",
+    "Status, decision, provenance and effects verified",
+    "Fixture setup, execution or guided input interrupted",
 }
 
 def safe_reason(value):
@@ -53,7 +55,7 @@ class Assertion(BaseModel):
 class ResultView(BaseModel):
     schema_version: Literal[1] = 1
     run_id: str
-    lab_id: Literal["lab-01", "lab-05", "lab-06"]
+    lab_id: Literal["lab-01", "lab-05", "lab-06", "lab-07"]
     outcome: Literal["pass","fail","error"]
     exit_code: int
     cleanup: Literal["success","error","not_required"]
@@ -111,6 +113,7 @@ def load_result_contract(lab_id="lab-01") -> ResultContract:
         "lab-01": MANIFEST,
         "lab-05": ROOT / "labs/05-mcp-tool-authorization/manifest.yaml",
         "lab-06": ROOT / "labs/06-human-approval/manifest.yaml",
+        "lab-07": ROOT / "labs/07-context-trust/manifest.yaml",
     }[lab_id]
     raw = path.read_bytes()
     manifest = parse_manifest(raw.decode("utf-8"))

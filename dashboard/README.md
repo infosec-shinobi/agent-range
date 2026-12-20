@@ -1,6 +1,6 @@
 # Agent Range dashboard
 
-Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution and E08 native Autopilot for Labs 05 and 06; B06 exact-ID evidence reads and manual guides; F02 control coverage; and F03 historical evidence browsing and export. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
+Agent Range’s local dashboard provides B02 read-only manifest discovery; B03 host-side service probes; B04 allowlisted Lab 01 execution and E08 native Autopilot for Labs 05–07; B06 exact-ID evidence reads and manual guides; F02 control coverage; and F03 historical evidence browsing and export. React/TypeScript/Vite on 127.0.0.1:5173 proxies /api to FastAPI on 127.0.0.1:8090. No Docker socket, CORS wildcard, arbitrary command endpoint or external listener. TrustedHost middleware is defense in depth, not authentication. Do not expose either development server to a network. Existing lab ports 8000/8001/8081 are unchanged.
 
 ## Architecture
 
@@ -126,7 +126,7 @@ Bash:
 
 Expect 33 tests, optional symlink skip. Build and start frontend. Ensure local Docker context and ports 8000/8001/8081 free, no concurrent CLI or Compose operations. Stop existing Lab 01 services only if safe; do not delete volumes. Open **Autopilot**, click Run Lab 01 and confirm. Observe running then pass, exit 0, evidence path. Refresh or navigate away and back during execution; run continues. Verify duplicate POST returns 409 while active. Verify evidence using existing report CLI and scoped project resource checks. Repeat with a new run ID. Start existing Lab 01 manually, then submit a run: expect error exit 2, evidence with not_required cleanup and occupied-port reason; original environment preserved. Restore original state. Run original tools regression. B04 validated by user on 2026-11-25. Individual acceptance results, exact test/skip counts and platform were not restated; author did not independently execute validation. B05 is next.
 
-API POST /api/v1/runs accepts only the JSON lab_id field with a code-allowlisted ID (currently lab-01, lab-05, lab-06) and Origin http://127.0.0.1:5173 and X-EAS-Action: start-run (other exact local development origins in ADR implementation). GET /api/v1/runs returns latest and lock state; GET /api/v1/runs/{id} returns latest matching ID. No raw logs or cancellation; B05 adds structured events. Browser disconnect does not cancel. Latest status is not durable; evidence is.
+API POST /api/v1/runs accepts only the JSON lab_id field with a code-allowlisted ID (currently lab-01, lab-05, lab-06, lab-07) and Origin http://127.0.0.1:5173 and X-EAS-Action: start-run (other exact local development origins in ADR implementation). GET /api/v1/runs returns latest and lock state; GET /api/v1/runs/{id} returns latest matching ID. No raw logs or cancellation; B05 adds structured events. Browser disconnect does not cancel. Latest status is not durable; evidence is.
 
 ### E08.1 — Lab 05 native Autopilot pilot
 
@@ -144,6 +144,12 @@ Expect 16 observed assertions, exit 0 and successful cleanup. Each scenario star
 
 The latest run and its evidence are shown independently of the lab selected in the picker; changing labs or restarting does not delete the local native report. The existing Lab 01 archive, export, retention and control coverage remain Lab 01-only.
 
+### E08.2b — Lab 07 context trust Autopilot
+
+Select **Lab 07 — Untrusted context and prompt-injection boundaries** and **Run Lab 07**. The fixed deterministic proposal stub exercises the trusted task boundary independently of untrusted context. It is not an actual prompt injection or model robustness evaluation. No Docker, external LLM or browser-supplied prompt is used. The manual guide offers the separate guided CLI.
+
+Expect 22 observed assertions, exit 0 and successful cleanup. Repeated timeline provisioning and cleanup events refer to a fresh fixture for each scenario (114 events on a healthy full stream, including the manager acceptance/completion). A successful run validates the exact native report pair, automated mode, current manifest, expected decisions, task envelope, untrusted provenance, deferred lineage and independent protected state. Inspect `data/lab-07/observations/<run-id>.json` and `data/lab-07/evidence/<run-id>.json`, or run `python -m tools.run_context_lab --verify-run <run-id>` from the repository root. Four authorized reads and zero unauthorized reads, record writes or mock memory promotions were observed. The generic result view omits raw context content, IDs and digests. The Lab 01 historical archive, retention and control coverage remain unchanged.
+
 ### Recover an Autopilot run with unconfirmed cleanup
 
 Autopilot keeps the execution lock when cleanup cannot be verified. An occupied port, unreachable Docker Engine, or invalid Compose configuration detected before provisioning leaves all five assertions **Not run**. The lock releases after the dashboard validates the report. A Docker context inspection error detected before runner launch releases the lock without a report.
@@ -152,7 +158,7 @@ With the same dashboard still running, choose **Clear execution lock** in Autopi
 
 If resources remain, keep the dashboard running, [inspect the disposable project](#inspect-the-disposable-project), clean up the verified resources, and select **Clear execution lock** again. Reloading the page keeps the option available while the original dashboard process is running.
 
-For an exact native marker (Lab 05: `project == "ar-mcp-local-" + run_id`; Lab 06: `project == "ar-approval-local-" + run_id`; lowercase 32-character hex ID), there is **no Docker project**. Confirm the exact native child (`tools.run_dashboard_native`, matching run ID) and any related manual native CLI run have exited; its listeners and state are process-local. Stop the dashboard, inspect the marker and available local report pair, and remove only `data/dashboard-run.lock` once you have independently confirmed the process stopped. Do not apply Docker cleanup commands to native runs. If uncertain, retain the lock.
+For an exact native marker (Lab 05: `project == "ar-mcp-local-" + run_id`; Lab 06: `project == "ar-approval-local-" + run_id`; Lab 07: `project == "ar-context-local-" + run_id`; lowercase 32-character hex ID), there is **no Docker project**. Confirm the exact native child (`tools.run_dashboard_native`, matching run ID) and any related manual native CLI run have exited; its listeners and state are process-local. Stop the dashboard, inspect the marker and available local report pair, and remove only `data/dashboard-run.lock` once you have independently confirmed the process stopped. Do not apply Docker cleanup commands to native runs. If uncertain, retain the lock.
 
 For older Docker markers, dashboard restarts, interrupted or timed-out commands, and unknown runner state, confirm the runner and its Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Follow the project checks below and remove the marker only after all three commands succeed and return no IDs. For an evidence maintenance marker with `"operation": "evidence-retention"`, verify the maintenance operation has stopped and review `data/retention-audit.jsonl` before removing its marker.
 

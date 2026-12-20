@@ -109,6 +109,7 @@ function NativeProgress({run}:{run:Run}){
  return <section className="lab-card">
   <h2>Execution progress</h2>
   {run.lab_id==='lab-06'&&<p>Scripted reviewer (not a live human approval). Each scenario starts and tears down its own fixture; provisioning and cleanup events refer to those individual fixtures.</p>}
+  {run.lab_id==='lab-07'&&<p>Deterministic proposal stub (not an actual prompt injection or model evaluation). Each scenario starts and tears down its own fixture; deferred context and recovery are exercised within their respective scenarios.</p>}
   <p role="status">{streamStatus(events)}</p>
   {(events.connection==='unavailable'||events.connection==='invalid')&&<button onClick={()=>setAttempt(a=>a+1)}>Replay execution events</button>}
   <Timeline rows={events.rows}/>

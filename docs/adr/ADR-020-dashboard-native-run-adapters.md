@@ -1,7 +1,7 @@
 # ADR-020 — Fixed dashboard run adapters and native pilot
 
-- Status: accepted for E08.1 and extended in E08.2a; desktop validation pending
-- Scope: Labs 01, 05 and 06
+- Status: accepted for E08.1 and extended in E08.2a–b; desktop validation pending
+- Scope: Labs 01, 05–07
 
 ## Context and decision
 
@@ -17,6 +17,10 @@ Cleanup error, unverified report pair, or timeout retains the marker; only the l
 
 Lab 06 reuses the same internal fixed launcher and 120-second deadline, with a separate `ar-approval-local-` run prefix, manifest contract, 16 assertion IDs and native reader. Each case provisions a new isolated fixture; actual provisioning, readiness, assertion and teardown events repeat per case (84 total SSE events for a full successful run including manager acceptance/completion). A failed or interrupted teardown is not converted to success. The native reader checks the Lab 06 preview, approval, response and state/effect report against the HTTP evidence and the selected manifest. The adapter additionally requires `scripted_reviewer` mode for dashboard-owned runs; a valid guided terminal report is not an Autopilot report. The launcher explicitly invokes automated mode. The UI labels the reviewer as scripted, not live human approval. It displays the generic projection and exact local sidecar path, not approval IDs, preview digests or raw response bodies. No approval-management endpoint, browser-submitted credentials or human-factors/production IAM claim. The concurrency case remains an independently executed native regression, not an extra dashboard assertion.
 
+## E08.2b extension: untrusted context
+
+Lab 07 reuses the fixed internal launcher and 120-second deadline with a distinct `ar-context-local-` prefix, 22 assertion IDs, native current-manifest report reader and required `automated` mode. No browser prompt, command, arbitrary URL or model input is accepted. Each scenario provisions new local HTTP/MCP fixtures; 114 ordered SSE events describe 22 actual fixture cycles plus acceptance, manifest, saved evidence and completion, within the existing event bound. A failed setup/cleanup or inconsistent report retains the existing recovery semantics. The native reader verifies the descriptor/protocol/policy scope, subject/task/turn, untrusted context digest, source and deferred lineage, recovery denial and protected resource effect counters. The generic projection does not include private context IDs, digests or raw content. The UI identifies the deterministic proposal stub; this is not actual prompt injection, a model robustness test or an ATLAS efficacy claim. Guided CLI and the Lab 01 archive/retention/scorecard stay separate.
+
 ## Alternatives
 
 - Run lab functions on API worker threads: rejected because bounded shutdown, independent process lifecycle and existing lock semantics matter.
@@ -26,6 +30,6 @@ Lab 06 reuses the same internal fixed launcher and 120-second deadline, with a s
 
 ## Consequences
 
-The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05 and Lab 06 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
+The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05–07 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
 
-[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md)
+[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md) · [Lab 07](../../labs/07-context-trust/README.md)

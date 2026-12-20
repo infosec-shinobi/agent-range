@@ -12,6 +12,7 @@ from jsonschema import ValidationError
 from tools import context_lab_fixture as f, evidence
 from tools.mcp_lab_fixture import parse_json, digest, VERSION
 from tools.run_mcp_lab import save_observations
+from tools.operation_events import Emitter
 from tools.validate_manifest import ROOT, load_manifest
 
 MANIFEST = ROOT / "labs/07-context-trust/manifest.yaml"
@@ -304,8 +305,11 @@ def validate_observations(run, report):
             raise ValueError("Passing Lab 07 observation lacks checks")
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True):
-    ident = uuid.uuid4().hex
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+    ident = uuid.uuid4().hex if run_id is None else run_id
+    if not f.valid_id(ident):
+        raise ValueError("Invalid Lab 07 run ID")
+    emitter = emitter or Emitter()
     run = evidence.new_run(ident, "ar-context-local-"+ident)
     run["lab_id"] = "lab-07"
     started = time.monotonic()
@@ -315,13 +319,16 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         manifest = load_manifest(MANIFEST)
         validate_contract(manifest)
         evidence.initialize(run, manifest, MANIFEST)
+        emitter.emit("manifest_validated")
         code = 0
         for case, entry in zip(CASES, run["scenarios"]):
             if guided:
                 input(f"Next: {case.title} (expect HTTP {case.status}). Press Enter to exercise. ")
             entry["started_at"] = evidence.now()
             run["cleanup"] = "error"
+            emitter.emit("provisioning")
             with f.lab_services() as services:
+                emitter.emit("services_ready")
                 try:
                     with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
                         obs = exercise(case, services, client)
@@ -334,7 +341,12 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
                     code = 2
                 finally:
                     entry["finished_at"] = evidence.now()
+                    if entry["outcome"] != "not_run":
+                        emitter.emit("assertion", scenario=case.id, outcome=entry["outcome"],
+                                     expected=case.status, actual=entry["actual"])
+                    emitter.emit("cleanup_started")
             run["cleanup"] = "success"
+            emitter.emit("cleanup_succeeded")
             if print_results and entry["actual"] is not None:
                 context = obs["context"]
                 label = f"{context['source']}/{context['trust']}/turn {context['turn']}" if context else "no admitted context"
@@ -347,9 +359,14 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         run["reason"] = "Fixture startup, cleanup or execution failed"
+        emitter.emit("runner_error")
+        if run["cleanup"] == "error":
+            emitter.emit("cleanup_failed")
         for entry in run["scenarios"]:
             if entry["started_at"] is not None and entry["finished_at"] is None:
                 entry.update(outcome="error", finished_at=evidence.now(), reason="Fixture startup or teardown failed")
+                emitter.emit("assertion", scenario=entry["scenario"], outcome="error",
+                             expected=entry["expected"], actual=entry["actual"])
     evidence.finish(run, code, started)
     report = {"schema_version": 1, "run_id": ident, "lab_id": "lab-07", "manifest_sha256": run["manifest_sha256"],
               "scope": "local_deterministic_context_http_mcp_fixture", "policy_revision": f.POLICY,
@@ -359,7 +376,9 @@ def run(*, guided=False, output=OUTPUT, print_results=True):
         validate_observations(run, report)
         sidecar = save_observations(report, output/"observations")
         path = evidence.save(run, output/"evidence")
+        emitter.emit("evidence_saved")
     except (OSError, ValueError, ValidationError):
+        emitter.emit("runner_error")
         if print_results:
             print("ERROR: local evidence could not be saved")
         return 2, run, report

@@ -47,7 +47,7 @@ class ApprovalAdapterTests(unittest.TestCase):
         with (patch("dashboard.backend.runs.manager", manager),
               patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
               TestClient(app) as client):
-            self.assertEqual(client.get("/api/v1/runs").json()["supported_labs"], ["lab-01", "lab-05", "lab-06"])
+            self.assertEqual(client.get("/api/v1/runs").json()["supported_labs"], ["lab-01", "lab-05", "lab-06", "lab-07"])
             self.assertEqual(client.post("/api/v1/runs", json={"lab_id": "lab-06"}).status_code, 403)
             self.assertEqual(client.post("/api/v1/runs", json={"lab_id": "lab-06", "guided": True},
                                          headers=HEADERS).status_code, 422)
