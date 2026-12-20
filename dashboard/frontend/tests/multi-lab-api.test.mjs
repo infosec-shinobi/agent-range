@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { getRunEvidence } from '../src/api.ts';
 import { historicalLabs, runKey, getMultiLabPage, getHistoricalDetail, getHistoricalExport, historicalTraceId } from '../src/multiLabApi.ts';
 
 const id='a'.repeat(32), signal=new AbortController().signal;
@@ -84,4 +85,15 @@ test('downloads request exact revalidation route and expected format; no fallbac
   await assert.rejects(getHistoricalExport(identity,'markdown',signal),/format/);
   fetch.mock.mockImplementation(async()=>new Response('# Report',{headers:{'Content-Type':'text/markdown; charset=utf-8'}}));
   assert.equal(await (await getHistoricalExport(identity,'markdown',signal)).text(),'# Report');
+});
+
+test('legacy detail has a fixed Lab 01 route and both legacy and live evidence reject another lab', async t=>{
+  const fetch=t.mock.method(globalThis,'fetch',async()=>respond({...detail.evidence,lab_id:'lab-01'}));
+  assert.equal((await getRunEvidence(id,signal,true)).lab_id,'lab-01');
+  assert.equal(fetch.mock.calls[0].arguments[0],'/api/v1/evidence/'+id+'/detail');
+  await assert.rejects(getRunEvidence(id,signal,false,'lab-08'),/Invalid run evidence/);
+  assert.equal(fetch.mock.calls[1].arguments[0],'/api/v1/runs/'+id+'/evidence');
+  fetch.mock.mockImplementation(async()=>respond(detail.evidence));
+  await assert.rejects(getRunEvidence(id,signal,true),/Invalid run evidence/);
+  assert.equal((await getRunEvidence(id,signal,false,'lab-08')).lab_id,'lab-08');
 });

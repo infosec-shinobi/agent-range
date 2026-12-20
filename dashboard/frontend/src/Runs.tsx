@@ -88,7 +88,7 @@ export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
-  {latest&&<RunProgress key={latest.run_id} run={latest} onOpenTrace={onOpenTrace}/>}
+  {latest&&<RunProgress key={latest.lab_id + "/" + latest.run_id} run={latest} onOpenTrace={onOpenTrace}/>}
   <Manual key={labId} labId={labId}/>
  </section>
 }
@@ -99,7 +99,7 @@ function RunProgress({run,onOpenTrace}:{run:Run;onOpenTrace:(runId:string)=>void
  const traceId=traceHandoffId(run);
  return <>
   {run.lab_id==='lab-01'?<ExecutionProgress run={run} evidence={evidence}/>:<NativeProgress run={run}/>}
-  {run.status!=='running'&&run.evidence_path&&<Results runId={run.run_id} onEvidence={setEvidence}/>}
+  {run.status!=='running'&&run.evidence_path&&<Results runId={run.run_id} expectedLab={run.lab_id} onEvidence={setEvidence}/>}
   {traceId&&<section className="lab-card"><h3>Trace audit</h3><p>Open this exact run for received spans, expected topology and independent effects. Expected trace gaps do not imply failed security assertions.</p><button onClick={()=>onOpenTrace(traceId)}>Open in Trace Explorer</button></section>}
   {isNativeExecutionLab(run.lab_id)&&run.evidence_path&&<p>Fixture decisions and effects: <code>data/{run.lab_id}/observations/{run.run_id}.json</code>. This run is not part of the Lab 01 archive or scorecard.</p>}
  </>;

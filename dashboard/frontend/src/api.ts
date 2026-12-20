@@ -285,12 +285,16 @@ export const runEvidence = (value: unknown): value is RunEvidence =>
   Array.isArray(value.scenarios) && value.scenarios.every(evidenceAssertion) &&
   Array.isArray(value.controls) && value.controls.every(control);
 
-export async function getRunEvidence(id: string, signal: AbortSignal): Promise<RunEvidence> {
+export async function getRunEvidence(id: string, signal: AbortSignal, archiveOnly = false, expectedLab?: string): Promise<RunEvidence> {
   if (!runId(id)) throw new Error('Invalid run ID');
-  const response = await fetch(`/api/v1/runs/${id}/evidence`, { signal, cache: 'no-store' });
+  const path = archiveOnly ? `/api/v1/evidence/${id}/detail` : `/api/v1/runs/${id}/evidence`;
+  const response = await fetch(path, { signal, cache: 'no-store' });
   if (!response.ok) throw new Error('Run evidence unavailable');
   const value: unknown = await response.json();
-  if (!runEvidence(value) || value.run_id !== id) throw new Error('Invalid run evidence');
+  if (!runEvidence(value) || value.run_id !== id ||
+      (archiveOnly && value.lab_id !== 'lab-01') || (expectedLab !== undefined && value.lab_id !== expectedLab)) {
+    throw new Error('Invalid run evidence');
+  }
   return value;
 }
 

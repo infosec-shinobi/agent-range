@@ -37,7 +37,7 @@ function RunReference({ label, result, expanded, onToggle }: {
       {expanded ? 'Hide run evidence' : 'View run evidence'}
     </button>
     {expanded && <div id={id} className="scorecard-run-evidence">
-      <Results key={result.run_id} runId={result.run_id} initiallyExpanded />
+      <Results key={result.run_id} runId={result.run_id} initiallyExpanded archiveOnly />
     </div>}
   </div>;
 }

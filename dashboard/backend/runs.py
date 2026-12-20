@@ -406,15 +406,18 @@ def run_evidence(run_id: str, request: Request, response: Response):
 
 def read_run_evidence(current_manager: Manager, run_id: str, *, archive_only=False) -> ResultView:
     latest = current_manager.snapshot().latest
+    # A legacy archive caller explicitly requests Lab 01, even if a native
+    # latest run happens to share its ID. Unscoped Autopilot keeps latest-run
+    # semantics; historical callers must select the archive or composite route.
+    if archive_only and latest and latest.lab_id != "lab-01":
+        latest = None
     if latest and latest.run_id == run_id:
-        if archive_only and latest.lab_id != "lab-01":
-            raise HTTPException(404, "Evidence not found in Lab 01 archive")
         if latest.status == "running":
             raise HTTPException(409, "Run still executing")
         if not latest.evidence_path:
             raise HTTPException(404, "Validated evidence unavailable")
     try:
-        # Historical fallback remains Lab 01 only until multi-lab archive work.
+        # The run-ID-only fallback remains Lab 01; multi-lab history has its own exact route.
         adapter = ADAPTERS[latest.lab_id] if latest and latest.run_id == run_id else ADAPTERS["lab-01"]
         report = adapter.read(current_manager.directory, run_id)
         if latest and latest.run_id == run_id and report["exit_code"] != latest.exit_code:

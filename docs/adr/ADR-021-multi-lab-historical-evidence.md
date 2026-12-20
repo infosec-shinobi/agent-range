@@ -26,4 +26,4 @@ The Evidence workspace defaults to a multi-lab read-only browser. Lab/outcome fi
 
 ## Follow-on
 
-E08.3c: design and verify explicit multi-lab retention/pinning semantics (including pair-safe deletion/retention), without silently broadening Lab 01's automatic policies. E08.4 separately owns multi-lab control coverage. Keep desktop and cross-platform validation queued until actually executed.
+E08.3c review completed in [ADR-022](ADR-022-native-evidence-retention-boundary.md): legacy identity hardening, explicit policy scope and gated native mutation design; no native cleanup or pinning implemented. E08.4 separately owns multi-lab control coverage. Keep desktop and cross-platform validation queued until actually executed.

@@ -103,7 +103,7 @@ def inspect_archive(directory: Path, contract: ResultContract, run_ids: list[str
     archive = EvidenceArchive(reports=[])
     total_bytes = 0
     for run_id in run_ids:
-        current = latest if latest and latest.run_id == run_id else None
+        current = latest if latest and latest.lab_id == contract.lab_id and latest.run_id == run_id else None
         if current and current.status == "running":
             archive.pending_reports += 1
             continue

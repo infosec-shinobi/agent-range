@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { assertionOutcomes, getRunEvidence, type RunEvidence } from './api';
 import EvidenceRelationships from './features/evidence/EvidenceRelationships';
 
-export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false, onEvidence }: {
+export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false, archiveOnly = false, expectedLab, onEvidence }: {
   runId: string;
   initiallyExpanded?: boolean;
   timeZone?: 'UTC';
   showRelationships?: boolean;
+  archiveOnly?: boolean;
+  expectedLab?: string;
   onEvidence?: (view: RunEvidence | null) => void;
 }) {
   const [view, setView] = useState<RunEvidence | null>(null);
@@ -20,7 +22,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
     onEvidence?.(null);
     setError(false);
     const timer = window.setTimeout(() => controller.abort(), 5000);
-    getRunEvidence(runId, controller.signal)
+    getRunEvidence(runId, controller.signal, archiveOnly, expectedLab)
       .then(result => {
         if (!active) return;
         setView(result);
@@ -33,7 +35,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [runId, attempt, onEvidence]);
+  }, [runId, attempt, archiveOnly, expectedLab, onEvidence]);
 
   return <details className="lab-card evidence-panel" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>

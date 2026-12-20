@@ -10,6 +10,8 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from dashboard.backend.main import app
+from dashboard.backend import retention
+from dashboard.backend.settings import DEFAULTS, SettingsStore, UpdateSettings
 from dashboard.backend.runs import Manager, Run
 from dashboard.backend.test_control_coverage import new_report
 from dashboard.backend.run_adapters import ADAPTERS
@@ -287,6 +289,73 @@ class MultiLabHistoryTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"{URL}/lab-02/{SAME_ID}/export?format=json").status_code, 422)
         self.assertEqual(self.client.get(f"{URL}/lab-01/{SAME_ID}/export?format=html").status_code, 422)
         self.assertEqual(self.client.get(url, headers={"Origin": "https://untrusted.example"}).status_code, 403)
+
+    def test_legacy_history_detail_export_pin_and_coverage_ignore_native_id_collision(self):
+        adapter = ADAPTERS["lab-05"]
+        self.manager.latest = Run(run_id=SAME_ID, lab_id=adapter.lab_id, project=adapter.project_prefix+SAME_ID,
+                                 status="running", started_at="2026-12-20T00:00:00Z", reason="Test")
+        url = f"/api/v1/evidence/{SAME_ID}"
+        headers = {"Origin": "http://localhost:8090", "X-EAS-Action": "pin-evidence"}
+        def assert_legacy():
+            page = self.client.get("/api/v1/evidence").json()
+            self.assertEqual((page["matching_reports"], page["pending_reports"], page["invalid_reports"]), (1, 0, 0))
+            response = self.client.get(url+"/detail")
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.headers["cache-control"], "no-store")
+            self.assertEqual(response.json()["lab_id"], "lab-01")
+            self.assertEqual(len(response.json()["scenarios"]), 5)
+            self.assertEqual(self.client.get(url+"/export?format=json").json()["lab_id"], "lab-01")
+            self.assertEqual(self.client.get("/api/v1/controls").json()["matching_reports"], 1)
+            self.assertEqual(self.client.put(f"/api/v1/retention/pins/{SAME_ID}", headers=headers,
+                                             json={"pinned": True}).status_code, 200)
+        assert_legacy()
+        self.assertEqual(self.client.get(f"/api/v1/runs/{SAME_ID}/evidence").status_code, 409)
+        self.manager.latest = self.manager.latest.model_copy(update={
+            "status": "pass", "exit_code": 0, "evidence_path": adapter.evidence_path(SAME_ID)})
+        assert_legacy()
+        active = self.client.get(f"/api/v1/runs/{SAME_ID}/evidence").json()
+        self.assertEqual((active["lab_id"], len(active["scenarios"])), ("lab-05", 11))
+        self.assertEqual(self.client.get(url+"/detail", headers={"Origin": "https://untrusted.example"}).status_code, 403)
+        self.assertEqual(self.get("lab-05").status_code, 200)
+
+    def test_legacy_cleanup_and_activation_never_include_native_pairs_even_on_id_collision(self):
+        # Actual native pairs (including failed and interrupted guided cases) are
+        # unchanged while an explicitly activated legacy policy removes its own report.
+        native_before = {p.relative_to(self.root): p.read_bytes()
+                         for p in self.root.glob("lab-*/*/*.json")}
+        self.assertGreater(len(native_before), 12)
+        newer = "e"*32
+        evidence.save(new_report(newer, ["pass"]*5, recorded_at="2026-12-19T00:00:00Z"), self.root/"evidence")
+        store = SettingsStore(self.root)
+        store.update(UpdateSettings(expected_revision=0, evidence_retention=DEFAULTS.evidence_retention.model_copy(
+            update={"enabled": True, "max_saved_runs": 1})))
+        adapter = ADAPTERS["lab-05"]
+        self.manager.latest = Run(run_id=SAME_ID, lab_id=adapter.lab_id, project=adapter.project_prefix+SAME_ID,
+                                 status="pass", exit_code=0, evidence_path=adapter.evidence_path(SAME_ID),
+                                 started_at="2026-12-20T00:00:00Z", reason="Test")
+        url = "/api/v1/retention"
+        preview = self.client.get(url+"/preview").json()
+        self.assertEqual(preview["saved_reports"], 2)
+        self.assertEqual([row["run_id"] for row in preview["candidates"]], [SAME_ID])
+        headers = {"Origin": "http://localhost:8090", "X-EAS-Action": "activate-retention"}
+        self.assertEqual(self.client.post(url+"/activate", headers=headers,
+                                         json={"preview_token": preview["preview_token"]}).status_code, 200)
+        retention.after_completed_run(self.root, self.manager.latest)
+        self.assertTrue((self.root/"evidence"/(SAME_ID+".json")).exists())
+        self.assertFalse((self.root/"retention-audit.jsonl").exists())
+        preview = self.client.get(url+"/preview").json()
+        headers["X-EAS-Action"] = "cleanup-evidence"
+        cleaned = self.client.post(url+"/cleanup", headers=headers, json={"preview_token": preview["preview_token"]})
+        self.assertEqual(cleaned.status_code, 200, cleaned.text)
+        self.assertEqual(cleaned.json()["removed_run_ids"], [SAME_ID])
+        self.assertEqual(native_before, {p.relative_to(self.root): p.read_bytes()
+                                        for p in self.root.glob("lab-*/*/*.json")})
+        self.assertEqual(self.get("lab-05").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/v1/evidence/{SAME_ID}/detail").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/v1/evidence/{SAME_ID}/export?format=json").status_code, 404)
+        headers["X-EAS-Action"] = "pin-evidence"
+        self.assertEqual(self.client.put(url+f"/pins/{SAME_ID}", headers=headers, json={"pinned": True}).status_code, 404)
+        self.assertEqual(self.client.put(url+f"/pins/lab-05/{SAME_ID}", headers=headers, json={"pinned": True}).status_code, 404)
 
     def test_file_identity_and_hardlink_rejection(self):
         path = self.root/"lab-08"/"evidence"/(SAME_ID+".json")

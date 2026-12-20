@@ -140,6 +140,7 @@ def build_plan(directory: Path, snapshot: SettingsSnapshot, active_revision: int
     archive = inspect_archive(directory, contract, candidate_ids(directory, retention=True), latest, fingerprints=True)
     if directory_identity(directory) != owned_directory:
         raise ValueError("Evidence directory changed during scan")
+    # F08 owns only the legacy Lab 01 archive and its bare-ID pins.
     policy = snapshot.evidence_retention
     now = datetime.now(timezone.utc)
     reports = sorted(archive.reports, key=lambda row: (recorded_time(row.finished_at), row.run_id), reverse=True)
@@ -159,7 +160,7 @@ def build_plan(directory: Path, snapshot: SettingsSnapshot, active_revision: int
             protections.append("failed_or_errored")
         if policy.preserve_pinned_runs and report.run_id in pins:
             protections.append("pinned")
-        if latest and report.run_id == latest.run_id:
+        if latest and latest.lab_id == report.lab_id and report.run_id == latest.run_id:
             protections.append("latest_dashboard_run")
         if report.cleanup == "error":
             protections.append("cleanup_unconfirmed")
@@ -262,6 +263,10 @@ def apply_plan(store: SettingsStore, connection, plan: Plan, trigger: Trigger) -
 
 
 def after_completed_run(directory: Path, completed: runs.Run) -> None:
+    # This legacy policy must never run in response to native completion,
+    # even if a native report has the same run ID as a Lab 01 report.
+    if completed.lab_id != "lab-01":
+        return
     # The runner still holds the cross-process marker while this hook runs.
     store = SettingsStore(directory)
     attempted = False

@@ -1,6 +1,6 @@
 # Evidence retention
 
-Retention is a global Agent Range setting. The settings database lives at `data/settings.sqlite3` beside the evidence archive. It uses the local application data directory and contains policy values and a revision. The archive continues to store the reports in `data/evidence/`.
+Retention is an Agent Range setting scoped to the legacy Lab 01 archive. Native Labs 05–10 are not governed by this policy, storage totals or pins. The settings database lives at `data/settings.sqlite3` beside the evidence archive. It uses the local application data directory and contains policy values and a revision. The archive continues to store the reports in `data/evidence/`.
 
 ## F07 settings contract
 
@@ -20,7 +20,7 @@ Saving preferences records a policy revision. Automatic enforcement requires a s
 
 - Use the same report identity and validation rules as the Evidence workspace. The archive root belongs to the application. Derive each candidate filename from a validated run ID. Leave unrelated, linked, invalid, or unconfirmed files in place.
 - Rank by report completion time and run ID. A report is eligible if it falls outside the newest configured count or is older than the age limit. Apply enabled protections for failed, errored, and pinned reports after evaluating those criteria. Protected reports can exceed the target count. Skip active runs and defer cleanup during run recovery.
-- Run automatic cleanup after a dashboard-managed run has finalized its evidence and confirmed cleanup. This keeps policy application out of the runner's assertion and cleanup paths. Manual cleanup can also cover reports from CLI runs.
+- Run automatic cleanup after a dashboard-managed Lab 01 run has finalized its evidence and confirmed cleanup. This keeps policy application out of the runner's assertion and cleanup paths. Manual cleanup can also cover reports from CLI runs.
 - Use the same selection rules for preview, manual cleanup, and automatic cleanup. Require confirmation against a current preview before manual removal. Recheck the revision, pins, and candidate file identity before deleting. Preserve run evidence if the application cannot establish that a candidate is eligible. Record actual removals and errors as retention audit entries without raw report data.
 - The archive discovery bounds from F01 remain independent of the policy. A retention preview must account for incomplete discovery explicitly. Changing the count does not raise the archive scan limits. Coverage recalculates from the remaining evidence. Downloads already saved outside the archive remain available.
 
@@ -44,3 +44,18 @@ Cleanup uses the dashboard's cross-process marker and locks settings writes duri
 Settings displays the saved policy revision, validated archive size, pin totals, and cleanup candidates with reasons and protections. It provides separate actions for saving a policy, activating automatic cleanup, and confirming manual cleanup. A changed preview must be refreshed before confirmation. An acknowledged cleanup result stays visible if the subsequent archive refresh fails.
 
 The Evidence history response includes `pinned` for each run. A `null` value means pin storage is unavailable, and the run is still available to inspect or export. Expand a run to pin or unpin its exact ID.
+
+
+## E08.3c — Native retention boundary
+
+The E08.3c review found that the legacy bare-ID archive could incorrectly
+bind a latest native run with the same ID. Exact legacy detail now uses
+`GET /api/v1/evidence/{run_id}/detail`; export, pins, coverage and cleanup
+also discriminate by lab. Automatic cleanup ignores native completion.
+The Settings workspace identifies Lab 01 as the exclusive policy scope.
+
+[ADR-022](../adr/ADR-022-native-evidence-retention-boundary.md) defines the
+future composite pin, coordinated writer/reader, committed bundle, safe
+migration, quarantine, restore, purge, activation and recovery gates. No
+native mutation is implemented; preserve both files and leave split pairs
+outside legacy policy. Do not reuse existing activation for native retention.

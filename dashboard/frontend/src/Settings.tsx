@@ -208,9 +208,10 @@ export default function Settings() {
 
   return <section className="retention-settings" aria-labelledby="retention-heading">
     <div className="lab-heading">
-      <h2 id="retention-heading">Evidence retention</h2>
+      <h2 id="retention-heading">Lab 01 evidence retention</h2>
       <button disabled={!!operation} onClick={() => void perform('load', load)}>Reload settings</button>
     </div>
+    <p>Policy, pins, storage totals and cleanup below apply only to the legacy Lab 01 archive. Native Labs 05–10 retain both evidence and observation files and are excluded from automatic and manual cleanup.</p>
     {operation && <p role="status">{pendingText[operation]}</p>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert" className="retention-error">{error}</p>}
@@ -239,7 +240,7 @@ export default function Settings() {
           </label>
           <label className="retention-check">
             <input type="checkbox" checked={draft.enabled}
-              onChange={event => edit({ enabled: event.currentTarget.checked })} /> Allow automatic cleanup after dashboard runs
+              onChange={event => edit({ enabled: event.currentTarget.checked })} /> Allow automatic cleanup after confirmed Lab 01 dashboard runs
           </label>
           <div className="retention-actions">
             <button type="submit" disabled={!dirty || !policy}>Save policy</button>
@@ -250,7 +251,7 @@ export default function Settings() {
       </form>}
 
       {preview && <section className="lab-card retention-storage" aria-labelledby="retention-storage-heading">
-        <h3 id="retention-storage-heading">Evidence storage</h3>
+        <h3 id="retention-storage-heading">Lab 01 evidence storage</h3>
         <dl>
           <div><dt>Validated reports</dt><dd>{preview.saved_reports}</dd></div>
           <div><dt>Validated storage</dt><dd>{diskSize(preview.saved_bytes)}</dd></div>
@@ -296,8 +297,8 @@ export default function Settings() {
         </div>
         {confirmation && <div className="retention-confirmation">
           <p role="status">{confirmation === 'activate'
-            ? `Activate revision ${preview.settings_revision}. Cleanup will run after future confirmed dashboard runs.`
-            : `Permanently remove the ${candidateCount} eligible ${reportLabel} listed above?`}</p>
+            ? `Activate revision ${preview.settings_revision}. Cleanup will run after future confirmed Lab 01 dashboard runs.`
+            : `Permanently remove the ${candidateCount} eligible Lab 01 ${reportLabel} listed above?`}</p>
           <div className="retention-actions">
             <button disabled={!ready} className={confirmation === 'cleanup' ? 'retention-danger' : undefined}
               onClick={() => confirm(confirmation)}>

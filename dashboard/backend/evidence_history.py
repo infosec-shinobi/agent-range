@@ -159,8 +159,7 @@ EXPORT_FIELDS = {
 }
 
 
-@router.get("/{run_id}/export", response_class=Response)
-def export_evidence(run_id: str, format: ExportFormat):
+def validated_archive_detail(run_id: str) -> ResultView:
     try:
         report = runs.read_run_evidence(runs.manager, run_id, archive_only=True)
         validate_assertion_results(report)
@@ -171,6 +170,18 @@ def export_evidence(run_id: str, format: ExportFormat):
     except YAMLError:
         raise HTTPException(503, "Evidence archive unavailable", headers=NO_STORE) from None
 
+    return report
+
+
+@router.get("/{run_id}/detail", response_model=ResultView)
+def archive_detail(run_id: str, response: Response):
+    response.headers.update(NO_STORE)
+    return validated_archive_detail(run_id)
+
+
+@router.get("/{run_id}/export", response_class=Response)
+def export_evidence(run_id: str, format: ExportFormat):
+    report = validated_archive_detail(run_id)
     if format == "json":
         content = json.dumps(report.model_dump(include=EXPORT_FIELDS), indent=2) + "\n"
         media_type, extension = "application/json", "json"

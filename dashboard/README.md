@@ -642,4 +642,20 @@ Expand a run to revalidate its exact detail. Check the outcome and assertion tab
 
 API: GET `/api/v1/evidence/multi-lab/{lab_id}/{run_id}/export?format=json` or `format=markdown`. Filename includes lab and run identity. JSON includes the scope, recorded mode, guided flag and nested sanitized evidence; Markdown includes the same context and assertion results. No raw observations, project IDs, or diagnostic strings.
 
-Use **Lab 01 archive & pins** for existing Lab 01 date filters, original exports, relationship diagrams and pins. The Settings retention policy and Controls scorecard still apply only to Lab 01; E08.3c reviews multi-lab retention separately, E08.4 owns coverage. See [ADR-021](../docs/adr/ADR-021-multi-lab-historical-evidence.md#e083b--historical-dashboard-and-export).
+Use **Lab 01 archive & pins** for existing Lab 01 date filters, original exports, relationship diagrams and pins. The Settings retention policy and Controls scorecard still apply only to Lab 01; E08.3c completed the retention review, with native mutation deferred behind safety gates ([ADR-022](../docs/adr/ADR-022-native-evidence-retention-boundary.md)). E08.4 owns coverage. See [ADR-021](../docs/adr/ADR-021-multi-lab-historical-evidence.md#e083b--historical-dashboard-and-export).
+
+
+### E08.3c — Retention scope and identity review
+
+**Settings → Lab 01 evidence retention** explicitly limits policy, storage
+totals, pins, manual cleanup and post-Lab 01 automatic cleanup to the legacy
+archive. Native Labs 05–10 retain both report and observation files; neither
+component participates in legacy cleanup. The legacy Evidence and Controls
+drilldowns request GET `/api/v1/evidence/{run_id}/detail`; a native latest run
+with the same ID cannot replace that detail or affect its pin, export or
+coverage. Multi-lab history retains its composite exact detail/export routes.
+
+Native retention/pinning is a future opt-in feature, not a current Settings
+option. [ADR-022](../docs/adr/ADR-022-native-evidence-retention-boundary.md)
+documents why coordinated writers, committed bundles and recoverable
+quarantine/migration must precede any destructive maintenance.
