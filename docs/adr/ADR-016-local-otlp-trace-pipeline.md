@@ -15,3 +15,5 @@ Provide an optional version-tag-pinned OpenTelemetry Collector core Compose proj
 ## Consequences
 
 The native receiver is not the Collector or a general SDK. The optional Collector configuration and live output remain desktop validation work; native HTTP and mirror semantics have fixture tests. No durable or signed evidence, production IAM, real human consent, remote telemetry backend, actual model instrumentation or distributed guarantee. E05 adds visual trace/audit assurance; E08 integrates dashboard execution and history.
+
+E08.2c follow-up: the dashboard-owned runner uses the native receiver only, with guided false, exact run identity and bounded lifecycle events. The optional Collector route remains a CLI experiment; its acknowledgements are not verified debug delivery. See [ADR-020](ADR-020-dashboard-native-run-adapters.md).

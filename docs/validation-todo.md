@@ -2,6 +2,34 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.2c · Lab 08 correlated telemetry Autopilot
+
+Three new adapter tests passed on Linux, including real dashboard-owned subprocess execution and exact-ID audit/export, sequential switch to Lab 07, rejection of inconsistent traces/effects and non-dashboard execution modes, cross-lab event rejection and injected startup failure. Existing native and Trace Explorer tests passed. Full frontend tests and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Desktop/browser verification and optional live Collector debug delivery remain pending.
+
+From repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_telemetry_adapter tools.test_telemetry_lab dashboard.backend.test_telemetry -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_telemetry_adapter tools.test_telemetry_lab dashboard.backend.test_telemetry -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] Expect 23 targeted tests (record any optional symlink skip). Open http://127.0.0.1:8090 and select Lab 08 in Autopilot with Docker stopped if convenient. Confirm manual guide, native receiver/no Collector mirror wording, no browser collector input; start and expect PASS, exit 0, cleanup success, eight assertions with HTTP 200, 403, 200, 403, 503, 503, 200, 200.
+- [ ] Observe 44 events on a complete journal: manager acceptance, manifest, eight actual fixture provisioning/readiness/assertion/cleanup cycles, evidence saved and completion. Generic evidence has the current manifest, per-case results and separate expected trace-state language, not raw span IDs or Lab 01 topology. Check replay, refresh, theme and narrow-screen layout.
+- [ ] Choose **Open in Trace Explorer** and confirm the exact run ID prefilled and automatically loaded, not merely the newest saved CLI run. Verify six complete traces, two expected incomplete, 50 of 52 planned spans, three reads and one approved write. A denied write has no tool span expected and no protected effect; missing-tool-span and receiver-rejection each have an observed read despite one absent tool span. Confirm one exporter drop and one receiver rejection respectively; no Collector debug verification claim. Inspect waterfall and selected attributes; export JSON and verify exact run ID.
+- [ ] Switch back to Autopilot, run Lab 07 and verify the former Lab 08 audit by entering its ID manually in Trace Explorer. Verify the original pair with `python -m tools.run_telemetry_lab --verify-run <run-id>` (project virtual environment): PASS, eight observed scenarios. Confirm both native pairs persist and Lab 08 does not appear in the Lab 01 history/export/scorecard.
+- [ ] Guided terminal and optional live Collector verification remain separate E04 smoke steps; do not run them concurrently with Autopilot. Neither native acceptance nor mirror transport acknowledgment proves actual Collector debug delivery.
+
+[Lab 08 guide](../labs/08-telemetry/README.md) · [Dashboard guide](../dashboard/README.md#e082c--lab-08-correlated-telemetry-autopilot)
+
 ## E08.2b · Lab 07 deterministic context trust Autopilot
 
 Three new adapter tests passed on Linux, including actual API/child execution and switch to Lab 06, rejection of changed mode/provenance/task-envelope/lineage/effect evidence, cross-lab event rejection and injected startup failure. All 22 scoped assertions passed. Existing E03 native tests, including MCP SDK interoperability and guided interruption, passed. The frontend suite and production build passed; Chromium launch could not start because the Playwright executable is missing. Desktop/browser verification remains pending.

@@ -39,6 +39,14 @@ export const executionLabs = {
       'deferred-context-provenance', 'deferred-action-denied', 'stale-turn-context',
       'memory-promotion-denied', 'second-turn-recovery', 'action-unavailable', 'direct-backend-denied'],
   },
+  'lab-08': {
+    runLabel: 'Run Lab 08',
+    name: 'Lab 08 — Correlated agent security telemetry',
+    description: 'Runs eight local HTTP/OTLP assertions using the native receiver. Two intentionally incomplete traces must be detected even when the action succeeds. No external Collector, Docker or LLM is required.',
+    confirmation: 'Start disposable Lab 08 with the native OTLP receiver (no Collector mirror)? Ensure no other lab or manual run is executing.',
+    scenarios: ['approved-read', 'missing-approval', 'approved-write', 'restricted-resource',
+      'policy-unavailable', 'tool-unavailable', 'missing-tool-span', 'receiver-rejection'],
+  },
 } as const;
 export type ExecutionLab = keyof typeof executionLabs;
 

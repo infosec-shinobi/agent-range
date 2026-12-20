@@ -18,6 +18,13 @@ export type TraceList = {runs:TraceSummary[];invalid_pairs:number;scan_limit_rea
 
 const prefix='/api/v1/telemetry/lab-08/runs';
 export const validRunId=(v:string)=>/^[0-9a-f]{32}$/.test(v)&&v!=='0'.repeat(32);
+// A handoff is for the exact completed dashboard-owned Lab 08 report,
+// not whichever saved report happens to be newest in the independent explorer.
+export function traceHandoffId(run:{lab_id:string;run_id:string;project:string;status:string;evidence_path:string|null}):string|null {
+  return run.lab_id==='lab-08' && validRunId(run.run_id) &&
+    run.project==='ar-telemetry-local-'+run.run_id && ['pass','fail','error'].includes(run.status) &&
+    run.evidence_path==='data/lab-08/evidence/'+run.run_id+'.json' ? run.run_id : null;
+}
 type Obj=Record<string,unknown>;
 const object=(v:unknown):v is Obj=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const string=(v:unknown):v is string=>typeof v==='string';

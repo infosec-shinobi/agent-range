@@ -5,11 +5,12 @@ import Timeline from './Timeline';
 import {executionLabs,isExecutionLab,isNativeExecutionLab,type ExecutionLab} from './features/autopilot/labExecution';
 import {streamStatus,useRunEvents} from './features/autopilot/events';
 import Manual from './Manual';
+import {traceHandoffId} from './traceApi';
 import {clearExecutionLock,getRuns,startRun,type Run, type RunEvidence, type RunSnapshot} from './api';
 
 const recoveryGuide='https://github.com/infosec-shinobi/agent-range/blob/main/dashboard/README.md';
 
-export default function Runs(){
+export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
  const [labId,setLabId]=useState<ExecutionLab>('lab-01');
  const [snapshot,setSnapshot]=useState<RunSnapshot|null>(null);
  const [error,setError]=useState('');
@@ -87,17 +88,19 @@ export default function Runs(){
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
-  {latest&&<RunProgress key={latest.run_id} run={latest}/>}
+  {latest&&<RunProgress key={latest.run_id} run={latest} onOpenTrace={onOpenTrace}/>}
   <Manual key={labId} labId={labId}/>
  </section>
 }
 
 
-function RunProgress({run}:{run:Run}){
+function RunProgress({run,onOpenTrace}:{run:Run;onOpenTrace:(runId:string)=>void}){
  const [evidence,setEvidence]=useState<RunEvidence|null>(null);
+ const traceId=traceHandoffId(run);
  return <>
   {run.lab_id==='lab-01'?<ExecutionProgress run={run} evidence={evidence}/>:<NativeProgress run={run}/>}
   {run.status!=='running'&&run.evidence_path&&<Results runId={run.run_id} onEvidence={setEvidence}/>}
+  {traceId&&<section className="lab-card"><h3>Trace audit</h3><p>Open this exact run for received spans, expected topology and independent effects. Expected trace gaps do not imply failed security assertions.</p><button onClick={()=>onOpenTrace(traceId)}>Open in Trace Explorer</button></section>}
   {isNativeExecutionLab(run.lab_id)&&run.evidence_path&&<p>Fixture decisions and effects: <code>data/{run.lab_id}/observations/{run.run_id}.json</code>. This run is not part of the Lab 01 archive or scorecard.</p>}
  </>;
 }
@@ -110,6 +113,7 @@ function NativeProgress({run}:{run:Run}){
   <h2>Execution progress</h2>
   {run.lab_id==='lab-06'&&<p>Scripted reviewer (not a live human approval). Each scenario starts and tears down its own fixture; provisioning and cleanup events refer to those individual fixtures.</p>}
   {run.lab_id==='lab-07'&&<p>Deterministic proposal stub (not an actual prompt injection or model evaluation). Each scenario starts and tears down its own fixture; deferred context and recovery are exercised within their respective scenarios.</p>}
+  {run.lab_id==='lab-08'&&<p>Native OTLP receiver, no Collector mirror. Each scenario has its own fixture lifecycle. A passing assertion can include a deliberately missing or rejected span; trace completeness is audited separately in Trace Explorer.</p>}
   <p role="status">{streamStatus(events)}</p>
   {(events.connection==='unavailable'||events.connection==='invalid')&&<button onClick={()=>setAttempt(a=>a+1)}>Replay execution events</button>}
   <Timeline rows={events.rows}/>

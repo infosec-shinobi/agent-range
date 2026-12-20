@@ -1,6 +1,6 @@
 # Lab 08 — Correlated agent security telemetry (E04)
 
-**Status:** Native traces and verification implemented. Windows/macOS smoke and live Docker OpenTelemetry Collector validation pending. E05 adds the read-only Trace Explorer (browser validation pending); E08 owns integrated lab execution and evidence history.
+**Status:** Native traces and verification implemented. Windows/macOS smoke and live Docker OpenTelemetry Collector validation pending. E05 adds the read-only Trace Explorer; E08.2c adds native dashboard Autopilot and exact-run handoff (browser validation pending); multi-lab history remains future work.
 
 ## Objective
 
@@ -146,14 +146,14 @@ The [ATLAS-L09 subset](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md#at
 
 ## Cleanup and limitations
 
-Native listeners are torn down for every scenario. Optional Collector stays running until the user stops the dedicated Compose project. No production TLS/IAM, resilient asynchronous telemetry, remote log store, SIEM/Grafana/Tempo backend, reliable distributed clocks, automatic trace instrumentation or actual model workflow is claimed. A collector or exporter cannot guarantee business-operation absence; compare expected and observed effects independently. A forced kill cannot certify cleanup. E08 will integrate the lab; do not copy these reports into Lab 01 history.
+Native listeners are torn down for every scenario. Optional Collector stays running until the user stops the dedicated Compose project. No production TLS/IAM, resilient asynchronous telemetry, remote log store, SIEM/Grafana/Tempo backend, reliable distributed clocks, automatic trace instrumentation or actual model workflow is claimed. A collector or exporter cannot guarantee business-operation absence; compare expected and observed effects independently. A forced kill cannot certify cleanup. E08.2c integrates native Autopilot, not the historical archive; do not copy these reports into Lab 01 history.
 
 ## E05 — Inspect saved traces in the dashboard
 
-1. Generate a native run with the runner above. Keep the printed run ID.
+1. Generate a native run with the runner above or select Lab 08 in Autopilot. Keep the exact run ID; the dashboard offers **Open in Trace Explorer** on saved latest-run evidence.
 2. Build the existing dashboard frontend (`npm ci` and `npm run build` in `dashboard/frontend`), then from the repository root use the normal dashboard launcher, or run `python -m uvicorn dashboard.backend.main:app --host 127.0.0.1 --port 8090 --workers 1` in the existing runner environment for read-only inspection without Docker.
 3. Open http://127.0.0.1:8090 and navigate to **Trace Explorer**. Select a discovered run or enter the exact run ID. The archive is capped at 100 directory entries for discovery; explicit ID lookup remains available.
 4. For the native passing run check 50 received / 52 planned spans, six complete traces and two gaps. Compare missing-approval (complete, no tool expected or invoked) to missing-tool-span and receiver-rejection (incomplete, one actual read each).
 5. Select a received span for exact IDs, timing, recorded attributes/events and expected semantics. Verify approval consumption and the independent one-write counter in approved-write. Export **Download audit JSON** and compare the selected run ID, manifest, scope, received spans, gap and effect checks. The export endpoint revalidates the pair; arbitrary diagnostic text is excluded.
 
-See [ADR-017](../../docs/adr/ADR-017-lab08-trace-audit-view.md) and [validation checklist](../../docs/validation-todo.md#e05--lab-08-trace-explorer). The UI does not execute Lab 08 or integrate it into the earlier evidence archive; E08 remains responsible. The JSON is a validated local projection, not a signature or an independent real Collector debug-delivery check.
+See [ADR-017](../../docs/adr/ADR-017-lab08-trace-audit-view.md) and [validation checklist](../../docs/validation-todo.md#e05--lab-08-trace-explorer). Autopilot executes the fixed native non-guided route only, with a 120-second deadline and 44 events on success. The optional Collector mirror and guided terminal route remain separate; the independent audit and generic latest-run results do not add Lab 08 to the earlier history, retention or scorecard. The JSON is a validated local projection, not a signature or an independent real Collector debug-delivery check.

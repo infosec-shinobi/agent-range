@@ -66,12 +66,13 @@ function TraceDetail({scenario}:{scenario:Scenario}){
   </section>;
 }
 
-export default function TraceExplorer(){
+export default function TraceExplorer({initialRunId=null}:{initialRunId?:string|null}){
   const [list,setList]=useState<TraceList|null>(null);
   const [listError,setListError]=useState('');
   const [refresh,setRefresh]=useState(0);
-  const [id,setId]=useState('');
-  const [requested,setRequested]=useState<{id:string}|null>(null);
+  const initial=initialRunId&&validRunId(initialRunId)?initialRunId:null;
+  const [id,setId]=useState(initial??'');
+  const [requested,setRequested]=useState<{id:string}|null>(initial?{id:initial}:null);
   const [run,setRun]=useState<TraceRun|null>(null);
   const [error,setError]=useState('');
   const [scenarioId,setScenarioId]=useState('');
@@ -113,7 +114,7 @@ export default function TraceExplorer(){
   const complete=observed.filter(s=>s.observed?.trace_check.state==='complete').length;
   const gaps=observed.length-complete;
   return <section className="trace-explorer" aria-label="Lab 08 trace explorer">
-    <div className="lab-card"><h2>Lab 08 · Saved telemetry</h2><p>Read-only audit of native synthetic HTTP/OTLP runs. To generate a run, execute <code>python -m tools.run_telemetry_lab</code> from the repository root.</p>
+    <div className="lab-card"><h2>Lab 08 · Saved telemetry</h2><p>Read-only audit of native synthetic HTTP/OTLP runs. Generate a native run in Autopilot or execute <code>python -m tools.run_telemetry_lab</code> from the repository root. Audits validate report pairs independently of Autopilot run status.</p>
       <form className="trace-form" onSubmit={e=>{e.preventDefault();if(validRunId(id.trim()))open(id.trim())}}>
         <label>Run ID<input value={id} onChange={e=>setId(e.target.value)} placeholder="32-character run ID" maxLength={32} /></label><button disabled={!validRunId(id.trim())} type="submit">Open trace</button>
       </form>

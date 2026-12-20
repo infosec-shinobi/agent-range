@@ -48,7 +48,7 @@ class ContextAdapterTests(unittest.TestCase):
               patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
               TestClient(app) as client):
             self.assertEqual(client.get("/api/v1/runs").json()["supported_labs"],
-                             ["lab-01", "lab-05", "lab-06", "lab-07"])
+                             ["lab-01", "lab-05", "lab-06", "lab-07", "lab-08"])
             self.assertEqual(client.post("/api/v1/runs", json={"lab_id": "lab-07"}).status_code, 403)
             for extra in ({"guided": True}, {"prompt": "arbitrary user data"}, {"command": "arbitrary operation"}):
                 self.assertEqual(client.post("/api/v1/runs", json={"lab_id": "lab-07", **extra},

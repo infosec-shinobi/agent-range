@@ -59,3 +59,5 @@ passing assertion when loss was deliberately expected.
 - Native CLI, dashboard API and frontend tests validate the contract; actual
   browser interactions/themes/visual layout, Windows/macOS and real Collector
   runtime remain in the validation queue.
+
+E08.2c follow-up: Autopilot now supports native Lab 08 and hands off the exact saved run ID to the existing independent explorer. The read-only audit still accepts structurally valid native CLI pairs including guided or mirror mode, revalidates on export, and remains separate from dashboard execution status, Lab 01 history and control scoring. See [ADR-020](ADR-020-dashboard-native-run-adapters.md).

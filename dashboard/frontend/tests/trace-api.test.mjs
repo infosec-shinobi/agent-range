@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getTraceList, getTraceRun, exportTraceRun, validRunId } from '../src/traceApi.ts';
+import { getTraceList, getTraceRun, exportTraceRun, validRunId, traceHandoffId } from '../src/traceApi.ts';
 
 const id='a'.repeat(32);
 const signal=new AbortController().signal;
@@ -44,4 +44,16 @@ test('export goes through the revalidation endpoint and fails on stale evidence'
   assert.equal(fetch.mock.calls[0].arguments[0],'/api/v1/telemetry/lab-08/runs/'+id+'/export');
   fetch.mock.mockImplementation(async()=>new Response('{}',{status:404}));
   await assert.rejects(exportTraceRun(id,signal),/invalid or stale/);
+});
+
+
+test('Autopilot trace navigation targets only the exact validated terminal Lab 08 run', () => {
+  const latest={lab_id:'lab-08',run_id:id,project:'ar-telemetry-local-'+id,status:'pass',evidence_path:'data/lab-08/evidence/'+id+'.json'};
+  assert.equal(traceHandoffId(latest),id);
+  assert.equal(traceHandoffId({...latest,status:'fail'}),id); // failed assertions may still have audit evidence
+  for(const change of [{status:'running'},{lab_id:'lab-07'},{evidence_path:null},
+    {evidence_path:'data/lab-08/evidence/'+'b'.repeat(32)+'.json'},
+    {project:'ar-context-local-'+id},{run_id:'../history'},{run_id:'0'.repeat(32)}]){
+    assert.equal(traceHandoffId({...latest,...change}),null);
+  }
 });
