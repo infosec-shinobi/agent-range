@@ -1,6 +1,6 @@
 # Lab 09 — Emergency containment
 
-**E06 · Native local fixture.** Demonstrate an independent agent kill switch,
+**E06 / E08.2d · Native local fixture, CLI and dashboard Autopilot.** Demonstrate an independent agent kill switch,
 not a process termination mechanism. The same opaque test credential is reused
 before and after suspension, then after revocation and restoration. No Docker,
 LLM, paid provider, real IAM or production secrets are required.
@@ -133,6 +133,21 @@ exact manifest identity, fixed scenario prefix, trace IDs, event order, effects,
 status/decision and propagation arithmetic. This is consistency validation, not
 cryptographic integrity or forensic proof.
 
+### Dashboard Autopilot (E08.2d)
+
+Launch the normal [dashboard](../../dashboard/README.md#b07--packaged-host-startup),
+select **Lab 09 — Emergency containment**, and choose **Run Lab 09**.
+Autopilot uses the fixed native non-guided route with a 120-second deadline,
+a scripted reviewer and one shared fixture. A complete successful run has
+31 timeline events (including manager acceptance/completion and 23 assertions).
+The latest-run evidence projection independently validates the native pair,
+including authority state, event correlation, protected effects and propagation
+arithmetic. It does not expose raw audit records or propagation values in the
+generic table; inspect the exact local sidecar for those measurements. Separate
+guided CLI execution remains available when Autopilot is idle. The Lab 01
+archive/retention/scorecard and Lab 08 OTLP Trace Explorer do not ingest these
+reports. Desktop/browser smoke remains pending.
+
 ### Interpret propagation
 
 Both gateways check the shared live authority synchronously. For suspension
@@ -141,7 +156,7 @@ transition's HTTP acknowledgement. It records **commit-to-denial**,
 **acknowledgement-to-probe-start** and **acknowledgement-to-denial** in nanoseconds
 using one process's monotonic clock. Commit-to-denial is an observed
 upper bound on that particular probe, including sequential scheduling, HTTP
-and audit overhead. It is not a measured push/cache refresh interval, internal
+and audit overhead (plus bounded journal writes in Autopilot). It is not a measured push/cache refresh interval, internal
 instant of enforcement, a synchronized distributed clock or an enterprise SLA.
 It does not prove uninterrupted denial between probes.
 
@@ -176,4 +191,4 @@ It does not prove uninterrupted denial between probes.
 See [ADR-018](../../docs/adr/ADR-018-local-emergency-containment.md),
 [validation queue](../../docs/validation-todo.md), and
 [ATLAS design guide](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md).
-E08 and J09 own multi-lab dashboard and visualization integration.
+E08.2d integrates native Autopilot. E08.3–E08.6 and J09 own generalized evidence, control coverage, lab-specific visualization and cross-lab verification.

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { allowedScenario, executionLabs, isExecutionLab, isNativeExecutionLab } from '../src/features/autopilot/labExecution.ts';
 
 test('pilot selection and event scenario sets are isolated', () => {
-  assert.deepEqual(Object.keys(executionLabs), ['lab-01', 'lab-05', 'lab-06', 'lab-07', 'lab-08']);
+  assert.deepEqual(Object.keys(executionLabs), ['lab-01', 'lab-05', 'lab-06', 'lab-07', 'lab-08', 'lab-09']);
   assert.equal(executionLabs['lab-01'].scenarios.length, 5);
   assert.equal(executionLabs['lab-05'].scenarios.length, 11);
   assert.equal(executionLabs['lab-06'].scenarios.length, 16);
   assert.equal(executionLabs['lab-07'].scenarios.length, 22);
   assert.equal(executionLabs['lab-08'].scenarios.length, 8);
+  assert.equal(executionLabs['lab-09'].scenarios.length, 23);
   assert.equal(allowedScenario('lab-05', 'approved-read'), true);
   assert.equal(allowedScenario('lab-01', 'approved-read'), false);
   assert.equal(allowedScenario('lab-05', 'active-read'), false);
@@ -30,7 +31,8 @@ test('Lab 06 presents a scripted reviewer, not a live approval UI', () => {
   assert.equal(isNativeExecutionLab('lab-01'), false);
   assert.equal(isNativeExecutionLab('lab-07'), true);
   assert.equal(isNativeExecutionLab('lab-08'), true);
-  assert.equal(isNativeExecutionLab('lab-09'), false);
+  assert.equal(isNativeExecutionLab('lab-09'), true);
+  assert.equal(isNativeExecutionLab('lab-10'), false);
 });
 
 
@@ -55,4 +57,18 @@ test('Lab 08 uses native OTLP and distinguishes expected trace gaps', () => {
   assert.equal(allowedScenario('lab-08', 'missing-tool-span'), true);
   assert.equal(allowedScenario('lab-07', 'missing-tool-span'), false);
   assert.equal(allowedScenario('lab-08', 'approved-execution'), false);
+});
+
+test('Lab 09 has one shared fixture, scoped live checks and scripted recovery', () => {
+  const lab=executionLabs['lab-09'];
+  assert.equal(lab.runLabel, 'Run Lab 09');
+  assert.match(lab.description, /one disposable local HTTP fixture/);
+  assert.match(lab.description, /not a process kill switch/);
+  assert.match(lab.confirmation, /synthetic credentials and scripted recovery/);
+  for(const id of ['suspend','suspended-a','suspended-b','still-valid','issuance-blocked',
+    'revoked-a','revoked-b','old-after-recovery','authority-outage','expired-credential']){
+    assert.equal(allowedScenario('lab-09', id),true);
+    assert.equal(allowedScenario('lab-08', id),false);
+  }
+  assert.equal(allowedScenario('lab-09','missing-tool-span'),false);
 });

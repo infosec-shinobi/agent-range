@@ -67,3 +67,12 @@ time describes local observations rather than synthetic cache lag.
 
 ATLAS-L07 technique links are versioned design relevance, not observed attack
 execution, accepted framework alignment or mitigation efficacy.
+
+E08.2d follow-up: the fixed dashboard-owned subprocess executes the complete
+single-fixture sequence with non-guided mode and exact run identity. It retains
+the same report contract, verifies propagation and audit evidence before
+acceptance and emits bounded lifecycle/assertion events. Dashboard journal I/O
+adds local scheduling overhead to the sequential commit-to-denial bounds.
+Full audit and timing detail remains in the local sidecar; J09 and E08.3–E08.6
+retain their visualization and multi-lab integration scopes. See
+[ADR-020](ADR-020-dashboard-native-run-adapters.md).

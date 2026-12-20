@@ -2,6 +2,34 @@
 
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
+## E08.2d · Lab 09 emergency containment Autopilot
+
+Five new adapter tests passed on Linux, including real dashboard-owned subprocess execution and switch to Lab 08, rejection of changed mode/state/audit/propagation evidence, cross-lab event rejection, actual denial with injected audit loss, and injected startup/teardown faults. Existing seven E06 native tests passed. Full frontend tests and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Desktop/browser verification remains pending; D06 integrated IAM and runtime isolation remain outside this fixture.
+
+From repository root on Windows PowerShell 5.1/7+:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m unittest dashboard.backend.test_containment_adapter tools.test_containment_lab -v
+.\.venv\Scripts\python.exe dashboard/launch.py --setup
+```
+
+On macOS/Linux:
+
+```bash
+git pull --ff-only
+.venv/bin/python -m unittest dashboard.backend.test_containment_adapter tools.test_containment_lab -v
+.venv/bin/python dashboard/launch.py --setup
+```
+
+- [ ] Expect 12 targeted tests. Open http://127.0.0.1:8090 and select Lab 09 in Autopilot with Docker stopped if convenient. Confirm the matching manual guide, single shared fixture, synthetic credentials and scripted recovery, and wording that explicitly excludes production IAM and process termination. Start and expect PASS, exit 0, successful cleanup, 23 assertions with HTTP sequence 200, 200, 200, 401, 200, 403, 403, 200, 403, 401, 409, 200, 401, 401, 409, 200, 200, 401, 200, 200, 503, 200, 401.
+- [ ] Observe 31 events on a complete journal: manager acceptance, manifest, one fixture provisioning/readiness, 23 assertions, one cleanup start/success, evidence saved and completion. Verify generic evidence and control context without raw audit records, credential values, timing values or Lab 01 topology. Select another lab without starting; latest Lab 09 results remain. Check timeline replay, refresh, light/dark themes and narrow-screen layout.
+- [ ] Verify the exact native pair with `python -m tools.run_containment_lab --verify-run <run-id>` (project virtual environment). Expect PASS and 23 observed scenarios. Inspect `data/lab-09/observations/<run-id>.json`: guided false, 38 received fixture audit events, four authorized reads total with unchanged counter through denied cases, three issued grants (one revoked, one expired); original grant 403 at both gateways while independently valid, issuance 403, then 401 after revocation including after restore. Verify actual independent scripted-review state, controlled authority 503, restored 200 and confirmed expiry 401.
+- [ ] Inspect all four `propagation` rows: suspension and revocation at gateways A and B, with nonnegative commit-to-denial >= acknowledgement-to-denial >= acknowledgement-to-probe-start. Values vary by run; these are sequential local observed bounds including journal I/O, HTTP/audit/scheduling overhead, not a distributed SLA. Do not use SSE receipt timestamps to compute enforcement delay.
+- [ ] Run Lab 08 after Lab 09. Verify distinct pairs and Lab 08 exact-run Trace Explorer handoff; Lab 09 remains accessible through its local verifier only, absent from Lab 08 trace discovery and Lab 01 history, retention, export and scorecard. Guided terminal smoke remains E06's separate checklist; do not run concurrently with Autopilot.
+
+[Lab 09 guide](../labs/09-emergency-containment/README.md) · [Dashboard guide](../dashboard/README.md#e082d--lab-09-emergency-containment-autopilot)
+
 ## E08.2c · Lab 08 correlated telemetry Autopilot
 
 Three new adapter tests passed on Linux, including real dashboard-owned subprocess execution and exact-ID audit/export, sequential switch to Lab 07, rejection of inconsistent traces/effects and non-dashboard execution modes, cross-lab event rejection and injected startup failure. Existing native and Trace Explorer tests passed. Full frontend tests and production build passed (Vite chunk-size advisory); Chromium launch failed because the Playwright browser executable is missing. Desktop/browser verification and optional live Collector debug delivery remain pending.

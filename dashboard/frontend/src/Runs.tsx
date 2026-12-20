@@ -114,6 +114,7 @@ function NativeProgress({run}:{run:Run}){
   {run.lab_id==='lab-06'&&<p>Scripted reviewer (not a live human approval). Each scenario starts and tears down its own fixture; provisioning and cleanup events refer to those individual fixtures.</p>}
   {run.lab_id==='lab-07'&&<p>Deterministic proposal stub (not an actual prompt injection or model evaluation). Each scenario starts and tears down its own fixture; deferred context and recovery are exercised within their respective scenarios.</p>}
   {run.lab_id==='lab-08'&&<p>Native OTLP receiver, no Collector mirror. Each scenario has its own fixture lifecycle. A passing assertion can include a deliberately missing or rejected span; trace completeness is audited separately in Trace Explorer.</p>}
+  {run.lab_id==='lab-09'&&<p>One shared fixture keeps the original credential across suspension, revocation and recovery. Both gateways consult the live authority; recovery uses a scripted reviewer. The local report records sequential commit-to-observed-denial bounds, not a distributed SLA or runtime isolation.</p>}
   <p role="status">{streamStatus(events)}</p>
   {(events.connection==='unavailable'||events.connection==='invalid')&&<button onClick={()=>setAttempt(a=>a+1)}>Replay execution events</button>}
   <Timeline rows={events.rows}/>

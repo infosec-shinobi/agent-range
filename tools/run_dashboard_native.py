@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import re
 
-from tools import run_approval_lab, run_context_lab, run_mcp_lab, run_telemetry_lab
+from tools import run_approval_lab, run_containment_lab, run_context_lab, run_mcp_lab, run_telemetry_lab
 from tools.operation_events import Emitter
 
 # Only explicitly reviewed native entry points can be launched.
@@ -12,6 +12,7 @@ NATIVE_RUNNERS = {
     "lab-06": (run_approval_lab.run, frozenset(c.id for c in run_approval_lab.CASES)),
     "lab-07": (run_context_lab.run, frozenset(c.id for c in run_context_lab.CASES)),
     "lab-08": (run_telemetry_lab.run, frozenset(c.id for c in run_telemetry_lab.CASES)),
+    "lab-09": (run_containment_lab.run, frozenset(c.id for c in run_containment_lab.CASES)),
 }
 
 

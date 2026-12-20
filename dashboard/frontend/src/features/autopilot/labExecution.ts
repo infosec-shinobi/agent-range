@@ -47,6 +47,17 @@ export const executionLabs = {
     scenarios: ['approved-read', 'missing-approval', 'approved-write', 'restricted-resource',
       'policy-unavailable', 'tool-unavailable', 'missing-tool-span', 'receiver-rejection'],
   },
+  'lab-09': {
+    runLabel: 'Run Lab 09',
+    name: 'Lab 09 — Emergency containment',
+    description: 'Runs 23 assertions in one disposable local HTTP fixture across two live gateways. Distinguishes suspension, blocked issuance, revocation, expiry and scripted recovery. No Docker, LLM or production IAM; not a process kill switch.',
+    confirmation: 'Start disposable Lab 09 with synthetic credentials and scripted recovery? Ensure no other lab or manual run is executing.',
+    scenarios: ['issue-original', 'baseline-a', 'baseline-b', 'unauthorized-suspend', 'suspend',
+      'suspended-a', 'suspended-b', 'still-valid', 'issuance-blocked', 'direct-resource',
+      'premature-recovery', 'revoke', 'revoked-a', 'revoked-b', 'unreviewed-recovery',
+      'approve-recovery', 'recover', 'old-after-recovery', 'issue-fresh', 'fresh-read',
+      'authority-outage', 'outage-recovery', 'expired-credential'],
+  },
 } as const;
 export type ExecutionLab = keyof typeof executionLabs;
 

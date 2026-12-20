@@ -1,7 +1,7 @@
 # ADR-020 — Fixed dashboard run adapters and native pilot
 
-- Status: accepted for E08.1 and extended in E08.2a–c; desktop validation pending
-- Scope: Labs 01, 05–08
+- Status: accepted for E08.1 and extended in E08.2a–d; desktop validation pending
+- Scope: Labs 01, 05–09
 
 ## Context and decision
 
@@ -25,6 +25,10 @@ Lab 07 reuses the fixed internal launcher and 120-second deadline with a distinc
 
 Lab 08 uses the same fixed launcher and deadline with `ar-telemetry-local-` identity and eight scoped scenario IDs. It requires both native mode and an explicit false guided flag; even consistent CLI-guided or mirror reports are not acceptable as dashboard-owned runs. The native reader independently reconstructs trace topology/semantics, expected gap states, exporter counters and protected effects; a valid HTTP status alone is insufficient. Each fixture lifecycle emits actual progress (44 events in a complete run). Generic evidence remains bounded and distinct from the existing Trace Explorer projection. Autopilot transfers only the exact saved run ID; Trace Explorer revalidates the native evidence pair, independently of the manager and later runs. The optional Collector mirror, debug-log verification, guided CLI, generalized archive and production-effectiveness claims remain out of scope.
 
+## E08.2d extension: emergency containment
+
+Lab 09 requires exact `ar-containment-local-` identity, native non-guided report pair and 23 scoped scenario IDs. It differs from the per-case fixtures in Labs 06–08: a single live authority and protected resource must persist from baseline through suspension, revocation, recovery and expiry. The runner emits one provisioning/readiness/cleanup cycle and one assertion per actual case (31 total SSE events on success). The existing native reader rechecks state revisions, issued/revoked grants, protected reads, expected authenticated HTTP audit events and propagation arithmetic; no raw credentials, audit records or timing values enter generic results. The sidecar retains observed sequential local timings, including journal/HTTP/audit overhead; no distributed SLA, actual Collector integration, process termination or D06 claim. Startup/cleanup error retains the execution marker; successful cleanup after an assertion mismatch releases it. Guided CLI, Lab 08 Trace Explorer, general archive and scorecard scopes remain distinct.
+
 ## Alternatives
 
 - Run lab functions on API worker threads: rejected because bounded shutdown, independent process lifecycle and existing lock semantics matter.
@@ -34,6 +38,6 @@ Lab 08 uses the same fixed launcher and deadline with `ar-telemetry-local-` iden
 
 ## Consequences
 
-The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05–08 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
+The shared manager needs only the adapter contract and lab-aware event vocabulary; each future native lab must explicitly wire its runner, validated evidence pair, scope and cleanup semantics. Native and Compose recovery remain distinct. The UI offers the server-supported labs and generic native timeline; no borrowed Lab 01 topology or fabricated identity event. The Lab 05–09 terminal guided flows remain manual. Historical integration, lab-specific visualizations and cancellation review are intentionally deferred.
 
-[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md) · [Lab 07](../../labs/07-context-trust/README.md) · [Lab 08](../../labs/08-telemetry/README.md)
+[Milestones](../architecture/e08-lab-integration.md) · [Lab 05](../../labs/05-mcp-tool-authorization/README.md) · [Lab 06](../../labs/06-human-approval/README.md) · [Lab 07](../../labs/07-context-trust/README.md) · [Lab 08](../../labs/08-telemetry/README.md) · [Lab 09](../../labs/09-emergency-containment/README.md)
