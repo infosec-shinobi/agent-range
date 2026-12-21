@@ -3,6 +3,24 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5a · Evidence-aware visualization contract and Lab 05 pilot
+
+Linux regression: 214 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 46 frontend tests and production build. Six new frontend tests check explicit registry, topology continuity, exact LF/CRLF manifest pins, scoped scenario selection, recorded failure/error/NOT_RUN, duplicate/missing/mismatched evidence and no fabricated observed overlays. Packaged index HTTP 200; actual TypeScript client against local Uvicorn verified real Lab 05 pass and interrupted pairs: approved read 200 with one call/read, denied record 403 with zero calls/reads, interrupted NOT_RUN with null actual. A separate fault-injected local fixture made two real reads instead of one with actual HTTP 200: saved assertion ERROR, independently verified report pair and subsequent NOT_RUN preserved in the client. Browser executable unavailable; not an interactive-browser validation.
+
+```bash
+python -m unittest tools.test_mcp_lab dashboard.backend.test_multi_lab_history -v
+cd dashboard/frontend
+npm ci
+npm test
+npm run build
+```
+
+- [ ] In packaged and Vite modes, run Lab 05, expand Validated evidence → Scenario walkthrough and recorded evidence (pilot). Open the same run via Evidence → Multi-lab history and the approved-read/restricted-record Controls drilldowns. Confirm exact lab, run, manifest, recorded outcome and HTTP; Controls starts on the selected assertion.
+- [ ] Step forward/back and play both expected flows; inspect nodes, switch scenario while playing, close/reopen, refresh and switch run/lab. Verify no other scenario can be selected within the topology renderer and the graph is labeled expected/illustrative throughout. Restricted-record ends at the gateway, no highlighted tool/read invocation. No stale recorded assertion from a previous run.
+- [ ] In both themes at desktop and narrow viewport sizes, verify keyboard navigation, reduced motion, readable SVG/scroll/zoom, readable manifest/ID wrapping, and expected-versus-recorded sections stacking without overflow.
+- [ ] With a disposable guided interruption or failing pair, compare the exact assertion and local saved report. NOT_RUN must not show an actual HTTP status; matching actual/expected HTTP must not override an error. Test a changed manifest only in a disposable checkout/archive; the diagram must refuse to attach observations. Confirm no Lab 01 or other native-lab diagram is borrowed and no execution/retention mutation occurs.
+- [ ] On Windows verify a fresh LF or CRLF checkout produces one of the two reviewed Lab 05 manifest digest pins; do not normalize historical evidence or edit its digest to force a match. Browser, Windows and macOS checks remain queued.
+
 ## E08.4 · Scoped multi-lab control coverage
 
 Linux regression: 214 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), all 40 frontend tests and production build. The targeted history suite has 20 tests. Actual native fixture reports from all six labs plus the legacy fixture gave 127 mapped scenarios across 32 of 71 controls; a clean passing fixture archive shows 32 assertion-passed controls and 39 untested. Equal HTTP 403 audit-loss failure, an interrupted guided run, stale/invalid/pending sources, exact-reference drift, scope selection and read-only bounded scans are covered. The packaged index returned HTTP 200; the actual TypeScript API client against a running local Uvicorn server verified all 71 controls, 127 scenarios, exact equal-HTTP failure drilldown and a single-lab scope. This is not a production-effectiveness assessment.

@@ -518,3 +518,11 @@ code, pre {font-family:var(--font-mono);}
 .historical-metadata dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .historical-id-input { flex: 1 1 260px; min-width: 0; }
 .history-disclosure code, .history-detail code { overflow-wrap: anywhere; }
+
+/* Scenario design is separate from the exact recorded assertion. */
+.lab-visualization { margin-top: 14px; min-width: 0; }
+.lab-visualization > details > summary { cursor: pointer; font-weight: 600; }
+.lab-visualization-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; margin: 14px 0; }
+.lab-visualization-facts { border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-wrap: anywhere; min-width: 0; }
+.lab-visualization-facts h4 { margin: 0 0 8px; }
+.lab-visualization-facts p:last-child { margin-bottom: 0; }

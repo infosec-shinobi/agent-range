@@ -85,6 +85,10 @@ Start a fresh guided run. Press Enter before each checkpoint to execute the actu
 
 HTTP is observed at the gateway except step 10, which explicitly probes the backend's own authentication boundary with the trusted test agent's front-door capability. MCP JSON-RPC results (including tool errors) are checked separately by the gateway; a 200 transport response alone cannot produce a passing assertion. The runner confirms the expected result shape, policy decision, counter deltas, absence of contact with the unregistered server, and cleanup. The 503 is an intentionally unavailable local MCP fixture, not proof of behavior for all network or policy failures.
 
+## Dashboard evidence-aware walkthrough (pilot)
+
+After a validated Lab 05 run, expand **Scenario walkthrough and recorded evidence (pilot)** in Autopilot or an exact saved run under Evidence → Multi-lab history. Approved-read and restricted-record show the authored expected logical flow beside the saved assertion outcome and actual HTTP. The diagram is not a trace, and the expected effect description is not the actual counter projection. Inspect the validated local observation report for numeric counters. The remaining nine scenario paths and richer decision/effect details are planned for E08.5b. See [ADR-024](../../docs/adr/ADR-024-evidence-aware-lab-visualization.md).
+
 ## Automated run
 
 The same manifest and fixtures can run without prompts:

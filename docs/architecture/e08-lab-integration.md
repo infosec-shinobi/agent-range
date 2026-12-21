@@ -8,7 +8,7 @@ E08 remains one work package in the roadmap. The following milestones keep imple
 | E08.2 | Implemented; desktop validation queued | E08.2a–e Labs 06–10 implemented. All six native adapters (including E08.1 Lab 05) expose 122 scoped assertions; native HTTP/OTLP and effects, observed events, terminal guides, latest-run evidence and independent Lab 08 Trace Explorer preserved. |
 | E08.3 | Implemented; desktop validation queued | E08.3a implemented: bounded multi-lab read-only list/detail and exact pair validation ([ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md)); E08.3b dashboard browse/export implemented; desktop checks queued. E08.3c retention/pinning review and legacy identity hardening implemented; native mutation deferred behind explicit safety gates. Preserve legacy evidence compatibility. |
 | E08.4 | Implemented; desktop validation queued | Seven-lab or individual-lab scoped coverage, exact assertion drilldowns, latest attempt and prior conclusive result, explicit unresolved sources, preserved legacy scorecard ([ADR-023](../adr/ADR-023-multi-lab-scoped-coverage.md)). |
-| E08.5 | Planned | Lab-specific decision/effect visualization and richer guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
+| E08.5 | In progress | E08.5a reusable manifest-pinned assertion-aware walkthrough and Lab 05 two-scenario pilot implemented; E08.5b–e expand lab-specific decision/effect visualization and guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
 | E08.6 | Planned | Cross-lab execution, regression, failure/recovery and bounded cancellation review; packaged browser and cross-platform smoke checks. |
 
 ## E08.1 pilot boundary
@@ -63,3 +63,22 @@ Native writers and independent readers do not yet share an exclusion/commit prot
 Controls defaults to all seven supported labs, with individual lab scopes and a separate legacy Lab 01 scorecard. A shared bounded historical scan supplies validated current-manifest assertions to the new read-only scorecard API. All 71 draft controls remain visible; the current seven manifests map 127 distinct composite scenarios to 32 controls. Latest attempts and last conclusive results retain exact lab/run/scenario identities, manifest digests, recorded modes and validation scopes. A failing latest assertion takes precedence even when HTTP matches; an interrupted attempt or unresolved source prevents a complete passing state. No mapping or attempt is untested, not a failure. Exact drilldown independently revalidates the saved assertion. No framework projection, control acceptance, native retention or production effectiveness is inferred. See [ADR-023](../adr/ADR-023-multi-lab-scoped-coverage.md).
 
 Linux regression covers all six native fixtures, a legacy report, equal-HTTP audit loss, guided interruption, empty/scoped archives, unresolved evidence and read limits. Desktop verification is queued. Next E08.5: lab-specific visualization and guided walkthroughs in reviewable increments.
+
+
+## E08.5 — Evidence-aware visualization increments
+
+| Increment | Status | Scope |
+| --- | --- | --- |
+| E08.5a | Implemented; desktop validation queued | Versioned typed, code-owned visualization registry; manifest-pinned scenario-to-flow contract; exact saved assertion beside authored path, reusable selection/renderer; Lab 05 approved-read and restricted-record pilot. |
+| E08.5b | Planned | Expand MCP authorization and exact human approval flow coverage, project bounded validated per-scenario decision/effect facts from the appropriate native report pair, guided terminal checkpoint context. |
+| E08.5c | Planned | Lab 07 untrusted context and provenance/lineage flows; distinguish deterministic stub from model evaluation. |
+| E08.5d | Planned | Lab 08 correlated telemetry and intentional trace gaps; reuse exact-run Trace Explorer, not a substitute for its actual span audit. |
+| E08.5e | Planned | Labs 09–10 containment and retirement lifecycle, revisions, residual grants, reconciliation, independent effects and bounded timing; preserve J09 scope and avoid distributed-SLA inference. |
+
+### E08.5a — Foundational contract and pilot
+
+[ADR-024](../adr/ADR-024-evidence-aware-lab-visualization.md) defines the separate authored path and recorded assertion model. The explicit registry initially admits only Lab 05's approved-read and restricted-record. The shared SVG topology renderer provides selection, inspection and step playback without a per-lab renderer or new dependency. In exact validated run detail (Autopilot, Multi-lab history and the two relevant scoped Controls drilldowns), expand the scenario walkthrough. The selector pairs the expected logical path and expected effects with that run's exact assertion outcome, actual HTTP, reason, completion and manifest hash. The path is illustrative, never an observed request sequence. The Lab 05 runner checks real fixture counters, but this first projection does not expose numeric per-node or sidecar effects.
+
+The reviewed manifest has explicitly pinned LF and CRLF byte variants to accommodate local checkout line endings without changing the existing raw-digest evidence contract. Unknown manifest versions, different run/lab, duplicate/missing assertions or mismatched mappings/status cannot attach observations. Unsupported labs/scenarios are not silently diagrammed. No new API, execution or native evidence mutation. Legacy Lab 01 and Trace Explorer remain separate.
+
+Linux real Lab 05 happy-path pair: 11/11 passes; selected read actual HTTP 200, one call/read, and restricted record actual HTTP 403, zero calls/reads. Injected a duplicate call to the real local approved backend: actual HTTP 200 still, two calls/reads, assertion ERROR and later NOT_RUN; independent effects preserved the error in the historical API and TypeScript binding. Interrupted guided fixture returned NOT_RUN without an actual status and mismatched run identity was rejected. Full regression and production build passed; desktop/interactive browser validation queued.

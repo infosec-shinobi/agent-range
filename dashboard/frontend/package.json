@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test tests/components.test.mjs tests/free-lab-topology.test.mjs tests/comparison.test.mjs tests/trace-api.test.mjs tests/lab-execution.test.mjs tests/multi-lab-api.test.mjs tests/multi-lab-coverage.test.mjs",
+    "test": "node --experimental-strip-types --test tests/components.test.mjs tests/free-lab-topology.test.mjs tests/comparison.test.mjs tests/trace-api.test.mjs tests/lab-execution.test.mjs tests/multi-lab-api.test.mjs tests/multi-lab-coverage.test.mjs tests/lab-visualization.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
