@@ -284,6 +284,34 @@ def unavailable(detail="Multi-lab evidence unavailable"):
     return HTTPException(503, detail, headers=NO_STORE)
 
 
+def scan_history(manager, lab_id: LabID | None = None) -> tuple[list[HistoricalDetail], list[LabCounts]]:
+    """One bounded pass over validated saved evidence, never over paginated summaries."""
+    budget = Budget()
+    details = []
+    counts = []
+    selected = [(adapter, folders(manager.directory, adapter)) for key, adapter in ADAPTERS.items()
+                if lab_id is None or key == lab_id]
+    candidates = [(adapter, paths, discover(paths, budget)) for adapter, paths in selected]
+    state = manager_state(manager)
+    for adapter, paths, ids in candidates:
+        count = LabCounts(lab_id=adapter.lab_id)
+        counts.append(count)
+        for run_id in ids:
+            try:
+                detail = read_detail(manager, adapter, run_id, paths, state, budget)
+            except Pending:
+                count.pending_reports += 1
+                continue
+            except INVALID + (Missing,):
+                count.invalid_reports += 1
+                continue
+            count.valid_reports += 1
+            details.append(detail)
+    if manager_state(manager) != state:
+        raise ValueError("Run state changed during scan")
+    return details, counts
+
+
 @router.get("", response_model=HistoryPage)
 def history(
     response: Response,
@@ -297,41 +325,20 @@ def history(
         before = parse_cursor(cursor) if cursor is not None else None
     except (ValueError, OverflowError):
         raise HTTPException(400, "Invalid pagination cursor", headers=NO_STORE) from None
-    manager = runs.manager
-    budget = Budget()
-    matching = []
-    counts = []
     try:
-        selected = [(adapter, folders(manager.directory, adapter)) for key, adapter in ADAPTERS.items()
-                    if lab_id is None or key == lab_id]
-        candidates = [(adapter, paths, discover(paths, budget)) for adapter, paths in selected]
-        state = manager_state(manager)
-        for adapter, paths, ids in candidates:
-            count = LabCounts(lab_id=adapter.lab_id)
-            counts.append(count)
-            for run_id in ids:
-                try:
-                    detail = read_detail(manager, adapter, run_id, paths, state, budget)
-                    view = detail.evidence
-                    key = cursor_key(view.finished_at, view.lab_id, view.run_id)
-                except Pending:
-                    count.pending_reports += 1
-                    continue
-                except INVALID + (Missing,):
-                    count.invalid_reports += 1
-                    continue
-                count.valid_reports += 1
-                if outcome is None or view.outcome == outcome:
-                    matching.append((key, HistoricalSummary(
-                        lab_id=view.lab_id, run_id=view.run_id, finished_at=view.finished_at,
-                        outcome=view.outcome, manifest_matches=view.manifest_matches,
-                        passed_assertions=sum(row.outcome == "pass" for row in view.scenarios),
-                        total_assertions=len(view.scenarios), validation_scope=detail.validation_scope,
-                        recorded_mode=detail.recorded_mode, guided=detail.guided,
-                    )))
-        # Do not serve a scan spanning a new execution/marker state.
-        if manager_state(manager) != state:
-            raise ValueError("Run state changed during scan")
+        details, counts = scan_history(runs.manager, lab_id)
+        matching = []
+        for detail in details:
+            view = detail.evidence
+            if outcome is None or view.outcome == outcome:
+                key = cursor_key(view.finished_at, view.lab_id, view.run_id)
+                matching.append((key, HistoricalSummary(
+                    lab_id=view.lab_id, run_id=view.run_id, finished_at=view.finished_at,
+                    outcome=view.outcome, manifest_matches=view.manifest_matches,
+                    passed_assertions=sum(row.outcome == "pass" for row in view.scenarios),
+                    total_assertions=len(view.scenarios), validation_scope=detail.validation_scope,
+                    recorded_mode=detail.recorded_mode, guided=detail.guided,
+                )))
     except ArchiveLimit:
         raise unavailable("Multi-lab evidence exceeds the scan limits") from None
     except INVALID:

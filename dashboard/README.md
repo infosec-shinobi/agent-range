@@ -132,7 +132,7 @@ API POST /api/v1/runs accepts only the JSON lab_id field with a code-allowlisted
 
 Select **Lab 05 — MCP tool inventory and authorization** in Autopilot and select **Run Lab 05**. The approved runner starts a disposable, bounded loopback fixture in a child Python process; Docker and an LLM are not required. The same dashboard lock prevents concurrent supported lab runs. Do not start manual CLI runs concurrently. Expand **Execution timeline** and **Validated evidence**: all eleven assertions should pass with expected and observed HTTP results, and cleanup should be successful. The selector's manual guide explains how to run the interactive terminal mode separately.
 
-The dashboard validates the current manifest, exact run/fixture identity and both saved reports before accepting the final outcome. Read the full fixture decisions, counters and effect verification locally at `data/lab-05/observations/<run-id>.json` with the evidence under `data/lab-05/evidence/<run-id>.json`. From the repository root use `python -m tools.run_mcp_lab --verify-run <run-id>` to revalidate the pair. The latest dashboard run remains visible while selecting another lab. Native report pairs are not yet in the existing Lab 01 history, export, retention or scorecard; after another run or restart use Evidence → Multi-lab history or the CLI verifier. No live topology or framework claims are inferred from these assertions.
+The dashboard validates the current manifest, exact run/fixture identity and both saved reports before accepting the final outcome. Read the full fixture decisions, counters and effect verification locally at `data/lab-05/observations/<run-id>.json` with the evidence under `data/lab-05/evidence/<run-id>.json`. From the repository root use `python -m tools.run_mcp_lab --verify-run <run-id>` to revalidate the pair. The latest dashboard run remains visible while selecting another lab. Native report pairs do not enter the legacy Lab 01 history, export, retention or scorecard; after another run or restart use Evidence → Multi-lab history or the CLI verifier. No live topology or framework claims are inferred from these assertions.
 
 [Integration milestones and constraints](../docs/architecture/e08-lab-integration.md) · [ADR-020](../docs/adr/ADR-020-dashboard-native-run-adapters.md)
 
@@ -553,7 +553,7 @@ In Bash, use `curl -fsS http://127.0.0.1:8090/api/v1/controls`. The endpoint sho
 
 ## F02 — Controls scorecard
 
-Open **Controls** from the navigation or Overview. Search by control ID or name, or filter by coverage. Select a control to see its objective, enforcement point, and mapped lab scenarios. Each scenario shows the expected HTTP status and the latest recorded attempt when available. If a newer attempt was inconclusive, the earlier completed assertion remains visible with its own timestamp and run ID.
+Open **Controls** from the navigation or Overview. Select **Legacy Lab 01 scorecard** in Evidence scope to reproduce the original F02 view. Search by control ID or name, or filter by coverage. Select a control to see its objective, enforcement point, and mapped lab scenarios. Each scenario shows the expected HTTP status and the latest recorded attempt when available. If a newer attempt was inconclusive, the earlier completed assertion remains visible with its own timestamp and run ID.
 
 To validate the view with your existing results, choose **REG-01** and open **View run evidence** on its unregistered-read scenario. A passing result should show expected and actual HTTP 403. The evidence panel should identify the same run. Choose **REG-02** to check that an unmapped control remains **Untested**. A fresh archive shows all 71 controls as Untested. A passing historical Lab 01 fixture affects only its original six mapped controls, not expanded criteria. **Refresh coverage** reloads the snapshot after a run.
 
@@ -642,7 +642,7 @@ Expand a run to revalidate its exact detail. Check the outcome and assertion tab
 
 API: GET `/api/v1/evidence/multi-lab/{lab_id}/{run_id}/export?format=json` or `format=markdown`. Filename includes lab and run identity. JSON includes the scope, recorded mode, guided flag and nested sanitized evidence; Markdown includes the same context and assertion results. No raw observations, project IDs, or diagnostic strings.
 
-Use **Lab 01 archive & pins** for existing Lab 01 date filters, original exports, relationship diagrams and pins. The Settings retention policy and Controls scorecard still apply only to Lab 01; E08.3c completed the retention review, with native mutation deferred behind safety gates ([ADR-022](../docs/adr/ADR-022-native-evidence-retention-boundary.md)). E08.4 owns coverage. See [ADR-021](../docs/adr/ADR-021-multi-lab-historical-evidence.md#e083b--historical-dashboard-and-export).
+Use **Lab 01 archive & pins** for existing Lab 01 date filters, original exports, relationship diagrams and pins. The Settings retention policy and legacy Controls scorecard apply only to Lab 01; E08.3c completed the retention review, with native mutation deferred behind safety gates ([ADR-022](../docs/adr/ADR-022-native-evidence-retention-boundary.md)). E08.4 adds the independent multi-lab coverage view below. See [ADR-021](../docs/adr/ADR-021-multi-lab-historical-evidence.md#e083b--historical-dashboard-and-export).
 
 
 ### E08.3c — Retention scope and identity review
@@ -659,3 +659,10 @@ Native retention/pinning is a future opt-in feature, not a current Settings
 option. [ADR-022](../docs/adr/ADR-022-native-evidence-retention-boundary.md)
 documents why coordinated writers, committed bundles and recoverable
 quarantine/migration must precede any destructive maintenance.
+
+
+### E08.4 — Multi-lab control coverage
+
+Open **Controls**. **All supported labs** is the default Evidence scope; select any supported lab or the original **Legacy Lab 01 scorecard**. The 71-control catalog remains visible in every scope. Seven current manifests map 127 distinct scenarios to 32 controls. Expand the evidence sources to inspect manifest pins and matching, mismatched, invalid and pending reports. Refresh after new runs. Search/filter controls, expand a row and open **View run evidence** on a latest attempt or a previous conclusive result. The saved assertion is revalidated against its original lab, run, manifest, mode and outcome, not replaced by the latest run. Equal HTTP statuses can still mean FAIL when native effect or audit checks fail. An unresolved evidence source or interrupted attempt blocks complete passing coverage; unmapped and unattempted controls remain untested. The scope is assertion evidence only, not production effectiveness or framework compliance.
+
+API: GET `/api/v1/controls/multi-lab` (optional `lab_id=lab-05`, etc.); exact detail uses the existing composite historical endpoint. A failed bounded scan returns an error, not an empty or partial scorecard. See [ADR-023](../docs/adr/ADR-023-multi-lab-scoped-coverage.md).

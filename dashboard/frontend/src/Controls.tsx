@@ -3,7 +3,9 @@ import {
   CoverageError, coverageStates, getControlCoverage,
   type AssertionReference, type ControlCoverage, type CoverageState, type CoverageView,
 } from './api';
-import Results from './Results';
+import Results, { EvidenceDetails } from './Results';
+import { historicalLabs, isLab, type HistoricalLab, type HistoricalDetail } from './multiLabApi';
+import { getScopedCoverage, getScopedAssertionEvidence, type ScopedCoverage, type ScopedControl, type ScopedReference } from './multiLabCoverageApi';
 
 const coverageLabels: Record<CoverageState, string> = {
   assertions_passed: 'Mapped assertions passed',
@@ -12,16 +14,37 @@ const coverageLabels: Record<CoverageState, string> = {
   untested: 'Untested',
 };
 
-type LoadState = { kind: 'loading' } | { kind: 'ready'; coverage: CoverageView } | { kind: 'error'; message: string };
+type Scope = 'all' | 'legacy' | HistoricalLab;
+type LoadState = { kind: 'loading' } | { kind: 'ready'; coverage: CoverageView | ScopedCoverage } | { kind: 'error'; message: string };
 
-function RunReference({ label, result, expanded, onToggle }: {
+function ScopedEvidence({ result, scenarioId }: { result: ScopedReference; scenarioId: string }) {
+  const [detail, setDetail] = useState<HistoricalDetail | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 10000);
+    getScopedAssertionEvidence(result, scenarioId, controller.signal)
+      .then(value => { if (active) setDetail(value); })
+      .catch(error => { if (active) setError(error instanceof CoverageError ? error.message :
+        'Exact evidence is unavailable or invalid. Refresh coverage.'); })
+      .finally(() => window.clearTimeout(timer));
+    return () => { active = false; controller.abort(); window.clearTimeout(timer); };
+  }, [result, scenarioId]);
+  return error ? <p role="alert">{error}</p> : detail ?
+    <EvidenceDetails view={detail.evidence}/> : <p role="status">Revalidating exact run and assertion…</p>;
+}
+
+function RunReference({ label, result, scenarioId, expanded, onToggle }: {
   label: string;
-  result: AssertionReference;
+  result: AssertionReference | ScopedReference;
+  scenarioId: string;
   expanded: boolean;
   onToggle: () => void;
 }) {
   const id = useId();
   const at = result.finished_at ?? result.recorded_at;
+  const scoped = 'validation_scope' in result ? result : null;
 
   return <div className="scorecard-reference">
     <div>
@@ -31,25 +54,30 @@ function RunReference({ label, result, expanded, onToggle }: {
         {' · '}Expected HTTP {result.expected} · Actual {result.actual === null ? '—' : `HTTP ${result.actual}`}
       </p>
       <p>{result.finished_at ? 'Finished' : 'Reported'} <time dateTime={at}>{new Date(at).toLocaleString()}</time></p>
-      <p>Run <code>{result.run_id}</code></p>
+      <p>{scoped ? scoped.lab_id.toUpperCase() + ' · ' : ''}Run <code>{result.run_id}</code></p>
+      {scoped && <p>{scoped.validation_scope === 'native_report_pair' ? 'Native report pair' : 'Legacy HTTP report'} ·
+        {' '}Run outcome {scoped.run_outcome.toUpperCase()} · Mode {scoped.recorded_mode.replaceAll('_', ' ')}
+        {' '}· Guided {scoped.guided === null ? 'not recorded' : scoped.guided ? 'yes' : 'no'}</p>}
     </div>
     <button aria-expanded={expanded} aria-controls={expanded ? id : undefined} onClick={onToggle}>
       {expanded ? 'Hide run evidence' : 'View run evidence'}
     </button>
     {expanded && <div id={id} className="scorecard-run-evidence">
-      <Results key={result.run_id} runId={result.run_id} initiallyExpanded archiveOnly />
+      {scoped ? <ScopedEvidence key={scoped.lab_id + '/' + scoped.run_id + '/' + scenarioId}
+        result={scoped} scenarioId={scenarioId}/> :
+        <Results key={result.run_id} runId={result.run_id} initiallyExpanded archiveOnly />}
     </div>}
   </div>;
 }
 
-function ControlDetails({ control, id }: { control: ControlCoverage; id: string }) {
+function ControlDetails({ control, id }: { control: ControlCoverage | ScopedControl; id: string }) {
   const [expandedReference, setExpandedReference] = useState<string | null>(null);
   const toggle = (referenceId: string) => setExpandedReference(current => current === referenceId ? null : referenceId);
 
   return <section id={id} className="scorecard-detail" aria-label={`${control.id} drilldown`}>
     <p>{control.objective}</p>
     <p><strong>Enforcement point</strong> {control.enforcement_point}</p>
-    {control.scenarios.length === 0 && <p>No lab scenarios are mapped to this control.</p>}
+    {control.scenarios.length === 0 && <p>No scenarios in the selected scope map to this control.</p>}
     {control.scenarios.map(test => {
       const key = `${test.lab_id}/${test.scenario_id}`;
       const attemptKey = `${key}/attempt`;
@@ -58,15 +86,18 @@ function ControlDetails({ control, id }: { control: ControlCoverage; id: string 
       return <article key={key} className="scorecard-scenario">
         <h3>{test.title}</h3>
         <small>{test.lab_id} · <code>{test.scenario_id}</code></small>
+        {'source_unresolved' in test && test.source_unresolved && <p>Unresolved evidence in this lab: invalid or pending reports withheld.</p>}
         {test.latest_attempt ? <RunReference
           label="Latest attempt"
           result={test.latest_attempt}
+          scenarioId={test.scenario_id}
           expanded={expandedReference === attemptKey}
           onToggle={() => toggle(attemptKey)}
         /> : <p>Expected HTTP {test.expected_http_status} · No recorded attempt</p>}
         {test.latest_result && resultIsEarlier && <RunReference
           label="Last completed assertion"
           result={test.latest_result}
+          scenarioId={test.scenario_id}
           expanded={expandedReference === resultKey}
           onToggle={() => toggle(resultKey)}
         />}
@@ -79,6 +110,8 @@ export default function Controls() {
   const detailId = useId();
   const searchId = useId();
   const filterId = useId();
+  const scopeId = useId();
+  const [scope, setScope] = useState<Scope>('all');
   const [load, setLoad] = useState<LoadState>({ kind: 'loading' });
   const [refresh, setRefresh] = useState(0);
   const [query, setQuery] = useState('');
@@ -88,8 +121,10 @@ export default function Controls() {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    const timer = window.setTimeout(() => controller.abort(), 8000);
-    getControlCoverage(controller.signal)
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    const request = scope === 'legacy' ? getControlCoverage(controller.signal) :
+      getScopedCoverage(scope === 'all' ? '' : scope, controller.signal);
+    request
       .then(coverage => { if (active) setLoad({ kind: 'ready', coverage }); })
       .catch(error => {
         if (active) setLoad({ kind: 'error', message: error instanceof CoverageError ? error.message : 'Control coverage is unavailable.' });
@@ -100,7 +135,7 @@ export default function Controls() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [refresh]);
+  }, [refresh, scope]);
 
   const coverage = load.kind === 'ready' ? load.coverage : null;
   const term = query.trim().toLowerCase();
@@ -117,7 +152,22 @@ export default function Controls() {
         setRefresh(value => value + 1);
       }}>Refresh coverage</button>
     </div>
-    <p>Current control definitions are shown with mapped assertions for the current lab manifest. Historical assertions do not validate expanded objectives. Control effectiveness is unassessed.</p>
+    <div className="scorecard-filters">
+      <div><label htmlFor={scopeId}>Evidence scope</label>
+        <select id={scopeId} value={scope} onChange={event => {
+          const next = event.currentTarget.value;
+          if (next !== 'all' && next !== 'legacy' && !isLab(next)) return;
+          setScope(next); setLoad({ kind: 'loading' }); setSelected(null);
+        }}>
+          <option value="all">All supported labs (01, 05–10)</option>
+          {historicalLabs.map(lab => <option key={lab} value={lab}>{lab.toUpperCase()} only</option>)}
+          <option value="legacy">Legacy Lab 01 scorecard</option>
+        </select>
+      </div>
+    </div>
+    <p>{scope === 'legacy' ? 'Legacy Lab 01 assertion coverage.' :
+      'Mapped assertion coverage for the selected lab scope. An unresolved source or interrupted attempt prevents a complete pass; an observed failure takes precedence.'}
+      {' '}Current catalog labels are contextual. Control effectiveness is unassessed; no compliance claim.</p>
     {load.kind === 'loading' && <p role="status">Loading control coverage…</p>}
     {load.kind === 'error' && <p role="alert" className="scorecard-error">{load.message}</p>}
 
@@ -130,11 +180,32 @@ export default function Controls() {
       </dl>
       <p className="scorecard-sources">
         <span title={coverage.catalog_sha256}>Current catalog v{coverage.catalog_schema_version}</span>
-        <span>{coverage.matching_reports} matching {coverage.matching_reports === 1 ? 'report' : 'reports'}</span>
-        {coverage.manifest_mismatch_reports > 0 && <span>{coverage.manifest_mismatch_reports} manifest mismatch</span>}
-        {coverage.invalid_reports > 0 && <span>{coverage.invalid_reports} invalid</span>}
-        {coverage.pending_reports > 0 && <span>{coverage.pending_reports} pending</span>}
+        {'sources' in coverage ? <>
+          <span>{coverage.sources.reduce((n, s) => n + s.scenario_count, 0)} distinct mapped scenarios</span>
+          <span>{coverage.sources.reduce((n, s) => n + s.matching_reports, 0)} matching reports</span>
+          <span>{coverage.sources.reduce((n, s) => n + s.manifest_mismatch_reports, 0)} manifest mismatch</span>
+          <span>{coverage.sources.reduce((n, s) => n + s.invalid_reports, 0)} invalid</span>
+          <span>{coverage.sources.reduce((n, s) => n + s.pending_reports, 0)} pending</span>
+        </> : <>
+          <span>{coverage.matching_reports} matching {coverage.matching_reports === 1 ? 'report' : 'reports'}</span>
+          {coverage.manifest_mismatch_reports > 0 && <span>{coverage.manifest_mismatch_reports} manifest mismatch</span>}
+          {coverage.invalid_reports > 0 && <span>{coverage.invalid_reports} invalid</span>}
+          {coverage.pending_reports > 0 && <span>{coverage.pending_reports} pending</span>}
+        </>}
       </p>
+      {'sources' in coverage && <details className="lab-card historical-counts">
+        <summary>Evidence sources by lab</summary>
+        <div className="evidence-table-wrap" role="region" aria-label="Coverage sources" tabIndex={0}>
+          <table className="evidence-table"><thead><tr><th>Lab</th><th>Scenarios</th><th>Matching</th>
+            <th>Manifest mismatch</th><th>Invalid</th><th>Pending</th></tr></thead>
+            <tbody>{coverage.sources.map(source => <tr key={source.lab_id}>
+              <th scope="row">{source.lab_id.toUpperCase()}<small className="evidence-id" title={source.manifest_sha256}>Manifest {source.manifest_sha256.slice(0, 12)}…</small></th>
+              <td>{source.scenario_count}</td><td>{source.matching_reports}</td><td>{source.manifest_mismatch_reports}</td>
+              <td>{source.invalid_reports}</td><td>{source.pending_reports}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </details>}
       <div className="scorecard-filters">
         <div>
           <label htmlFor={searchId}>Search controls</label>

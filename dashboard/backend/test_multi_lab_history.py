@@ -357,6 +357,108 @@ class MultiLabHistoryTests(unittest.TestCase):
         self.assertEqual(self.client.put(url+f"/pins/{SAME_ID}", headers=headers, json={"pinned": True}).status_code, 404)
         self.assertEqual(self.client.put(url+f"/pins/lab-05/{SAME_ID}", headers=headers, json={"pinned": True}).status_code, 404)
 
+    def scoped_coverage(self, **params):
+        response = self.client.get("/api/v1/controls/multi-lab", params=params)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        return response.json()
+
+    def test_scoped_coverage_real_pairs_with_equal_http_failure_and_guided_interruption(self):
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*.json")}
+        page = self.scoped_coverage()
+        self.assertEqual(page["control_effectiveness"], "not_assessed")
+        self.assertEqual(len(page["controls"]), 71)
+        self.assertEqual(sum(bool(c["scenarios"]) for c in page["controls"]), 32)
+        sources = {s["lab_id"]: s for s in page["sources"]}
+        self.assertEqual(sum(s["scenario_count"] for s in sources.values()), 127)
+        self.assertEqual(sum(s["matching_reports"] for s in sources.values()), 9)
+        scenarios = {(s["lab_id"], s["scenario_id"]): s for c in page["controls"] for s in c["scenarios"]}
+        self.assertEqual(len(scenarios), 127)
+        fail = scenarios["lab-10", "orphan-trigger"]["latest_attempt"]
+        self.assertEqual((fail["outcome"], fail["expected"], fail["actual"], fail["run_id"]),
+                         ("fail", 403, 403, FAIL_ID))
+        self.assertEqual(fail["validation_scope"], "native_report_pair")
+        self.assertTrue(all(c["coverage"] == "assertion_failed" for c in page["controls"]
+                            if any((s["lab_id"], s["scenario_id"]) == ("lab-10", "orphan-trigger")
+                                   for s in c["scenarios"])))
+        guided = [s for (lab, _), s in scenarios.items() if lab == "lab-06"]
+        self.assertTrue(all(s["latest_attempt"]["run_id"] == GUIDED_ID for s in guided))
+        self.assertTrue(all(s["latest_attempt"]["guided"] is True for s in guided))
+        self.assertTrue(all(s["latest_result"]["run_id"] == SAME_ID for s in guided))
+        self.assertTrue(all(s["latest_result"]["outcome"] == "pass" for s in guided))
+        self.assertTrue(all(s["latest_attempt"]["outcome"] in ("not_run", "error") for s in guided))
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*.json")})
+        legacy = self.client.get("/api/v1/controls").json()
+        self.assertEqual(legacy["matching_reports"], 1)
+        self.assertEqual(sum(c["coverage"] == "assertions_passed" for c in legacy["controls"]), 6)
+
+    def test_scoped_coverage_empty_and_selected_lab_semantics(self):
+        # Since every current mapped scenario now has a validated passing result,
+        # the complete happy-path scope shows 32 mapped controls, not 71.
+        for lab_id, ident in (("lab-10", FAIL_ID), ("lab-06", GUIDED_ID)):
+            for folder in ("evidence", "observations"):
+                (self.root/lab_id/folder/(ident+".json")).unlink()
+        all_labs = self.scoped_coverage()
+        self.assertEqual(sum(c["coverage"] == "assertions_passed" for c in all_labs["controls"]), 32)
+        self.assertEqual(sum(c["coverage"] == "untested" for c in all_labs["controls"]), 39)
+        lab = self.scoped_coverage(lab_id="lab-05")
+        self.assertEqual(len(lab["sources"]), 1)
+        self.assertEqual(lab["sources"][0]["scenario_count"], 11)
+        self.assertTrue(all(s["lab_id"] == "lab-05" for c in lab["controls"] for s in c["scenarios"]))
+        self.assertTrue(all(c["coverage"] == "assertions_passed" for c in lab["controls"] if c["scenarios"]))
+        with TemporaryDirectory() as empty:
+            with patch("dashboard.backend.runs.manager", Manager(empty)):
+                page = self.scoped_coverage()
+                self.assertEqual(len(page["controls"]), 71)
+                self.assertTrue(all(c["coverage"] == "untested" for c in page["controls"]))
+                self.assertEqual(list(Path(empty).iterdir()), [])
+        self.assertEqual(self.client.get("/api/v1/controls/multi-lab?lab_id=lab-02").status_code, 422)
+        self.assertEqual(self.client.get("/api/v1/controls/multi-lab", headers={
+            "Origin": "https://untrusted.example"}).status_code, 403)
+
+    def test_scoped_coverage_invalid_pending_and_manifest_mismatch_are_not_passes(self):
+        # Keep the current valid Lab 05 pair alongside an orphan to demonstrate
+        # that a valid historical pass cannot establish current complete coverage.
+        orphan = self.root/"lab-05"/"observations"/("d"*32+".json")
+        shutil.copyfile(self.root/"lab-05"/"observations"/(SAME_ID+".json"), orphan)
+        page = self.scoped_coverage(lab_id="lab-05")
+        self.assertEqual(page["sources"][0]["invalid_reports"], 1)
+        self.assertTrue(all(c["coverage"] == "incomplete" for c in page["controls"] if c["scenarios"]))
+        self.assertTrue(all(s["source_unresolved"] and s["latest_attempt"]["outcome"] == "pass"
+                            for c in page["controls"] for s in c["scenarios"]))
+        adapter = ADAPTERS["lab-07"]
+        self.manager.marker.write_text(json.dumps({"project": adapter.project_prefix+SAME_ID, "run_id": SAME_ID}))
+        pending = self.scoped_coverage(lab_id="lab-07")
+        self.assertEqual(pending["sources"][0]["pending_reports"], 1)
+        self.assertTrue(all(c["coverage"] == "incomplete" for c in pending["controls"] if c["scenarios"]))
+        self.assertTrue(all(s["latest_attempt"] is None for c in pending["controls"] for s in c["scenarios"]))
+        self.manager.marker.unlink()
+        path = self.root/"evidence"/(SAME_ID+".json")
+        data = json.loads(path.read_text())
+        data["manifest_sha256"] = "1"*64
+        path.write_text(json.dumps(data), encoding="utf-8")
+        legacy = self.scoped_coverage(lab_id="lab-01")
+        self.assertEqual(legacy["sources"][0]["manifest_mismatch_reports"], 1)
+        self.assertTrue(all(c["coverage"] == "untested" for c in legacy["controls"]))
+        self.mutate("lab-08", "evidence", lambda row: row.update(manifest_sha256="1"*64))
+        native = self.scoped_coverage(lab_id="lab-08")
+        self.assertEqual(native["sources"][0]["invalid_reports"], 1)
+        self.assertTrue(all(c["coverage"] == "incomplete" for c in native["controls"] if c["scenarios"]))
+
+    def test_scoped_coverage_scan_bounds_contract_drift_and_marker_failure(self):
+        url = "/api/v1/controls/multi-lab"
+        with patch("dashboard.backend.multi_lab_history.MAX_CANDIDATES", 1):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 503)
+            self.assertIn("scan limits", response.json()["detail"])
+            self.assertEqual(self.client.get(url+"?lab_id=lab-05").status_code, 200)
+        from dashboard.backend.multi_lab_coverage import load_contracts
+        contracts = load_contracts("lab-05")
+        with patch("dashboard.backend.multi_lab_coverage.load_contracts", side_effect=[contracts, {}]):
+            self.assertEqual(self.client.get(url+"?lab_id=lab-05").status_code, 503)
+        self.manager.marker.write_text("invalid marker")
+        self.assertEqual(self.client.get(url).status_code, 503)
+
     def test_file_identity_and_hardlink_rejection(self):
         path = self.root/"lab-08"/"evidence"/(SAME_ID+".json")
         from dashboard.backend.multi_lab_history import file_identity

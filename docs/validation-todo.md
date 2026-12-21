@@ -3,6 +3,23 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.4 · Scoped multi-lab control coverage
+
+Linux regression: 214 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), all 40 frontend tests and production build. The targeted history suite has 20 tests. Actual native fixture reports from all six labs plus the legacy fixture gave 127 mapped scenarios across 32 of 71 controls; a clean passing fixture archive shows 32 assertion-passed controls and 39 untested. Equal HTTP 403 audit-loss failure, an interrupted guided run, stale/invalid/pending sources, exact-reference drift, scope selection and read-only bounded scans are covered. The packaged index returned HTTP 200; the actual TypeScript API client against a running local Uvicorn server verified all 71 controls, 127 scenarios, exact equal-HTTP failure drilldown and a single-lab scope. This is not a production-effectiveness assessment.
+
+```bash
+python -m unittest dashboard.backend.test_multi_lab_history -v
+cd dashboard/frontend
+npm ci
+npm test
+npm run build
+```
+
+- [ ] In both themes and packaged/Vite modes, open Controls. Check all labs default, the 71-control inventory and seven source rows; filter and search, switch between each supported lab and Legacy Lab 01 scorecard, and refresh after a run. Check that source counts and manifest pins change with scope.
+- [ ] With disposable passing reports, show exact scenario/run evidence for at least one native lab and Lab 01; compare to Evidence → Multi-lab history. Reuse a same-ID fixture only in a disposable archive; the lab identity must remain distinct. For a guided interruption, previous conclusive result and latest attempt must link to their own run.
+- [ ] In a disposable archive, verify a stale/missing pair or pending candidate does not yield a false complete pass; confirm exact-reference drilldown fails closed when evidence changes. Do not edit actual saved user evidence. Confirm no pin/delete actions and no changed retention behavior.
+- [ ] Verify empty archive, no-match search, slow API/scope switching, selected-lab failure and recovery. Verify all 71 controls are untested in a fresh clean archive. Desktop browser and Windows/macOS checks remain queued.
+
 ## E08.3c · Legacy retention boundary and native safety review
 
 Linux targeted regression: 30 tests across multi-lab history and legacy
@@ -21,12 +38,12 @@ npm test
 npm run build
 ```
 
-Use the activated project venv on Windows/macOS/Linux. Expect 30 targeted
-tests (filesystem cases may skip when unsupported), 36 frontend tests, and
+Use the activated project venv on Windows/macOS/Linux. Expect 34 targeted
+tests (filesystem cases may skip when unsupported), 40 frontend tests, and
 successful build.
 
 - [ ] In both themes and packaged/Vite modes verify Settings labels "Lab 01 evidence retention", scope explanatory text, storage totals and automatic confirmation label; no native pin or delete controls appear. Confirm policy/preview remain functional on disposable Lab 01 reports only.
-- [ ] With native saved data present, switch Evidence to Lab 01 archive and open its exact detail, relationship diagram and pin/unpin; Controls opens only legacy detail. Autopilot native detail remains specific to its own lab. Check no stale detail during tab/run switching.
+- [ ] With native saved data present, switch Evidence to Lab 01 archive and open its exact detail, relationship diagram and pin/unpin; Controls → Legacy Lab 01 scorecard opens only legacy detail. Autopilot native detail remains specific to its own lab. Check no stale detail during tab/run switching.
 - [ ] Run native labs while an existing legacy auto policy is active; verify native evidence remains, and native runs do not trigger legacy cleanup. Test manual legacy cleanup on disposable reports only; native pair and Trace Explorer still available.
 - [ ] Before future native retention implementation, satisfy the writer/reader coordination, migration, composite pin, preview, quarantine/restore, purge and recovery gates in ADR-022. These are separate planned maintenance increments, not accomplished by E08.3c.
 

@@ -7,6 +7,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
 from dashboard.backend.control_coverage import router as controls_router
+from dashboard.backend.multi_lab_coverage import router as scoped_controls_router
 from dashboard.backend.evidence_history import router as evidence_router
 from dashboard.backend.multi_lab_history import router as multi_lab_history_router
 from dashboard.backend.free_lab import router as free_lab_router
@@ -24,6 +25,7 @@ app.include_router(router)
 app.include_router(services_router)
 app.include_router(runs_router)
 app.include_router(controls_router)
+app.include_router(scoped_controls_router)
 app.include_router(evidence_router)
 app.include_router(multi_lab_history_router)
 app.include_router(sandbox_router)

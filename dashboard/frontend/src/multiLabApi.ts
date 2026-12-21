@@ -7,7 +7,7 @@ export type HistoryFilter = { lab_id: HistoricalLab | ''; outcome: RunOutcome | 
 type Scope = 'legacy_http_report' | 'native_report_pair';
 type Mode = 'not_recorded' | 'scripted_reviewer' | 'guided_terminal_reviewer' | 'automated' |
   'guided' | 'native' | 'native_with_collector_mirror';
-type Metadata = { validation_scope: Scope; recorded_mode: Mode; guided: boolean | null };
+export type Metadata = { validation_scope: Scope; recorded_mode: Mode; guided: boolean | null };
 export type HistoricalRun = RunIdentity & Metadata & {
   finished_at: string; outcome: RunOutcome; manifest_matches: boolean;
   passed_assertions: number; total_assertions: number;
@@ -27,7 +27,7 @@ export const isRunId = (v: unknown): v is string =>
 export const runKey = (identity: RunIdentity) => identity.lab_id + '/' + identity.run_id;
 const outcome = (v: unknown): v is RunOutcome => v === 'pass' || v === 'fail' || v === 'error';
 
-function metadata(v: Obj, lab: HistoricalLab): boolean {
+export function metadata(v: Obj, lab: HistoricalLab): boolean {
   if (v.validation_scope !== (lab === 'lab-01' ? 'legacy_http_report' : 'native_report_pair')) return false;
   const mode = v.recorded_mode;
   if (lab === 'lab-01' || lab === 'lab-05') return mode === 'not_recorded' && v.guided === null;

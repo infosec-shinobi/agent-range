@@ -310,7 +310,7 @@ export type AssertionReference = {
   recorded_at: string;
 };
 
-type ScenarioCoverage = {
+export type ScenarioCoverage = {
   lab_id: string;
   scenario_id: string;
   title: string;
@@ -330,7 +330,7 @@ export type CoverageView = {
   controls: ControlCoverage[];
 };
 
-const assertionReference = (value: unknown): value is AssertionReference =>
+export const assertionReference = (value: unknown): value is AssertionReference =>
   obj(value) && runId(value.run_id) && outcomeOf(value.outcome) && httpStatus(value.expected) &&
   (value.actual === null || httpStatus(value.actual)) && (value.finished_at === null || timestamp(value.finished_at)) &&
   timestamp(value.recorded_at);
@@ -341,7 +341,7 @@ const scenarioCoverage = (value: unknown): value is ScenarioCoverage =>
   (value.latest_result === null || (assertionReference(value.latest_result) &&
     (value.latest_result.outcome === 'pass' || value.latest_result.outcome === 'fail')));
 
-const controlCoverage = (value: unknown): value is ControlCoverage =>
+export const controlCoverage = (value: unknown): value is ControlCoverage =>
   obj(value) && coverageStates.some(state => state === value.coverage) &&
   Array.isArray(value.scenarios) && value.scenarios.every(scenarioCoverage) && control(value);
 
