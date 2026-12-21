@@ -101,7 +101,7 @@ function Detail({ identity, onOpenTrace }: { identity: RunIdentity; onOpenTrace:
         : 'Validated legacy HTTP report only. Native observation validation does not apply.'}
         {' '}Local structural consistency is not attested provenance or production assurance.</p>
       <HistoricalDownloads identity={identity}/>
-      <EvidenceDetails view={detail.evidence} />
+      <EvidenceDetails view={detail.evidence} recordedMetadata={detail} />
     </>}
   </div>;
 }

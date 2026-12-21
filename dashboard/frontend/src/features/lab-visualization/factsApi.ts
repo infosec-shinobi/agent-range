@@ -1,5 +1,5 @@
 import type { RunEvidence } from '../../api.ts';
-import { isRunId, metadata } from '../../multiLabApi.ts';
+import { isRunId, metadata, type Metadata } from '../../multiLabApi.ts';
 import { mcpCases, mcpCounterKeys, type McpCounters, type McpDecision } from './lab05.ts';
 import type { ScenarioObservation } from './model.ts';
 
@@ -13,7 +13,7 @@ export type McpFacts = {
   unregistered_endpoint_counters: McpCounters;
 };
 
-type Recorded = Extract<ScenarioObservation, { kind: 'recorded' }>;
+export type Recorded = Extract<ScenarioObservation, { kind: 'recorded' }>;
 type Obj = Record<string, unknown>;
 const object = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const counters = (v: unknown): v is McpCounters => object(v) &&
@@ -28,23 +28,35 @@ function sameAssertion(a: unknown, b: Recorded['assertion']): boolean {
     a.controls.length === b.controls.length && b.controls.every((control, i) => (a.controls as unknown[])[i] === control);
 }
 
-/** Revalidate the separate fact read against the exact assertion already displayed.
- * The result never modifies the recorded assertion or the expected graph. */
-export async function getMcpFacts(reference: Recorded, runFinishedAt: RunEvidence['finished_at'],
-                                  signal: AbortSignal): Promise<McpFacts | null> {
+/** Revalidate the separate fact read against the exact assertion already displayed. */
+export async function readScenarioFacts(reference: Recorded, runFinishedAt: RunEvidence['finished_at'],
+                                        expectedMetadata: Metadata, signal: AbortSignal): Promise<Obj> {
   const { identity, assertion } = reference;
-  const design = mcpCases.find(c => c.scenarioId === assertion.scenario);
-  if (identity.lab_id !== 'lab-05' || !isRunId(identity.run_id) || !design)
-    throw new Error('Unsupported facts identity.');
-  const response = await fetch('/api/v1/evidence/multi-lab/lab-05/' + identity.run_id +
+  if (!['lab-05','lab-06'].includes(identity.lab_id) || !isRunId(identity.run_id) ||
+      !metadata(expectedMetadata, identity.lab_id))
+    throw new Error('Unsupported facts identity or recorded mode.');
+  const response = await fetch('/api/v1/evidence/multi-lab/' + identity.lab_id + '/' + identity.run_id +
     '/scenario-facts/' + encodeURIComponent(assertion.scenario), { signal, cache: 'no-store' });
   if (!response.ok) throw new Error('Exact decision/effect facts are unavailable. Refresh the evidence.');
   const value: unknown = await response.json();
   if (!object(value) || value.schema_version !== 1 || value.lab_id !== identity.lab_id ||
       value.run_id !== identity.run_id || value.manifest_sha256 !== reference.manifestSha256 ||
       value.run_finished_at !== runFinishedAt || value.run_outcome !== reference.runOutcome ||
-      !metadata(value, 'lab-05') || !sameAssertion(value.assertion, assertion))
+      !metadata(value, identity.lab_id) || value.validation_scope !== expectedMetadata.validation_scope ||
+      value.recorded_mode !== expectedMetadata.recorded_mode || value.guided !== expectedMetadata.guided ||
+      !sameAssertion(value.assertion, assertion))
     throw new Error('The recorded assertion changed. Refresh the evidence.');
+  return value;
+}
+
+/** MCP-specific consistency checks. Never use facts to rewrite the assertion or graph. */
+export async function getMcpFacts(reference: Recorded, runFinishedAt: RunEvidence['finished_at'],
+                                  signal: AbortSignal): Promise<McpFacts | null> {
+  const { identity, assertion } = reference;
+  const design = mcpCases.find(c => c.scenarioId === assertion.scenario);
+  if (identity.lab_id !== 'lab-05' || !design) throw new Error('Unsupported facts identity.');
+  const value = await readScenarioFacts(reference, runFinishedAt,
+    { validation_scope: 'native_report_pair', recorded_mode: 'not_recorded', guided: null }, signal);
   if (value.observation === null && assertion.actual === null) return null;
   const facts = value.observation;
   if (assertion.actual === null || !object(facts) || facts.expected_decision !== design.expectedDecision ||

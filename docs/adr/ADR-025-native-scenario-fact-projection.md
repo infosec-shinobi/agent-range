@@ -1,6 +1,6 @@
 # ADR-025 — Allowlisted native scenario decision/effect facts
 
-**Status:** Accepted (E08.5b1 MCP); Lab 06 extension in E08.5b2; desktop validation queued.
+**Status:** Accepted (E08.5b1 MCP); Lab 06 extension implemented in [ADR-026](ADR-026-exact-approval-visualization.md); desktop validation queued.
 
 ## Context
 

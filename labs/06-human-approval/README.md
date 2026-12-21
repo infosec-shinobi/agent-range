@@ -59,6 +59,10 @@ python3 -m venv .venv
 .venv/bin/python -m tools.validate_manifest labs/06-human-approval/manifest.yaml
 ```
 
+## Dashboard evidence-aware walkthrough
+
+After a validated Lab 06 run, expand **Scenario walkthrough and recorded evidence** under Autopilot, exact Multi-lab history, or the matching scoped Controls drilldown. All sixteen authored expected paths are paired with the run's exact assertion and separately revalidated decision/effect facts. The panel distinguishes scripted fixture reviewer from guided terminal mode and shows reference presence, not raw identities or approval IDs. Compare initial, before and after protected record snapshots: setup writes in replay and stale-preview scenarios are not new writes caused by the denied action. The expected diagram is not an observed trace or an approval-state journal, and the dashboard does not grant approvals. See [ADR-026](../../docs/adr/ADR-026-exact-approval-visualization.md).
+
 ## Guided walkthrough
 
 ```powershell

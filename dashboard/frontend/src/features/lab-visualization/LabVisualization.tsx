@@ -1,12 +1,13 @@
 import { useId, useMemo, useState } from 'react';
 import type { RunEvidence } from '../../api';
-import type { RunIdentity } from '../../multiLabApi';
+import type { RunIdentity, Metadata } from '../../multiLabApi';
 import Topology from '../topology/Topology';
 import { bindObservation, scenarioTopology, validateVisualization, type LabVisualization as Definition } from './model';
 import { visualizationFor } from './registry';
 import McpFactsPanel from './McpFactsPanel';
+import ApprovalFactsPanel from './ApprovalFactsPanel';
 
-export default function LabVisualization({ view, initialScenarioId }: { view: RunEvidence; initialScenarioId?: string }) {
+export default function LabVisualization({ view, initialScenarioId, recordedMetadata }: { view: RunEvidence; initialScenarioId?: string; recordedMetadata?: Metadata }) {
   const definition = visualizationFor(view.lab_id);
   const [open, setOpen] = useState(false);
   if (!definition || (initialScenarioId && !definition.scenarios.some(s => s.scenarioId === initialScenarioId))) return null;
@@ -14,15 +15,19 @@ export default function LabVisualization({ view, initialScenarioId }: { view: Ru
     <details onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>Scenario walkthrough and recorded evidence</summary>
       {open && <ScenarioView key={definition.labId + '/' + view.run_id + '/' + view.manifest_sha256 + '/' + (initialScenarioId ?? '')}
-        definition={definition} identity={{ lab_id: definition.labId, run_id: view.run_id }} view={view} initialScenarioId={initialScenarioId} />}
+        definition={definition} identity={{ lab_id: definition.labId, run_id: view.run_id }} view={view} initialScenarioId={initialScenarioId} recordedMetadata={recordedMetadata} />}
     </details>
   </section>;
 }
 
-function ScenarioView({ definition, identity, view, initialScenarioId }: {
-  definition: Definition; identity: RunIdentity; view: RunEvidence; initialScenarioId?: string;
+function ScenarioView({ definition, identity, view, initialScenarioId, recordedMetadata }: {
+  definition: Definition; identity: RunIdentity; view: RunEvidence; initialScenarioId?: string; recordedMetadata?: Metadata;
 }) {
   const picker = useId();
+  const mode = recordedMetadata?.validation_scope==='native_report_pair' &&
+    ((recordedMetadata.recorded_mode==='scripted_reviewer'&&recordedMetadata.guided===false)||
+     (recordedMetadata.recorded_mode==='guided_terminal_reviewer'&&recordedMetadata.guided===true))
+      ? recordedMetadata.recorded_mode : undefined;
   const [scenarioId, selectScenario] = useState(initialScenarioId ?? definition.scenarios[0]?.scenarioId ?? '');
   const design = definition.scenarios.find(s => s.scenarioId === scenarioId);
   const topology = useMemo(() => scenarioTopology(definition, scenarioId), [definition, scenarioId]);
@@ -58,6 +63,10 @@ function ScenarioView({ definition, identity, view, initialScenarioId }: {
     </div>
     {observation.kind === 'recorded' && definition.labId === 'lab-05' &&
       <McpFactsPanel key={JSON.stringify([identity, view.finished_at, observation])} reference={observation} runFinishedAt={view.finished_at} />}
+    {observation.kind==='recorded' && definition.labId==='lab-06' &&
+      (mode ? <ApprovalFactsPanel key={JSON.stringify([identity,view.finished_at,observation,mode])}
+        reference={observation} runFinishedAt={view.finished_at} mode={mode}/> :
+        <p role="alert">Recorded review mode unavailable. No approval facts attached.</p>)}
     <Topology key={topology.id} data={topology} initialFlowId={design.flowId} viewportControls />
     <p>Control effectiveness remains not assessed. A matching HTTP status alone does not establish that an assertion passed.</p>
   </>;

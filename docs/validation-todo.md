@@ -3,6 +3,23 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5b2 · Exact human approval walkthrough and protected-state facts
+
+Linux verification: 221 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 54 frontend tests and production build; 27 targeted backend/history tests. Packaged index and actual TypeScript client against local Uvicorn verified all sixteen scripted and sixteen guided-terminal-mode scenario facts (test-supplied guided input, not a human review). Replay and stale-preview preserve prior setup writes, unavailable dependency has one failed mutation attempt and zero writes, fresh approval recovery adds one authorized write following the failed attempt. A deliberately faulty local authority performed an extra real protected mutation: HTTP 200, response verified, effects false, FAIL, actual version/writes 2 rather than 1. Later NOT_RUN and reviewer-declined ERROR are null observations. Wrong recorded mode, unsupported/missing/pending/tampered pairs rejected. Browser executable unavailable; interactive browser/desktop/cross-platform queued.
+
+```bash
+python -m unittest dashboard.backend.test_approval_facts dashboard.backend.test_scenario_facts dashboard.backend.test_multi_lab_history -v
+cd dashboard/frontend
+npm ci
+npm test
+npm run build
+```
+
+- [ ] Run Lab 06 in packaged and Vite modes; open Autopilot validated evidence, exact multi-lab saved history and Controls drilldowns. Confirm all sixteen checkpoints and selected assertion match, separate agent/reviewer roles, preview/approval/subject/action binding, expiry, revocation, replay, direct backend bypass, stale version and fresh approval recovery. Actor checkpoint edges are illustrative, not network traffic.
+- [ ] Run guided terminal mode with actual local terminal participation using the Lab 06 manual guide; view saved history, confirm recorded guided versus scripted mode and reviewer preview check. The dashboard must not grant or collect approvals or display raw reference IDs/digests/identities.
+- [ ] Compare expected/observed start, before and after state. Replay and stale-preview before/after writes 1→1, stale attempt 1→2, fresh recovery writes 0→1. Decline a guided approval in a disposable run; ERROR with no HTTP observation shows null/unavailable facts, not zero. In disposable test archive compare duplicate-mutation FAIL with expected/actual HTTP 200 and effects false. No stale facts during selection, refresh, close, unmount or run changes.
+- [ ] Check both themes, mobile/narrow layout, viewport controls, keyboard access, reduced motion and long-path playback. Verify Lab 05 MCP schema and legacy/other-lab detail unchanged. Do not edit actual evidence to force a digest/mode match.
+
 ## E08.5b1 · All MCP scenario paths and exact decision/effect facts
 
 Linux verification: 218 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 50 frontend tests and production build; 24 targeted backend/history tests. Actual TypeScript client against local Uvicorn verified the packaged index and all eleven real Lab 05 scenario facts: approved discovery three requests; approved and recovery read four requests, one call and read each; pre-dispatch rejections zero; descriptor drift three; identity mismatch and unavailable dependency one; direct-backend denial one authentication rejection and zero accepted requests. All alternate endpoint deltas zero. Independent duplicate-read fault returned HTTP 200, five requests, two calls and reads, response verified, effects not verified, ERROR. Later and interrupted NOT_RUN returned null observation. Rejected origin, unsupported/missing/pending/stale/tampered/linked/oversized pair checks passed. Browser not executed; desktop and cross-platform queued.

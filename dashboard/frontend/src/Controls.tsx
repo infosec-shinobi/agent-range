@@ -32,7 +32,7 @@ function ScopedEvidence({ result, scenarioId }: { result: ScopedReference; scena
     return () => { active = false; controller.abort(); window.clearTimeout(timer); };
   }, [result, scenarioId]);
   return error ? <p role="alert">{error}</p> : detail ?
-    <EvidenceDetails view={detail.evidence} initialScenarioId={scenarioId}/> : <p role="status">Revalidating exact run and assertion…</p>;
+    <EvidenceDetails view={detail.evidence} recordedMetadata={detail} initialScenarioId={scenarioId}/> : <p role="status">Revalidating exact run and assertion…</p>;
 }
 
 function RunReference({ label, result, scenarioId, expanded, onToggle }: {

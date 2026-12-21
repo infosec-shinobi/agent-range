@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { assertionOutcomes, getRunEvidence, type RunEvidence } from './api';
 import EvidenceRelationships from './features/evidence/EvidenceRelationships';
+import type { Metadata } from './multiLabApi';
 import LabVisualization from './features/lab-visualization/LabVisualization';
 
 export default function Results({ runId, initiallyExpanded = false, timeZone, showRelationships = false, archiveOnly = false, expectedLab, onEvidence }: {
@@ -52,12 +53,12 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
     </summary>
     <button onClick={() => { setView(null); setError(false); setAttempt(current => current + 1); }}>Refresh evidence</button>
     {error ? <p role="alert">Evidence unavailable or invalid. Inspect the local report.</p> : !view ? <p role="status">Loading evidence…</p> : <>
-      <EvidenceDetails view={view} showRelationships={showRelationships} />
+      <EvidenceDetails view={view} showRelationships={showRelationships} recordedMetadata={expectedLab==='lab-06'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'scripted_reviewer',guided:false}:undefined} />
     </>}
   </details>;
 }
 
-export function EvidenceDetails({ view, showRelationships = false, initialScenarioId }: { view: RunEvidence; showRelationships?: boolean; initialScenarioId?: string }) {
+export function EvidenceDetails({ view, showRelationships = false, initialScenarioId, recordedMetadata }: { view: RunEvidence; showRelationships?: boolean; initialScenarioId?: string; recordedMetadata?: Metadata }) {
   return <>
       <h3 className={`evidence-status ${view.outcome}`}>{view.outcome.toUpperCase()} — {view.reason}</h3>
       <p>Evidence exit code: {view.exit_code} · Cleanup: {view.cleanup} · Duration: {(view.duration_ms / 1000).toFixed(1)}s</p>
@@ -80,7 +81,7 @@ export function EvidenceDetails({ view, showRelationships = false, initialScenar
           </tbody>
         </table>
       </div>
-      <LabVisualization view={view} initialScenarioId={initialScenarioId} />
+      <LabVisualization view={view} initialScenarioId={initialScenarioId} recordedMetadata={recordedMetadata} />
       {showRelationships && <EvidenceRelationships key={view.run_id} evidence={view} />}
       <details>
         <summary>Canonical control context ({view.controls.length} mapped)</summary>
