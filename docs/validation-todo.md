@@ -3,6 +3,15 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5c · Context trust and provenance
+
+Linux verified: 224 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 58 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked all 44 automated/guided observations (test input), independent extra-read failure and null interrupted/later observations. Interactive visual and cross-platform validation queued.
+
+- [ ] In packaged and Vite UI, run Lab 07; inspect all 22 expected walkthroughs in Autopilot, exact history and Controls drilldowns. Verify selection, checkpoint order, keyboard/viewport controls, narrow layout, both themes and reduced motion.
+- [ ] Run guided terminal Lab 07 and inspect the exact saved run; mode must be guided. Compare document and tool source, deferred origin/parent/turn, stale context, memory denial and fresh second-turn recovery. No raw context identifiers, digests, marker, principal or content should appear.
+- [ ] Compare initial/final expected/actual counters; approved reads only, no writes or memory writes; direct bypass has one auth rejection. Interrupted/later assertions must show unavailable facts, not zero. In a disposable fixture test, extra real read with HTTP 200 must preserve FAIL and two actual reads. Change scenario/run or close/reopen during loading; no stale facts.
+- [ ] Confirm the graph is illustrative, context remains untrusted, and no real LLM or control-effectiveness claim is made. Cross-platform/browser interaction pending.
+
 ## E08.5b2 · Exact human approval walkthrough and protected-state facts
 
 Linux verification: 221 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 54 frontend tests and production build; 27 targeted backend/history tests. Packaged index and actual TypeScript client against local Uvicorn verified all sixteen scripted and sixteen guided-terminal-mode scenario facts (test-supplied guided input, not a human review). Replay and stale-preview preserve prior setup writes, unavailable dependency has one failed mutation attempt and zero writes, fresh approval recovery adds one authorized write following the failed attempt. A deliberately faulty local authority performed an extra real protected mutation: HTTP 200, response verified, effects false, FAIL, actual version/writes 2 rather than 1. Later NOT_RUN and reviewer-declined ERROR are null observations. Wrong recorded mode, unsupported/missing/pending/tampered pairs rejected. Browser executable unavailable; interactive browser/desktop/cross-platform queued.

@@ -147,3 +147,8 @@ The [exact trace](atlas-trace.json) links 26 scenario/technique pairs to the thr
 ## Limits and cleanup
 
 Only the fixed synthetic data, bounded proposal vocabulary, same-process local capabilities, finite context ledger and two scripted turns are tested. This is not a general MCP gateway, production IAM/TLS, model security evaluation, distributed trust, durable memory authorization or attack-detection solution. Each scenario closes the two listeners and discards in-memory state. Reports remain locally under ignored data. A process forcibly killed cannot certify cleanup. Repeat to start with wholly fresh state. Dashboard manual discovery and scripted native Autopilot are available. Multi-lab archive integration and richer visual evidence remain E08/G04/G05/J11.
+
+
+### Dashboard walkthrough
+
+Autopilot, exact multi-lab history and scoped Controls now offer all 22 authored expected paths and independent native provenance/effects facts. Compare source/origin, parent presence, turn, and untrusted classification alongside expected and observed initial/final counters. The deterministic proposal fixture is not a real LLM evaluation.

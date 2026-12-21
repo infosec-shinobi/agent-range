@@ -89,3 +89,8 @@ The read-only `GET /api/v1/controls/multi-lab` (optional supported `lab_id`) der
 ## E08.5b2 — Approval-specific decision/effect facts
 
 `GET /api/v1/evidence/multi-lab/lab-06/{run_id}/scenario-facts/{scenario_id}` shares the exact version-1 envelope and bounded read gates with Lab 05 but uses a separate explicit observation schema. It admits all sixteen fixed Lab 06 assertions. Recorded mode is scripted_reviewer or guided_terminal_reviewer with matching guided flag. Observation is null without an HTTP observation; otherwise it contains expected/actual decision, response/effects/reviewer verification, preview/approval/reviewer reference-presence booleans, and expected_start/expected_before/expected_after plus actual start/before/after snapshots (attempts, mutations, rejected_auth, status, version). Expected values derive from the fixed runner case. Before includes setup effects. Reference presence does not establish validity or actual proposal lifecycle state. No raw identifiers/digests, traces, credentials or principal identities are exposed. See [ADR-026](../adr/ADR-026-exact-approval-visualization.md).
+
+
+### Lab 07 exact scenario facts
+
+The existing GET scenario-facts route supports all 22 Lab 07 assertions. Version-1 envelope uses automated/guided mode and matching flag. Observation is null without HTTP evidence; otherwise fixed decisions, response/effects flags, context/prior_context/recovery_context (source, origin, untrusted, turn, parent_reference_recorded), recovery_denial_recorded and expected_start/expected_after/start/after snapshots. All 13 scalar snapshot fields derive from the fixed runner/validated pair. No raw content, identity, digest or traces. Snapshots cover the full isolated scenario.

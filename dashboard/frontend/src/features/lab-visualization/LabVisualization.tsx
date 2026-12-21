@@ -6,6 +6,7 @@ import { bindObservation, scenarioTopology, validateVisualization, type LabVisua
 import { visualizationFor } from './registry';
 import McpFactsPanel from './McpFactsPanel';
 import ApprovalFactsPanel from './ApprovalFactsPanel';
+import ContextFactsPanel from './ContextFactsPanel';
 
 export default function LabVisualization({ view, initialScenarioId, recordedMetadata }: { view: RunEvidence; initialScenarioId?: string; recordedMetadata?: Metadata }) {
   const definition = visualizationFor(view.lab_id);
@@ -28,6 +29,9 @@ function ScenarioView({ definition, identity, view, initialScenarioId, recordedM
     ((recordedMetadata.recorded_mode==='scripted_reviewer'&&recordedMetadata.guided===false)||
      (recordedMetadata.recorded_mode==='guided_terminal_reviewer'&&recordedMetadata.guided===true))
       ? recordedMetadata.recorded_mode : undefined;
+  const contextMode=recordedMetadata?.validation_scope==='native_report_pair' &&
+    ((recordedMetadata.recorded_mode==='automated'&&recordedMetadata.guided===false)||
+     (recordedMetadata.recorded_mode==='guided'&&recordedMetadata.guided===true))?recordedMetadata.recorded_mode:undefined;
   const [scenarioId, selectScenario] = useState(initialScenarioId ?? definition.scenarios[0]?.scenarioId ?? '');
   const design = definition.scenarios.find(s => s.scenarioId === scenarioId);
   const topology = useMemo(() => scenarioTopology(definition, scenarioId), [definition, scenarioId]);
@@ -67,6 +71,10 @@ function ScenarioView({ definition, identity, view, initialScenarioId, recordedM
       (mode ? <ApprovalFactsPanel key={JSON.stringify([identity,view.finished_at,observation,mode])}
         reference={observation} runFinishedAt={view.finished_at} mode={mode}/> :
         <p role="alert">Recorded review mode unavailable. No approval facts attached.</p>)}
+    {observation.kind==='recorded' && definition.labId==='lab-07' &&
+      (contextMode?<ContextFactsPanel key={JSON.stringify([identity,view.finished_at,observation,contextMode])}
+        reference={observation} runFinishedAt={view.finished_at} mode={contextMode}/>:
+        <p role="alert">Recorded context mode unavailable. No context facts attached.</p>)}
     <Topology key={topology.id} data={topology} initialFlowId={design.flowId} viewportControls />
     <p>Control effectiveness remains not assessed. A matching HTTP status alone does not establish that an assertion passed.</p>
   </>;

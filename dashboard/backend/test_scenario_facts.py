@@ -103,7 +103,7 @@ class ScenarioFactsTests(unittest.TestCase):
     def test_pending_missing_invalid_and_unsupported_never_return_facts(self):
         url = self.url("approved-read")
         for path, status in [(self.url("unknown"), 404), (self.url("approved-read", "d"*32), 404),
-                             (self.url("approved-read", lab_id="lab-07"), 422)]:
+                             (self.url("approved-read", lab_id="lab-08"), 422)]:
             response = self.client.get(path)
             self.assertEqual(response.status_code, status)
             self.assertNotIn("observation", response.json())

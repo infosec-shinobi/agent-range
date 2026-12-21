@@ -32,7 +32,7 @@ function sameAssertion(a: unknown, b: Recorded['assertion']): boolean {
 export async function readScenarioFacts(reference: Recorded, runFinishedAt: RunEvidence['finished_at'],
                                         expectedMetadata: Metadata, signal: AbortSignal): Promise<Obj> {
   const { identity, assertion } = reference;
-  if (!['lab-05','lab-06'].includes(identity.lab_id) || !isRunId(identity.run_id) ||
+  if (!['lab-05','lab-06','lab-07'].includes(identity.lab_id) || !isRunId(identity.run_id) ||
       !metadata(expectedMetadata, identity.lab_id))
     throw new Error('Unsupported facts identity or recorded mode.');
   const response = await fetch('/api/v1/evidence/multi-lab/' + identity.lab_id + '/' + identity.run_id +

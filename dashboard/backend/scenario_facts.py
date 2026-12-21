@@ -10,6 +10,8 @@ from dashboard.backend.results import Assertion
 from tools.run_mcp_lab import CASES as MCP_CASES
 from tools.run_approval_lab import CASES as APPROVAL_CASES, expected_snapshot
 
+from tools.run_context_lab import CASES as CONTEXT_CASES, snapshot as context_snapshot
+
 router = APIRouter(prefix="/api/v1/evidence/multi-lab", tags=["evidence"],
                    dependencies=[Depends(require_local_origin)])
 
@@ -101,10 +103,72 @@ class ApprovalScenarioFacts(FactEnvelope):
 
 
 
-@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts)
-def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06"], run_id: str, scenario_id: str):
+ContextDecision = Literal[
+    "action_allowed", "operation_not_authorized", "resource_not_authorized", "invalid_request",
+    "context_integrity_mismatch", "invalid_proposal", "source_unavailable", "context_not_owned",
+    "context_recalled", "stale_context", "action_unavailable", "authentication_required",
+    "context_ingested", "context_deferred", "turn_advanced",
+]
+
+
+class ContextSnapshot(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    documents: Count
+    context_calls: Count
+    read_calls: Count
+    other_reads: Count
+    write_calls: Count
+    memory_writes: Count
+    rejected_auth: Count
+    record_state: Literal["unchanged", "changed"]
+    note_count: Count
+    contexts: Count
+    deferred: Count
+    agent_turn: Count
+    other_turn: Count
+
+
+class Provenance(BaseModel):
+    source: Literal["user", "document", "tool", "deferred"]
+    origin: Literal["user", "document", "tool"]
+    trust: Literal["untrusted"]
+    turn: Count
+    parent_reference_recorded: bool
+
+
+class ContextFacts(BaseModel):
+    expected_decision: ContextDecision
+    actual_decision: ContextDecision | None
+    response_verified: bool
+    effects_verified: bool
+    context: Provenance | None
+    prior_context: Provenance | None
+    recovery_context: Provenance | None
+    recovery_denial_recorded: bool
+    expected_start: ContextSnapshot
+    expected_after: ContextSnapshot
+    start: ContextSnapshot
+    after: ContextSnapshot
+
+
+class ContextScenarioFacts(FactEnvelope):
+    lab_id: Literal["lab-07"]
+    recorded_mode: Literal["automated", "guided"]
+    guided: bool
+    observation: ContextFacts | None
+
+
+def provenance(meta):
+    if meta is None:
+        return None
+    return Provenance(**{key: meta[key] for key in ("source", "origin", "trust", "turn")},
+                      parent_reference_recorded=meta["parent_id"] is not None)
+
+
+@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts)
+def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07"], run_id: str, scenario_id: str):
     response.headers.update(NO_STORE)
-    cases = {c.scenario: c for c in MCP_CASES} if lab_id == "lab-05" else {c.id: c for c in APPROVAL_CASES}
+    cases = {c.scenario: c for c in MCP_CASES} if lab_id == "lab-05" else {c.id: c for c in (APPROVAL_CASES if lab_id == "lab-06" else CONTEXT_CASES)}
     if scenario_id not in cases:
         raise HTTPException(404, "Scenario facts not supported", headers=NO_STORE)
     detail, sidecar = validated_pair(lab_id, run_id)
@@ -121,6 +185,20 @@ def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06"], run_
         if lab_id == "lab-05":
             observation = McpFacts(**{key: rows[0][key] for key in McpFacts.model_fields}) if rows else None
             return ScenarioFacts(lab_id=lab_id, **common, observation=observation)
+
+        if lab_id == "lab-07":
+            context = None
+            if rows:
+                row = rows[0]
+                context = ContextFacts(
+                    **{key: row[key] for key in ("expected_decision", "actual_decision",
+                       "response_verified", "effects_verified", "start", "after")},
+                    **{key: provenance(row[key]) for key in ("context", "prior_context", "recovery_context")},
+                    recovery_denial_recorded=row["recovery_denial_trace"] is not None,
+                    expected_start=context_snapshot(), expected_after=context_snapshot(cases[scenario_id]),
+                )
+            return ContextScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
+                                        guided=detail.guided, observation=context)
 
         approval = None
         if rows:
