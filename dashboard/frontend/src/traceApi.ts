@@ -25,6 +25,11 @@ export function traceHandoffId(run:{lab_id:string;run_id:string;project:string;s
     run.project==='ar-telemetry-local-'+run.run_id && ['pass','fail','error'].includes(run.status) &&
     run.evidence_path==='data/lab-08/evidence/'+run.run_id+'.json' ? run.run_id : null;
 }
+/** No implicit scenario substitution when a scoped walkthrough hands off a selection. */
+export function traceInitialScenario(run:TraceRun,requested?:string):string|null {
+  if(requested===undefined)return run.scenarios[0]?.id??null;
+  return run.scenarios.filter(s=>s.id===requested).length===1?requested:null;
+}
 type Obj=Record<string,unknown>;
 const object=(v:unknown):v is Obj=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const string=(v:unknown):v is string=>typeof v==='string';

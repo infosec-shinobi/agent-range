@@ -3,6 +3,15 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5d · Correlated telemetry walkthrough and delivery/effect facts
+
+Linux verified: 227 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 63 frontend tests and production build. Actual TypeScript client against local Uvicorn verified all 24 native/guided-terminal/loopback-mirror-acknowledgement observations and exact selected-scenario Trace Explorer reads. Each mode received 50/52 spans (six complete, two expected gaps). An unexpected real exporter omission retained successful HTTP 200 and one read but failed the trace check (6/7 spans); later/interrupted cases stayed null. Loopback mirror is not an actual Collector deployment.
+
+- [ ] Open Lab 08 in Autopilot, Multi-lab history and Controls; exercise all eight expected paths, checkpoint ordinal, viewport controls, keyboard, both themes and narrow layouts. Verify expected graph is not a received span graph or export chronology.
+- [ ] Compare complete missing-approval denial (zero tool calls) to missing-tool-span (one read and one dropped span) and receiver-rejection (one read and one failed/rejected span). Both intentional gaps can PASS; unexpected gap must FAIL despite HTTP 200 and one read.
+- [ ] Use **Inspect exact scenario in Trace Explorer** from each surface; confirm selected scenario and run, received parent IDs and timings, no invented missing-span timing, and exact audit export. Change run/scenario, refresh/close while loading, and verify no stale facts. Interrupted/later rows show unavailable observation, not zero.
+- [ ] Run native guided CLI and optional real Collector mirror; verify mode and acknowledgement separately from CLI Collector debug comparison. Browser/desktop/cross-platform and actual Collector checks remain queued.
+
 ## E08.5c · Context trust and provenance
 
 Linux verified: 224 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 58 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked all 44 automated/guided observations (test input), independent extra-read failure and null interrupted/later observations. Interactive visual and cross-platform validation queued.

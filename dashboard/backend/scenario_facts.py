@@ -12,6 +12,8 @@ from tools.run_approval_lab import CASES as APPROVAL_CASES, expected_snapshot
 
 from tools.run_context_lab import CASES as CONTEXT_CASES, snapshot as context_snapshot
 
+from tools import run_telemetry_lab as telemetry
+
 router = APIRouter(prefix="/api/v1/evidence/multi-lab", tags=["evidence"],
                    dependencies=[Depends(require_local_origin)])
 
@@ -165,10 +167,78 @@ def provenance(meta):
                       parent_reference_recorded=meta["parent_id"] is not None)
 
 
-@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts)
-def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07"], run_id: str, scenario_id: str):
+TelemetryDecision = Literal["allowed", "approval_required", "resource_denied", "policy_unavailable",
+                            "tool_unavailable", "approval_granted", "read_completed", "write_completed"]
+SpanName = Literal["agent.transaction", "agent.approval.request", "approval.issue", "agent.gateway.request",
+                   "gateway.request", "gateway.policy.request", "policy.decide", "gateway.tool.request", "tool.execute"]
+TraceProblem = Literal["unexpected_span", "duplicate_span", "trace_id_mismatch", "run_scope_mismatch",
+                       "semantic_mismatch", "invalid_span", "parent_mismatch", "time_order_mismatch"]
+SpanCount = Annotated[int, Field(strict=True, ge=0, le=32)]
+
+
+class TelemetryState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    policy_calls: Count
+    approvals: Count
+    consumed: Count
+    tool_calls: Count
+    reads: Count
+    writes: Count
+    record_state: Literal["unchanged", "changed"]
+    record_version: Count
+
+
+class DeliveryStats(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    finished: SpanCount
+    accepted: SpanCount
+    dropped: SpanCount
+    failed: SpanCount
+    mirror_accepted: SpanCount
+    mirror_failed: SpanCount
+
+
+class TraceCheck(BaseModel):
+    state: Literal["complete", "incomplete", "invalid"]
+    missing: list[SpanName]
+    problems: list[TraceProblem]
+
+
+class TelemetryFacts(BaseModel):
+    expected_decision: TelemetryDecision
+    actual_decision: TelemetryDecision | None
+    observed_effect: Literal["none", "read", "write"] | None
+    response_verified: bool
+    effects_verified: bool
+    trace_verified: bool
+    mirror_verified: bool
+    expected_state: TelemetryState
+    state: TelemetryState
+    expected_trace: Literal["complete", "incomplete"]
+    expected_missing: list[SpanName]
+    expected_spans: SpanCount
+    received_spans: SpanCount
+    trace_check: TraceCheck
+    export_stats: DeliveryStats
+    receiver_rejections: SpanCount
+
+
+class TelemetryScenarioFacts(FactEnvelope):
+    lab_id: Literal["lab-08"]
+    recorded_mode: Literal["native", "native_with_collector_mirror"]
+    guided: bool
+    observation: TelemetryFacts | None
+
+
+@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts | TelemetryScenarioFacts)
+def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07", "lab-08"], run_id: str, scenario_id: str):
     response.headers.update(NO_STORE)
-    cases = {c.scenario: c for c in MCP_CASES} if lab_id == "lab-05" else {c.id: c for c in (APPROVAL_CASES if lab_id == "lab-06" else CONTEXT_CASES)}
+    cases = {
+        "lab-05": {c.scenario: c for c in MCP_CASES},
+        "lab-06": {c.id: c for c in APPROVAL_CASES},
+        "lab-07": {c.id: c for c in CONTEXT_CASES},
+        "lab-08": {c.id: c for c in telemetry.CASES},
+    }[lab_id]
     if scenario_id not in cases:
         raise HTTPException(404, "Scenario facts not supported", headers=NO_STORE)
     detail, sidecar = validated_pair(lab_id, run_id)
@@ -199,6 +269,21 @@ def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-
                 )
             return ContextScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
                                         guided=detail.guided, observation=context)
+
+        if lab_id == "lab-08":
+            facts = None
+            if rows:
+                row, case = rows[0], cases[scenario_id]
+                facts = TelemetryFacts(
+                    **{key: row[key] for key in ("expected_decision", "actual_decision", "observed_effect",
+                       "response_verified", "effects_verified", "trace_verified", "mirror_verified",
+                       "state", "trace_check", "export_stats", "receiver_rejections")},
+                    expected_state=telemetry.expected_state(case), expected_trace=row["trace_expected"],
+                    expected_missing=[case.missing] if case.missing else [],
+                    expected_spans=len(telemetry.expected_graph(case)), received_spans=len(row["spans"]),
+                )
+            return TelemetryScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
+                                          guided=detail.guided, observation=facts)
 
         approval = None
         if rows:

@@ -94,3 +94,8 @@ The read-only `GET /api/v1/controls/multi-lab` (optional supported `lab_id`) der
 ### Lab 07 exact scenario facts
 
 The existing GET scenario-facts route supports all 22 Lab 07 assertions. Version-1 envelope uses automated/guided mode and matching flag. Observation is null without HTTP evidence; otherwise fixed decisions, response/effects flags, context/prior_context/recovery_context (source, origin, untrusted, turn, parent_reference_recorded), recovery_denial_recorded and expected_start/expected_after/start/after snapshots. All 13 scalar snapshot fields derive from the fixed runner/validated pair. No raw content, identity, digest or traces. Snapshots cover the full isolated scenario.
+
+
+### Lab 08 exact scenario facts
+
+`GET /api/v1/evidence/multi-lab/lab-08/{run_id}/scenario-facts/{scenario_id}` supports all eight fixed assertions using the existing version-1 envelope, exact native report pair and manager/file gates. Recorded mode is native or native_with_collector_mirror with guided boolean. Observation is null without an HTTP observation; otherwise expected/actual decision and observed effect, response/effects/trace/mirror verification, expected and actual fixture state, expected trace and missing names, full expected and received span counts, trace_check (state, missing, allowlisted problems), six export counters and receiver_rejections. No trace IDs, raw spans, timing, attributes, events or arbitrary diagnostics are projected here. Trace Explorer remains the exact native detailed audit and export. See [ADR-028](../adr/ADR-028-correlated-telemetry-visualization.md).

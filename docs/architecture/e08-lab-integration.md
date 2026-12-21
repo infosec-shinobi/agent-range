@@ -73,8 +73,9 @@ Linux regression covers all six native fixtures, a legacy report, equal-HTTP aud
 | E08.5b1 | Implemented; desktop validation queued | All eleven Lab 05 authored paths, bounded exact native decision/effect fact projection, terminal checkpoint order, independent approved/unregistered MCP counter deltas. |
 | E08.5b2 | Implemented; desktop validation queued | All sixteen Lab 06 authored paths and exact approval decision/effect facts, recorded review mode, sanitized reference presence and independent three-stage protected-state snapshots. |
 | E08.5c | Implemented; desktop validation queued | All 22 Lab 07 authored paths, exact bounded provenance and effect facts, automated/guided modes; deterministic stub distinguished from model evaluation. |
-| E08.5d | Planned | Lab 08 correlated telemetry and intentional trace gaps; reuse exact-run Trace Explorer, not a substitute for its actual span audit. |
-| E08.5e | Planned | Labs 09–10 containment and retirement lifecycle, revisions, residual grants, reconciliation, independent effects and bounded timing; preserve J09 scope and avoid distributed-SLA inference. |
+| E08.5d | Implemented; desktop validation queued | All eight Lab 08 authored paths, bounded exact telemetry delivery and independent effect facts, native/mirror and guided metadata, scenario-specific handoff to existing Trace Explorer. |
+| E08.5e1 | Planned | Lab 09 emergency containment (23 assertions), revisions, independent effects and bounded timing; preserve J09 scope and avoid distributed-SLA inference. |
+| E08.5e2 | Planned | Lab 10 retirement (42 assertions), residual grants, reconciliation, independent effects and bounded timing; preserve J09 scope and avoid distributed-SLA inference. |
 
 ### E08.5a — Foundational contract and pilot
 
@@ -106,3 +107,10 @@ Actual scripted and guided terminal fixture paths (guided input supplied by test
 ### E08.5c — Context trust and provenance
 
 All 22 manifest-pinned Lab 07 paths now expose separate authored topology, exact assertion and bounded native context metadata, expected/observed start and after snapshots, response/effects verification and recovery denial reference presence. Source, origin, turn and parent presence distinguish ingestion, recall and fresh recovery without elevating trust. Direct resource denial avoids the gateway in the expected path. No raw contents, markers, task/principal IDs, digests or traces, no assertion of actual LLM resistance or observed graph traversal. Both native modes passed all 22 cases; extra real protected read retained HTTP 200 but failed effects (2 rather than 1); interrupted/later assertions had null observations. [ADR-027](../adr/ADR-027-context-provenance-visualization.md). Next E08.5d telemetry.
+
+
+### E08.5d — Correlated telemetry and exact delivery/effect facts
+
+[ADR-028](../adr/ADR-028-correlated-telemetry-visualization.md) implements all eight manifest-pinned Lab 08 logical paths in Autopilot, Multi-lab history and Controls. Distinguish policy denial without tool dispatch from tool execution with missing telemetry. The exact bounded facts panel independently compares response, fixture state/effects and trace expectation, names expected/actual missing spans, shows received/full-plan counts and export/receiver counters. A scenario-specific navigation action reopens the existing exact-run Trace Explorer, where received span parentage, timing, events and semantics remain the authoritative detailed audit. No graph overlay or invented export chronology. The native mirror and guided modes are explicit; acknowledgement is not Collector debug verification.
+
+Real native automated, guided-terminal (test input) and loopback mirror-acknowledgement fixture each passed all eight cases, six complete and two expected incomplete traces, 50/52 spans. Successful read with deliberately unexpected actual exporter omission retained HTTP 200 and one read but failed the trace check (6/7 spans). Later/interrupted assertions have null facts. Next E08.5e1 Lab 09 and E08.5e2 Lab 10; separation keeps the 65 remaining paths reviewable.

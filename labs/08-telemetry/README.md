@@ -157,3 +157,8 @@ Native listeners are torn down for every scenario. Optional Collector stays runn
 5. Select a received span for exact IDs, timing, recorded attributes/events and expected semantics. Verify approval consumption and the independent one-write counter in approved-write. Export **Download audit JSON** and compare the selected run ID, manifest, scope, received spans, gap and effect checks. The export endpoint revalidates the pair; arbitrary diagnostic text is excluded.
 
 See [ADR-017](../../docs/adr/ADR-017-lab08-trace-audit-view.md) and [validation checklist](../../docs/validation-todo.md#e05--lab-08-trace-explorer). Autopilot executes the fixed native non-guided route only, with a 120-second deadline and 44 events on success. The optional Collector mirror and guided terminal route remain separate; the independent audit and generic latest-run results do not add Lab 08 to the earlier history, retention or scorecard. The JSON is a validated local projection, not a signature or an independent real Collector debug-delivery check.
+
+
+## E08.5d — Interactive scenario walkthrough
+
+Autopilot, exact Multi-lab history and scoped Controls include all eight manifest-pinned expected paths and a bounded independent telemetry/effects facts panel. Compare complete denial with no tool dispatch against expected missing span despite a successful read. Use **Inspect exact scenario in Trace Explorer** to re-open the selected run and scenario for the full received-span audit. The diagram is illustrative, not an observed span graph or export sequence. Guided and mirror modes are recorded explicitly; actual Collector debug verification still requires the separate optional workflow above.

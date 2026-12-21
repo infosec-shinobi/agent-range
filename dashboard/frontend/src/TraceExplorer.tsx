@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {downloadBlob} from './download';
-import {exportTraceRun,getTraceList,getTraceRun,validRunId,type ExpectedSpan,type Span,type Scenario,type TraceList,type TraceRun} from './traceApi';
+import {exportTraceRun,getTraceList,getTraceRun,traceInitialScenario,validRunId,type ExpectedSpan,type Span,type Scenario,type TraceList,type TraceRun} from './traceApi';
 
 const value=(v:unknown)=>v===null||v===undefined?'—':String(v);
 const duration=(s:Span)=>Number(BigInt(s.end_unix_nano)-BigInt(s.start_unix_nano))/1e6;
@@ -66,13 +66,13 @@ function TraceDetail({scenario}:{scenario:Scenario}){
   </section>;
 }
 
-export default function TraceExplorer({initialRunId=null}:{initialRunId?:string|null}){
+export default function TraceExplorer({initialRunId=null,initialScenarioId}:{initialRunId?:string|null;initialScenarioId?:string}){
   const [list,setList]=useState<TraceList|null>(null);
   const [listError,setListError]=useState('');
   const [refresh,setRefresh]=useState(0);
   const initial=initialRunId&&validRunId(initialRunId)?initialRunId:null;
   const [id,setId]=useState(initial??'');
-  const [requested,setRequested]=useState<{id:string}|null>(initial?{id:initial}:null);
+  const [requested,setRequested]=useState<{id:string;scenarioId?:string}|null>(initial?{id:initial,scenarioId:initialScenarioId}:null);
   const [run,setRun]=useState<TraceRun|null>(null);
   const [error,setError]=useState('');
   const [scenarioId,setScenarioId]=useState('');
@@ -90,7 +90,7 @@ export default function TraceExplorer({initialRunId=null}:{initialRunId?:string|
     if(!requested)return;
     const c=new AbortController();let active=true;
     const timeout=window.setTimeout(()=>c.abort(),8000);
-    getTraceRun(requested.id,c.signal).then(v=>{if(active){setRun(v);setScenarioId(v.scenarios[0]?.id??'')}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Report unavailable.')}).finally(()=>window.clearTimeout(timeout));
+    getTraceRun(requested.id,c.signal).then(v=>{if(active){const selected=traceInitialScenario(v,requested.scenarioId);if(selected===null){setError('Requested scenario is unavailable in this exact run.');return;}setRun(v);setScenarioId(selected)}}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Report unavailable.')}).finally(()=>window.clearTimeout(timeout));
     return()=>{active=false;c.abort();window.clearTimeout(timeout)};
   },[requested]);
   useEffect(()=>()=>exporting.current?.abort(),[]);

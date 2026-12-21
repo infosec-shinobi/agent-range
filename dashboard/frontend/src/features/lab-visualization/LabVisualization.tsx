@@ -7,6 +7,8 @@ import { visualizationFor } from './registry';
 import McpFactsPanel from './McpFactsPanel';
 import ApprovalFactsPanel from './ApprovalFactsPanel';
 import ContextFactsPanel from './ContextFactsPanel';
+import TelemetryFactsPanel from './TelemetryFactsPanel';
+import { isTelemetryMetadata } from './telemetryFactsApi';
 
 export default function LabVisualization({ view, initialScenarioId, recordedMetadata }: { view: RunEvidence; initialScenarioId?: string; recordedMetadata?: Metadata }) {
   const definition = visualizationFor(view.lab_id);
@@ -75,6 +77,10 @@ function ScenarioView({ definition, identity, view, initialScenarioId, recordedM
       (contextMode?<ContextFactsPanel key={JSON.stringify([identity,view.finished_at,observation,contextMode])}
         reference={observation} runFinishedAt={view.finished_at} mode={contextMode}/>:
         <p role="alert">Recorded context mode unavailable. No context facts attached.</p>)}
+    {observation.kind==='recorded' && definition.labId==='lab-08' &&
+      (isTelemetryMetadata(recordedMetadata)?<TelemetryFactsPanel key={JSON.stringify([identity,view.finished_at,observation,recordedMetadata.recorded_mode,recordedMetadata.guided])}
+        reference={observation} runFinishedAt={view.finished_at} mode={recordedMetadata}/>:
+        <p role="alert">Recorded telemetry mode unavailable. No telemetry facts attached.</p>)}
     <Topology key={topology.id} data={topology} initialFlowId={design.flowId} viewportControls />
     <p>Control effectiveness remains not assessed. A matching HTTP status alone does not establish that an assertion passed.</p>
   </>;
