@@ -3,6 +3,23 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5b1 · All MCP scenario paths and exact decision/effect facts
+
+Linux verification: 218 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 50 frontend tests and production build; 24 targeted backend/history tests. Actual TypeScript client against local Uvicorn verified the packaged index and all eleven real Lab 05 scenario facts: approved discovery three requests; approved and recovery read four requests, one call and read each; pre-dispatch rejections zero; descriptor drift three; identity mismatch and unavailable dependency one; direct-backend denial one authentication rejection and zero accepted requests. All alternate endpoint deltas zero. Independent duplicate-read fault returned HTTP 200, five requests, two calls and reads, response verified, effects not verified, ERROR. Later and interrupted NOT_RUN returned null observation. Rejected origin, unsupported/missing/pending/stale/tampered/linked/oversized pair checks passed. Browser not executed; desktop and cross-platform queued.
+
+```bash
+python -m unittest dashboard.backend.test_scenario_facts dashboard.backend.test_multi_lab_history -v
+cd dashboard/frontend
+npm ci
+npm test
+npm run build
+```
+
+- [ ] Run Lab 05 in both packaged and Vite modes. Open Autopilot Validated evidence, exact historical run, and scoped Controls drilldowns. Navigate all eleven scenario checkpoints and compare the recorded decision/verification flags and counter deltas with the local observation report. Direct endpoint denial should start at backend, not gateway; discovery failures should stop before tool call; no path should use the unregistered server.
+- [ ] Exercise previous/next and playback while switching scenarios, rapid scope/run changes, refresh facts and refresh evidence, and closing/reopening. No stale assertion or counter panel should remain; expected path must never imply observed packet traffic.
+- [ ] In a disposable archive, exercise the real duplicate-read error and interrupted run (backend test fixture). Verify matching HTTP with ERROR, two observed reads versus one expected, and NOT_RUN null rather than zeros; missing/invalid/pending fact read must show unavailable. Do not modify actual saved evidence to force a match.
+- [ ] Check both themes, keyboard/reduced-motion, zoom and narrow screen wrapping/table scrolling. No raw sidecar fields or mutation actions; Lab 06 and other lab views remain unchanged.
+
 ## E08.5a · Evidence-aware visualization contract and Lab 05 pilot
 
 Linux regression: 214 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 46 frontend tests and production build. Six new frontend tests check explicit registry, topology continuity, exact LF/CRLF manifest pins, scoped scenario selection, recorded failure/error/NOT_RUN, duplicate/missing/mismatched evidence and no fabricated observed overlays. Packaged index HTTP 200; actual TypeScript client against local Uvicorn verified real Lab 05 pass and interrupted pairs: approved read 200 with one call/read, denied record 403 with zero calls/reads, interrupted NOT_RUN with null actual. A separate fault-injected local fixture made two real reads instead of one with actual HTTP 200: saved assertion ERROR, independently verified report pair and subsequent NOT_RUN preserved in the client. Browser executable unavailable; not an interactive-browser validation.
@@ -15,7 +32,7 @@ npm test
 npm run build
 ```
 
-- [ ] In packaged and Vite modes, run Lab 05, expand Validated evidence → Scenario walkthrough and recorded evidence (pilot). Open the same run via Evidence → Multi-lab history and the approved-read/restricted-record Controls drilldowns. Confirm exact lab, run, manifest, recorded outcome and HTTP; Controls starts on the selected assertion.
+- [ ] In packaged and Vite modes, run Lab 05, expand Validated evidence → Scenario walkthrough and recorded evidence. Open the same run via Evidence → Multi-lab history and the approved-read/restricted-record Controls drilldowns. Confirm exact lab, run, manifest, recorded outcome and HTTP; Controls starts on the selected assertion.
 - [ ] Step forward/back and play both expected flows; inspect nodes, switch scenario while playing, close/reopen, refresh and switch run/lab. Verify no other scenario can be selected within the topology renderer and the graph is labeled expected/illustrative throughout. Restricted-record ends at the gateway, no highlighted tool/read invocation. No stale recorded assertion from a previous run.
 - [ ] In both themes at desktop and narrow viewport sizes, verify keyboard navigation, reduced motion, readable SVG/scroll/zoom, readable manifest/ID wrapping, and expected-versus-recorded sections stacking without overflow.
 - [ ] With a disposable guided interruption or failing pair, compare the exact assertion and local saved report. NOT_RUN must not show an actual HTTP status; matching actual/expected HTTP must not override an error. Test a changed manifest only in a disposable checkout/archive; the diagram must refuse to attach observations. Confirm no Lab 01 or other native-lab diagram is borrowed and no execution/retention mutation occurs.

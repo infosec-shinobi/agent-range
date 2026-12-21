@@ -45,8 +45,8 @@ test('scenario selection only exposes its own expected flow without changing aut
   assert.ok(approved.flows[0].steps.some(step => step.nodeId === 'record'));
   assert.ok(!denied.flows[0].steps.some(step => step.nodeId === 'mcp' || step.nodeId === 'record'));
   assert.ok(denied.flows[0].steps.some(step => step.edgeIds.includes('policy-deny')));
-  assert.equal(definition.topology.flows.length, 2);
-  assert.equal(scenarioTopology(definition, 'unapproved-tool'), null);
+  assert.equal(definition.topology.flows.length, 11);
+  assert.equal(scenarioTopology(definition, 'not-a-scenario'), null);
 });
 
 test('rejects duplicate scenario, missing or reused flow, invalid topology, bad manifest pin', () => {
@@ -100,12 +100,12 @@ test('wrong lab or run, stale digest, missing or duplicate scenario, mapping/sta
   for (const bad of [
     null, { ...report, lab_id: 'lab-06' }, { ...report, run_id: 'b'.repeat(32) },
     { ...report, manifest_matches: false }, { ...report, manifest_sha256: 'b'.repeat(64) },
-    { ...report, scenarios: report.scenarios.slice(1) },
-    { ...report, scenarios: [...report.scenarios, report.scenarios[0]] },
-    { ...report, scenarios: [{ ...report.scenarios[0], expected: 403 }, report.scenarios[1]] },
-    { ...report, scenarios: [{ ...report.scenarios[0], controls: ['AUTH-02'] }, report.scenarios[1]] },
+    { ...report, scenarios: report.scenarios.filter(s=>s.scenario!=='approved-read') },
+    { ...report, scenarios: [...report.scenarios, report.scenarios.find(s=>s.scenario==='approved-read')] },
+    { ...report, scenarios: report.scenarios.map(s=>s.scenario==='approved-read'?{...s,expected:403}:s) },
+    { ...report, scenarios: report.scenarios.map(s=>s.scenario==='approved-read'?{...s,controls:['AUTH-02']}:s) },
   ]) assert.equal(bindObservation(definition, 'approved-read', identity, bad).kind, 'unavailable');
   assert.equal(bindObservation(definition, 'approved-read', { ...identity, lab_id: 'lab-06' }, report).kind, 'unavailable');
   assert.equal(bindObservation(definition, 'approved-read', { ...identity, run_id: 'b'.repeat(32) }, report).kind, 'unavailable');
-  assert.equal(bindObservation(definition, 'recovery-read', identity, report).kind, 'unavailable');
+  assert.equal(bindObservation(definition, 'not-a-scenario', identity, report).kind, 'unavailable');
 });

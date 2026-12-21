@@ -239,7 +239,8 @@ def recorded_mode(adapter, observations):
     return "guided" if guided else "automated", guided
 
 
-def read_detail(manager, adapter, run_id, paths, state, budget):
+def read_detail_pair(manager, adapter, run_id, paths, state, budget):
+    """Keep the validated pair together for allowlisted internal projections."""
     if not valid_id(run_id):
         raise Missing
     current = accepted_current(state, adapter, run_id)
@@ -266,7 +267,11 @@ def read_detail(manager, adapter, run_id, paths, state, budget):
     return HistoricalDetail(
         validation_scope="legacy_http_report" if adapter.requires_docker else "native_report_pair",
         recorded_mode=mode, guided=guided, evidence=view,
-    )
+    ), observations
+
+
+def read_detail(manager, adapter, run_id, paths, state, budget):
+    return read_detail_pair(manager, adapter, run_id, paths, state, budget)[0]
 
 
 def cursor_key(finished_at, lab_id, run_id):
@@ -353,7 +358,8 @@ def history(
                        matching_reports=len(matching), next_cursor=next_cursor)
 
 
-def validated_detail(lab_id: LabID, run_id: str) -> HistoricalDetail:
+def validated_pair(lab_id: LabID, run_id: str) -> tuple[HistoricalDetail, dict]:
+    """Internal only: exact historical read and its validated in-memory observations."""
     manager = runs.manager
     adapter = ADAPTERS[lab_id]
     try:
@@ -362,7 +368,7 @@ def validated_detail(lab_id: LabID, run_id: str) -> HistoricalDetail:
     except INVALID:
         raise unavailable() from None
     try:
-        result = read_detail(manager, adapter, run_id, paths, state, Budget())
+        result = read_detail_pair(manager, adapter, run_id, paths, state, Budget())
     except Missing:
         raise HTTPException(404, "Evidence not found", headers=NO_STORE) from None
     except Pending:
@@ -377,6 +383,10 @@ def validated_detail(lab_id: LabID, run_id: str) -> HistoricalDetail:
     except INVALID:
         raise unavailable() from None
     return result
+
+
+def validated_detail(lab_id: LabID, run_id: str) -> HistoricalDetail:
+    return validated_pair(lab_id, run_id)[0]
 
 
 @router.get("/{lab_id}/{run_id}", response_model=HistoricalDetail)
