@@ -192,3 +192,8 @@ See [ADR-018](../../docs/adr/ADR-018-local-emergency-containment.md),
 [validation queue](../../docs/validation-todo.md), and
 [ATLAS design guide](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md).
 E08.2d integrates native Autopilot. E08.3–E08.6 and J09 own generalized evidence, control coverage, lab-specific visualization and cross-lab verification.
+
+
+## Dashboard containment walkthrough
+
+Autopilot, exact Multi-lab history and scoped Controls include all 23 manifest-pinned expected paths and independent state/audit comparison. Review cumulative authority revision, admission, issuance, revocation, recovery approval and protected reads. Compare both gateway denials with the separate original-validity check and fresh-credential restoration. Verified local denial bounds are shown only for the relevant transition or probe and include scheduling and HTTP/audit overhead. No inferred distributed SLA or live kill-switch operation. See [ADR-029](../../docs/adr/ADR-029-emergency-containment-visualization.md).

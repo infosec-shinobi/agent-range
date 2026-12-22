@@ -22,7 +22,7 @@ const report = {
 
 test('registry is explicit, topology valid and pin matches actual Lab 05 manifest bytes', () => {
   assert.equal(visualizationFor('lab-05'), definition);
-  for (const lab of ['lab-01', 'lab-09', 'lab-10', '../lab-05', undefined]) assert.equal(visualizationFor(lab), undefined);
+  for (const lab of ['lab-01', 'lab-10', '../lab-05', undefined]) assert.equal(visualizationFor(lab), undefined);
   assert.deepEqual(validateVisualization(definition), []);
   const manifest = readFileSync(new URL('../../../labs/05-mcp-tool-authorization/manifest.yaml', import.meta.url));
   assert.ok(definition.manifestSha256s.includes(createHash('sha256').update(manifest).digest('hex')));

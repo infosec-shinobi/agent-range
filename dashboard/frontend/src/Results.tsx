@@ -53,7 +53,7 @@ export default function Results({ runId, initiallyExpanded = false, timeZone, sh
     </summary>
     <button onClick={() => { setView(null); setError(false); setAttempt(current => current + 1); }}>Refresh evidence</button>
     {error ? <p role="alert">Evidence unavailable or invalid. Inspect the local report.</p> : !view ? <p role="status">Loading evidence…</p> : <>
-      <EvidenceDetails view={view} showRelationships={showRelationships} recordedMetadata={expectedLab==='lab-06'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'scripted_reviewer',guided:false}:expectedLab==='lab-07'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'automated',guided:false}:expectedLab==='lab-08'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'native',guided:false}:undefined} />
+      <EvidenceDetails view={view} showRelationships={showRelationships} recordedMetadata={expectedLab==='lab-06'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'scripted_reviewer',guided:false}:(expectedLab==='lab-07'||expectedLab==='lab-09')&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'automated',guided:false}:expectedLab==='lab-08'&&!archiveOnly?{validation_scope:'native_report_pair',recorded_mode:'native',guided:false}:undefined} />
     </>}
   </details>;
 }

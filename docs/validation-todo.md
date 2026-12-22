@@ -3,6 +3,15 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5e1 · Emergency containment walkthrough and exact state/audit facts
+
+Linux verified: 230 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 67 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked 46 passing automated/guided-terminal observations (test input), independent audit omission FAIL, interrupted/later null observations and four verified local timing bounds per complete run. The unexpected audit loss kept HTTP 403, two cumulative reads and response/state verified, but failed audit verification without a local bound for that probe.
+
+- [ ] In packaged and Vite UI, open Lab 09 in Autopilot, history and Controls. Verify all 23 checkpoint selections, actor separation, both gateways, viewport/keyboard controls, themes and narrow layouts. The diagram is authored, never received traffic.
+- [ ] Compare baseline A/B, suspension, still-valid credential, blocked issuance, revocation, reviewer approval, restoration, old-denied/fresh-allowed, outage and expiry. Check previous versus final cumulative reads, revisions and admission; first prior snapshot is not recorded.
+- [ ] Compare expected/received audit order and correlation flags. In a disposable test fixture omit one audit delivery; correct denial and zero additional reads still produce FAIL. No raw credentials, IDs or timestamps. Interrupted/later rows unavailable, not zero; no stale state during selection, refresh or close.
+- [ ] Inspect four verified commit-to-denial and acknowledgement/probe bounds in native and guided runs. Bounds are local sequential observations, not distributed propagation, internal enforcement time, runtime cancellation or SLA. Desktop/browser and cross-platform validation remain queued.
+
 ## E08.5d · Correlated telemetry walkthrough and delivery/effect facts
 
 Linux verified: 227 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 63 frontend tests and production build. Actual TypeScript client against local Uvicorn verified all 24 native/guided-terminal/loopback-mirror-acknowledgement observations and exact selected-scenario Trace Explorer reads. Each mode received 50/52 spans (six complete, two expected gaps). An unexpected real exporter omission retained successful HTTP 200 and one read but failed the trace check (6/7 spans); later/interrupted cases stayed null. Loopback mirror is not an actual Collector deployment.

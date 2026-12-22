@@ -12,7 +12,7 @@ from tools.run_approval_lab import CASES as APPROVAL_CASES, expected_snapshot
 
 from tools.run_context_lab import CASES as CONTEXT_CASES, snapshot as context_snapshot
 
-from tools import run_telemetry_lab as telemetry
+from tools import run_telemetry_lab as telemetry, run_containment_lab as containment
 
 router = APIRouter(prefix="/api/v1/evidence/multi-lab", tags=["evidence"],
                    dependencies=[Depends(require_local_origin)])
@@ -230,14 +230,108 @@ class TelemetryScenarioFacts(FactEnvelope):
     observation: TelemetryFacts | None
 
 
-@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts | TelemetryScenarioFacts)
-def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07", "lab-08"], run_id: str, scenario_id: str):
+ContainmentDecision = Literal["issued", "allowed", "suspended", "revoked", "expired", "invalid_token",
+    "suspension_activated", "credentials_revoked", "recovery_blocked", "recovery_approved", "recovered",
+    "authority_unavailable", "resource_unavailable", "read_completed", "authentication_required", "invalid_request"]
+AuditSource = Literal["authority", "gateway-a", "gateway-b", "resource"]
+Gateway = Literal["gateway-a", "gateway-b"]
+SmallCount = Annotated[int, Field(strict=True, ge=0, le=128)]
+HttpStatus = Annotated[int, Field(strict=True, ge=100, le=599)]
+
+
+class ContainmentState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    active: bool
+    revision: SmallCount
+    approved: bool
+    issued: SmallCount
+    revoked: SmallCount
+    reads: SmallCount
+
+
+class ExpectedAudit(BaseModel):
+    source: AuditSource
+    status: HttpStatus
+    decision: ContainmentDecision
+
+
+class ReceivedAudit(ExpectedAudit):
+    revision: SmallCount
+    correlated: bool
+    within_operation: bool
+
+
+class PropagationBound(BaseModel):
+    transition: Literal["suspend", "revoke"]
+    gateway: Gateway
+    commit_to_denial_ns: Count
+    ack_to_probe_start_ns: Count
+    ack_to_denial_ns: Count
+
+
+class ContainmentFacts(BaseModel):
+    expected_decision: ContainmentDecision
+    actual_decision: ContainmentDecision | None
+    response_verified: bool
+    state_verified: bool
+    audit_verified: bool
+    audit_order_verified: bool
+    transition_recorded: bool
+    transition_verified: bool
+    expected_before: ContainmentState
+    before: ContainmentState | None
+    expected_after: ContainmentState
+    after: ContainmentState
+    expected_events: Annotated[list[ExpectedAudit], Field(max_length=128)]
+    received_events: Annotated[list[ReceivedAudit], Field(max_length=128)]
+    propagation: Annotated[list[PropagationBound], Field(max_length=2)]
+
+
+class ContainmentScenarioFacts(FactEnvelope):
+    lab_id: Literal["lab-09"]
+    recorded_mode: Literal["automated", "guided"]
+    guided: bool
+    observation: ContainmentFacts | None
+
+
+def containment_facts(case, row, sidecar):
+    index = containment.CASES.index(case)
+    expected_events = [ExpectedAudit(source=source, status=status, decision=decision)
+                       for source, status, decision in containment.expected_events(case)]
+    received_events = [ReceivedAudit(source=e["source"], status=e["status"], decision=e["decision"],
+                      revision=e["revision"], correlated=e["trace_id"] == row["trace_id"],
+                      within_operation=row["started_ns"] <= e["received_ns"] <= row["finished_ns"])
+                       for e in row["events"]]
+    ordered = [e["received_ns"] for e in row["events"]] == sorted(e["received_ns"] for e in row["events"])
+    audit_ok = (ordered and [e.model_dump() for e in expected_events] ==
+                [e.model_dump(include={"source", "status", "decision"}) for e in received_events]
+                and all(e.correlated and e.within_operation and e.revision == case.revision for e in received_events))
+    transition = row["transition_ns"]
+    transition_ok = ((transition is not None) == (case.id in ("suspend", "revoke"))
+                     and (transition is None or row["started_ns"] <= transition <= row["finished_ns"]))
+    # Only verified transition/probe pairs recorded by the native validator; no raw clock values.
+    bounds = [p for p in sidecar["propagation"] if case.id == p["transition"] or
+              case.id == ("suspended" if p["transition"] == "suspend" else "revoked") + "-" + p["gateway"][-1]]
+    return ContainmentFacts(expected_decision=case.decision, actual_decision=row["decision"],
+        response_verified=row["response_verified"], state_verified=row["state"] == containment.expected_state(case),
+        audit_verified=audit_ok, audit_order_verified=ordered, transition_recorded=transition is not None,
+        transition_verified=transition_ok,
+        expected_before=containment.expected_state(containment.CASES[index-1]) if index else
+            dict(active=True, revision=0, approved=False, issued=0, revoked=0, reads=0),
+        before=sidecar["observations"][index-1]["state"] if index else None,
+        expected_after=containment.expected_state(case), after=row["state"], expected_events=expected_events,
+        received_events=received_events, propagation=bounds)
+
+
+@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts | TelemetryScenarioFacts | ContainmentScenarioFacts)
+def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07", "lab-08", "lab-09"], run_id: str, scenario_id: str):
     response.headers.update(NO_STORE)
     cases = {
         "lab-05": {c.scenario: c for c in MCP_CASES},
         "lab-06": {c.id: c for c in APPROVAL_CASES},
         "lab-07": {c.id: c for c in CONTEXT_CASES},
         "lab-08": {c.id: c for c in telemetry.CASES},
+        "lab-09": {c.id: c for c in containment.CASES},
     }[lab_id]
     if scenario_id not in cases:
         raise HTTPException(404, "Scenario facts not supported", headers=NO_STORE)
@@ -284,6 +378,11 @@ def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-
                 )
             return TelemetryScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
                                           guided=detail.guided, observation=facts)
+
+        if lab_id == "lab-09":
+            facts = containment_facts(cases[scenario_id], rows[0], sidecar) if rows else None
+            return ContainmentScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
+                                            guided=detail.guided, observation=facts)
 
         approval = None
         if rows:
