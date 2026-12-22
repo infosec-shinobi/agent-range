@@ -674,7 +674,7 @@ Run Lab 05, then open **Validated evidence → Scenario walkthrough and recorded
 
 **Recorded decision and effect facts** independently revalidates that exact saved pair and assertion. Expected versus actual decisions, response/effect verification and counter deltas for both approved and unregistered servers are displayed. A matching HTTP value can still have ERROR or FAIL; NOT_RUN has no actual status or numeric observation. Missing, stale or inconsistent facts are explicitly unavailable, not replaced by another run or zero counters. Refresh facts or refresh the entire run evidence.
 
-This is an authored walkthrough, not a recorded packet trace, observed node overlay or dashboard-operated terminal guide. Labs beyond 05–09 keep their existing evidence views until their increments are implemented. API: GET `/api/v1/evidence/multi-lab/lab-05/{run_id}/scenario-facts/{scenario_id}`. See [ADR-024](../docs/adr/ADR-024-evidence-aware-lab-visualization.md) and [ADR-025](../docs/adr/ADR-025-native-scenario-fact-projection.md).
+This is an authored walkthrough, not a recorded packet trace, observed node overlay or dashboard-operated terminal guide. All six native labs (05–10) now have authored walkthroughs; legacy Lab 01 retains its separate evidence view. API: GET `/api/v1/evidence/multi-lab/lab-05/{run_id}/scenario-facts/{scenario_id}`. See [ADR-024](../docs/adr/ADR-024-evidence-aware-lab-visualization.md) and [ADR-025](../docs/adr/ADR-025-native-scenario-fact-projection.md).
 
 
 ### E08.5b2 — Exact human approval walkthrough and facts
@@ -697,3 +697,8 @@ Run Lab 08 and expand **Scenario walkthrough and recorded evidence** in Autopilo
 ### Lab 09 emergency containment walkthrough
 
 In Autopilot, exact Multi-lab history or Controls, expand **Scenario walkthrough and recorded evidence** and select any of 23 checkpoints. Observe separate responder/reviewer and gateway A/B expected paths for suspension, revocation, expiry, blocked issuance, fail-closed authority outage and constrained restoration. The exact facts panel compares prior/final cumulative state, expected/received audit events and correlation/verification checks. Only verified transition/denial pairs display local elapsed-time upper bounds; no credentials, trace IDs, raw time or runtime reachability inference. Guided and automated modes are recorded; this is not a production kill-switch interface or distributed SLA. See [ADR-029](../docs/adr/ADR-029-emergency-containment-visualization.md).
+
+
+### Lab 10 retirement and successor walkthrough
+
+In Autopilot, exact Multi-lab history or Controls, expand **Scenario walkthrough and recorded evidence** and select any of 42 checkpoints. Compare original retirement, still-valid residual primary/deferred grants, orphaned job/record, accountable dispositions, exact successor review and distinct activation. The facts panel compares prior/final cumulative state and independently returned inventory, including per-grant status, orphan flags, review revisions, read/dispatch counters and expected/received audit correlation. No raw IDs or credentials; no physical deletion, actual human approval, distributed timing or production control-effectiveness inference. See [ADR-030](../docs/adr/ADR-030-agent-retirement-visualization.md).

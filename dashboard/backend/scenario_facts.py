@@ -12,7 +12,7 @@ from tools.run_approval_lab import CASES as APPROVAL_CASES, expected_snapshot
 
 from tools.run_context_lab import CASES as CONTEXT_CASES, snapshot as context_snapshot
 
-from tools import run_telemetry_lab as telemetry, run_containment_lab as containment
+from tools import run_telemetry_lab as telemetry, run_containment_lab as containment, run_retirement_lab as retirement
 
 router = APIRouter(prefix="/api/v1/evidence/multi-lab", tags=["evidence"],
                    dependencies=[Depends(require_local_origin)])
@@ -323,8 +323,116 @@ def containment_facts(case, row, sidecar):
         received_events=received_events, propagation=bounds)
 
 
-@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts | TelemetryScenarioFacts | ContainmentScenarioFacts)
-def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07", "lab-08", "lab-09"], run_id: str, scenario_id: str):
+RetirementDecision = Literal["issued", "allowed", "inventory", "retired", "not_enrolled", "invalid_token",
+    "expired", "revoked", "retirement_committed", "reactivation_blocked", "grant_revoked", "orphaned_job",
+    "job_cancelled", "job_dispatched", "record_archived", "resource_denied", "recertification_blocked",
+    "proposal_mismatch", "successor_approved", "successor_activated", "read_completed", "authority_unavailable",
+    "resource_unavailable", "gateway_unavailable", "authentication_required", "invalid_request", "disposition_blocked"]
+GrantStatus = Literal["valid", "revoked", "expired"]
+GrantLabel = Literal["original-primary", "original-job", "successor"]
+
+
+class RetirementState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    original: Literal["active", "retired"]
+    successor: Literal["pending", "active"]
+    revision: SmallCount
+    approved: bool
+    pending_review_revision: SmallCount | None
+    activation_review_revision: SmallCount | None
+    primary_grant: GrantStatus | None
+    deferred_grant: GrantStatus | None
+    successor_grant: GrantStatus | None
+    residual_grants: Annotated[list[GrantLabel], Field(max_length=3)]
+    record_owner: Literal["original", "custodian"]
+    record_archived: bool
+    successor_record_active: bool
+    job_cancelled: bool
+    orphan_record: bool
+    orphan_job: bool
+    original_reads: SmallCount
+    successor_reads: SmallCount
+    job_dispatches: SmallCount
+
+
+def retirement_state(state):
+    # Native validation admits only the exact fixed proposal and fixed owner
+    # identities for job and successor record. Project semantic labels, not IDs.
+    return RetirementState(
+        **{key: state[key] for key in ("original", "successor", "revision", "approved", "residual_grants",
+            "record_archived", "successor_record_active", "job_cancelled", "job_dispatches")},
+        pending_review_revision=state["pending_review"]["revision"] if state["pending_review"] else None,
+        activation_review_revision=state["activation_review"]["revision"] if state["activation_review"] else None,
+        primary_grant=state["grants"].get(retirement.PRIMARY), deferred_grant=state["grants"].get(retirement.DEFERRED),
+        successor_grant=state["grants"].get(retirement.SUCCESSOR),
+        record_owner="original" if state["record_owner"] == retirement.f.OLD else "custodian",
+        orphan_record=bool(state["orphan_records"]), orphan_job=bool(state["orphan_jobs"]),
+        original_reads=state["reads"][retirement.f.OLD_RECORD], successor_reads=state["reads"][retirement.f.NEW_RECORD])
+
+
+class RetirementExpectedAudit(BaseModel):
+    source: Literal["registry", "gateway", "resource", "scheduler"]
+    status: HttpStatus
+    decision: RetirementDecision
+
+
+class RetirementReceivedAudit(RetirementExpectedAudit):
+    correlated: bool
+    within_operation: bool
+
+
+class RetirementFacts(BaseModel):
+    expected_decision: RetirementDecision
+    actual_decision: RetirementDecision | None
+    response_verified: bool
+    state_verified: bool
+    inventory_expected: bool
+    inventory_verified: bool
+    audit_verified: bool
+    audit_order_verified: bool
+    expected_before: RetirementState
+    before: RetirementState | None
+    expected_after: RetirementState
+    after: RetirementState
+    inventory: RetirementState | None
+    expected_events: Annotated[list[RetirementExpectedAudit], Field(max_length=128)]
+    received_events: Annotated[list[RetirementReceivedAudit], Field(max_length=128)]
+
+
+class RetirementScenarioFacts(FactEnvelope):
+    lab_id: Literal["lab-10"]
+    recorded_mode: Literal["automated", "guided"]
+    guided: bool
+    observation: RetirementFacts | None
+
+
+def retirement_facts(case, row, sidecar):
+    index = retirement.CASES.index(case)
+    expected = retirement.EXPECTED[case.id]
+    events = retirement.expected_events(case)
+    expected_events = [RetirementExpectedAudit(source=source, status=status, decision=decision)
+                       for source, status, decision in events]
+    received_events = [RetirementReceivedAudit(source=e["source"], status=e["status"], decision=e["decision"],
+                      correlated=e["trace_id"] == row["trace_id"],
+                      within_operation=row["started_ns"] <= e["received_ns"] <= row["finished_ns"])
+                       for e in row["events"]]
+    ordered = [e["received_ns"] for e in row["events"]] == sorted(e["received_ns"] for e in row["events"])
+    audit_ok = (ordered and [(e.source, e.status, e.decision) for e in received_events] == events
+                and all(e.correlated and e.within_operation for e in received_events))
+    inventory_expected = case.decision == "inventory"
+    return RetirementFacts(expected_decision=case.decision, actual_decision=row["decision"],
+        response_verified=row["response_verified"], state_verified=row["state"] == expected,
+        inventory_expected=inventory_expected, inventory_verified=row["inventory"] == (expected if inventory_expected else None),
+        audit_verified=audit_ok, audit_order_verified=ordered,
+        expected_before=retirement_state(retirement.EXPECTED[retirement.CASES[index-1].id] if index else retirement.INITIAL),
+        before=retirement_state(sidecar["observations"][index-1]["state"]) if index else None,
+        expected_after=retirement_state(expected), after=retirement_state(row["state"]),
+        inventory=retirement_state(row["inventory"]) if row["inventory"] is not None else None,
+        expected_events=expected_events, received_events=received_events)
+
+
+@router.get("/{lab_id}/{run_id}/scenario-facts/{scenario_id}", response_model=ScenarioFacts | ApprovalScenarioFacts | ContextScenarioFacts | TelemetryScenarioFacts | ContainmentScenarioFacts | RetirementScenarioFacts)
+def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-07", "lab-08", "lab-09", "lab-10"], run_id: str, scenario_id: str):
     response.headers.update(NO_STORE)
     cases = {
         "lab-05": {c.scenario: c for c in MCP_CASES},
@@ -332,6 +440,7 @@ def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-
         "lab-07": {c.id: c for c in CONTEXT_CASES},
         "lab-08": {c.id: c for c in telemetry.CASES},
         "lab-09": {c.id: c for c in containment.CASES},
+        "lab-10": {c.id: c for c in retirement.CASES},
     }[lab_id]
     if scenario_id not in cases:
         raise HTTPException(404, "Scenario facts not supported", headers=NO_STORE)
@@ -382,6 +491,11 @@ def scenario_facts(response: Response, lab_id: Literal["lab-05", "lab-06", "lab-
         if lab_id == "lab-09":
             facts = containment_facts(cases[scenario_id], rows[0], sidecar) if rows else None
             return ContainmentScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
+                                            guided=detail.guided, observation=facts)
+
+        if lab_id == "lab-10":
+            facts = retirement_facts(cases[scenario_id], rows[0], sidecar) if rows else None
+            return RetirementScenarioFacts(lab_id=lab_id, **common, recorded_mode=detail.recorded_mode,
                                             guided=detail.guided, observation=facts)
 
         approval = None
