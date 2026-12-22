@@ -3,6 +3,50 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.6b1 · Native cooperative cancellation and acceptance-time evidence
+
+- [x] Linux seven cancellation regressions: real first assertion then safe
+  stop in each of Labs 05–10, exit 2/incomplete with cleanup success, exact
+  partial pair and null later observations. Actual Lab 06 active child
+  cancellation and process reaping, history/event replay and next Lab 05 PASS.
+  Actual parent pipe EOF stops another Lab 06 child. Prelaunch request spawns
+  no child; stale/terminal/Lab 01 rejected; duplicate request idempotent and
+  late natural success not relabeled. Hardlinked evidence rejected before
+  acceptance/unlock; missing marker does not unblock the same active manager.
+- [x] Pinned Linux: 244 backend, 213 tools, 72 frontend tests; 524 of 529
+  passed (three opt-in Docker, two optional MCP SDK skips). Final targeted
+  23 manager/cancellation tests passed. Frontend cancellation client rejects
+  wrong run identity, missing intent and terminal acknowledgements;
+  TypeScript/production build passes.
+- [ ] Windows PowerShell 5.1/7+ and macOS Bash, existing pinned venv, repo root:
+
+      python -m unittest dashboard.backend.test_native_cancellation -v
+      python -m unittest dashboard.backend.test_cross_lab_integration dashboard.backend.test_runs -v
+
+  Expect seven cancellation regressions and all cross-lab/manager regressions;
+  hardlink test may skip only if unavailable. In isolated test directories,
+  verify child stdin pipe and EOF stop behavior; no external process kill or
+  Docker operations. Deadline test retains marker on unconfirmed cleanup.
+  Record platform-specific pipe or marker identity behavior.
+- [ ] From dashboard/frontend run npm ci, npm test, npm run build. Launch
+  packaged dashboard normally or from repo root:
+
+      python -m uvicorn dashboard.backend.main:app --host 127.0.0.1 --port 8090 --workers 1
+
+  Start native Lab 06 or 07, request cancellation during active execution.
+  Acknowledgement must not show completed cancellation. Current assertion may
+  finish; no subsequent assertions after a safe stop, validated partial
+  result with later observations unavailable, Start only re-enabled after
+  verified cleanup. Fast normal completion may win. Verify no cancellation
+  button for Lab 01/terminal runs; switching picker cannot retarget cancellation.
+- [ ] Navigate away/back and reload during request; status belongs to exact
+  current run. Inspect Multi-lab history and coverage for partial run: latest
+  incomplete attempt distinct from last conclusive observation. Verify browser
+  disconnect alone does not stop a run. Do not force-remove real markers or
+  manually interrupt deployment resources for the test.
+- [ ] E08.6b2: Trace Explorer manager/file gate parity and event disconnect/
+  reconnect review; live packaged browser and cross-platform checks remain.
+
 ## E08.6a · Cross-lab integration and deadline recovery
 
 - [x] Linux real dashboard API regression: six sequential native Autopilot
@@ -55,9 +99,9 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   confirm five real assertions, scoped cleanup and native pair preservation.
   If Docker/Collector or manual guided validation is unavailable, record the
   limitation rather than assuming success.
-- [ ] E08.6b: active fixture process shutdown/cancellation review, event
-  disconnect/reconnect and acceptance-time evidence/Trace Explorer boundary
-  review; no force unlock or cancellation UI implied by E08.6a.
+- [x] E08.6b1 implements native cooperative cancellation and acceptance-time
+  validation; see checklist above. E08.6b2 retains Trace Explorer and
+  event reconnect review.
 
 ## E08.5e2 · Agent retirement walkthrough and exact reconciliation facts
 

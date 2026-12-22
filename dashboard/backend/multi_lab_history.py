@@ -239,30 +239,62 @@ def recorded_mode(adapter, observations):
     return "guided" if guided else "automated", guided
 
 
-def read_detail_pair(manager, adapter, run_id, paths, state, budget):
-    """Keep the validated pair together for allowlisted internal projections."""
+def read_bounded_pair(manager, adapter, run_id, paths, budget, *, dashboard_owned=False):
+    """Shared structural validation before acceptance and across read surfaces."""
     if not valid_id(run_id):
         raise Missing
-    current = accepted_current(state, adapter, run_id)
     files = inspect_files(paths, run_id, adapter, budget)
     if adapter.requires_docker:
         report = adapter.read(manager.directory, run_id)
         observations = {}
     else:
         report, observations = adapter.read_native_pair(
-            manager.directory, run_id, dashboard_owned=current is not None)
-    if current and (report["exit_code"] != current.exit_code or report["project"] != current.project):
-        raise ValueError("Run evidence exit or identity mismatch")
+            manager.directory, run_id, dashboard_owned=dashboard_owned)
     view = adapter.project(report)
     if adapter.requires_docker:
         validate_assertion_results(view)
     else:
         validate_native_times(view)
-    # Verify the timestamp can also be used in the UTC pagination key.
     cursor_key(view.finished_at, view.lab_id, view.run_id)
     for path, identity in files.items():
         if linked(path) or file_identity(path.lstat()) != identity:
             raise ValueError("Evidence changed during read")
+    return report, observations, view
+
+
+def require_running_owner(manager, run):
+    latest, marked = manager_state(manager)
+    # The cancel-request flag may legitimately change while a child exits.
+    if (latest is None or latest.status != "running" or
+            (latest.lab_id, latest.run_id, latest.project) != (run.lab_id, run.run_id, run.project) or
+            marked != (run.lab_id, run.run_id)):
+        raise ValueError("Run ownership changed")
+
+
+def verify_native_completion(manager, adapter, run, code):
+    """Accept native evidence only after the owned child exits, before unlock."""
+    try:
+        require_running_owner(manager, run)
+        report, _, _ = read_bounded_pair(
+            manager, adapter, run.run_id, folders(manager.directory, adapter),
+            Budget(), dashboard_owned=True)
+        if report["exit_code"] != code or report["project"] != run.project:
+            raise ValueError("Run evidence exit or identity mismatch")
+        require_running_owner(manager, run)
+        return report
+    except INVALID + (Missing, ArchiveLimit):
+        raise ValueError("Native run evidence invalid or unconfirmed") from None
+
+
+def read_detail_pair(manager, adapter, run_id, paths, state, budget):
+    """Keep the validated pair together for allowlisted internal projections."""
+    if not valid_id(run_id):
+        raise Missing
+    current = accepted_current(state, adapter, run_id)
+    report, observations, view = read_bounded_pair(
+        manager, adapter, run_id, paths, budget, dashboard_owned=current is not None)
+    if current and (report["exit_code"] != current.exit_code or report["project"] != current.project):
+        raise ValueError("Run evidence exit or identity mismatch")
     mode, guided = recorded_mode(adapter, observations)
     return HistoricalDetail(
         validation_scope="legacy_http_report" if adapter.requires_docker else "native_report_pair",

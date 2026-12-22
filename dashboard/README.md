@@ -185,10 +185,24 @@ If resources remain, keep the dashboard running, [inspect the disposable project
 Native latest-run **Validated evidence** uses the same bounded exact-pair read
 as multi-lab history, exports and scenario facts, including file and manager
 identity checks. A changed current run, unsafe or incomplete pair is rejected;
-refresh Autopilot or explicitly select the historical lab/run instead. Native
-execution currently has a server-owned deadline, not an interactive Cancel
-button. Deadline errors retain the execution marker even after an owned child
-is killed and reaped, because verified fixture cleanup may be missing.
+refresh Autopilot or explicitly select the historical lab/run instead. The
+same bounded reader validates the native pair before acceptance.
+
+**Request cancellation** is available during a running native Lab 05–10.
+It requests a stop for the exact current run. The current scenario can finish,
+then no new scenario starts and normal fixture teardown runs. The dashboard
+waits for actual exit and validated partial evidence before unlocking. A
+confirmed stop is an incomplete execution (exit 2, explicit cancellation
+reason), not a failed assertion; observed results remain and later assertions
+are not run. If normal completion wins the race its actual outcome is retained.
+A prelaunch request may stop without evidence. Cancellation does not undo
+effects or extend the 120-second native deadline.
+
+Lab 01 does not offer this action. Deadline errors retain the execution marker
+even after an owned child is killed and reaped, because verified fixture
+cleanup may be missing. Closing the browser does not cancel a run. Losing
+the parent pipe requests a stop, but a vanished dashboard cannot confirm
+completion or release its lock.
 
 For an exact native marker (Lab 05: `project == "ar-mcp-local-" + run_id`; Lab 06: `project == "ar-approval-local-" + run_id`; Lab 07: `project == "ar-context-local-" + run_id`; Lab 08: `project == "ar-telemetry-local-" + run_id`; Lab 09: `project == "ar-containment-local-" + run_id`; Lab 10: `project == "ar-retirement-local-" + run_id`; lowercase 32-character hex ID), there is **no Docker project**. Confirm the exact native child (`tools.run_dashboard_native`, matching run ID) and any related manual native CLI run have exited; its listeners and state are process-local. Stop the dashboard, inspect the marker and available local report pair, and remove only `data/dashboard-run.lock` once you have independently confirmed the process stopped. Do not apply Docker cleanup commands to native runs. If uncertain, retain the lock.
 

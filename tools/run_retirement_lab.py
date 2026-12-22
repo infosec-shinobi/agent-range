@@ -258,11 +258,12 @@ def validate_observations(run, report):
         last_end = row["finished_ns"]
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None, cancel_requested=None):
     ident = uuid.uuid4().hex if run_id is None else run_id
     if not hex_id(ident, 32):
         raise ValueError("Invalid Lab 10 run ID")
     emitter = emitter or Emitter()
+    cancelled = False
     result = evidence.new_run(ident, "ar-retirement-local-"+ident)
     result["lab_id"] = "lab-10"
     started = time.monotonic()
@@ -280,6 +281,10 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
                 credentials = {}
                 code = 0
                 for item, entry in zip(CASES, result["scenarios"]):
+                    if cancel_requested is not None and cancel_requested():
+                        cancelled = True
+                        code = 2
+                        break
                     if guided:
                         try:
                             input(f"Next: {item.title} (HTTP {item.status}). Press Enter. ")
@@ -309,7 +314,7 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
                 emitter.emit("cleanup_started")
         result["cleanup"] = "success"
         emitter.emit("cleanup_succeeded")
-        result["reason"] = {0: "All scoped retirement assertions passed", 1: "Retirement assertion mismatch", 2: "Fixture execution failed"}[code]
+        result["reason"] = {0: "All scoped retirement assertions passed", 1: "Retirement assertion mismatch", 2: "Fixture execution failed"}[code] if not cancelled else evidence.NATIVE_CANCELLED
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         result["reason"] = "Fixture startup, guided input or cleanup interrupted"

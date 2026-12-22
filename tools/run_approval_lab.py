@@ -275,11 +275,12 @@ def validate_observations(run, report):
             raise ValueError("Passing Lab 06 result lacks required checks")
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None, cancel_requested=None):
     ident = uuid.uuid4().hex if run_id is None else run_id
     if not f.valid_id(ident):
         raise ValueError("Invalid Lab 06 run ID")
     emitter = emitter or Emitter()
+    cancelled = False
     run = evidence.new_run(ident, "ar-approval-local-"+ident)
     run["lab_id"] = "lab-06"
     started = time.monotonic()
@@ -292,6 +293,10 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
         emitter.emit("manifest_validated")
         code = 0
         for case, entry in zip(CASES, run["scenarios"]):
+            if cancel_requested is not None and cancel_requested():
+                cancelled = True
+                code = 2
+                break
             if guided:
                 input(f"Next: {case.title} (HTTP {case.status}). Press Enter to exercise. ")
             entry["started_at"] = evidence.now()
@@ -322,7 +327,7 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
                       f"protected writes {obs['before']['mutations']} -> {obs['after']['mutations']}", flush=True)
             if code:
                 break
-        run["reason"] = {0:"All scoped fixture assertions passed", 1:"Security assertion mismatch", 2:"Fixture interrupted or unavailable"}[code]
+        run["reason"] = {0:"All scoped fixture assertions passed", 1:"Security assertion mismatch", 2:"Fixture interrupted or unavailable"}[code] if not cancelled else evidence.NATIVE_CANCELLED
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         run["reason"] = "Fixture startup, cleanup or execution failed"

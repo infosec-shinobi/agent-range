@@ -252,11 +252,12 @@ def save_observations(report, directory):
     return target
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None, cancel_requested=None):
     run_id = uuid.uuid4().hex if run_id is None else run_id
     if not re.fullmatch(r"[a-f0-9]{32}", run_id):
         raise ValueError("Invalid Lab 05 run ID")
     emitter = emitter or Emitter()
+    cancelled = False
     run = evidence.new_run(run_id, "ar-mcp-local-"+run_id)
     run["lab_id"] = "lab-05"
     run["reason"] = "Execution incomplete"
@@ -277,6 +278,10 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
             with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
                 code = 0
                 for case, entry in zip(CASES, run["scenarios"]):
+                    if cancel_requested is not None and cancel_requested():
+                        cancelled = True
+                        code = 2
+                        break
                     if guided:
                         input(f"Next: {case.scenario} (expect HTTP {case.status}). Press Enter to exercise the local fixture. ")
                     entry["started_at"] = evidence.now()
@@ -303,7 +308,7 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
         run["cleanup"] = "success"
         emitter.emit("cleanup_succeeded")
         run["reason"] = {0: "All scoped fixture assertions passed", 1: "Security assertion mismatch",
-                         2: "Fixture execution or verification failed"}[code]
+                         2: "Fixture execution or verification failed"}[code] if not cancelled else evidence.NATIVE_CANCELLED
     except (OSError, ValueError, TypeError, RuntimeError, yaml.YAMLError, httpx.HTTPError, EOFError, KeyboardInterrupt):
         code = 2
         run["reason"] = "Fixture startup, cleanup or execution failed"

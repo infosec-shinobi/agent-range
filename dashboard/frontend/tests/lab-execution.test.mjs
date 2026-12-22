@@ -89,3 +89,29 @@ test('Lab 10 scopes retirement, disposition, exact successor review and explicit
   }
   assert.equal(allowedScenario('lab-10','recover'),false);
 });
+
+
+test('native cancellation posts only an exact run ID and validates the acknowledgement', async () => {
+  const {cancelRun}=await import('../src/api.ts');
+  const id='a'.repeat(32);
+  const snapshot={supported_labs:['lab-05'],blocked:true,lock_recovery_run_id:null,
+    latest:{run_id:id,lab_id:'lab-05',project:'ar-mcp-local-'+id,status:'running',
+      started_at:'2026-12-22T00:00:00Z',finished_at:null,exit_code:null,evidence_path:null,
+      reason:'Runner accepted',recovery_required:false,cancel_requested:true}};
+  const original=globalThis.fetch;
+  try {
+    globalThis.fetch=async (url,opts)=>{
+      assert.equal(url,'/api/v1/runs/cancel');
+      assert.equal(opts.method,'POST');
+      assert.equal(opts.headers['X-EAS-Action'],'cancel-run');
+      assert.deepEqual(JSON.parse(opts.body),{run_id:id});
+      return new Response(JSON.stringify(snapshot),{status:202});
+    };
+    assert.equal((await cancelRun(id,new AbortController().signal)).latest.cancel_requested,true);
+    await assert.rejects(cancelRun('bad',new AbortController().signal),/Invalid run ID/);
+    for(const latest of [{...snapshot.latest,run_id:'b'.repeat(32)}, {...snapshot.latest,cancel_requested:false}, {...snapshot.latest,status:'pass'}]){
+      globalThis.fetch=async ()=>new Response(JSON.stringify({...snapshot,latest}),{status:202});
+      await assert.rejects(cancelRun(id,new AbortController().signal),/Invalid cancellation acknowledgement/);
+    }
+  } finally {globalThis.fetch=original;}
+});

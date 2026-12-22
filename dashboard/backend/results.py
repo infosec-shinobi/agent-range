@@ -15,6 +15,7 @@ MAX_BYTES = 1000000
 RUN_ID_PATTERN = r"[a-f0-9]{32}"
 MANIFEST = ROOT / "labs/01-control-plane/manifest.yaml"
 SAFE_REASONS = evidence.COMPLETED_CLEANUP_ERRORS | {
+    evidence.NATIVE_CANCELLED,
     "All assertions passed", "Security assertion mismatch", "Scenario execution error",
     "Execution incomplete", "Cleanup failed", "Interrupted",
     "Docker Engine unavailable in the selected local context",

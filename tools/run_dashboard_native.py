@@ -1,5 +1,8 @@
 """Internal, allowlisted subprocess entry for dashboard-owned native lab runs."""
 import argparse
+import os
+import sys
+import threading
 from pathlib import Path
 import re
 
@@ -17,6 +20,16 @@ NATIVE_RUNNERS = {
 }
 
 
+def watch_parent(cancel, fd):
+    # One fixed byte or EOF (parent gone) requests a stop at the next
+    # scenario boundary. Avoid a daemon holding Python's stdin buffer lock.
+    try:
+        if os.read(fd, 1) in (b"C", b""):
+            cancel.set()
+    except OSError:
+        cancel.set()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lab-id", choices=sorted(NATIVE_RUNNERS), required=True)
@@ -30,8 +43,10 @@ def main():
     runner, scenarios = NATIVE_RUNNERS[args.lab_id]
     output = args.data_dir / args.lab_id
     events = args.data_dir / ("events-" + args.run_id + ".jsonl")
+    cancel = threading.Event()
+    threading.Thread(target=watch_parent, args=(cancel, sys.stdin.fileno()), daemon=True).start()
     return runner(guided=False, output=output, run_id=args.run_id, print_results=False,
-                  emitter=Emitter(events, scenarios))[0]
+                  emitter=Emitter(events, scenarios), cancel_requested=cancel.is_set)[0]
 
 
 if __name__ == "__main__":

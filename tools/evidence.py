@@ -16,6 +16,7 @@ SCHEMA = ROOT / "schemas/run-evidence.schema.json"
 OUTPUT = ROOT / "data" / "evidence"
 CLEANUP_COMMAND_ERROR = "Compose cleanup returned an error"
 STARTUP_AND_CLEANUP_COMMAND_ERROR = "Compose startup and cleanup returned errors"
+NATIVE_CANCELLED = "Native cancellation observed at scenario boundary"
 COMPLETED_CLEANUP_ERRORS = {CLEANUP_COMMAND_ERROR, STARTUP_AND_CLEANUP_COMMAND_ERROR}
 
 def now():

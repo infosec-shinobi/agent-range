@@ -227,11 +227,12 @@ def validate_observations(run, report):
         raise ValueError("Propagation evidence mismatch")
 
 
-def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter=None, cancel_requested=None):
     ident = uuid.uuid4().hex if run_id is None else run_id
     if not hex_id(ident, 32):
         raise ValueError("Invalid Lab 09 run ID")
     emitter = emitter or Emitter()
+    cancelled = False
     result = evidence.new_run(ident, "ar-containment-local-"+ident)
     result["lab_id"] = "lab-09"
     started = time.monotonic()
@@ -249,6 +250,10 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
                 credentials = {}
                 code = 0
                 for case, entry in zip(CASES, result["scenarios"]):
+                    if cancel_requested is not None and cancel_requested():
+                        cancelled = True
+                        code = 2
+                        break
                     # Keep measurement probes contiguous even in guided mode.
                     if guided and case.id not in ("suspended-a", "suspended-b", "revoked-a", "revoked-b"):
                         try:
@@ -279,7 +284,7 @@ def run(*, guided=False, output=OUTPUT, print_results=True, run_id=None, emitter
                 emitter.emit("cleanup_started")
         result["cleanup"] = "success"
         emitter.emit("cleanup_succeeded")
-        result["reason"] = {0: "All scoped containment assertions passed", 1: "Containment assertion mismatch", 2: "Fixture execution failed"}[code]
+        result["reason"] = {0: "All scoped containment assertions passed", 1: "Containment assertion mismatch", 2: "Fixture execution failed"}[code] if not cancelled else evidence.NATIVE_CANCELLED
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         result["reason"] = "Fixture startup, guided input or cleanup interrupted"

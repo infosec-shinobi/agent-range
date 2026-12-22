@@ -9,7 +9,7 @@ E08 remains one work package in the roadmap. The following milestones keep imple
 | E08.3 | Implemented; desktop validation queued | E08.3a implemented: bounded multi-lab read-only list/detail and exact pair validation ([ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md)); E08.3b dashboard browse/export implemented; desktop checks queued. E08.3c retention/pinning review and legacy identity hardening implemented; native mutation deferred behind explicit safety gates. Preserve legacy evidence compatibility. |
 | E08.4 | Implemented; desktop validation queued | Seven-lab or individual-lab scoped coverage, exact assertion drilldowns, latest attempt and prior conclusive result, explicit unresolved sources, preserved legacy scorecard ([ADR-023](../adr/ADR-023-multi-lab-scoped-coverage.md)). |
 | E08.5 | Implemented; desktop validation queued | E08.5a reusable manifest-pinned assertion-aware walkthrough and Lab 05 two-scenario pilot implemented; E08.5b–e expand lab-specific decision/effect visualization and guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
-| E08.6 | In progress | E08.6a native cross-lab API, evidence parity, deadline/recovery regression implemented; E08.6b deeper cancellation, cleanup and integration review, packaged browser and cross-platform smoke checks. |
+| E08.6 | In progress | E08.6a native cross-lab API, evidence parity, deadline/recovery regression implemented; E08.6b1 cooperative cancellation and pre-acceptance evidence checks implemented; E08.6b2 independent Trace Explorer and event reconnect review, packaged browser and cross-platform smoke checks. |
 
 ## E08.1 pilot boundary
 
@@ -134,7 +134,8 @@ Real automated and guided-terminal (test input) each passed all 42 cases: residu
 | Increment | Status | Acceptance |
 | --- | --- | --- |
 | E08.6a | Implemented; desktop validation queued | Repeatable real six-lab manager sequence, bounded events and replay, all 122 exact facts, history/export and coverage after restart, Lab 08 trace handoff, legacy isolation, evidence-read parity, real assertion failure and owned-child deadline/recovery. |
-| E08.6b | Next | Review cancellation and process shutdown during an active fixture, event disconnect/reconnect, acceptance-time evidence and independent Trace Explorer scope; close remaining cross-surface issues. Exercise the packaged browser against the current suite and cross-platform workflows where available; queue unavailable checks explicitly. |
+| E08.6b1 | Implemented; desktop validation queued | Native-only exact-run cancellation request, portable owned-child pipe and scenario-boundary stop, verified partial report/cleanup, evidence acceptance parity, marker identity and safe late request behavior. |
+| E08.6b2 | Next | Independent Trace Explorer manager/file gates and active event disconnect/reconnect review; close remaining cross-surface issues. Exercise packaged browser and cross-platform workflows where available; queue unavailable checks explicitly. |
 
 ### E08.6a — Repeatable end-to-end native API matrix
 
@@ -177,3 +178,36 @@ This is not interactive browser validation. The current Chromium wrapper has
 no browser binary, and Docker, Windows and macOS remain unavailable here.
 E08.6b retains the deeper active cancellation/shutdown and trace-scope review;
 do not mark E08 or E01–E07 complete from this result.
+
+### E08.6b1 — Native cooperative cancellation and evidence acceptance
+
+[ADR-032](../adr/ADR-032-native-cooperative-cancellation.md) defines native-only
+cancellation. A guarded POST /api/v1/runs/cancel requests a stop for the exact
+current running native run ID, never a PID, command or disposable Compose
+project. The manager owns a private one-byte stdin pipe; the runner listens
+for that byte or parent EOF and checks intent before each scenario. The
+in-flight scenario can finish, then normal fixture teardown and report
+persistence execute. A confirmed stop produces an error/incomplete report
+with an explicit cancellation reason, completed observations and status
+preserved, later scenarios not run. A late request can still yield the
+original pass/fail result. Deadline and unconfirmed cleanup retain the
+recovery marker. Lab 01 does not support this action.
+
+Initial worker acceptance shares the bounded pair reader and checks running
+owner/marker identity before and after validation, exact manifest/automated
+mode, file identity, timestamps and actual exit code. A hardlinked pair
+cannot be accepted or release the lock. The same manager blocks starts if
+its active marker disappears; a changed marker prevents automatic unlink.
+This is not tamper-proof cross-process ownership.
+
+Seven dedicated regressions passed: one real observed scenario then safe
+stop in each of Labs 05–10; actual Lab 06 cancellation and partial pair/event
+replay, subsequent Lab 05 pass; actual Lab 06 pipe EOF and reaping;
+prelaunch/idempotent/exact-ID guard and no child; Lab 01 refusal and late
+natural success; hardlinked pair rejection before unlocking; same-manager
+missing marker rejection. Browser client tests reject malformed or stale
+acknowledgements. Pinned Linux: 244 backend, 213 tools, 72 frontend tests;
+524 of 529 passed (five opt-in/optional skips), production build passed.
+Final targeted manager/cancellation suite passed 23 tests. No live browser,
+Windows, macOS or Docker verification here.
+E08.6b2 retains Trace Explorer manager/file gates and event reconnect review.

@@ -43,10 +43,10 @@ export async function getServices(signal:AbortSignal):Promise<ServiceObservation
  return v.services;
 }
 
-export type Run={run_id:string;lab_id:string;project:string;status:'running'|'pass'|'fail'|'error';started_at:string;finished_at:string|null;exit_code:number|null;evidence_path:string|null;reason:string;recovery_required:boolean};
+export type Run={run_id:string;lab_id:string;project:string;status:'running'|'pass'|'fail'|'error';started_at:string;finished_at:string|null;exit_code:number|null;evidence_path:string|null;reason:string;recovery_required:boolean;cancel_requested:boolean};
 export type RunSnapshot={supported_labs:string[];blocked:boolean;latest:Run|null;lock_recovery_run_id:string|null};
 const nullableString=(v:unknown)=>v===null||typeof v==='string';
-const run=(v:unknown):v is Run=>obj(v)&&fields(v,['run_id','lab_id','project','started_at','reason'])&&(v.status==='running'||v.status==='pass'||v.status==='fail'||v.status==='error')&&nullableString(v.finished_at)&&nullableString(v.evidence_path)&&(v.exit_code===null||typeof v.exit_code==='number')&&typeof v.recovery_required==='boolean';
+const run=(v:unknown):v is Run=>obj(v)&&fields(v,['run_id','lab_id','project','started_at','reason'])&&(v.status==='running'||v.status==='pass'||v.status==='fail'||v.status==='error')&&nullableString(v.finished_at)&&nullableString(v.evidence_path)&&(v.exit_code===null||typeof v.exit_code==='number')&&typeof v.recovery_required==='boolean'&&typeof v.cancel_requested==='boolean';
 function runSnapshot(v:unknown):RunSnapshot {
  if(!obj(v)||!strings(v.supported_labs)||typeof v.blocked!=='boolean'||!(v.latest===null||run(v.latest)))throw new Error('Invalid run status');
  const recoveryId=v.blocked&&v.latest?.recovery_required&&v.lock_recovery_run_id===v.latest.run_id?v.latest.run_id:null;
@@ -65,6 +65,19 @@ export async function clearExecutionLock(run_id:string,signal:AbortSignal):Promi
  const body:unknown=await r.json();
  if(!r.ok)throw new Error(obj(body)&&typeof body.detail==='string'?body.detail:'Lock recovery could not be confirmed.');
  return runSnapshot(body);
+}
+
+export async function cancelRun(run_id:string,signal:AbortSignal):Promise<RunSnapshot>{
+ if(!/^[a-f0-9]{32}$/.test(run_id))throw new Error('Invalid run ID');
+ const r=await fetch('/api/v1/runs/cancel',{
+   method:'POST',headers:{'Content-Type':'application/json','X-EAS-Action':'cancel-run'},
+   body:JSON.stringify({run_id}),signal,
+ });
+ if(r.status!==202)throw new Error('Cancellation not confirmed. Refresh run status.');
+ const value=runSnapshot(await r.json());
+ if(!value.latest||value.latest.run_id!==run_id||!value.latest.cancel_requested||value.latest.status!=='running'||!value.blocked)
+   throw new Error('Invalid cancellation acknowledgement');
+ return value;
 }
 
 export async function startRun(lab_id:string,signal:AbortSignal):Promise<Run>{

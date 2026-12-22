@@ -275,13 +275,14 @@ def validate_observations(run, report):
             raise ValueError("Passing result lacks required observations")
 
 
-def run(*, guided=False, collector_port=None, output=OUTPUT, print_results=True, run_id=None, emitter=None):
+def run(*, guided=False, collector_port=None, output=OUTPUT, print_results=True, run_id=None, emitter=None, cancel_requested=None):
     if collector_port is not None and (type(collector_port) is not int or not 1024 <= collector_port <= 65535):
         raise ValueError("Collector port must be a loopback port between 1024 and 65535")
     ident = uuid.uuid4().hex if run_id is None else run_id
     if not t.hex_id(ident, 32):
         raise ValueError("Invalid Lab 08 run ID")
     emitter = emitter or Emitter()
+    cancelled = False
     run = evidence.new_run(ident, "ar-telemetry-local-"+ident)
     run["lab_id"] = "lab-08"
     started = time.monotonic()
@@ -294,6 +295,10 @@ def run(*, guided=False, collector_port=None, output=OUTPUT, print_results=True,
         emitter.emit("manifest_validated")
         code = 0
         for case, entry in zip(CASES, run["scenarios"]):
+            if cancel_requested is not None and cancel_requested():
+                cancelled = True
+                code = 2
+                break
             if guided:
                 input(f"Next: {case.title} (HTTP {case.status}). Press Enter to exercise. ")
             entry["started_at"] = evidence.now()
@@ -326,7 +331,7 @@ def run(*, guided=False, collector_port=None, output=OUTPUT, print_results=True,
             if code:
                 break
         run["reason"] = {0:"All scoped fixture assertions passed (including expected incomplete traces)", 1:"Security or telemetry assertion mismatch",
-                         2:"Fixture interrupted or unavailable"}[code]
+                         2:"Fixture interrupted or unavailable"}[code] if not cancelled else evidence.NATIVE_CANCELLED
     except (OSError, RuntimeError, ValueError, TypeError, KeyError, yaml.YAMLError, EOFError, KeyboardInterrupt):
         code = 2
         run["reason"] = "Fixture startup, cleanup or execution failed"

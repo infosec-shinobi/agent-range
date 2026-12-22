@@ -34,7 +34,7 @@ class Start(BaseModel):
     model_config = ConfigDict(extra="forbid")
     lab_id: str
 
-class ClearLock(BaseModel):
+class RunIdentity(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run_id: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 
@@ -50,6 +50,7 @@ class Run(BaseModel):
     evidence_path: str | None = None
     reason: str
     recovery_required: bool = False
+    cancel_requested: bool = False
 
 class Snapshot(BaseModel):
     supported_labs: list[str]
@@ -74,6 +75,10 @@ class Busy(Exception):
     pass
 
 class RunnerNotStarted(Exception):
+    pass
+
+
+class CancellationBlocked(Exception):
     pass
 
 
@@ -118,6 +123,8 @@ class Manager:
         self.recovery_engine = None
         self.latest = None
         self.journal = None
+        self.cancel_event = threading.Event()
+        self.owned_marker = None
         self.stream_slots = threading.BoundedSemaphore(8)
         self.launch = launch or self.execute
 
@@ -126,8 +133,9 @@ class Manager:
             return self._snapshot()
 
     def _snapshot(self):
-        blocked = self.marker.exists()
-        recovery_id = self.latest.run_id if blocked and self.recovery_engine and self.latest else None
+        marker_exists = self.marker.exists()
+        blocked = marker_exists or bool(self.latest and (self.latest.status == "running" or self.latest.recovery_required))
+        recovery_id = self.latest.run_id if marker_exists and self.recovery_engine and self.latest else None
         return Snapshot(supported_labs=list(ADAPTERS), blocked=blocked, latest=self.latest,
                         lock_recovery_run_id=recovery_id)
 
@@ -138,8 +146,20 @@ class Manager:
                 json.dump(payload, marker)
                 marker.flush()
                 os.fsync(marker.fileno())
+            return self._marker_identity(self.marker.lstat())
         except FileExistsError:
             raise Busy from None
+
+    @staticmethod
+    def _marker_identity(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    def _release_owned_marker(self):
+        if (linked(self.directory) or linked(self.marker) or
+                self._marker_identity(self.marker.lstat()) != self.owned_marker):
+            raise OSError("Execution marker changed")
+        self.marker.unlink()
+        self.owned_marker = None
 
     @contextmanager
     def retention_guard(self):
@@ -161,12 +181,15 @@ class Manager:
         with self.guard:
             if linked(self.directory):
                 raise OSError("Linked run state directory")
+            if self.latest and (self.latest.status == "running" or self.latest.recovery_required):
+                raise Busy
             run_id = uuid.uuid4().hex
             adapter = ADAPTERS[lab_id]
             run = Run(run_id=run_id, lab_id=lab_id, project=adapter.project_prefix+run_id,
                       status="running", started_at=now(), reason="Runner accepted")
-            self._claim_marker({"run_id": run_id, "project": run.project})
+            self.owned_marker = self._claim_marker({"run_id": run_id, "project": run.project})
             self.latest = run
+            self.cancel_event = threading.Event()
             self.recovery_engine = None
             self.journal = Journal(run_id, scenarios=adapter.scenarios)
             self.journal.append('accepted')
@@ -177,6 +200,18 @@ class Manager:
                     "reason":"Worker could not start","recovery_required":True})
                 self.journal.finish("error", True)
             return run
+
+    def request_cancel(self, run_id):
+        with self.guard:
+            latest = self.latest
+            if (latest is None or latest.run_id != run_id or latest.status != "running" or
+                    ADAPTERS[latest.lab_id].requires_docker):
+                raise CancellationBlocked("Only the current running native lab can be cancelled.")
+            # Idempotent request, not a claim that the child stopped. Only
+            # the worker owns the child and performs signal delivery.
+            self.cancel_event.set()
+            self.latest = latest.model_copy(update={"cancel_requested": True})
+            return self._snapshot()
 
     def execute(self, run):
         adapter = ADAPTERS[run.lab_id]
@@ -197,14 +232,19 @@ class Manager:
                 adapter.check_output(self.directory, run.run_id)
             except (OSError, ValueError):
                 raise RunnerNotStarted("Native output directory unavailable or unsafe") from None
+        cancel = self.cancel_event
+        if not adapter.requires_docker and cancel.is_set():
+            raise RunnerNotStarted("Native cancellation requested before runner launch")
         path = self.directory / ("events-"+run.run_id+".jsonl")
         with path.open("xb"):
             pass
         try:
             with subprocess.Popen([sys.executable, "-E", "-s", *adapter.command(run.run_id, self.directory)],
-                cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                cwd=ROOT, env=env, stdin=subprocess.DEVNULL if adapter.requires_docker else subprocess.PIPE,
+                stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL) as child:
                 deadline = time.monotonic()+adapter.timeout
+                delivered = False
                 try:
                     while True:
                         self.journal.ingest(path)
@@ -214,6 +254,18 @@ class Manager:
                             return RunnerExit(code, engine)
                         if time.monotonic() >= deadline:
                             raise subprocess.TimeoutExpired("trusted runner", adapter.timeout)
+                        if not adapter.requires_docker and not delivered:
+                            if cancel.is_set():
+                                # Exactly one fixed byte, no user-supplied input
+                                # or process ID. The original deadline still applies.
+                                try:
+                                    os.write(child.stdin.fileno(), b"C")
+                                except (OSError, ValueError):
+                                    pass  # exit/report decides the actual outcome
+                                delivered = True
+                            else:
+                                cancel.wait(.25)
+                                continue
                         time.sleep(.25)
                 finally:
                     if child.poll() is None:
@@ -234,7 +286,11 @@ class Manager:
         try:
             result = self.launch(run)
             code = result.code if isinstance(result, RunnerExit) else result
-            report = adapter.read(self.directory, run.run_id)
+            if adapter.requires_docker:
+                report = adapter.read(self.directory, run.run_id)
+            else:
+                from dashboard.backend.multi_lab_history import verify_native_completion
+                report = verify_native_completion(self, adapter, run, code)
             if report["exit_code"] != code:
                 raise ValueError("Evidence mismatch")
             updates["evidence_path"] = adapter.evidence_path(run.run_id)
@@ -263,10 +319,11 @@ class Manager:
                 with self.guard:
                     if not updates["recovery_required"]:
                         try:
-                            self.marker.unlink()
+                            self._release_owned_marker()
                         except OSError:
                             updates.update(status="error", reason="Run lock could not be released", recovery_required=True)
-                    self.latest = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at})
+                    self.latest = run.model_copy(update={**updates, "exit_code": code, "finished_at": finished_at,
+                        "cancel_requested": self.cancel_event.is_set()})
                     self.recovery_engine = recovery_engine
                     self.journal.finish(self.latest.status, self.latest.recovery_required)
 
@@ -353,8 +410,20 @@ def start_run(body: Start, request: Request, response: Response):
         raise HTTPException(503,"Execution state unavailable") from None
 
 
+@router.post("/cancel", response_model=Snapshot, status_code=202)
+def cancel_run(body: RunIdentity, request: Request, response: Response):
+    headers = {"Cache-Control": "no-store"}
+    if not is_local_json_action(request, "cancel-run"):
+        raise HTTPException(403, "Cancellation request rejected", headers=headers)
+    response.headers.update(headers)
+    try:
+        return manager.request_cancel(body.run_id)
+    except CancellationBlocked as exc:
+        raise HTTPException(409, str(exc), headers=headers) from None
+
+
 @router.post("/recovery", response_model=Snapshot)
-def clear_execution_lock(body: ClearLock, request: Request, response: Response):
+def clear_execution_lock(body: RunIdentity, request: Request, response: Response):
     headers = {"Cache-Control": "no-store"}
     if not is_local_json_action(request, "clear-execution-lock"):
         raise HTTPException(403, "Recovery request rejected", headers=headers)

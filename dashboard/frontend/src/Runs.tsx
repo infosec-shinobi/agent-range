@@ -6,7 +6,7 @@ import {executionLabs,isExecutionLab,isNativeExecutionLab,type ExecutionLab} fro
 import {streamStatus,useRunEvents} from './features/autopilot/events';
 import Manual from './Manual';
 import {traceHandoffId} from './traceApi';
-import {clearExecutionLock,getRuns,startRun,type Run, type RunEvidence, type RunSnapshot} from './api';
+import {cancelRun,clearExecutionLock,getRuns,startRun,type Run, type RunEvidence, type RunSnapshot} from './api';
 
 const recoveryGuide='https://github.com/infosec-shinobi/agent-range/blob/main/dashboard/README.md';
 
@@ -16,6 +16,8 @@ export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
  const [error,setError]=useState('');
  const [starting,setStarting]=useState(false);
  const [recovering,setRecovering]=useState(false);
+ const [cancelling,setCancelling]=useState(false);
+ const [cancelError,setCancelError]=useState('');
  const [recoveryError,setRecoveryError]=useState('');
  const [recoveryMessage,setRecoveryMessage]=useState('');
  const [attempt,setAttempt]=useState(0);
@@ -32,13 +34,26 @@ export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
   return ()=>{active=false;controller?.abort();window.clearTimeout(timer)};
  },[attempt]);
  async function start(){
-  if(starting||recovering||error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId))return;
+  if(starting||recovering||cancelling||error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId))return;
   if(!window.confirm(executionLabs[labId].confirmation))return;
-  setStarting(true);setError('');setRecoveryError('');setRecoveryMessage('');
+  setStarting(true);setError('');setCancelError('');setRecoveryError('');setRecoveryMessage('');
   const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),5000);
   try{await startRun(labId,controller.signal)}
   catch{setError('Start not confirmed. Check current status before retrying.')}
   finally{window.clearTimeout(timer);setSnapshot(null);setStarting(false);setAttempt(a=>a+1)}
+ }
+ async function cancel(){
+  const latest=snapshot?.latest;
+  if(cancelling||error||!latest||latest.status!=='running'||latest.cancel_requested||!isNativeExecutionLab(latest.lab_id))return;
+  if(!window.confirm('Request cancellation of this exact native run? The current scenario may finish before cleanup.'))return;
+  setCancelling(true);setCancelError('');
+  const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),5000);
+  try{
+   const ack=await cancelRun(latest.run_id,controller.signal);
+   setSnapshot(previous=>previous?.latest?.run_id===latest.run_id&&previous.latest.status==='running'?ack:previous);
+  }
+  catch{setCancelError('Cancellation not confirmed. Refresh run status before retrying.')}
+  finally{window.clearTimeout(timer);setCancelling(false);setAttempt(a=>a+1)}
  }
  async function recover(){
   const runId=snapshot?.lock_recovery_run_id;
@@ -63,10 +78,15 @@ export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
    </select></label>
    <h2>{executionLabs[labId].name}</h2>
    <p>{executionLabs[labId].description}</p>
-   <button disabled={starting||recovering||!!error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId)} onClick={()=>void start()}>{starting?'Submitting…':executionLabs[labId].runLabel}</button>
+   <button disabled={starting||recovering||cancelling||!!error||!snapshot||snapshot.blocked||!snapshot.supported_labs.includes(labId)} onClick={()=>void start()}>{starting?'Submitting…':executionLabs[labId].runLabel}</button>
    {snapshot?.blocked&&<p role="status">{latest?.status==='running'?'Lab execution in progress.'
      :latest?.recovery_required?'Execution is paused until recovery is complete.'
      :'Execution is locked. A previous run or evidence maintenance may need attention.'}</p>}
+   {latest?.status==='running'&&isNativeExecutionLab(latest.lab_id)&&<>
+    <button disabled={cancelling||!!error||latest.cancel_requested} onClick={()=>void cancel()}>{cancelling?'Requesting…':latest.cancel_requested?'Cancellation requested':'Request cancellation'}</button>
+    {latest.cancel_requested&&<p role="status">Waiting for a safe scenario boundary and cleanup. The final result may reflect normal completion if it won the race.</p>}
+   </>}
+   {cancelError&&<p role="alert">{cancelError}</p>}
    {snapshot?.lock_recovery_run_id&&<button disabled={recovering||!!error} onClick={()=>void recover()}>{recovering?'Checking Docker…':'Clear execution lock'}</button>}
    {recoveryError&&<p role="alert">{recoveryError}</p>}
    {recoveryMessage&&<p role="status">{recoveryMessage}</p>}
@@ -86,6 +106,7 @@ export default function Runs({onOpenTrace}:{onOpenTrace:(runId:string)=>void}){
    {latest.finished_at&&<p>Finished: {new Date(latest.finished_at).toLocaleString()}</p>}
    {latest.exit_code!==null&&<p>Exit code: {latest.exit_code}</p>}
    {latest.evidence_path&&<p>Evidence: {latest.evidence_path}</p>}
+   {latest.cancel_requested&&latest.status!=='running'&&<p>Cancellation was requested. The final outcome and validated evidence indicate whether execution stopped or completed normally.</p>}
    {latest.status==='error'&&<p>Execution error is not a failed security assertion.</p>}
   </article>}
   {latest&&<RunProgress key={latest.lab_id + "/" + latest.run_id} run={latest} onOpenTrace={onOpenTrace}/>}
