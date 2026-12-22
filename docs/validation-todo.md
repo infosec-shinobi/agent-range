@@ -3,6 +3,15 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.5e2 · Agent retirement walkthrough and exact reconciliation facts
+
+Linux verified: 233 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 71 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked 84 passing automated/guided-terminal observations (test input), true residual state versus incorrect returned inventory, omitted audit FAIL and later/interrupted null. Full runs preserve original retirement, clear residual grants 2→1→0 after explicit revocation, clear orphan flags on disposition, and finish with original/successor reads 2/1 and one job dispatch.
+
+- [ ] Verify all 42 expected paths in packaged/Vite Autopilot, exact history and Controls, including actor/role separation, direct denial, job gate and distinct successor. Check keyboard, narrow viewport, both themes, step playback and no stale facts during scenario/run changes or refresh.
+- [ ] Compare retired/partial/reconciled/final inventory with independently sampled state; verify original tombstone, per-grant status, orphan flags, archived/cancelled state, pending and consumed review revisions, no inherited original access. First prior snapshot and absent observations must be unavailable, not zero.
+- [ ] In disposable test fixture omit two residual labels in actual retired-inventory HTTP response; HTTP 200 still FAIL, sampled state retains both. Omit a gateway audit event on retired-primary; HTTP 403 and two original reads still FAIL audit. No raw IDs, credentials, proposal or absolute timing exposed.
+- [ ] E08.6 cross-lab, cancellation/recovery, browser and cross-platform checks remain queued; avoid physical deletion, distributed SLA, actual human approval or production recertification claims.
+
 ## E08.5e1 · Emergency containment walkthrough and exact state/audit facts
 
 Linux verified: 230 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 67 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked 46 passing automated/guided-terminal observations (test input), independent audit omission FAIL, interrupted/later null observations and four verified local timing bounds per complete run. The unexpected audit loss kept HTTP 403, two cumulative reads and response/state verified, but failed audit verification without a local bound for that probe.

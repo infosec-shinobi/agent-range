@@ -209,3 +209,8 @@ Trace Explorer. Desktop/browser smoke remains pending.
 See [ADR-019](../../docs/adr/ADR-019-local-retirement-recertification.md),
 [validation queue](../../docs/validation-todo.md), and
 [ATLAS defensive lab guide](../../docs/frameworks/mitre-atlas/2026.11/lab-guide.md).
+
+
+## Dashboard retirement walkthrough
+
+Autopilot, exact Multi-lab history and scoped Controls include all 42 manifest-pinned expected paths and independent state, inventory and audit comparison. Inspect original tombstone, surviving grant statuses, orphan flags, accountable archive/cancel outcomes, review consumption and distinct successor access. Compare returned inventory against the independently sampled fixture state; equal HTTP status may still fail reconciliation. The topology is illustrative; no real external scheduler, physical deletion or production recertification claim. See [ADR-030](../../docs/adr/ADR-030-agent-retirement-visualization.md).

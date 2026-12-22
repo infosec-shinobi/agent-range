@@ -9,6 +9,7 @@ import ApprovalFactsPanel from './ApprovalFactsPanel';
 import ContextFactsPanel from './ContextFactsPanel';
 import TelemetryFactsPanel from './TelemetryFactsPanel';
 import ContainmentFactsPanel from './ContainmentFactsPanel';
+import RetirementFactsPanel from './RetirementFactsPanel';
 import { isTelemetryMetadata } from './telemetryFactsApi';
 
 export default function LabVisualization({ view, initialScenarioId, recordedMetadata }: { view: RunEvidence; initialScenarioId?: string; recordedMetadata?: Metadata }) {
@@ -86,6 +87,10 @@ function ScenarioView({ definition, identity, view, initialScenarioId, recordedM
       (contextMode?<ContainmentFactsPanel key={JSON.stringify([identity,view.finished_at,observation,contextMode])}
         reference={observation} runFinishedAt={view.finished_at} mode={contextMode}/>:
         <p role="alert">Recorded containment mode unavailable. No containment facts attached.</p>)}
+    {observation.kind==='recorded' && definition.labId==='lab-10' &&
+      (contextMode?<RetirementFactsPanel key={JSON.stringify([identity,view.finished_at,observation,contextMode])}
+        reference={observation} runFinishedAt={view.finished_at} mode={contextMode}/>:
+        <p role="alert">Recorded retirement mode unavailable. No retirement facts attached.</p>)}
     <Topology key={topology.id} data={topology} initialFlowId={design.flowId} viewportControls />
     <p>Control effectiveness remains not assessed. A matching HTTP status alone does not establish that an assertion passed.</p>
   </>;
