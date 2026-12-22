@@ -10,8 +10,7 @@ import subprocess
 import sys
 import threading
 import time
-from fastapi.responses import StreamingResponse
-from dashboard.backend.events import Journal
+from dashboard.backend.events import Journal, JournalResponse
 from dashboard.backend.local_requests import ORIGINS, is_local_json_action
 from dashboard.backend.results import linked, safe_reason, ResultView
 from dashboard.backend.run_adapters import ADAPTERS
@@ -250,7 +249,6 @@ class Manager:
                         self.journal.ingest(path)
                         code = child.poll()
                         if code is not None:
-                            self.journal.ingest(path)
                             return RunnerExit(code, engine)
                         if time.monotonic() >= deadline:
                             raise subprocess.TimeoutExpired("trusted runner", adapter.timeout)
@@ -271,6 +269,7 @@ class Manager:
                     if child.poll() is None:
                         child.kill()
                         child.wait()
+                    self.journal.ingest(path, final=True)
         finally:
             try:
                 path.unlink()
@@ -450,18 +449,13 @@ async def run_events(run_id: str, request: Request):
     if not re.fullmatch(r"[0-9]{1,4}", raw):
         raise HTTPException(400, "Invalid event cursor")
     cursor = int(raw)
-    if cursor > journal.read(0)[2]:
-        raise HTTPException(400, "Invalid event cursor")
-    if not slots.acquire(blocking=False):
-        raise HTTPException(429, "Too many event streams")
-    async def body():
-        try:
-            async for frame in journal.stream(cursor, request):
-                yield frame
-        finally:
-            slots.release()
-    return StreamingResponse(body(), media_type="text/event-stream",
-        headers={"Cache-Control":"no-store", "X-Accel-Buffering":"no"})
+    _, closed, count = journal.read(cursor)
+    if cursor > count:
+        raise HTTPException(400, "Invalid event cursor", headers={"Cache-Control": "no-store"})
+    if closed and cursor == count:
+        # HTTP 204 instructs EventSource not to reconnect after terminal replay.
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+    return JournalResponse(journal, cursor, request, slots)
 
 
 @router.get("/{run_id}/evidence", response_model=ResultView)

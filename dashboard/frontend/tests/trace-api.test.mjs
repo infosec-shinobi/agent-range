@@ -24,9 +24,13 @@ test('only fixed Lab 08 run IDs and routes accepted',async t=>{
 });
 
 test('list handles an empty or bounded archive and rejects malformed rows',async t=>{
-  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify({runs:[],invalid_pairs:0,scan_limit_reached:true})));
+  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify({runs:[],invalid_pairs:0,pending_pairs:0,scan_limit_reached:true})));
   assert.equal((await getTraceList(signal)).scan_limit_reached,true);
-  fetch.mock.mockImplementation(async()=>new Response(JSON.stringify({runs:[{...summary,run_id:'invalid'}],invalid_pairs:0,scan_limit_reached:false})));
+  fetch.mock.mockImplementation(async()=>new Response(JSON.stringify({runs:[{...summary,run_id:'invalid'}],invalid_pairs:0,pending_pairs:0,scan_limit_reached:false})));
+  await assert.rejects(getTraceList(signal));
+  fetch.mock.mockImplementation(async()=>new Response(JSON.stringify({runs:[],invalid_pairs:0,pending_pairs:1,scan_limit_reached:false})));
+  assert.equal((await getTraceList(signal)).pending_pairs,1);
+  fetch.mock.mockImplementation(async()=>new Response(JSON.stringify({runs:[],invalid_pairs:0,scan_limit_reached:false})));
   await assert.rejects(getTraceList(signal));
 });
 
@@ -44,6 +48,11 @@ test('export goes through the revalidation endpoint and fails on stale evidence'
   assert.equal(fetch.mock.calls[0].arguments[0],'/api/v1/telemetry/lab-08/runs/'+id+'/export');
   fetch.mock.mockImplementation(async()=>new Response('{}',{status:404}));
   await assert.rejects(exportTraceRun(id,signal),/invalid or stale/);
+  for(const [status,reason] of [[409,/completion unconfirmed/],[422,/invalid or inconsistent/],[503,/unavailable/]]){
+    fetch.mock.mockImplementation(async()=>new Response('{}',{status}));
+    await assert.rejects(getTraceRun(id,signal),reason);
+    await assert.rejects(exportTraceRun(id,signal),reason);
+  }
 });
 
 

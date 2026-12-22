@@ -46,7 +46,6 @@ class RetirementAdapterTests(unittest.TestCase):
 
         manager.launch = gated
         with (patch("dashboard.backend.runs.manager", manager),
-              patch("dashboard.backend.telemetry.OUTPUT", self.directory/"lab-08"),
               patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
               TestClient(app) as client):
             supported = ["lab-01", "lab-05", "lab-06", "lab-07", "lab-08", "lab-09", "lab-10"]

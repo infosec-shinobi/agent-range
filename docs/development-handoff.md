@@ -87,7 +87,10 @@ done and these steps. Large packages may be subdivided into explicit milestones 
    documentation. Queue unavailable Windows, macOS, Docker, browser or human
    validation in [validation-todo.md](validation-todo.md), including exact
    commands, expected results and scope. Continue native development when
-   desktop validation is deferred, if dependencies permit.
+   desktop validation is deferred, if dependencies permit. E08.6b2 closes the
+   implementation sequence, but E08 remains Awaiting validation; the next
+   independent build is F04 (platform validation matrix) before F05 CI.
+   Recheck the current roadmap rather than relying on this milestone note.
 5. Update the roadmap package's **Status** and **Next build** line, leaving
    ID and Status separate. New records go at the top of the existing
    [session log table](roadmap-session-log.md), keeping its four columns.

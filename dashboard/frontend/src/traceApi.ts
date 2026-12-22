@@ -14,7 +14,7 @@ export type Scenario = {id:string;title:string;controls:string[];outcome:Outcome
 export type TraceRun = TraceSummary & {schema_version:1;lab_id:'lab-08';manifest_sha256:string;manifest_matches:true;
   scope:string;policy_revision:string;transport:string;guided:boolean;started_at:string;cleanup:string;
   control_effectiveness:'not_assessed';collector_debug_verified:false;integrity:'structural_consistency_only';scenarios:Scenario[]};
-export type TraceList = {runs:TraceSummary[];invalid_pairs:number;scan_limit_reached:boolean};
+export type TraceList = {runs:TraceSummary[];invalid_pairs:number;pending_pairs:number;scan_limit_reached:boolean};
 
 const prefix='/api/v1/telemetry/lab-08/runs';
 export const validRunId=(v:string)=>/^[0-9a-f]{32}$/.test(v)&&v!=='0'.repeat(32);
@@ -49,13 +49,13 @@ const scenario=(v:unknown)=>object(v)&&fields(v,['id','title','expected_decision
 
 async function fetchLocal(path:string,signal:AbortSignal){
   const response=await fetch(path,{signal,cache:'no-store'});
-  if(!response.ok) throw new Error(response.status===404?'Report pair unavailable, invalid or stale.':'Trace evidence unavailable.');
+  if(!response.ok) throw new Error(response.status===404?'Report pair unavailable, invalid or stale.':response.status===409?'Run completion unconfirmed. Wait for verified completion.':response.status===422?'Report pair invalid or inconsistent.':'Trace evidence unavailable.');
   return response;
 }
 export async function getTraceList(signal:AbortSignal):Promise<TraceList>{
   const v:unknown=await (await fetchLocal(prefix,signal)).json();
-  if(!object(v)||!Array.isArray(v.runs)||v.runs.length>100||!v.runs.every(summary)||!int(v.invalid_pairs)||typeof v.scan_limit_reached!=='boolean')throw new Error('Unexpected trace list.');
-  return {runs:v.runs,invalid_pairs:v.invalid_pairs,scan_limit_reached:v.scan_limit_reached};
+  if(!object(v)||!Array.isArray(v.runs)||v.runs.length>100||!v.runs.every(summary)||!int(v.invalid_pairs)||!int(v.pending_pairs)||typeof v.scan_limit_reached!=='boolean')throw new Error('Unexpected trace list.');
+  return {runs:v.runs,invalid_pairs:v.invalid_pairs,pending_pairs:v.pending_pairs,scan_limit_reached:v.scan_limit_reached};
 }
 export async function getTraceRun(id:string,signal:AbortSignal):Promise<TraceRun>{
   if(!validRunId(id))throw new Error('Enter a valid Lab 08 run ID.');

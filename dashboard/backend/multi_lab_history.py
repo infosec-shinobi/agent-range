@@ -117,16 +117,18 @@ def folders(directory: Path, adapter: Adapter):
     return paths
 
 
-def discover(paths, budget):
+def discover(paths, budget, *, entry_limit=None, candidate_limit=None):
+    entry_limit = MAX_ENTRIES if entry_limit is None else entry_limit
+    candidate_limit = MAX_CANDIDATES if candidate_limit is None else candidate_limit
     ids = set()
     for path in paths:
         try:
             with os.scandir(path) as entries:
                 for entry in entries:
-                    budget.charge("entries", 1, MAX_ENTRIES)
+                    budget.charge("entries", 1, entry_limit)
                     match = REPORT_NAME.fullmatch(entry.name)
                     if match and valid_id(match[1]) and match[1] not in ids:
-                        budget.charge("candidates", 1, MAX_CANDIDATES)
+                        budget.charge("candidates", 1, candidate_limit)
                         ids.add(match[1])
         except FileNotFoundError:
             continue

@@ -72,6 +72,11 @@ class TelemetryFactsTests(unittest.TestCase):
         for ident, mode, guided in ((NATIVE, "native", False), (GUIDED, "native", True),
                                     (MIRROR, "native_with_collector_mirror", False)):
             detail = self.client.get(f"/api/v1/evidence/multi-lab/lab-08/{ident}").json()["evidence"]
+            trace_url = f"/api/v1/telemetry/lab-08/runs/{ident}"
+            audit = self.client.get(trace_url)
+            self.assertEqual(audit.status_code, 200)
+            self.assertEqual((audit.json()["mode"], audit.json()["guided"]), (mode, guided))
+            self.assertEqual(self.client.get(trace_url + "/export").json(), audit.json())
             total = 0
             for case, assertion in zip(lab.CASES, detail["scenarios"]):
                 result = self.get(case.id, ident)

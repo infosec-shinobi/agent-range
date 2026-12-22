@@ -3,6 +3,7 @@ import asyncio
 import json
 import threading
 from datetime import datetime, timezone
+from fastapi.responses import JSONResponse, StreamingResponse
 from tools.operation_events import MAX_BYTES, MAX_EVENTS, SCENARIOS, normalize
 
 class Journal:
@@ -26,7 +27,7 @@ class Journal:
             if kind == "completed":
                 self.closed = True
 
-    def ingest(self, path):
+    def ingest(self, path, *, final=False):
         if self.degraded:
             return
         try:
@@ -37,6 +38,8 @@ class Journal:
             tail = data[self.offset:]
             for line in tail.splitlines(keepends=True):
                 if not line.endswith(b"\n"):
+                    if final:
+                        raise ValueError("Incomplete final event")
                     break
                 self.offset += len(line)
                 if len(line)>1024:
@@ -71,3 +74,21 @@ class Journal:
             if idle % 20 == 0:
                 yield ": heartbeat\n\n"
             await asyncio.sleep(.5)
+
+
+class JournalResponse(StreamingResponse):
+    """Own a stream slot for the entire ASGI response, even before first yield."""
+
+    def __init__(self, journal, cursor, request, slots):
+        self.slots = slots
+        super().__init__(journal.stream(cursor, request), media_type="text/event-stream",
+                         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    async def __call__(self, scope, receive, send):
+        if not self.slots.acquire(blocking=False):
+            return await JSONResponse({"detail": "Too many event streams"}, status_code=429,
+                                      headers={"Cache-Control": "no-store"})(scope, receive, send)
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.slots.release()

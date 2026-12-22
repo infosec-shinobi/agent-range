@@ -1,25 +1,19 @@
 """E05: read-only, Lab 08-only trace audit projection.
 
-No execution, archive integration, remote collector queries or raw-file download.
+Shared native evidence-read gates; no execution, remote collector queries or raw-file download.
 """
-from datetime import datetime
-import os
-
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
-from jsonschema import ValidationError
-from yaml import YAMLError
 
+from dashboard.backend import runs, multi_lab_history as history
 from dashboard.backend.evidence_history import require_local_origin
 from tools import run_telemetry_lab as lab, telemetry_wire as wire
 
 router = APIRouter(prefix="/api/v1/telemetry/lab-08", tags=["telemetry"],
                    dependencies=[Depends(require_local_origin)])
 NO_STORE = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
-MAX_ENTRIES = 100
-OUTPUT = lab.OUTPUT
-INVALID = (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
-           RecursionError, ValidationError, YAMLError)
+MAX_ENTRIES = 200  # Both evidence and observation directories.
+MAX_PAIRS = 100
 
 
 def reject(status, detail):
@@ -27,12 +21,10 @@ def reject(status, detail):
 
 
 def load_pair(run_id):
-    if not wire.hex_id(run_id, 32):
+    if not history.valid_id(run_id):
         reject(400, "Invalid Lab 08 run ID")
-    try:
-        return lab.read_saved_run(run_id, OUTPUT)
-    except INVALID:
-        reject(404, "Lab 08 report pair unavailable, invalid or stale")
+    detail, report = history.validated_pair("lab-08", run_id)
+    return detail.evidence.model_dump(), report
 
 
 def summary(run, report):
@@ -80,29 +72,30 @@ def project(run, report):
 def list_runs(response: Response):
     """Bound directory work; explicit ID lookup still works beyond this limit."""
     response.headers.update(NO_STORE)
+    manager = runs.manager
+    budget = history.Budget()
     try:
-        directory = OUTPUT / "evidence"
-        lab.check_report_directory(OUTPUT, directory)
-        if not directory.exists():
-            return {"runs": [], "invalid_pairs": 0, "scan_limit_reached": False}
-        ids = []
-        with os.scandir(directory) as entries:
-            for i, entry in enumerate(entries):
-                if i >= MAX_ENTRIES:
-                    return {"runs": [], "invalid_pairs": 0, "scan_limit_reached": True}
-                if entry.name.endswith(".json") and wire.hex_id(entry.name[:-5], 32):
-                    ids.append(entry.name[:-5])
-        runs, invalid = [], 0
+        adapter = history.ADAPTERS["lab-08"]
+        paths = history.folders(manager.directory, adapter)
+        state = history.manager_state(manager)
+        ids = history.discover(paths, budget, entry_limit=MAX_ENTRIES, candidate_limit=MAX_PAIRS)
+        rows, invalid, pending = [], 0, 0
         for ident in ids:
             try:
-                run, report = lab.read_saved_run(ident, OUTPUT)
-                runs.append(summary(run, report))
-            except INVALID:
+                detail, report = history.read_detail_pair(manager, adapter, ident, paths, state, budget)
+                rows.append(summary(detail.evidence.model_dump(), report))
+            except history.Pending:
+                pending += 1
+            except history.INVALID + (history.Missing,):
                 invalid += 1
-        runs.sort(key=lambda row: (datetime.fromisoformat(row["finished_at"]), row["run_id"]), reverse=True)
-        return {"runs": runs, "invalid_pairs": invalid, "scan_limit_reached": False}
-    except INVALID:
-        reject(503, "Lab 08 evidence directory unavailable")
+        if history.manager_state(manager) != state:
+            raise ValueError("Run state changed during scan")
+        rows.sort(key=lambda row: history.cursor_key(row["finished_at"], "lab-08", row["run_id"]), reverse=True)
+        return {"runs": rows, "invalid_pairs": invalid, "pending_pairs": pending, "scan_limit_reached": False}
+    except history.ArchiveLimit:
+        return {"runs": [], "invalid_pairs": 0, "pending_pairs": 0, "scan_limit_reached": True}
+    except history.INVALID:
+        reject(503, "Lab 08 evidence unavailable")
 
 
 @router.get("/runs/{run_id}")

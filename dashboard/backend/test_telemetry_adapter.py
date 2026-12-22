@@ -47,7 +47,6 @@ class TelemetryAdapterTests(unittest.TestCase):
 
         manager.launch = gated
         with (patch("dashboard.backend.runs.manager", manager),
-              patch("dashboard.backend.telemetry.OUTPUT", self.directory/"lab-08"),
               patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
               TestClient(app) as client):
             self.assertEqual(client.get("/api/v1/runs").json()["supported_labs"],
@@ -146,20 +145,21 @@ class TelemetryAdapterTests(unittest.TestCase):
                 mutate(changed)
                 path.write_text(json.dumps(changed), encoding="utf-8")
                 self.assertEqual(client.get(evidence_url).status_code, 422)
-                self.assertEqual(client.get(trace_url).status_code, 404)
+                self.assertEqual(client.get(trace_url).status_code, 422)
             # A structurally valid CLI report is not dashboard-owned native evidence.
             changed = deepcopy(report)
             changed["guided"] = True
             path.write_text(json.dumps(changed), encoding="utf-8")
             self.assertEqual(client.get(evidence_url).status_code, 422)
-            self.assertTrue(client.get(trace_url).json()["guided"])
+            self.assertEqual(client.get(trace_url).status_code, 422)
             changed = deepcopy(report)
             changed["mode"] = "native_with_collector_mirror"
             for row in changed["observations"]:
                 row["export_stats"]["mirror_accepted"] = row["export_stats"]["accepted"]
             path.write_text(json.dumps(changed), encoding="utf-8")
             self.assertEqual(client.get(evidence_url).status_code, 422)
-            self.assertEqual(client.get(trace_url).status_code, 200)
+            self.assertEqual(client.get(trace_url).status_code, 422)
+            self.assertEqual(client.get(trace_url+"/export").status_code, 422)
             path.write_text(json.dumps(report), encoding="utf-8")
             self.assertEqual(client.get(evidence_url).status_code, 200)
 

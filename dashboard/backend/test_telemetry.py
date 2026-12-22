@@ -1,6 +1,7 @@
 """E05: actual run projection, negative audit and evidence access tests."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -11,6 +12,8 @@ from fastapi.testclient import TestClient
 
 from dashboard.backend import telemetry as api
 from dashboard.backend.main import app
+from dashboard.backend.runs import Manager, Run
+from dashboard.backend import multi_lab_history as history
 from tools import run_telemetry_lab as lab
 
 BASE = "/api/v1/telemetry/lab-08/runs"
@@ -34,7 +37,8 @@ class TraceExplorerTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)/"lab-08"
         shutil.copytree(self.source.name, self.root)
-        self.patcher = patch.object(api, "OUTPUT", self.root)
+        self.manager = Manager(Path(self.temp.name))
+        self.patcher = patch("dashboard.backend.runs.manager", self.manager)
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
         self.client = TestClient(app)
@@ -81,9 +85,9 @@ class TraceExplorerTests(unittest.TestCase):
     def test_list_excludes_invalid_and_no_stale_export(self):
         self.assertEqual(self.client.get(BASE).json()["runs"][0]["run_id"], self.ident)
         self.path("observations").unlink()
-        self.assertEqual(self.client.get(BASE).json(), {"runs": [], "invalid_pairs": 1, "scan_limit_reached": False})
+        self.assertEqual(self.client.get(BASE).json(), {"runs": [], "invalid_pairs": 1, "pending_pairs": 0, "scan_limit_reached": False})
         for path in (self.url, self.url+"/export"):
-            self.assertEqual(self.client.get(path).status_code, 404)
+            self.assertEqual(self.client.get(path).status_code, 422)
 
     def test_invalid_run_id_and_origin(self):
         self.assertEqual(self.client.get(BASE+"/not-a-run").status_code, 400)
@@ -111,8 +115,8 @@ class TraceExplorerTests(unittest.TestCase):
             self.write("evidence", run)
             self.write("observations", report)
             with self.subTest(alteration=alteration):
-                self.assertEqual(self.client.get(self.url).status_code, 404)
-                self.assertEqual(self.client.get(self.url+"/export").status_code, 404)
+                self.assertEqual(self.client.get(self.url).status_code, 422)
+                self.assertEqual(self.client.get(self.url+"/export").status_code, 422)
 
     def test_consistent_failed_trace_retains_actual_invalidity(self):
         run, report = deepcopy(self.saved_run), deepcopy(self.report)
@@ -141,7 +145,6 @@ class TraceExplorerTests(unittest.TestCase):
     def test_unknown_free_text_is_not_exposed(self):
         run = deepcopy(self.saved_run)
         run["reason"] = "private raw diagnostic"
-        run["project"] = "private project name"
         run["scenarios"][0]["reason"] = "private response"
         self.write("evidence", run)
         export = self.client.get(self.url+"/export")
@@ -151,7 +154,7 @@ class TraceExplorerTests(unittest.TestCase):
     def test_malformed_and_oversized(self):
         for data in (b"[]", b'{"run_id":"a","run_id":"b"}', b"X"*256001):
             self.path("observations").write_bytes(data)
-            self.assertEqual(self.client.get(self.url).status_code, 404)
+            self.assertEqual(self.client.get(self.url).status_code, 422)
 
     def test_symlink_report_and_directory(self):
         original = self.path("observations")
@@ -161,19 +164,78 @@ class TraceExplorerTests(unittest.TestCase):
             original.symlink_to(dest)
         except OSError:
             self.skipTest("Symbolic links unavailable")
-        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self.client.get(self.url).status_code, 422)
         original.unlink()
         dest.rename(original)
         moved = self.root/"moved"
         (self.root/"evidence").rename(moved)
         (self.root/"evidence").symlink_to(moved, target_is_directory=True)
         self.assertEqual(self.client.get(BASE).status_code, 503)
-        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self.client.get(self.url).status_code, 503)
 
     def test_bounded_scan_explicit_lookup(self):
         with patch.object(api, "MAX_ENTRIES", 0):
             self.assertTrue(self.client.get(BASE).json()["scan_limit_reached"])
             self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+    def assert_gate(self, status, *, pending=0, invalid=0):
+        for url in (self.url, self.url + "/export"):
+            result = self.client.get(url)
+            self.assertEqual(result.status_code, status, result.text)
+            self.assertEqual(result.headers["cache-control"], "no-store")
+        listing = self.client.get(BASE).json()
+        self.assertEqual((listing["pending_pairs"], listing["invalid_pairs"]), (pending, invalid))
+        self.assertEqual(len(listing["runs"]), int(status == 200))
+
+    def test_manager_completion_and_restart_marker_gates(self):
+        self.manager.latest = Run(run_id=self.ident, lab_id="lab-08",
+                                  project=self.saved_run["project"], status="running",
+                                  started_at=self.saved_run["started_at"], reason="running")
+        self.assert_gate(409, pending=1)
+        self.manager.latest = self.manager.latest.model_copy(update={"status": "error"})
+        self.assert_gate(422, invalid=1)
+        self.manager.latest = None
+        self.manager.marker.write_text(json.dumps({"run_id": self.ident, "project": self.saved_run["project"]}))
+        self.assert_gate(409, pending=1)
+        self.manager.marker.write_text(json.dumps({"run_id": self.ident, "project": "ar-mcp-local-" + self.ident}))
+        self.assert_gate(200)
+        self.manager.marker.write_text("invalid marker")
+        for url in (BASE, self.url, self.url + "/export"):
+            self.assertEqual(self.client.get(url).status_code, 503)
+
+    def test_hardlink_wrong_project_and_observation_only(self):
+        altered = deepcopy(self.saved_run)
+        altered["project"] = "wrong-project"
+        self.write("evidence", altered)
+        self.assert_gate(422, invalid=1)
+        self.write("evidence", self.saved_run)
+        link = self.root / "extra.json"
+        try:
+            os.link(self.path("observations"), link)
+        except OSError:
+            self.skipTest("Hardlinks unavailable")
+        self.assert_gate(422, invalid=1)
+        link.unlink()
+        self.path("evidence").unlink()
+        self.assert_gate(422, invalid=1)
+        self.path("observations").unlink()
+        self.assert_gate(404)
+
+    def test_scan_rejects_changed_state_and_byte_limit(self):
+        read = history.read_detail_pair
+
+        def change_marker(*args, **kwargs):
+            result = read(*args, **kwargs)
+            self.manager.marker.write_text(json.dumps({"run_id": self.ident, "project": self.saved_run["project"]}))
+            return result
+
+        with patch.object(history, "read_detail_pair", side_effect=change_marker):
+            self.assertEqual(self.client.get(BASE).status_code, 503)
+        self.manager.marker.unlink()
+        with patch.object(history, "MAX_SCAN_BYTES", 1):
+            listing = self.client.get(BASE).json()
+            self.assertEqual(listing, {"runs": [], "invalid_pairs": 0, "pending_pairs": 0, "scan_limit_reached": True})
 
     def test_no_write_route(self):
         self.assertEqual(self.client.post(self.url, json={}).status_code, 405)

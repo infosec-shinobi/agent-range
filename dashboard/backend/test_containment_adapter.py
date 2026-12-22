@@ -46,7 +46,6 @@ class ContainmentAdapterTests(unittest.TestCase):
 
         manager.launch = gated
         with (patch("dashboard.backend.runs.manager", manager),
-              patch("dashboard.backend.telemetry.OUTPUT", self.directory/"lab-08"),
               patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
               TestClient(app) as client):
             self.assertEqual(client.get("/api/v1/runs").json()["supported_labs"],

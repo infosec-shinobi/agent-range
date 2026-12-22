@@ -9,7 +9,7 @@ E08 remains one work package in the roadmap. The following milestones keep imple
 | E08.3 | Implemented; desktop validation queued | E08.3a implemented: bounded multi-lab read-only list/detail and exact pair validation ([ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md)); E08.3b dashboard browse/export implemented; desktop checks queued. E08.3c retention/pinning review and legacy identity hardening implemented; native mutation deferred behind explicit safety gates. Preserve legacy evidence compatibility. |
 | E08.4 | Implemented; desktop validation queued | Seven-lab or individual-lab scoped coverage, exact assertion drilldowns, latest attempt and prior conclusive result, explicit unresolved sources, preserved legacy scorecard ([ADR-023](../adr/ADR-023-multi-lab-scoped-coverage.md)). |
 | E08.5 | Implemented; desktop validation queued | E08.5a reusable manifest-pinned assertion-aware walkthrough and Lab 05 two-scenario pilot implemented; E08.5b–e expand lab-specific decision/effect visualization and guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
-| E08.6 | In progress | E08.6a native cross-lab API, evidence parity, deadline/recovery regression implemented; E08.6b1 cooperative cancellation and pre-acceptance evidence checks implemented; E08.6b2 independent Trace Explorer and event reconnect review, packaged browser and cross-platform smoke checks. |
+| E08.6 | Implemented; desktop validation queued | E08.6a native cross-lab API, evidence parity, deadline/recovery; E08.6b1 cooperative cancellation and pre-acceptance checks; E08.6b2 shared Trace Explorer gates and active event disconnect/reconnect. Packaged interactive browser and cross-platform smoke checks remain queued. |
 
 ## E08.1 pilot boundary
 
@@ -135,7 +135,7 @@ Real automated and guided-terminal (test input) each passed all 42 cases: residu
 | --- | --- | --- |
 | E08.6a | Implemented; desktop validation queued | Repeatable real six-lab manager sequence, bounded events and replay, all 122 exact facts, history/export and coverage after restart, Lab 08 trace handoff, legacy isolation, evidence-read parity, real assertion failure and owned-child deadline/recovery. |
 | E08.6b1 | Implemented; desktop validation queued | Native-only exact-run cancellation request, portable owned-child pipe and scenario-boundary stop, verified partial report/cleanup, evidence acceptance parity, marker identity and safe late request behavior. |
-| E08.6b2 | Next | Independent Trace Explorer manager/file gates and active event disconnect/reconnect review; close remaining cross-surface issues. Exercise packaged browser and cross-platform workflows where available; queue unavailable checks explicitly. |
+| E08.6b2 | Implemented; desktop validation queued | Shared Trace Explorer gates, bounded two-directory discovery, SSE response-owned stream slots, active disconnect and exact replay, terminal cursor 204, final event gap detection. |
 
 ### E08.6a — Repeatable end-to-end native API matrix
 
@@ -211,3 +211,35 @@ acknowledgements. Pinned Linux: 244 backend, 213 tools, 72 frontend tests;
 Final targeted manager/cancellation suite passed 23 tests. No live browser,
 Windows, macOS or Docker verification here.
 E08.6b2 retains Trace Explorer manager/file gates and event reconnect review.
+
+
+### E08.6b2 — Trace gates and event reconnect closeout
+
+[ADR-033](../adr/ADR-033-trace-gates-and-event-reconnect.md) routes Trace
+Explorer list, exact detail and revalidated export through the shared native
+pair and manager gates. Lab 08 discovery now scans both evidence and
+observations, counts invalid and pending pairs separately, and fails closed
+on budget or manager-state changes. Current guided/mirror substitutions,
+unaccepted or retained pending runs, unsafe files and wrong project are
+rejected; actual standalone historical guided and loopback-mirror reports
+remain readable with their recorded mode. The trace remains read-only and
+independent of Collector queries and Lab 01 archives.
+
+SSE response ownership now releases stream slots even when transport fails
+before the first body yield. Reconnect after the terminal cursor returns 204;
+a truncated final runner event indicates an observation gap. A real loopback
+HTTP test disconnects the accepted launch-gated native operation, confirms
+all eight slots are released and no cancellation occurs, then starts the
+real Lab 05 child and replays the remaining events through 11 assertions
+and terminal PASS. No new run or synthetic assertion is introduced.
+
+Pinned Linux: 250 backend, 213 tools and 72 frontend tests; 530 of 535
+passed (three opt-in Docker and two optional MCP SDK skips). Production build
+passed, with the existing Vite chunk-size warning. Final targeted event,
+cross-lab and cancellation suite (21 tests) and all frontend tests passed
+after the final edits. All E08 implementation
+milestones are now delivered. E08 is **Awaiting
+validation**, not Complete. Interactive packaged browser, Windows PowerShell,
+macOS Bash and actual Docker/Collector acceptance remain in the
+[validation backlog](../validation-todo.md). Next independent build is F04
+cross-platform validation matrix; F05 CI follows that preparation.

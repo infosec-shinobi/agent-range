@@ -35,7 +35,6 @@ class CrossLabIntegrationTests(unittest.TestCase):
         self.manager = Manager(self.root)
         for patcher in (
             patch("dashboard.backend.runs.manager", self.manager),
-            patch("dashboard.backend.telemetry.OUTPUT", self.root / "lab-08"),
             patch("dashboard.backend.runs.local_environment", side_effect=AssertionError("Docker invoked")),
         ):
             patcher.start()

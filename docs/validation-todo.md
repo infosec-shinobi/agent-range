@@ -3,6 +3,48 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.6b2 · Trace evidence gate and event reconnect
+
+- [x] Linux: shared Trace Explorer list/detail/export gate regressions, current
+  and retained pending state, wrong mode/project, hardlink, orphan sidecar,
+  unsafe directory, changed manager state, bounded discovery and actual CLI
+  native/guided/loopback-mirror evidence.
+- [x] Linux: real loopback HTTP disconnect from accepted launch-gated Lab 05
+  operation; eight slots reusable, operation remains running and un-cancelled;
+  actual child and cursor reconnect replay all 11 assertions in order and
+  terminal PASS. Terminal-cursor 204, transport-send failure and final truncated
+  event gap regressions passed.
+- [x] Pinned Linux full regression: 250 backend, 213 tools, 72 frontend; 530
+  of 535 passed (three opt-in Docker and two optional MCP SDK skips).
+  Production build passed with existing large-chunk warning.
+- [ ] Windows PowerShell 5.1/7+ and macOS Bash, pinned repository environment:
+
+      python -m unittest dashboard.backend.test_events dashboard.backend.test_telemetry dashboard.backend.test_telemetry_adapter dashboard.backend.test_telemetry_facts -v
+      python -m unittest dashboard.backend.test_cross_lab_integration -v
+
+  Expect 29 targeted trace/event regressions and the cross-lab integration
+  suite; record any link-permission-specific skips, loopback HTTP/slot behavior
+  and exact partial/terminal transport results.
+- [ ] Packaged dashboard browser: start Lab 05–10 using Autopilot, navigate away
+  and back during an active run/reload; temporarily disconnect the browser
+  network if practical without interrupting the server. Confirm no new
+  execution/cancellation and ordered replay, no repeated assertion, terminal
+  status matches evidence; current journal replay is not historical persistence.
+  Use browser network inspection or curl with the last received event ID to
+  confirm only subsequent events and terminal-cursor HTTP 204.
+- [ ] Lab 08: open exact Trace Explorer handoff from Autopilot and history,
+  filter the two intentional gaps; verify 50 recorded/52 expected spans,
+  export identical audit projection, selected scenario survives handoff.
+  Check historical CLI guided and optional real Collector mirror modes per
+  the existing Lab 08 instructions. No Collector debug verification implied.
+  Re-run after another lab becomes current. Pending/invalid distinction and
+  stale export behavior are tested with isolated fixtures; refreshing the saved
+  list also revalidates the selected audit; do not modify
+  real user evidence or manually remove live markers.
+- [ ] Close the existing E08.1–E08.6 desktop/platform and runtime checklists
+  before changing E08 from Awaiting validation to Complete. F04 can proceed
+  with matrix preparation independently.
+
 ## E08.6b1 · Native cooperative cancellation and acceptance-time evidence
 
 - [x] Linux seven cancellation regressions: real first assertion then safe
@@ -44,8 +86,8 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   incomplete attempt distinct from last conclusive observation. Verify browser
   disconnect alone does not stop a run. Do not force-remove real markers or
   manually interrupt deployment resources for the test.
-- [ ] E08.6b2: Trace Explorer manager/file gate parity and event disconnect/
-  reconnect review; live packaged browser and cross-platform checks remain.
+- [x] E08.6b2: Trace Explorer and event lifecycle implementation; see above.
+  Live packaged browser and cross-platform checks remain.
 
 ## E08.6a · Cross-lab integration and deadline recovery
 
@@ -100,8 +142,8 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   If Docker/Collector or manual guided validation is unavailable, record the
   limitation rather than assuming success.
 - [x] E08.6b1 implements native cooperative cancellation and acceptance-time
-  validation; see checklist above. E08.6b2 retains Trace Explorer and
-  event reconnect review.
+  validation; see checklist above. E08.6b2 implements Trace Explorer gate
+  parity and event reconnect closeout; desktop checks above.
 
 ## E08.5e2 · Agent retirement walkthrough and exact reconciliation facts
 

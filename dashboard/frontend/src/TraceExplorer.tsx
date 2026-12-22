@@ -96,7 +96,15 @@ export default function TraceExplorer({initialRunId=null,initialScenarioId}:{ini
   useEffect(()=>()=>exporting.current?.abort(),[]);
   function open(value:string){
     exporting.current?.abort();exporting.current=null;setBusy(false);setExportError('');
-    setRun(null);setError('');setFilter('all');setId(value);setRequested({id:value});
+    setRun(null);setError('');setScenarioId('');setFilter('all');setId(value);setRequested({id:value});
+  }
+  function refreshAudits(){
+    setList(null);setListError('');setRefresh(v=>v+1);
+    if(requested){
+      exporting.current?.abort();exporting.current=null;setBusy(false);setExportError('');
+      const retry={id:requested.id,scenarioId:scenarioId||requested.scenarioId};
+      setRun(null);setError('');setRequested(retry);
+    }
   }
   async function download(){
     if(!run||exporting.current)return;
@@ -114,19 +122,19 @@ export default function TraceExplorer({initialRunId=null,initialScenarioId}:{ini
   const complete=observed.filter(s=>s.observed?.trace_check.state==='complete').length;
   const gaps=observed.length-complete;
   return <section className="trace-explorer" aria-label="Lab 08 trace explorer">
-    <div className="lab-card"><h2>Lab 08 · Saved telemetry</h2><p>Read-only audit of native synthetic HTTP/OTLP runs. Generate a native run in Autopilot or execute <code>python -m tools.run_telemetry_lab</code> from the repository root. Audits validate report pairs independently of Autopilot run status.</p>
+    <div className="lab-card"><h2>Lab 08 · Saved telemetry</h2><p>Read-only audit of native synthetic HTTP/OTLP runs. Generate a native run in Autopilot or execute <code>python -m tools.run_telemetry_lab</code> from the repository root. Saved pairs use the same validation gates as Autopilot and Multi-lab history; current or retained incomplete runs are not shown until completion is confirmed. Historical CLI runs retain their recorded mode.</p>
       <form className="trace-form" onSubmit={e=>{e.preventDefault();if(validRunId(id.trim()))open(id.trim())}}>
         <label>Run ID<input value={id} onChange={e=>setId(e.target.value)} placeholder="32-character run ID" maxLength={32} /></label><button disabled={!validRunId(id.trim())} type="submit">Open trace</button>
       </form>
-      <div className="lab-heading"><h3>Saved runs</h3><button onClick={()=>{setList(null);setListError('');setRefresh(v=>v+1)}}>Refresh</button></div>
+      <div className="lab-heading"><h3>Saved runs</h3><button onClick={refreshAudits}>Refresh</button></div>
       {listError&&<p role="alert">{listError}</p>}{!list&&!listError&&<p role="status">Checking saved reports…</p>}
-      {list&&<>{list.scan_limit_reached?<p>Discovery limit reached. Open a specific run ID instead.</p>:list.runs.length?<div className="trace-run-list">{list.runs.map(r=><button key={r.run_id} aria-pressed={requested?.id===r.run_id} onClick={()=>open(r.run_id)}><code>{r.run_id}</code><span>{new Date(r.finished_at).toLocaleString()} · {r.outcome.toUpperCase()} · {r.observed_scenarios}/8 observed</span></button>)}</div>:<p>No verified saved runs found.</p>}{list.invalid_pairs>0&&<p role="status">{list.invalid_pairs} unavailable, invalid or stale report pair(s) excluded.</p>}</>}
+      {list&&<>{list.scan_limit_reached?<p>Discovery limit reached. Open a specific run ID instead.</p>:list.runs.length?<div className="trace-run-list">{list.runs.map(r=><button key={r.run_id} aria-pressed={requested?.id===r.run_id} onClick={()=>open(r.run_id)}><code>{r.run_id}</code><span>{new Date(r.finished_at).toLocaleString()} · {r.outcome.toUpperCase()} · {r.observed_scenarios}/8 observed</span></button>)}</div>:<p>No verified saved runs found.</p>}{list.pending_pairs>0&&<p role="status">{list.pending_pairs} report pair(s) awaiting confirmed completion.</p>}{list.invalid_pairs>0&&<p role="status">{list.invalid_pairs} unavailable, invalid or stale report pair(s) excluded.</p>}</>}
     </div>
     {requested&&!run&&!error&&<p role="status">Validating report pair…</p>}{error&&<p role="alert">{error}</p>}
     {run&&<><div className="lab-card"><div className="lab-heading"><h2>Run audit</h2><button disabled={busy} onClick={()=>void download()}>{busy?'Verifying export…':'Download audit JSON'}</button></div>
       <p><code>{run.run_id}</code> · <b className={'evidence-status '+run.outcome}>{run.outcome.toUpperCase()}</b> · {pretty(run.mode)}</p>
       <div className="trace-kpis">{[['Received / full plan',received+'/'+expected],['Complete traces',complete],['Incomplete / invalid',gaps],['Scenarios observed',observed.length+'/8']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
-      <p>Span completeness is separate from assertion outcome. Expected telemetry faults can pass the lab. This run pair was structurally checked against the current manifest; authenticity, production control effectiveness and actual Collector debug export are not established.</p>
+      <p>Span completeness is separate from assertion outcome. Expected telemetry faults can pass the lab. This run pair was structurally checked at the last open or refresh against the current manifest; authenticity, production control effectiveness and actual Collector debug export are not established.</p>
       <details><summary>Evidence provenance</summary><Facts items={[[ 'Manifest SHA-256',run.manifest_sha256],['Scope',run.scope],['Policy revision',run.policy_revision],['Transport',run.transport],['Started',run.started_at],['Finished',run.finished_at],['Cleanup',run.cleanup],['Mode',run.guided?'guided':'automated']]}/></details>
       {exportError&&<p role="alert">{exportError}</p>}
       <div className="trace-filter"><button aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>All scenarios</button><button aria-pressed={filter==='gaps'} onClick={()=>setFilter('gaps')}>Telemetry gaps ({gaps})</button></div>
