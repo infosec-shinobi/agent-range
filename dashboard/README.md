@@ -182,6 +182,14 @@ With the same dashboard still running, choose **Clear execution lock** in Autopi
 
 If resources remain, keep the dashboard running, [inspect the disposable project](#inspect-the-disposable-project), clean up the verified resources, and select **Clear execution lock** again. Reloading the page keeps the option available while the original dashboard process is running.
 
+Native latest-run **Validated evidence** uses the same bounded exact-pair read
+as multi-lab history, exports and scenario facts, including file and manager
+identity checks. A changed current run, unsafe or incomplete pair is rejected;
+refresh Autopilot or explicitly select the historical lab/run instead. Native
+execution currently has a server-owned deadline, not an interactive Cancel
+button. Deadline errors retain the execution marker even after an owned child
+is killed and reaped, because verified fixture cleanup may be missing.
+
 For an exact native marker (Lab 05: `project == "ar-mcp-local-" + run_id`; Lab 06: `project == "ar-approval-local-" + run_id`; Lab 07: `project == "ar-context-local-" + run_id`; Lab 08: `project == "ar-telemetry-local-" + run_id`; Lab 09: `project == "ar-containment-local-" + run_id`; Lab 10: `project == "ar-retirement-local-" + run_id`; lowercase 32-character hex ID), there is **no Docker project**. Confirm the exact native child (`tools.run_dashboard_native`, matching run ID) and any related manual native CLI run have exited; its listeners and state are process-local. Stop the dashboard, inspect the marker and available local report pair, and remove only `data/dashboard-run.lock` once you have independently confirmed the process stopped. Do not apply Docker cleanup commands to native runs. If uncertain, retain the lock.
 
 For older Docker markers, dashboard restarts, interrupted or timed-out commands, and unknown runner state, confirm the runner and its Compose commands have finished. Stop the dashboard to prevent another attempt during recovery. Follow the project checks below and remove the marker only after all three commands succeed and return no IDs. For an evidence maintenance marker with `"operation": "evidence-retention"`, verify the maintenance operation has stopped and review `data/retention-audit.jsonl` before removing its marker.

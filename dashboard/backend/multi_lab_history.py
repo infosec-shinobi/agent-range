@@ -358,15 +358,19 @@ def history(
                        matching_reports=len(matching), next_cursor=next_cursor)
 
 
-def validated_pair(lab_id: LabID, run_id: str) -> tuple[HistoricalDetail, dict]:
-    """Internal only: exact historical read and its validated in-memory observations."""
-    manager = runs.manager
+def validated_pair(lab_id: LabID, run_id: str, *, manager=None,
+                   expected_current: runs.Run | None = None) -> tuple[HistoricalDetail, dict]:
+    """Exact pair read; Autopilot may additionally pin the current manager run."""
+    if manager is None:
+        manager = runs.manager
     adapter = ADAPTERS[lab_id]
     try:
         paths = folders(manager.directory, adapter)
         state = manager_state(manager)
     except INVALID:
         raise unavailable() from None
+    if expected_current is not None and state[0] != expected_current:
+        raise HTTPException(409, "Current run changed; refresh Autopilot", headers=NO_STORE)
     try:
         result = read_detail_pair(manager, adapter, run_id, paths, state, Budget())
     except Missing:

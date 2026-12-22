@@ -416,6 +416,14 @@ def read_run_evidence(current_manager: Manager, run_id: str, *, archive_only=Fal
             raise HTTPException(409, "Run still executing")
         if not latest.evidence_path:
             raise HTTPException(404, "Validated evidence unavailable")
+        if not ADAPTERS[latest.lab_id].requires_docker:
+            # Use the same bounded exact-pair validation as history, exports and
+            # scenario facts. Pin the latest run so a concurrent lab switch
+            # cannot turn this request into a historical (less restricted) read.
+            from dashboard.backend.multi_lab_history import validated_pair
+            detail, _ = validated_pair(latest.lab_id, run_id, manager=current_manager,
+                                       expected_current=latest)
+            return detail.evidence
     try:
         # The run-ID-only fallback remains Lab 01; multi-lab history has its own exact route.
         adapter = ADAPTERS[latest.lab_id] if latest and latest.run_id == run_id else ADAPTERS["lab-01"]

@@ -3,6 +3,62 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## E08.6a · Cross-lab integration and deadline recovery
+
+- [x] Linux real dashboard API regression: six sequential native Autopilot
+  subprocesses, 122/122 passing assertions with confirmed cleanup, ordered
+  event replay, exact historical detail/JSON export and all 122 scenario facts
+  after manager restart; 127 scoped mappings including a seeded legacy report.
+  Lab 08 exact trace retains 50/52 spans. Legacy report and all native pairs
+  unchanged across read surfaces. Hardlink and stale-current lookup rejected.
+- [x] Linux observed Lab 10 missing audit delivery (actual/expected 403,
+  assertion FAIL), cleanup confirmed, subsequent Lab 05 PASS; failed reference
+  remains in history and coverage. Actual owned child with test-only shortened
+  deadline exited/reaped; marker retained, cross-lab start and Docker recovery
+  rejected, new run permitted only after test-owned marker recovery with exit
+  confirmed. No interactive cancel or real deployment cleanup claim.
+- [x] Linux clean pinned Python 3.12 dependency install; 237 backend and 213
+  tools tests ran, five skips (three opt-in Docker, two optional MCP SDK).
+  Clean pinned frontend install, 71 Node tests and production build;
+  packaged local HTTP endpoint, assets and health 200, CSP present and raw
+  repository/data paths 404. Chromium wrapper lacks its binary; no browser
+  interaction verified.
+- [ ] Windows PowerShell 5.1/7+ and macOS Bash, from repository root with the
+  existing pinned dashboard venv, run:
+
+  ```text
+  python -m unittest dashboard.backend.test_cross_lab_integration -v
+  python -m unittest discover -s tools -p "test_*.py"
+  python -m unittest discover -s dashboard/backend -p "test_*.py"
+  python tools/update_roadmap_snapshot.py --check
+  ```
+
+  Expect four cross-lab regressions, six successful real native subprocesses
+  with 122 passing assertions and no Docker interaction; hardlink case may
+  skip only if platform disallows hardlinks. Verify the deadline test uses
+  a temporary data directory; never shorten production deadlines or manually
+  remove a real marker just to exercise this regression.
+- [ ] Run `npm ci`, `npm test`, `npm run build` from `dashboard/frontend`.
+  Launch the packaged dashboard from root with
+  `python -m uvicorn dashboard.backend.main:app --host 127.0.0.1 --port 8090 --workers 1`.
+  Run Labs 05–10 through Autopilot; expect 11/16/22/8/23/42 passes. While a
+  run is active, change the picker and navigate away/back; Start remains
+  blocked, latest run and events retain its actual lab identity. After each
+  run open a selected walkthrough and compare authored path against exact
+  assertion and scoped native facts; switch scenarios quickly, verify no
+  stale facts. Replay/reconnect timeline; inspect dark/light, narrow layout,
+  keyboard focus, and the Lab 08 exact scenario trace handoff.
+- [ ] On restart, verify previous native pairs in Multi-lab history, JSON and
+  Markdown downloads, scoped Controls drilldowns, recorded mode, 50/52 trace
+  spans with deliberate gaps, and that Lab 01 archive/pins remain separate.
+  With Docker available, run Lab 01 separately following the existing guide;
+  confirm five real assertions, scoped cleanup and native pair preservation.
+  If Docker/Collector or manual guided validation is unavailable, record the
+  limitation rather than assuming success.
+- [ ] E08.6b: active fixture process shutdown/cancellation review, event
+  disconnect/reconnect and acceptance-time evidence/Trace Explorer boundary
+  review; no force unlock or cancellation UI implied by E08.6a.
+
 ## E08.5e2 · Agent retirement walkthrough and exact reconciliation facts
 
 Linux verified: 233 backend tests (two opt-in skips), 213 tools tests (one opt-in skip), 71 frontend tests and production build. Packaged index and actual TypeScript client against local Uvicorn checked 84 passing automated/guided-terminal observations (test input), true residual state versus incorrect returned inventory, omitted audit FAIL and later/interrupted null. Full runs preserve original retirement, clear residual grants 2→1→0 after explicit revocation, clear orphan flags on disposition, and finish with original/successor reads 2/1 and one job dispatch.

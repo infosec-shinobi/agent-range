@@ -8,8 +8,8 @@ E08 remains one work package in the roadmap. The following milestones keep imple
 | E08.2 | Implemented; desktop validation queued | E08.2a–e Labs 06–10 implemented. All six native adapters (including E08.1 Lab 05) expose 122 scoped assertions; native HTTP/OTLP and effects, observed events, terminal guides, latest-run evidence and independent Lab 08 Trace Explorer preserved. |
 | E08.3 | Implemented; desktop validation queued | E08.3a implemented: bounded multi-lab read-only list/detail and exact pair validation ([ADR-021](../adr/ADR-021-multi-lab-historical-evidence.md)); E08.3b dashboard browse/export implemented; desktop checks queued. E08.3c retention/pinning review and legacy identity hardening implemented; native mutation deferred behind explicit safety gates. Preserve legacy evidence compatibility. |
 | E08.4 | Implemented; desktop validation queued | Seven-lab or individual-lab scoped coverage, exact assertion drilldowns, latest attempt and prior conclusive result, explicit unresolved sources, preserved legacy scorecard ([ADR-023](../adr/ADR-023-multi-lab-scoped-coverage.md)). |
-| E08.5 | In progress | E08.5a reusable manifest-pinned assertion-aware walkthrough and Lab 05 two-scenario pilot implemented; E08.5b–e expand lab-specific decision/effect visualization and guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
-| E08.6 | Planned | Cross-lab execution, regression, failure/recovery and bounded cancellation review; packaged browser and cross-platform smoke checks. |
+| E08.5 | Implemented; desktop validation queued | E08.5a reusable manifest-pinned assertion-aware walkthrough and Lab 05 two-scenario pilot implemented; E08.5b–e expand lab-specific decision/effect visualization and guided walkthroughs. Reuse typed topology renderers; preserve native sidecars and actual versus expected evidence. |
+| E08.6 | In progress | E08.6a native cross-lab API, evidence parity, deadline/recovery regression implemented; E08.6b deeper cancellation, cleanup and integration review, packaged browser and cross-platform smoke checks. |
 
 ## E08.1 pilot boundary
 
@@ -128,3 +128,52 @@ Real automated and guided-terminal (test input) runs each passed all 23 cases. E
 [ADR-030](../adr/ADR-030-agent-retirement-visualization.md) adds all 42 manifest-pinned Lab 10 expected paths and exact validated facts in Autopilot, Multi-lab history and Controls. Separate original and successor enrollment, operator/reviewer/custodian, explicit job trigger, live authority, gateway, resource and scheduler show retirement vs residual access, accountable archived/cancelled dispositions, independent exact review and distinct successor activation. Expected/recorded cumulative previous and final states include review revisions, grant status and residual list, orphan flags, semantic ownership and independent read/dispatch effects. Returned inventory is projected separately, not substituted for independently sampled state. Received audit flags remain independent of authored graph. Native validation pins the fixed proposal and job/successor record ownership; no raw IDs or payloads. No new latency measurement.
 
 Real automated and guided-terminal (test input) each passed all 42 cases: residual grants 2→1→0, orphan record/job cleared only on disposition, original tombstone retained, final original reads 2, successor reads 1, job dispatches 1. Actual incorrect HTTP 200 inventory hid two residual grants but sampled state retained both, response/inventory mismatch and FAIL. Separate real omitted gateway audit during retirement denial kept HTTP 403 and two original reads but failed audit. Interrupted/later observations null. All 122 native walkthroughs implemented; E08.6 remains, and E08 is not yet complete.
+
+## E08.6 — Cross-lab regression and integration review
+
+| Increment | Status | Acceptance |
+| --- | --- | --- |
+| E08.6a | Implemented; desktop validation queued | Repeatable real six-lab manager sequence, bounded events and replay, all 122 exact facts, history/export and coverage after restart, Lab 08 trace handoff, legacy isolation, evidence-read parity, real assertion failure and owned-child deadline/recovery. |
+| E08.6b | Next | Review cancellation and process shutdown during an active fixture, event disconnect/reconnect, acceptance-time evidence and independent Trace Explorer scope; close remaining cross-surface issues. Exercise the packaged browser against the current suite and cross-platform workflows where available; queue unavailable checks explicitly. |
+
+### E08.6a — Repeatable end-to-end native API matrix
+
+[ADR-031](../adr/ADR-031-cross-lab-read-parity.md) makes the latest native
+Autopilot evidence endpoint use the same exact, bounded pair read as history,
+export and scenario facts, including file identity before/after validation,
+timestamps, manager state and current dashboard execution mode. It pins the
+current run at the start of the dispatch so concurrent run switching cannot
+turn an Autopilot read into a historical read. Legacy Lab 01 read and archive
+semantics are unchanged.
+
+The new cross-lab suite runs all six actual allowlisted subprocesses through a
+single manager. The only gate delays launch in the test so the concurrent
+request rejection is deterministic. It checks all seven lab IDs are blocked
+while each native run owns the marker; ordered events/replay, cleanup, saved
+pairs, old latest-run rejection and exact historical reads; then recreates the
+manager and validates all 122 scenario-fact bindings and JSON exports,
+127 composite scenario coverage references (including a seeded five-assertion
+legacy report, not an actual Docker run), and exact Lab 08 trace/export
+(50/52 spans). All report files remain byte-identical across reads.
+
+A hardlink regression verifies the same native pair is rejected by Autopilot,
+history, export and scenario facts. A manager transition during request setup
+is rejected rather than returning a less restricted read. An injected actual
+Lab 10 audit-delivery omission retains the expected 403 and fails independently;
+confirmed cleanup releases the lock, Lab 05 then succeeds, and the original
+failure remains attributable in coverage and history. A test-only zero
+deadline launches the real native command and confirms the owned child is
+reaped, terminal error and persistent lock, no accepted evidence, and rejection
+of subsequent starts/Docker recovery. Following confirmed process exit, manual
+marker recovery in an isolated temporary directory permits a new actual run.
+No user-triggered cancellation endpoint or force-unlock was added.
+
+Clean pinned Linux Python 3.12: 237 backend and 213 tools tests, five skips
+(three opt-in Docker and two optional MCP SDK). All 71 Node tests passed and
+the frontend production build passed. Total 516 passing of 521 tests.
+The packaged HTTP smoke serves the compiled frontend, JS/CSS assets and local
+health endpoint, with security headers and no repository/data file access.
+This is not interactive browser validation. The current Chromium wrapper has
+no browser binary, and Docker, Windows and macOS remain unavailable here.
+E08.6b retains the deeper active cancellation/shutdown and trace-scope review;
+do not mark E08 or E01–E07 complete from this result.
