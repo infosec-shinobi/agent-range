@@ -463,7 +463,15 @@ See [ADR-037](adr/ADR-037-control-api-lock-and-python314.md).
 - Reviewed the preceding exact [F05.2b hosted run 51383588275](https://github.com/infosec-shinobi/agent-range/actions/runs/51383588275) at `6adfe09`.
   Linux and host/frontend audit completed successfully; both report artifacts
   uploaded. Linux tools 246 run/three skips, backend 252 run/two skips,
-  frontend 72 passed; all eight gates passed. PowerShell 5.1 passed all eight gates (246 tools/three skips, 252 backend/two skips, 72 frontend; report uploaded), including the prior real authority transport failures. PowerShell 7 was still running and macOS queued at review; no pass inferred.
+  frontend 72 passed; all eight gates passed. PowerShell 5.1 passed all eight gates (246 tools/three skips, 252 backend/two skips, 72 frontend; report uploaded), including the prior real authority transport failures. PowerShell 7 was still running and macOS queued at the initial review.
+  Final result subsequently retrieved: [PowerShell 7](https://github.com/infosec-shinobi/agent-range/actions/runs/51383588275/job/158759436760)
+  passed all eight gates (246 tools/three skips, 252 backend/two skips,
+  72 frontend; report uploaded). macOS was cancelled as the F05.2c
+  candidate superseded it, so no macOS acceptance. The new exact
+  [F05.2c run 51385423919](https://github.com/infosec-shinobi/agent-range/actions/runs/51385423919)
+  at `1bcdc45` was queued. This status-only follow-up uses `[skip ci]`
+  to avoid superseding that implementation run; it does not waive a
+  future exact-candidate release check.
 - The prior control API scan reported 24 distinct findings. The PyJWT scan
   supplied fixed-version floors from 2.12.0 through 2.15.0 (except the
   disputed record already discussed); selected 2.15.1, retaining the
