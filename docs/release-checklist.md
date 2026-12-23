@@ -71,6 +71,32 @@ push does not cancel the active run. No new code or configuration is in
 that commit and it is not an exact-commit CI pass or a release waiver.
 F05.2 must run the full gate on its resulting exact candidate.
 
+Later result from the same run: [Windows PowerShell 5.1 job](https://github.com/infosec-shinobi/agent-range/actions/runs/51256306287/job/158327461447)
+completed **failure**. The tools suite reported 205 tests, one failure,
+nine errors and three skips (several class setup failures prevented tests
+from running). Backend 252 tests, two skips, zero failures/errors;
+frontend 72 tests passed; production build and packaged ASGI smoke
+passed. The failed validation still uploaded its JSON report.
+
+- Exact Lab 01 manifest digest mismatch cascaded into seven ATLAS test
+  errors and one historical-manifest assertion failure. Locally hashing
+  the unchanged manifest bytes after replacing LF with CRLF yields the
+  **exact** observed Windows digest `f6f87936523b304cb75e3cc33368672b674f6062581f1590ab2bd14f1d4bc362`;
+  LF yields the expected `22507262a3a9c4e92d035dea38288b573f12b418920f9aacfe84eb12ae5f7335`.
+  Fix checkout byte preservation for pinned inputs (e.g. reviewed
+  `.gitattributes` LF policy), not the expected digest or fail-closed check.
+  Test fresh CRLF-configured Windows checkout.
+- Two real closed-authority tests in containment and retirement timed out
+  at the outer HTTP response read instead of observing expected 503 and
+  zero protected effects. Investigate deterministic unavailable-port
+  reservation and outer/inner timeout budgets; port reuse and equal
+  timeout budgets are hypotheses, not confirmed causes. Preserve the
+  network failure assertions, bounded execution and zero-effect checks.
+
+PowerShell 7 and macOS were still running after this observation.
+Record their actual results during F05.2 as well. This follow-up
+documentation-only commit also preserves the active workflow.
+
 Local F05.1 candidate validation (Linux x86-64/Bash, Python 3.12.16, Node
 24.24.0, npm 11.21.3, dirty worktree from `163b082` with existing pinned
 app environment): eight automated F04 checks passed. Tools 234/237,

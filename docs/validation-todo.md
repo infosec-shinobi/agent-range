@@ -38,7 +38,13 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   audit job confirms Python findings, npm pass, exit 1 and artifact upload.
   Windows PS 5.1/7 and macOS were still running when recorded. Preliminary
   advisory patch floors and resolver compatibility are in the release checklist.
-- [ ] Recheck remaining jobs from run 51256306287, then review corrected GitHub Actions jobs and exact artifacts on a clean candidate
+- [ ] F05.2 platform remediation: [Windows PS 5.1 job](https://github.com/infosec-shinobi/agent-range/actions/runs/51256306287/job/158327461447)
+  failed tools gate (205 run, 1 failure, 9 errors, 3 skips; backend/build/frontend
+  pass). CRLF Lab 01 manifest hash reproduced exactly locally; preserve pinned
+  checkout bytes without weakening digests. Two closed-authority transport
+  tests timed out; investigate port reuse and nested timeouts, retain real
+  503 and zero protected effects. Recheck fresh Windows checkout.
+- [ ] Recheck remaining PowerShell 7/macOS jobs from run 51256306287, then review corrected GitHub Actions jobs and exact artifacts on a clean candidate
   revision; setup failures, missing reports, failed tests and skip reasons
   recorded, not silently retried or marked pass. Repeat across the four
   specified hosted lanes after remediation.
