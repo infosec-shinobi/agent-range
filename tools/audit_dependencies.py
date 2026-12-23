@@ -13,11 +13,12 @@ import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from tools.runtime_policy import PYTHON_REQUIRED, supported_python
 from tools.validate_workspace import FRONTEND, LOCK, ROOT, offline_environment, probe, revision, write_report
 
 NAME = r"[A-Za-z0-9_-]+"
 VERSION = r"[A-Za-z0-9_.+-]+"
-MARKERS = {'python_version < "3.11"', 'sys_platform == "win32"'}
+MARKERS = {'sys_platform == "win32"'}
 SEVERITIES = ("info", "low", "moderate", "high", "critical")
 
 
@@ -173,6 +174,8 @@ def main():
     parser.add_argument("--report", type=Path,
                         help="New summary file (default: ignored data/validation directory)")
     args = parser.parse_args()
+    if not supported_python(sys.version_info):
+        parser.error(PYTHON_REQUIRED)
     path = args.report or ROOT / "data/validation" / f"audit-{uuid4().hex}.json"
     if path.exists() or path.is_symlink():
         parser.error("Report path already exists; choose a new file")

@@ -21,14 +21,14 @@ NPM = {"auditReportVersion": 2, "vulnerabilities": {},
 class DependencyAuditTests(unittest.TestCase):
     def test_all_host_pins_include_conditional_entries(self):
         pins = audit.audit_pins(audit.LOCK.read_text(encoding="utf-8"))
-        self.assertEqual(pins["exceptiongroup"], "1.2.2")
+        self.assertNotIn("exceptiongroup", pins)
         self.assertEqual(pins["colorama"], "0.4.6")
-        self.assertEqual(pins["fastapi"], "0.115.12")
+        self.assertEqual(pins["fastapi"], "0.168.4")
         self.assertGreater(len(pins), 20)
 
     def test_pin_inventory_rejects_changes_instead_of_silently_omitting(self):
         for text in ("", "example>=1", "example @ https://example.invalid",
-                     "example==1; sys_platform == 'win32'", "Example==1\nexample==2"):
+                     "example==1; sys_platform == 'win32'", "Example==1\nexample==2", 'old==1; python_version < "3.11"'):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 audit.audit_pins(text)
 

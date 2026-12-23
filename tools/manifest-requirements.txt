@@ -1,2 +1,4 @@
+# Standalone manifest tools use the audited host constraints too.
+-c ../dashboard/backend/requirements-lock.txt
 jsonschema==4.23.0
 PyYAML==6.0.2

@@ -62,7 +62,7 @@ all enterprise residual access.
 
 ## Prerequisites and setup
 
-Python 3.10+ and runner dependencies. From repository root:
+Python 3.12+ and runner dependencies. From repository root:
 
 Bash:
 

@@ -1,2 +1,4 @@
+# Native runners use the same audited transitive pins as the dashboard.
+-c ../dashboard/backend/requirements-lock.txt
 -r manifest-requirements.txt
 httpx==0.28.1

@@ -162,7 +162,7 @@ store = ConfigurationStore(ROOT / "data")
 
 def _storage_error(error: Exception) -> HTTPException:
     code = getattr(error, "sqlite_errorcode", 0) or 0
-    # Python 3.10 exposes the fixed SQLite lock diagnostics without error codes.
+    # Retain narrow diagnostics for errors constructed without SQLite codes.
     if isinstance(error, sqlite3.OperationalError) and (
         (code & 0xff) in (5, 6)  # SQLITE_BUSY, SQLITE_LOCKED
         or str(error) in {"database is locked", "database table is locked"}

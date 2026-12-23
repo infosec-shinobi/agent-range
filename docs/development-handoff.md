@@ -41,7 +41,7 @@ single-vendor demo or compliance attestation engine.
 
 ## Persistent implementation principles
 
-- Python lab runners and FastAPI backend; React, TypeScript and Vite frontend.
+- Python 3.12 minimum for host lab runners and FastAPI backend; React, TypeScript and Vite frontend. The hosted baseline uses 3.12; newer interpreters are not automatically certified. Fresh venv when upgrading an older interpreter.
 - Docker Compose where useful; lightweight, deterministic local fixtures when
   full infrastructure is unnecessary. Core labs require no paid LLM or
   external AI provider. Actual protected operations are synthetic and scoped.

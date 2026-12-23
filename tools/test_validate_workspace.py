@@ -86,12 +86,19 @@ class ValidationTests(unittest.TestCase):
             self.assertEqual((row["status"], row["reason"]), ("fail", reason))
 
     def test_lock_platform_markers_and_version_mismatch(self):
-        lock = 'example==1.0\nwinonly==2.0; sys_platform == "win32"\nold==3.0; python_version < "3.11"'
-        installed = {"example": "1.0", "winonly": "2.0", "old": "3.0"}
-        for version, system in (((3, 10), "win32"), ((3, 12), "linux"), ((3, 13), "darwin")):
+        lock = 'example==1.0\nwinonly==2.0; sys_platform == "win32"'
+        installed = {"example": "1.0", "winonly": "2.0"}
+        for version, system in (((3, 12), "win32"), ((3, 12), "linux"), ((3, 13), "darwin"), ((3, 14), "linux")):
             self.assertEqual(v.python_lock_issues(lock, version, system, installed.__getitem__), [])
         self.assertEqual(v.python_lock_issues("example==2.0", (3, 12), "linux", installed.__getitem__),
                          ["example: version differs from lock"])
+
+    def test_minimum_python_and_removed_legacy_marker(self):
+        for version in ((3, 10), (3, 11)):
+            self.assertEqual(v.python_lock_issues("a==1", version, "linux", lambda _: "1"),
+                             [v.PYTHON_REQUIRED])
+        self.assertIn("Unsupported lock marker", v.python_lock_issues(
+            'old==1; python_version < "3.11"', (3, 12), "linux", lambda _: "1"))
 
     def test_lock_missing_duplicate_and_unsupported_syntax_fail(self):
         def missing(_):

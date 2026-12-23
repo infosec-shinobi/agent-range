@@ -1,4 +1,6 @@
-fastapi==0.115.12
+# Use the same version constraints as the packaged/audited host environment.
+-c requirements-lock.txt
+fastapi==0.168.4
 uvicorn==0.34.2
 httpx==0.28.1
 

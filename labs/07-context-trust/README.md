@@ -45,12 +45,12 @@ flowchart TB
 
 ## Prerequisites and setup
 
-Python 3.10+ and the existing runner requirements. Skip virtual environment setup if already installed.
+Python 3.12+ and the existing runner requirements. Skip virtual environment setup if already installed.
 
 **PowerShell (5.1/7+)**
 
 ```powershell
-py -3 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r tools/runner-requirements.txt
 .\.venv\Scripts\python.exe -m tools.validate_manifest labs/07-context-trust/manifest.yaml
 ```
@@ -58,7 +58,7 @@ py -3 -m venv .venv
 **Bash (Linux/macOS)**
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/python -m pip install -r tools/runner-requirements.txt
 .venv/bin/python -m tools.validate_manifest labs/07-context-trust/manifest.yaml
 ```

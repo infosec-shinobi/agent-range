@@ -38,7 +38,7 @@ test. Docker and optional MCP SDK skips remain visible.
 ## Consequences
 
 The same automated command can be run from Bash, PowerShell 5.1/7+ or CI
-after documented dependency setup. The platform matrix records actual
+after documented dependency setup. F05.2 sets Python 3.12 as the minimum; older interpreters are rejected before the validation command runs. The platform matrix records actual
 results and untouched combinations. Historical Windows acceptance is not
 a current-release test. F05 will consume the same entry point, add actual CI
 host matrix and release/dependency checks; it must not enable Docker or count

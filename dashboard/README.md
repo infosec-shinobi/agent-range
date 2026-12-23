@@ -14,7 +14,7 @@ The [Sandbox switch contract](../docs/architecture/sandbox-switch-semantics.md) 
 
 ## Prerequisites
 
-Python 3.10+ and Node.js 22 LTS or newer supported LTS, npm, existing repository virtual environment. Run commands from repository root unless noted. The committed npm and Python lockfiles pin the packaged build dependencies.
+Python 3.12+ and Node.js 22 LTS or newer supported LTS, npm, existing repository virtual environment. Run commands from repository root unless noted. The committed npm and Python lockfiles pin the packaged build dependencies.
 
 ## PowerShell — terminal 1
 ```powershell
@@ -403,7 +403,7 @@ B06 follow-up (2026-11-30): User confirmed all 22 original acceptance criteria, 
 
 ## B07 — Packaged host startup
 
-See [ADR-007](../docs/adr/ADR-007-host-packaging.md). Stop development servers first. Python 3.10–3.13, Node 22 LTS, Docker CLI/Compose and a local Docker context required for setup. Create .venv if missing (Windows: py -3 -m venv .venv; Bash: python3 -m venv .venv). Committed npm lock is synchronized; use npm ci via launcher. From root run Windows: .\\.venv\\Scripts\\python.exe dashboard/launch.py --setup; Bash: .venv/bin/python dashboard/launch.py --setup. Open http://127.0.0.1:8090. Subsequent launches omit --setup. Node not required at runtime. Stop with Ctrl+C when idle. Preserve data/ on upgrades; never remove recovery marker automatically. No Compose dashboard profile or Docker socket mount. Python version pins are candidate lock, not hash verified. Run python -m pip check and all dashboard tests including dashboard.backend.test_static_ui (54 expected total); original tools tests unchanged. Verify root/assets, API 404, untrusted Host, origin rejection, run/stream/results/manual, cleanup, restart and exact-ID historical evidence. No independent execution yet.
+See [ADR-007](../docs/adr/ADR-007-host-packaging.md). Stop development servers first. Python 3.12 or newer (3.12 CI baseline; newer-version validation is recorded separately), Node 22 LTS, Docker CLI/Compose and a local Docker context required for setup. Create .venv if missing (Windows: py -3.12 -m venv .venv; Bash: python3.12 -m venv .venv). Committed npm lock is synchronized; use npm ci via launcher. From root run Windows: .\\.venv\\Scripts\\python.exe dashboard/launch.py --setup; Bash: .venv/bin/python dashboard/launch.py --setup. Open http://127.0.0.1:8090. Subsequent launches omit --setup. Node not required at runtime. Stop with Ctrl+C when idle. Preserve data/ on upgrades; never remove recovery marker automatically. No Compose dashboard profile or Docker socket mount. Python version pins are candidate lock, not hash verified. Run python -m pip check and all dashboard tests including dashboard.backend.test_static_ui (54 expected total); original tools tests unchanged. Verify root/assets, API 404, untrusted Host, origin rejection, run/stream/results/manual, cleanup, restart and exact-ID historical evidence. No independent execution yet.
 
 
 B07 closure (2026-11-30): User reported 25/25 functional and 5/5 final checks, 54 application tests passing, clean environment setup, Vite 6.4.6, npm ci and audit zero findings, production build and packaged startup. Vite started; API proxy refused connections because backend was stopped, so simultaneous development API integration was not reverified. esbuild 0.25.12 install-script approval warning nonblocking; no blanket approval recommended. Python hash lock, Python/container audits, Linux/macOS and independent execution remain unverified. B07 complete; J01 next.

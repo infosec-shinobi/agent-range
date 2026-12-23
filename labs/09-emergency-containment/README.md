@@ -44,7 +44,7 @@ A missing expected event fails a lab assertion independently of enforcement.
 
 ## Prerequisites and setup
 
-Python 3.10+; install the repository runner requirements if not already installed.
+Python 3.12+; install the repository runner requirements if not already installed.
 Run from the repository root. Linux Bash runner, manifest, ATLAS and report checks were exercised in an
 existing Python 3.12 environment; clean pinned-dependency installation, Windows
 PowerShell 5.1/7+ and macOS checks are queued.

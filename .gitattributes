@@ -1,0 +1,5 @@
+# Preserve byte-exact manifest/schema/framework inputs across all checkouts.
+# Do not normalize at hash time: the stored bytes identify the evidence contract.
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf

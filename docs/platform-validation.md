@@ -50,11 +50,23 @@ historical shell and dependency versions were not uniformly recorded. These
 checks do not certify the current Windows PowerShell 5.1 or 7+ environments,
 the newer native labs, I05 experiment container or later dashboard features.
 
+### F05.2a Linux candidate validation
+
+Separate clean checkouts of local candidate `93d566a` (before result-only
+documentation edits), Python 3.12.16 and 3.13.5, Node 24.24.0/npm 11.21.3,
+fresh wheel installs and npm ci. Both passed all eight required checks:
+243 tools (three skips), 252 backend (two skips), 72 frontend (no skips),
+562 passed / 567 run per interpreter. Advisory scan independently returned
+zero findings. Python 3.12 is minimum; 3.14 wheel-only resolution failed on
+PyYAML 6.0.2, so no 3.14+ certification. The prior hosted PS5.1/7 and macOS
+failures are detailed in [F05](release-checklist.md); current exact hosted
+acceptance pending. Browser and real infrastructure remain separate.
+
 ## Run the automated baseline
 
 Use a clean checkout of the revision you want to validate with no dashboard
-process running in that checkout. Git, Python 3.10–3.13 (the host lock's
-candidate range; prefer 3.12 for the initial matrix), Node.js 22 LTS or newer
+process running in that checkout. Git, Python 3.12 or newer (3.12 is the CI baseline; validate newer interpreter
+versions separately), Node.js 22 LTS or newer
 supported LTS, npm and dependency registry access are required for setup.
 Install in an isolated repository virtual environment, not system Python.
 The setup and build can change that environment and the ignored
@@ -73,8 +85,8 @@ python3.12 -m venv .venv &&
 .venv/bin/python -m tools.validate_workspace --shell bash
 ```
 
-Stop and resolve any setup error before running validation. If already using
-a pinned compatible virtual environment, reuse it instead of recreating it.
+Stop and resolve any setup error before running validation. When upgrading from an older Python or host lock, create a fresh compatible
+virtual environment to avoid leftover packages. Preserve evidence in data/.
 
 ### PowerShell (Windows)
 
@@ -117,7 +129,7 @@ Python executable to create the venv instead.
 | Check ID | Expected result | Actual scope |
 | --- | --- | --- |
 | `roadmap_snapshot` | Pass | Status table and generated roadmap snapshot agree |
-| `python_lock` | Pass | Active exact pins in host lock match installed versions, including Windows/Python markers |
+| `python_lock` | Pass | Active exact pins in host lock match installed versions, including Windows-only markers |
 | `python_dependency_consistency` | Pass | `python -m pip check` |
 | `python_tools` | Pass, with possible skips | Standard tools suite, actual loopback native fixtures; Docker opt-in disabled |
 | `python_backend` | Pass, with possible skips | Standard backend suite, including all six native adapters, read parity, cancellation, event replay and mocked infrastructure |

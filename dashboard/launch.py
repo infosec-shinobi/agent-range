@@ -16,6 +16,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--setup", action="store_true", help="Install pinned dependencies and compile UI")
     args=parser.parse_args()
+    # This launcher also supports direct script invocation from dashboard/.
+    if sys.version_info[:2] < (3, 12):
+        parser.error("Agent Range requires Python 3.12 or newer; recreate the virtual environment.")
     if args.setup:
         npm=shutil.which("npm.cmd" if os.name=="nt" else "npm")
         if not npm:

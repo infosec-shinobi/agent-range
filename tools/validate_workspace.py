@@ -17,6 +17,8 @@ import time
 import unittest
 from uuid import uuid4
 
+from tools.runtime_policy import PYTHON_REQUIRED, supported_python
+
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "dashboard/frontend"
 LOCK = ROOT / "dashboard/backend/requirements-lock.txt"
@@ -68,9 +70,10 @@ def revision():
 
 def python_lock_issues(text, version, system, installed=metadata.version):
     """Verify the exact, deliberately simple pins in the project's host lock."""
+    if not supported_python(version):
+        return [PYTHON_REQUIRED]
     # Fail closed on any future marker syntax rather than ignoring a pin.
-    markers = {'python_version < "3.11"': version < (3, 11),
-               'sys_platform == "win32"': system == "win32"}
+    markers = {'sys_platform == "win32"': system == "win32"}
     issues, seen = [], set()
     for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip()
@@ -290,6 +293,8 @@ def main():
     parser.add_argument("--report", type=Path, help="New JSON file; defaults to data/validation/<unique>.json")
     parser.add_argument("--internal", choices=(*SUITES, "lock", "package"), help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if not supported_python(sys.version_info):
+        parser.error(PYTHON_REQUIRED)
     # Preserve console readability on legacy Windows encodings without altering JSON.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")

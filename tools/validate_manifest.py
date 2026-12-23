@@ -4,6 +4,13 @@ import json
 from pathlib import Path
 import sys
 
+if __package__:
+    from tools.runtime_policy import require_python
+else:  # Also used by the legacy direct-script entry points.
+    from runtime_policy import require_python
+
+require_python()
+
 import yaml
 from jsonschema import Draft202012Validator
 

@@ -2,6 +2,8 @@
 
 All future labs MUST support **Bash on Linux/macOS** and **PowerShell 5.1/7+ on Windows**.
 
+Host Python minimum is 3.12 (use explicit version selection when creating a venv; record actual newer-version acceptance).
+
 ## Documentation requirements
 
 1. Every executable step has adjacent, labeled `bash` and `powershell` fenced code blocks, including setup, credentials, positive/negative tests, log inspection, troubleshooting and cleanup.

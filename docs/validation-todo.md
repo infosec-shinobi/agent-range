@@ -24,11 +24,12 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   package/version/advisory-ID pairs in AnyIO, Certifi, IDNA and Starlette.
   npm 11.21.3 lock scan returned zero findings for 216 reported dependencies.
   Audit exit 1, **release blocked**. Exact IDs in release checklist.
-- [ ] F05.2: review publisher advisories and compatible fixed versions,
-  including FastAPI/Starlette constraints, update reviewed host requirements
-  and version lock (and separate container requirements where relevant),
-  verify clean install, rerun F04 and online audit. No automatic fix,
-  unreviewed waiver or claim of vulnerability absence.
+- [x] F05.2a: owner approved Python 3.12 minimum (3.10 and 3.11 retired); updated host constraints and clean Linux Python 3.12/3.13 installations; independent audit 24 host pins / 216 npm dependencies, zero findings. Git LF checkout regression passes against exact Lab 01 digest. Clean candidate 93d566a: both Linux Python 3.12.16 and 3.13.5 all eight checks, 562/567 passing each, five skips; clean audit passed again.
+- [ ] F05.2b: review separately installed control API and image dependencies; investigate Windows transport timeouts/abort and macOS backend timeout; confirm full hosted matrix on current candidate.
+- [x] F05.2a: review publisher advisory floors and compatible FastAPI/Starlette
+  versions, update host requirements and lock, clean installs and F04 on
+  Python 3.12/3.13, rerun independent online audit. No claim of vulnerability
+  absence outside the reported scope.
 - [x] Investigate initial hosted workflow rejection: [run 51255774328](https://github.com/infosec-shinobi/agent-range/actions/runs/51255774328)
   had no jobs; GitHub rejected dynamic shell expressions. Use literal shell
   steps and matrix selection conditions, with three passing policy tests.
@@ -41,16 +42,19 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
 - [ ] F05.2 platform remediation: [Windows PS 5.1 job](https://github.com/infosec-shinobi/agent-range/actions/runs/51256306287/job/158327461447)
   failed tools gate (205 run, 1 failure, 9 errors, 3 skips; backend/build/frontend
   pass). CRLF Lab 01 manifest hash reproduced exactly locally; preserve pinned
-  checkout bytes without weakening digests. Two closed-authority transport
+  checkout bytes without weakening digests (F05.2a LF attributes and isolated GIT checkout test implemented). Two closed-authority transport
   tests timed out; investigate port reuse and nested timeouts, retain real
   503 and zero protected effects. Recheck fresh Windows checkout.
-- [ ] Recheck remaining PowerShell 7/macOS jobs from run 51256306287, then review corrected GitHub Actions jobs and exact artifacts on a clean candidate
+- [x] Final F05.1 run results reviewed: PowerShell 7 tools 205/1 failure/10 errors/3 skips (same CRLF and transport failures plus connection abort); macOS tools 238/3 skips, backend timed out at 600 s; both uploaded reports.
+- [ ] Confirm future exact candidate across Windows/macOS; review corrected GitHub Actions jobs and exact artifacts on a clean candidate
   revision; setup failures, missing reports, failed tests and skip reasons
   recorded, not silently retried or marked pass. Repeat across the four
   specified hosted lanes after remediation.
 - [ ] Review container images and other dependencies outside host/frontend
   advisory scope. Complete relevant F04/E08/manual/runtime checks and
   owner release review before creating a release.
+
+- [ ] Python 3.14 and later interpreters: Python 3.14 wheel-only resolution stopped at PyYAML 6.0.2 (no matching wheel); review that and remaining binary pins, verify clean install and full F04 baseline before declaring a tested combination. Python 3.10/3.11 are explicitly unsupported; no acceptance checks required. Recreate older local venvs with 3.12+. Prefer a fresh checkout and 3.12 environment before Windows acceptance; do not overwrite local edits or evidence.
 
 ## F04 · Cross-platform validation baseline
 
@@ -938,7 +942,7 @@ git pull --ff-only
 ## E06 · Lab 09 emergency containment
 
 After pulling latest main, run in Windows PowerShell 5.1 and 7+ and macOS Bash
-with Python 3.10+ and the runner dependencies installed. No Docker is required.
+with Python 3.12+ and the runner dependencies installed. No Docker is required.
 
 Bash:
 
@@ -989,7 +993,7 @@ python -m tools.run_containment_lab --verify-run RUN_ID
 
 ## E07 · Lab 10 retirement and recertification
 
-After pulling latest main, use the native fixture with Python 3.10+ and runner
+After pulling latest main, use the native fixture with Python 3.12+ and runner
 dependencies; no Docker, model, external scheduler or IAM required.
 
 Bash:

@@ -1,6 +1,6 @@
 # A06 — Regression testing
 
-Use existing runner dependencies and Python 3.10+. Offline discovery runs 22 tests plus one skipped integration test by default. HTTPX MockTransport and unittest.mock simulate responses and infrastructure failures without live network or Docker. Mocked outcomes are not evidence of actual enforcement.
+Use existing runner dependencies and Python 3.12+. Offline discovery runs 22 tests plus one skipped integration test by default. HTTPX MockTransport and unittest.mock simulate responses and infrastructure failures without live network or Docker. Mocked outcomes are not evidence of actual enforcement.
 
 Coverage: malformed manifests, duplicate IDs/keys, unknown controls, YAML aliases and size limits; redirect refusal, missing/malformed tokens, existing timeout/status tests; ordered lifecycle and same token, failed transition, wrong state, dependency error, unauthorized delete, expired token; occupied ports, startup/cleanup/persistence errors; evidence consistency, distinct files, atomic write failure and invalid report CLI.
 
