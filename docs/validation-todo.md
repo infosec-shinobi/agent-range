@@ -3,6 +3,38 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## F04 · Cross-platform validation baseline
+
+[Platform matrix and setup commands](platform-validation.md) ·
+[ADR-034](adr/ADR-034-reproducible-platform-validation.md)
+
+- [x] Linux x86-64/Bash, Python 3.12.16, Node 24.24.0, npm 11.21.3:
+  F04 candidate in existing verified pinned environment (dirty worktree from
+  `d2b33a8`). All eight automated checks passed, 226 tools, 250 backend,
+  72 frontend (543 passing of 548; three opt-in Docker and two optional MCP
+  SDK skips). Python pin consistency, pip check, production build and actual
+  packaged ASGI index/JS/CSS/health/security checks passed. Thirteen new
+  runner regressions passed. No clean install or browser/real Docker claim.
+- [ ] From latest main in a fresh Windows checkout, follow the [PowerShell
+  setup](platform-validation.md#powershell-windows) and execute the same
+  validator independently in Windows PowerShell 5.1 and PowerShell 7+.
+  Use the JSON reports to record exact versions, commit/dirty state,
+  all eight statuses, actual test/skip counts and skip reasons.
+- [ ] Repeat from a clean Linux and macOS Bash checkout with the
+  [Bash setup](platform-validation.md#bash-linuxmacos); record exact
+  architecture, runtimes and build results. Expected nonzero exit on any
+  required check failure/not-run; no auto-retry/force cleanup. F05 CI can
+  exercise the automated matrix; actual shell guides are separate.
+- [ ] Complete the [manual/infrastructure matrix](platform-validation.md#manual--real-infrastructure-checks-separate-opt-in):
+  packaged interactive browser (E08), native Labs 05–10 actual guided
+  terminal paths, A06 Lab 01 Docker, I03/I05 Free Lab Docker lifecycle and
+  experiment workspace, D01/D04 and E04 real SPIRE/OpenBao/Collector.
+  Run only on dedicated verified local Docker environments with ports
+  available; record actual versions and outputs. Historical Windows registry
+  lifecycle validation is not current revision or I05 acceptance.
+- [ ] Review subsequent results before closing F04. F05 may implement CI
+  using the shared runner before unavailable local acceptance arrives.
+
 ## E08.6b2 · Trace evidence gate and event reconnect
 
 - [x] Linux: shared Trace Explorer list/detail/export gate regressions, current
@@ -42,8 +74,8 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   list also revalidates the selected audit; do not modify
   real user evidence or manually remove live markers.
 - [ ] Close the existing E08.1–E08.6 desktop/platform and runtime checklists
-  before changing E08 from Awaiting validation to Complete. F04 can proceed
-  with matrix preparation independently.
+  before changing E08 from Awaiting validation to Complete. F04 matrix and
+  shared runner are delivered; F05 CI can proceed independently.
 
 ## E08.6b1 · Native cooperative cancellation and acceptance-time evidence
 

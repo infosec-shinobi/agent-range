@@ -87,10 +87,9 @@ done and these steps. Large packages may be subdivided into explicit milestones 
    documentation. Queue unavailable Windows, macOS, Docker, browser or human
    validation in [validation-todo.md](validation-todo.md), including exact
    commands, expected results and scope. Continue native development when
-   desktop validation is deferred, if dependencies permit. E08.6b2 closes the
-   implementation sequence, but E08 remains Awaiting validation; the next
-   independent build is F04 (platform validation matrix) before F05 CI.
-   Recheck the current roadmap rather than relying on this milestone note.
+   desktop validation is deferred, if dependencies permit. Consult the
+   [platform validation matrix](platform-validation.md) for the shared F04
+   automated baseline and explicit manual/runtime acceptance boundaries.
 5. Update the roadmap package's **Status** and **Next build** line, leaving
    ID and Status separate. New records go at the top of the existing
    [session log table](roadmap-session-log.md), keeping its four columns.
@@ -102,7 +101,13 @@ done and these steps. Large packages may be subdivided into explicit milestones 
    Confirm resulting remote state and report any uncommitted/unpublished
    changes or publication blocker. Never overwrite unrelated changes.
 
-Standard Python suites (from root, Bash and PowerShell):
+Preferred full baseline (from root, pinned environment, Bash or PowerShell):
+
+```bash
+python -m tools.validate_workspace
+```
+
+See [platform validation](platform-validation.md) for setup, shell labels and report semantics. Standard standalone Python suites:
 
 ```bash
 python -m unittest discover -s tools -p "test_*.py"

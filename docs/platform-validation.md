@@ -1,0 +1,250 @@
+# F04 — Cross-platform validation matrix
+
+[Roadmap](../ROADMAP.md#build-snapshot) · [Detailed backlog](validation-todo.md) ·
+[Cross-platform lab standard](labs/cross-platform-standard.md) ·
+[ADR-034](adr/ADR-034-reproducible-platform-validation.md)
+
+This matrix distinguishes the automated host regression baseline from actual
+desktop, shell and infrastructure acceptance. A passing fixture or a generated
+report is not proof of production readiness, compliance, or effectiveness
+outside the tested scenarios. Historical checks remain historical.
+
+## Current results
+
+| Environment | Automated baseline (F04 candidate) | Packaged browser and guided lab commands | Actual Docker / services |
+| --- | --- | --- | --- |
+| Linux x86-64 / Bash | PASS — 543 passed, 5 skipped; eight automated checks | Not run for F04 | Not run |
+| Windows / Windows PowerShell 5.1 | Not run | Not run for current revision | Not run for current revision |
+| Windows / PowerShell 7+ | Not run | Not run for current revision | Not run for current revision |
+| macOS / Bash | Not run | Not run for current revision | Not run |
+| Other architecture, OS, Python or Node combinations | Not run unless explicitly recorded below | Not run | Not run |
+
+**2026-12-22 development session (Linux):** x86-64, kernel 6.18.64,
+Python 3.12.16, Node 24.24.0, npm 11.21.3, Bash. The F04 candidate was
+tested in the existing exact-pinned environment, with base commit
+`d2b33a812ddf14477c3914d9831fe5320b29af42` and a dirty worktree
+(F04 implementation under development). This is not a clean-install or
+clean-commit reproduction. The generated JSON had `passed: true` and
+all eight required checks succeeded in about 157 seconds.
+
+| Suite | Tests run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Tools | 226 | 223 | 0 | 3 |
+| Backend | 250 | 248 | 0 | 2 |
+| Frontend | 72 | 72 | 0 | 0 |
+| Total | 548 | 543 | 0 | 5 |
+
+Skips: Lab 01 Docker integration, two Free Lab Docker integration tests,
+and two optional MCP SDK 1.29.0 checks. No link-permission skips here.
+Python lock and pip consistency, roadmap snapshot, TypeScript/Vite build
+and actual packaged ASGI smoke passed. Existing Vite large-chunk warning
+and npm execution-environment proxy-config warning were nonblocking.
+No live browser, actual Docker/Collector or guided human shell acceptance
+was performed; Windows/macOS current-revision results are not available.
+
+Historically, the owner validated Lab 01 manual/automated operation and the
+B01–B07 Windows desktop workflow; I03/I04 verified registry Apply, Stop,
+dashboard restart and Resume with persistent data on Windows Docker Desktop.
+See the [session log](roadmap-session-log.md) for those observations. The
+historical shell and dependency versions were not uniformly recorded. These
+checks do not certify the current Windows PowerShell 5.1 or 7+ environments,
+the newer native labs, I05 experiment container or later dashboard features.
+
+## Run the automated baseline
+
+Use a clean checkout of the revision you want to validate with no dashboard
+process running in that checkout. Git, Python 3.10–3.13 (the host lock's
+candidate range; prefer 3.12 for the initial matrix), Node.js 22 LTS or newer
+supported LTS, npm and dependency registry access are required for setup.
+Install in an isolated repository virtual environment, not system Python.
+The setup and build can change that environment and the ignored
+`dashboard/frontend/node_modules` and `dist` directories. They do not
+install Docker or start services.
+
+### Bash (Linux/macOS)
+
+From the repository root on main (omit the pull when testing a fixed revision):
+
+```bash
+git pull --ff-only &&
+python3.12 -m venv .venv &&
+.venv/bin/python -m pip install -r dashboard/backend/requirements-lock.txt &&
+(cd dashboard/frontend && npm ci) &&
+.venv/bin/python -m tools.validate_workspace --shell bash
+```
+
+Stop and resolve any setup error before running validation. If already using
+a pinned compatible virtual environment, reuse it instead of recreating it.
+
+### PowerShell (Windows)
+
+From the repository root on main in Windows PowerShell 5.1 or PowerShell 7+ (omit the pull when testing a fixed revision):
+
+```powershell
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw "git pull failed" }
+py -3.12 -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw "venv setup failed" }
+.\.venv\Scripts\python.exe -m pip install -r dashboard/backend/requirements-lock.txt
+if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+Push-Location dashboard/frontend
+try {
+    npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
+} finally {
+    Pop-Location
+}
+$PSVersionTable.PSVersion
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $shellLabel = "powershell-7"
+} elseif ($PSVersionTable.PSVersion.Major -eq 5 -and $PSVersionTable.PSVersion.Minor -eq 1) {
+    $shellLabel = "powershell-5.1"
+} else {
+    throw "Use Windows PowerShell 5.1 or PowerShell 7+"
+}
+.\.venv\Scripts\python.exe -m tools.validate_workspace --shell $shellLabel
+if ($LASTEXITCODE -ne 0) { throw "Validation failed; review the JSON report and console" }
+```
+
+Stop on setup failure; the script selects the label for the invoking shell.
+The shell label in the JSON is still self-reported by the caller.
+No execution-policy change or virtual environment activation is required.
+If the Python launcher is not installed, use the path to your compatible
+Python executable to create the venv instead.
+
+### What the command does
+
+| Check ID | Expected result | Actual scope |
+| --- | --- | --- |
+| `roadmap_snapshot` | Pass | Status table and generated roadmap snapshot agree |
+| `python_lock` | Pass | Active exact pins in host lock match installed versions, including Windows/Python markers |
+| `python_dependency_consistency` | Pass | `python -m pip check` |
+| `python_tools` | Pass, with possible skips | Standard tools suite, actual loopback native fixtures; Docker opt-in disabled |
+| `python_backend` | Pass, with possible skips | Standard backend suite, including all six native adapters, read parity, cancellation, event replay and mocked infrastructure |
+| `frontend_tests` | Pass, with possible skips | `npm test` with stable TAP summary |
+| `frontend_build` | Pass | TypeScript and Vite production compilation |
+| `packaged_asgi_smoke` | Pass | Actual built index, linked JS/CSS, health, cache/CSP/nosniff, private file and untrusted-host rejection through the real packaged ASGI app |
+
+No install or upgrade is performed by the validator itself. It strips
+`EAS_RUN_INTEGRATION` and `EAS_RUN_FREE_LAB_INTEGRATION` from child
+environments, even if set in the calling shell. Three Docker integration
+tests therefore normally skip; the two optional MCP Python SDK checks can
+skip if the exact optional SDK is not installed. Link-permission skips
+are possible on some filesystems/Windows environments. Review actual
+skip reasons printed by the tests. A skip is never a passing observation.
+
+The suites run independently, including if an earlier check fails. Package
+smoke runs only after a successful fresh build; missing compatible Node/npm
+makes frontend checks not run and the overall result fail. A missing or
+malformed test summary, zero passing tests, failed/cancelled/unexpectedly
+successful tests, failed commands and timeouts are failures. The runner has
+a ten-minute per-check timeout; if it expires, inspect the isolated test
+processes and state before another attempt. Direct-child timeout does not
+certify that every descendant has exited. No automatic retry or force cleanup.
+
+## Reports and status semantics
+
+The command writes a **new** version-1 JSON summary to
+`data/validation/validation-<unique>.json` (ignored by Git). The printed path
+identifies the report. Use `--report data/validation/f04-windows-ps7.json`
+or another new path for an explicitly named artifact; existing paths are not
+overwritten. The same option is supported in both shells and future CI.
+The process exits nonzero if a required automated check fails or is not run,
+or if the starting/ending Git revision or dirty-state indicator changes
+or cannot be obtained. Report-write failure also exits nonzero.
+
+- `pass` — completed successfully; for suites, at least one actual passing test.
+- `pass_with_skips` — completed with actual passes and explicit skip,
+  todo or expected-failure counts; inspect local output for reasons.
+- `fail` — command, test outcome, summary or execution failure.
+- `not_run` — no observation for that check (e.g. failed prerequisite,
+  unavailable Node/npm or a manual/runtime check outside this command).
+
+Reports include OS/release/architecture, Python/Node/npm versions, declared
+shell, UTC start/end, starting/ending Git commit and dirty flag, fixed check
+IDs, status, durations, exit codes, and observed test counts when available.
+Python failures/errors are runner-result entries (multiple failing subtests
+can belong to one test), so no synthetic passed count is computed for an
+unsuccessful Python suite. The suite counts and frontend TAP counts are not
+summed into a "coverage" or assurance score. Only successful automated suites
+with skips count as `pass_with_skips`; manual checks remain `not_run`.
+
+No environment-variable values, usernames, hostnames, absolute local paths,
+test exception bodies, raw logs, lab evidence, or tokens are copied into the
+summary by the validator. Raw unittest or Node/npm output is still
+printed locally and can contain diagnostics; review before sharing. A dirty
+checkout is explicitly labeled, not a clean-commit result. The start/end
+Git indicators are informational, not a content digest or tamper-proof audit.
+A complete baseline report is not a substitute for the package-specific
+validation backlog. Do not commit private host logs or raw reports; copy
+reviewed version/count/status observations to the matrix/session log.
+
+## Manual / real infrastructure checks (separate opt-in)
+
+Follow the existing checklists rather than repeating or replacing evidence.
+Run these only in a dedicated local test environment with original data
+backed up and ports available. Do not run them merely to complete the
+automated baseline or on a remote Docker context.
+
+| Scope | Procedure / expected result |
+| --- | --- |
+| Packaged desktop | [B07 packaged startup](../dashboard/README.md#b07--packaged-host-startup), then [E08.6b2 backlog](validation-todo.md#e086b2--trace-evidence-gate-and-event-reconnect); real browser navigation, themes, responsive layout and downloads, launch/reconnect/cancel and exact evidence |
+| Native guided CLI | [Labs 05–10 checklists](validation-todo.md#e01--lab-05-local-mcp-authorization); actual human terminal input with the documented Bash/PowerShell paths, verify reports and owned cleanup |
+| Lab 01 Docker | Opt-in A06 regression below; two distinct valid five-assertion runs, cleanup and no remaining owned resources |
+| Free Lab Docker | Opt-in I03/I05 regression below; Apply/Stop/Resume, persistence and scoped cleanup; inspect any retained test recovery state |
+| Identity / credentials | [D01 SPIRE](validation-todo.md#d01--spire-bootstrap), [D04 OpenBao](validation-todo.md#d04--openbao-policy-and-revocation); actual services and negative paths |
+| Collector | [E04 Lab 08](validation-todo.md#e04--lab-08-correlated-telemetry); actual standalone Collector startup/debug comparison, not fixture mirror acknowledgement |
+
+Record Docker Engine and Compose versions plus the verified local context
+and actual test outcomes. Existing integration suites use explicit separate
+opt-in switches and real Docker resources. In an isolated disposable
+checkout with Docker running, free required ports and verified local Engine:
+
+Bash:
+
+```bash
+docker version
+docker compose version
+docker context show
+# Only after confirming local disposable Engine and free ports:
+EAS_RUN_INTEGRATION=1 .venv/bin/python -m unittest discover -s tools -p 'test_compose_integration.py' -v
+EAS_RUN_FREE_LAB_INTEGRATION=1 .venv/bin/python -m unittest dashboard.backend.test_free_lab_integration -v
+```
+
+PowerShell (fresh test shell without prior opt-in flags):
+
+```powershell
+docker version
+docker compose version
+docker context show
+# Only after confirming local disposable Engine and free ports:
+try {
+    $env:EAS_RUN_INTEGRATION = "1"
+    .\.venv\Scripts\python.exe -m unittest discover -s tools -p "test_compose_integration.py" -v
+    if ($LASTEXITCODE -ne 0) { throw "Lab 01 Docker validation failed" }
+} finally {
+    Remove-Item Env:EAS_RUN_INTEGRATION -ErrorAction SilentlyContinue
+}
+try {
+    $env:EAS_RUN_FREE_LAB_INTEGRATION = "1"
+    .\.venv\Scripts\python.exe -m unittest dashboard.backend.test_free_lab_integration -v
+    if ($LASTEXITCODE -ne 0) { throw "Free Lab Docker validation failed" }
+} finally {
+    Remove-Item Env:EAS_RUN_FREE_LAB_INTEGRATION -ErrorAction SilentlyContinue
+}
+```
+
+Review the exit code and output after each suite; if one fails, stop and
+inspect its owned disposable fixture and documented recovery state before
+proceeding. Never remove unrelated containers, volumes, networks or operation
+markers. Follow the corresponding lab's stop/cleanup instructions.
+
+## Recording additional results
+
+For each executed combination add a dated observation with Git revision
+(and dirty flag), actual OS/architecture, exact Python/Node/npm/shell
+versions, check statuses, observed pass/fail/skip counts and skip reasons.
+For live checks include actual Docker Engine / Compose and browser versions
+where applicable and expected versus actual outcome. A blocked attempt is
+not a pass; record the blocker and next verification step. Keep previously
+recorded results instead of overwriting them with a newer claim.
