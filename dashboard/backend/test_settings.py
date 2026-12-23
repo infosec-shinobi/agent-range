@@ -1,9 +1,9 @@
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from contextlib import ExitStack, closing
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
-from threading import Barrier
+from threading import Barrier, Event
 import unittest
 from unittest.mock import patch
 
@@ -110,6 +110,51 @@ class SettingsTests(unittest.TestCase):
         winner = next(response for response in responses if response.status_code == 200)
         self.assertEqual(self.get(), winner.json())
         self.assertEqual(winner.json()["revision"], 1)
+
+    def test_short_reader_during_commit_does_not_lose_both_updates(self):
+        first = self.update(max_saved_runs=50)
+        self.assertEqual(first.status_code, 200)
+        saved = Event()
+        original = self.store.save_snapshot
+
+        def observe_save(connection, snapshot, initialized):
+            original(connection, snapshot, initialized)
+            saved.set()
+
+        # A real rollback-journal reader holds a shared lock while the first
+        # writer has staged a new snapshot and must upgrade at commit.
+        with closing(sqlite3.connect(self.store.path, timeout=0)) as reader:
+            reader.execute("BEGIN")
+            reader.execute("SELECT snapshot FROM application_settings").fetchone()
+            with patch.object(self.store, "save_snapshot", side_effect=observe_save):
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    writer = pool.submit(self.update, expected=1, max_saved_runs=20)
+                    try:
+                        self.assertTrue(saved.wait(5))
+                        contender = pool.submit(self.update, expected=1, max_saved_runs=100)
+                        # The short-lived reader must not force immediate 409
+                        # from the already staged writer.
+                        with self.assertRaises(TimeoutError):
+                            writer.result(timeout=.1)
+                    finally:
+                        reader.rollback()
+                    responses = [writer.result(timeout=5), contender.result(timeout=5)]
+        self.assertEqual(sorted(r.status_code for r in responses), [200, 409])
+        winner = next(r for r in responses if r.status_code == 200)
+        self.assertEqual(winner.json()["revision"], 2)
+        self.assertEqual(self.get(), winner.json())
+
+    def test_held_write_lock_returns_busy_and_keeps_acknowledged_settings(self):
+        first = self.update(max_saved_runs=50)
+        self.assertEqual(first.status_code, 200)
+        with closing(sqlite3.connect(self.store.path, timeout=0)) as blocker:
+            blocker.execute("BEGIN IMMEDIATE")
+            response = self.update(expected=1, max_saved_runs=20)
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json(), {"detail": "Application settings are busy"})
+            self.assertEqual(response.headers["cache-control"], "no-store")
+            blocker.rollback()
+        self.assertEqual(self.get(), first.json())
 
     def test_aborted_write_leaves_last_acknowledged_settings(self):
         first = self.update(enabled=True, max_saved_runs=10)

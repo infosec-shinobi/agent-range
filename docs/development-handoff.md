@@ -90,6 +90,8 @@ done and these steps. Large packages may be subdivided into explicit milestones 
    desktop validation is deferred, if dependencies permit. Consult the
    [platform validation matrix](platform-validation.md) for the shared F04
    automated baseline and explicit manual/runtime acceptance boundaries.
+   The [CI and release checklist](release-checklist.md) defines separate
+   regression and advisory gates; never release on an unresolved audit.
 5. Update the roadmap package's **Status** and **Next build** line, leaving
    ID and Status separate. New records go at the top of the existing
    [session log table](roadmap-session-log.md), keeping its four columns.

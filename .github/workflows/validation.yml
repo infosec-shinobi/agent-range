@@ -1,0 +1,125 @@
+name: Agent Range validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: Baseline (${{ matrix.id }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: linux-bash
+            os: ubuntu-24.04
+            shell: bash
+            label: bash
+            python: .venv/bin/python
+            npm: npm
+          - id: windows-powershell-7
+            os: windows-2025
+            shell: pwsh
+            label: powershell-7
+            python: .\.venv\Scripts\python.exe
+            npm: npm.cmd
+          - id: windows-powershell-5.1
+            os: windows-2025
+            shell: powershell
+            label: powershell-5.1
+            python: .\.venv\Scripts\python.exe
+            npm: npm.cmd
+          - id: macos-bash
+            os: macos-15
+            shell: bash
+            label: bash
+            python: .venv/bin/python
+            npm: npm
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify Windows shell version
+        if: runner.os == 'Windows'
+        shell: ${{ matrix.shell }}
+        run: |
+          $PSVersionTable.PSVersion
+          if ('${{ matrix.label }}' -eq 'powershell-5.1') {
+            if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Expected PowerShell 5.1' }
+          } elseif ($PSVersionTable.PSVersion.Major -lt 7) {
+            throw 'Expected PowerShell 7 or newer'
+          }
+      - name: Create isolated Python environment
+        shell: ${{ matrix.shell }}
+        run: python -m venv .venv
+      - name: Install pinned host dependencies
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.python }} -m pip install -r dashboard/backend/requirements-lock.txt
+      - name: Install locked frontend dependencies
+        shell: ${{ matrix.shell }}
+        working-directory: dashboard/frontend
+        run: ${{ matrix.npm }} ci --no-audit --no-fund
+      - name: Validate (non-Docker)
+        id: validate
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.python }} -m tools.validate_workspace --shell ${{ matrix.label }} --report data/validation/ci-report.json
+      - name: Upload validation summary
+        if: ${{ always() && steps.validate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: validation-${{ matrix.id }}-${{ github.run_attempt }}
+          path: data/validation/ci-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+  dependency-audit:
+    name: Dependency audit (Python and npm)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install auditor in a separate environment
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install pip-audit==2.10.1
+      - name: Audit pinned dependencies
+        id: audit
+        shell: bash
+        run: .venv/bin/python -m tools.audit_dependencies --report data/validation/dependency-audit.json
+      - name: Upload dependency summary
+        if: ${{ always() && steps.audit.outcome != 'skipped' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: dependency-audit-${{ github.run_attempt }}
+          path: data/validation/dependency-audit.json
+          if-no-files-found: error
+          retention-days: 14

@@ -3,6 +3,40 @@
 Use the latest `main`. Record the platform, Docker Engine and Compose versions when relevant, and the result for each package. [Roadmap](../ROADMAP.md#build-snapshot)
 
 
+## F05 · CI and release validation
+
+[Release checklist](release-checklist.md) · [ADR-035](adr/ADR-035-ci-release-gates.md)
+
+- [x] F05.1: hosted workflow (Linux Bash, Windows PowerShell 5.1 and 7+,
+  macOS Bash), F04 baseline, dedicated online Python/npm audit, exact report
+  artifacts and fixed read-only action pins. Local workflow policy and audit
+  fixture tests pass. Linux pinned F05 candidate from 163b082 (dirty): eight
+  automated checks passed, 556 of 561 regressions (237 tools, 252 backend,
+  72 frontend, five opt-in/optional skips). Final 11 audit/workflow tests
+  passed after dedup refinement. Real hosted execution is separate.
+- [x] Settings contention: original two-writer test 100/100 pre-fix and
+  post-fix; controlled real reader/commit test fails pre-fix, passes afterward;
+  bounded Settings PUT SQLite busy timeout, no retries or retention/read
+  timeout change. Held write lock preserves last acknowledged snapshot.
+  All 25 Settings/retention targeted tests pass on Linux.
+- [x] Actual Linux online audit: pip-audit 2.10.1 scanned all 24 host pins
+  (including conditional entries), 20 reported rows, 11 distinct
+  package/version/advisory-ID pairs in AnyIO, Certifi, IDNA and Starlette.
+  npm 11.21.3 lock scan returned zero findings for 216 reported dependencies.
+  Audit exit 1, **release blocked**. Exact IDs in release checklist.
+- [ ] F05.2: review publisher advisories and compatible fixed versions,
+  including FastAPI/Starlette constraints, update reviewed host requirements
+  and version lock (and separate container requirements where relevant),
+  verify clean install, rerun F04 and online audit. No automatic fix,
+  unreviewed waiver or claim of vulnerability absence.
+- [ ] Review GitHub Actions jobs and exact artifacts on a clean candidate
+  revision; setup failures, missing reports, failed tests and skip reasons
+  recorded, not silently retried or marked pass. Repeat across the four
+  specified hosted lanes after remediation.
+- [ ] Review container images and other dependencies outside host/frontend
+  advisory scope. Complete relevant F04/E08/manual/runtime checks and
+  owner release review before creating a release.
+
 ## F04 · Cross-platform validation baseline
 
 [Platform matrix and setup commands](platform-validation.md) ·

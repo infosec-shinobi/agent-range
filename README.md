@@ -12,7 +12,7 @@ Labs 01 and 05–10 are available in dashboard Autopilot. [Lab 05 MCP tool autho
 
 [Start the dashboard](dashboard/README.md#b07--packaged-host-startup) · [Follow the Lab 01 walkthrough](dashboard/README.md#j05--guided-lab-01-walkthrough) · [Open the Free Lab guide](dashboard/README.md#free-lab-workspace) · [View the roadmap](ROADMAP.md) · [Development handoff](docs/development-handoff.md)
 
-All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md). Run the [cross-platform validation baseline](docs/platform-validation.md) with `python -m tools.validate_workspace` in a pinned environment to generate a local platform-specific JSON report without enabling Docker integration.
+All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md). Run the [cross-platform validation baseline](docs/platform-validation.md) with `python -m tools.validate_workspace` in a pinned environment to generate a local platform-specific JSON report without enabling Docker integration. See the [CI and release checklist](docs/release-checklist.md) for the hosted platform matrix and independent dependency audit; a regression pass does not clear the release security gate.
 
 ## Two views of agent security
 

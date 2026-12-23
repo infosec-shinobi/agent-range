@@ -1,0 +1,64 @@
+"""Repository policy checks for F05 workflow; no claim of hosted execution."""
+from pathlib import Path
+import unittest
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class WorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = yaml.load((ROOT / ".github/workflows/validation.yml").read_text(encoding="utf-8"),
+                                 Loader=yaml.BaseLoader)
+
+    def test_read_only_unprivileged_events_and_host_matrix(self):
+        flow = self.workflow
+        self.assertEqual(flow["permissions"], {"contents": "read"})
+        self.assertEqual(set(flow["on"]), {"push", "pull_request", "workflow_dispatch"})
+        jobs = flow["jobs"]
+        self.assertEqual(set(jobs), {"baseline", "dependency-audit"})
+        baseline = jobs["baseline"]
+        self.assertEqual(baseline["strategy"]["fail-fast"], "false")
+        rows = baseline["strategy"]["matrix"]["include"]
+        self.assertEqual({(row["os"], row["shell"], row["label"]) for row in rows}, {
+            ("ubuntu-24.04", "bash", "bash"), ("windows-2025", "pwsh", "powershell-7"),
+            ("windows-2025", "powershell", "powershell-5.1"), ("macos-15", "bash", "bash"),
+        })
+        self.assertEqual(len({row["id"] for row in rows}), 4)
+        for job in jobs.values():
+            self.assertNotIn("services", job)
+            self.assertNotIn("permissions", job)
+            self.assertNotIn("container", job)
+            self.assertNotIn("continue-on-error", job)
+            for step in job["steps"]:
+                self.assertNotIn("continue-on-error", step)
+                self.assertNotIn("env", step)
+                if "uses" in step:
+                    self.assertRegex(step["uses"], r"^actions/(checkout|setup-python|setup-node|upload-artifact)@[a-f0-9]{40}$")
+                if step.get("uses", "").startswith("actions/checkout@"):
+                    self.assertEqual(step["with"]["persist-credentials"], "false")
+
+    def test_shared_runner_and_exact_report_artifacts(self):
+        jobs = self.workflow["jobs"]
+        for name, command, path in (
+            ("baseline", "tools.validate_workspace", "data/validation/ci-report.json"),
+            ("dependency-audit", "tools.audit_dependencies", "data/validation/dependency-audit.json"),
+        ):
+            steps = jobs[name]["steps"]
+            commands = "\n".join(step.get("run", "") for step in steps)
+            self.assertIn(f"-m {command}", commands)
+            self.assertIn(f"--report {path}", commands)
+            self.assertNotRegex(commands, r"EAS_RUN_.*=1|docker compose|pip-audit --fix|npm audit fix")
+            uploads = [step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@")]
+            self.assertEqual(len(uploads), 1)
+            upload = uploads[0]
+            self.assertIn("always()", upload["if"])
+            self.assertEqual(upload["with"]["path"], path)
+            self.assertEqual(upload["with"]["if-no-files-found"], "error")
+            self.assertEqual(upload["with"]["retention-days"], "14")
+
+
+if __name__ == "__main__":
+    unittest.main()

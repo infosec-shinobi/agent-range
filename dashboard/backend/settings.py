@@ -15,6 +15,9 @@ MAX_SAFE_INTEGER = (2**53) - 1
 Revision = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INTEGER)]
 Limit = Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INTEGER)]
 NO_STORE = {"Cache-Control": "no-store"}
+# Only a settings PUT may wait briefly for another SQLite transaction.
+# Retention, pinning and read paths remain fail-fast; do not retry a write.
+SETTINGS_UPDATE_BUSY_SECONDS = 1.0
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 
 
@@ -74,8 +77,8 @@ class SettingsStore:
         ):
             raise ValueError("Invalid settings storage")
 
-    def _connect(self, mode: str):
-        return sqlite3.connect(f"{self.path.as_uri()}?mode={mode}", uri=True, timeout=0)
+    def _connect(self, mode: str, *, busy_timeout: float = 0):
+        return sqlite3.connect(f"{self.path.as_uri()}?mode={mode}", uri=True, timeout=busy_timeout)
 
     @staticmethod
     def _read(connection: sqlite3.Connection) -> tuple[SettingsSnapshot, bool]:
@@ -90,14 +93,14 @@ class SettingsStore:
         return SettingsSnapshot.model_validate_json(rows[0][1]), True
 
     @contextmanager
-    def database(self, *, write: bool = False):
+    def database(self, *, write: bool = False, busy_timeout: float = 0):
         self._check_paths()
         if not write and not self.path.exists():
             yield None
             return
         if write:
             self.directory.mkdir(parents=True, exist_ok=True)
-        with closing(self._connect("rwc" if write else "ro")) as connection, connection:
+        with closing(self._connect("rwc" if write else "ro", busy_timeout=busy_timeout)) as connection, connection:
             connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield connection
 
@@ -129,7 +132,7 @@ class SettingsStore:
             return self.snapshot(connection)
 
     def update(self, request: UpdateSettings) -> SettingsSnapshot:
-        with self.database(write=True) as connection:
+        with self.database(write=True, busy_timeout=SETTINGS_UPDATE_BUSY_SECONDS) as connection:
             current, initialized = self._read(connection)
             if current.revision != request.expected_revision:
                 raise SettingsConflict(current)

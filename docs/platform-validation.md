@@ -239,6 +239,14 @@ inspect its owned disposable fixture and documented recovery state before
 proceeding. Never remove unrelated containers, volumes, networks or operation
 markers. Follow the corresponding lab's stop/cleanup instructions.
 
+## Automated hosted validation (F05)
+
+The [CI and release checklist](release-checklist.md) defines four hosted
+baseline lanes invoking this same command and a separate online advisory
+audit. Hosted CI and actual interactive local shell/browser/Docker checks
+remain distinct; CI artifacts are not human-reviewed runtime acceptance.
+Review actual job results before updating this matrix.
+
 ## Recording additional results
 
 For each executed combination add a dated observation with Git revision

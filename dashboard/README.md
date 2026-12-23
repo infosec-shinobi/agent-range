@@ -46,7 +46,7 @@ Open http://127.0.0.1:5173. Direct API docs http://127.0.0.1:8090/docs. Four API
 
 ## Regression
 
-For the current full regression baseline, use [F04 cross-platform validation](../docs/platform-validation.md): from the repository root run `python -m tools.validate_workspace` in the pinned environment after `npm ci` in `dashboard/frontend`. It includes exact host dependency checks, both Python suites, frontend test/build and packaged ASGI smoke; it does not start Docker or claim browser acceptance.
+For the current full regression baseline, use [F04 cross-platform validation](../docs/platform-validation.md): from the repository root run `python -m tools.validate_workspace` in the pinned environment after `npm ci` in `dashboard/frontend`. It includes exact host dependency checks, both Python suites, frontend test/build and packaged ASGI smoke; it does not start Docker or claim browser acceptance. [F05 CI and release checks](../docs/release-checklist.md) use the same baseline with separate online Python/npm advisory audits.
 
 From root, with integration opt-in unset, run existing tools unittest discovery (PowerShell: .\.venv\Scripts\python.exe -m unittest discover -s tools -p "test_*.py" -v; Bash: .venv/bin/python -m unittest discover -s tools -p 'test_*.py' -v). Expect 22 passes and one skip. B01 validated by user on Windows: all 14 acceptance checks passed, including four API tests, frontend build, navigation, theme persistence, API failure/recovery and existing regression suite. Linux/macOS, dependency lockfile review and security audit remain outstanding.
 
