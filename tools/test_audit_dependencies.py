@@ -90,6 +90,7 @@ class DependencyAuditTests(unittest.TestCase):
     def test_other_scanner_attempted_after_first_failure(self):
         state = {"commit": "a" * 40, "dirty": False}
         rows = [{"id": "python_lock_audit", "status": "unavailable"},
+                {"id": "control_api_lock_audit", "status": "pass"},
                 {"id": "npm_lock_audit", "status": "pass"}]
         with (patch.object(audit, "revision", return_value=state),
               patch.object(audit, "probe", return_value="11.0.0"),
@@ -97,7 +98,35 @@ class DependencyAuditTests(unittest.TestCase):
               patch.object(audit, "audit", side_effect=rows) as scan):
             report = audit.validate()
         self.assertFalse(report["passed"])
+        self.assertEqual(scan.call_count, 3)
+
+    def test_separate_service_lock_includes_crypto_and_rejects_markers(self):
+        pins = audit.audit_pins(audit.CONTROL_API_LOCK.read_text(encoding="utf-8"), markers=set())
+        self.assertEqual(pins["pyjwt"], "2.15.1")
+        self.assertIn("cryptography", pins)
+        self.assertIn("cffi", pins)
+        self.assertNotIn("colorama", pins)
+        with self.assertRaises(ValueError):
+            audit.audit_pins('colorama==0.4.6; sys_platform == "win32"', markers=set())
+
+    def test_missing_service_lock_fails_even_when_other_scans_pass(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        state = {"commit": "a" * 40, "dirty": False}
+        with (TemporaryDirectory() as tmp,
+              patch.object(audit, "CONTROL_API_LOCK", Path(tmp) / "missing.txt"),
+              patch.object(audit, "revision", return_value=state),
+              patch.object(audit, "probe", return_value="11.0.0"),
+              patch.object(audit.shutil, "which", return_value="npm"),
+              patch.object(audit, "audit", side_effect=[
+                  {"id": "python_lock_audit", "status": "pass"},
+                  {"id": "npm_lock_audit", "status": "pass"},
+              ]) as scan):
+            report = audit.validate()
+        self.assertFalse(report["passed"])
         self.assertEqual(scan.call_count, 2)
+        self.assertEqual(report["checks"][1]["id"], "control_api_lock_audit")
+        self.assertEqual(report["checks"][1]["status"], "unavailable")
 
 
 if __name__ == "__main__":

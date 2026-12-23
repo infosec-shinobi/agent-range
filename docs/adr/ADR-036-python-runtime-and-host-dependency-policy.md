@@ -28,6 +28,12 @@ required an older incompatible Starlette version.
   report only describes scanned pins at that time; separately installed
   container/image, OS and optional SDK dependencies are not covered.
 
+## F05.2c follow-up
+
+[ADR-037](ADR-037-control-api-lock-and-python314.md) updates the PyYAML and
+rpds-py pins and adds a dedicated Linux 3.14 baseline; actual tested
+combinations are recorded in the release checklist.
+
 ## Consequences
 
 Linux Python 3.12.16 and 3.13.5 clean candidates passed all eight checks

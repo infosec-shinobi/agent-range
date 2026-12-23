@@ -58,11 +58,15 @@ def lookup(agent_id: str):
     return {"agent_id": agent_id, "owner": row[0], "lifecycle": row[1]}
 
 def authenticate_agent(token):
-    jwks = PyJWKClient(os.environ["JWKS_URL"])
+    jwks = PyJWKClient(os.environ["JWKS_URL"], timeout=3)
     signing_key = jwks.get_signing_key_from_jwt(token)
     claims = jwt.decode(token, signing_key.key, algorithms=["RS256"],
-                        audience=os.environ["EXPECTED_AUDIENCE"], issuer=os.environ["EXPECTED_ISSUER"])
-    return claims.get("azp")
+                        audience=os.environ["EXPECTED_AUDIENCE"], issuer=os.environ["EXPECTED_ISSUER"],
+                        options={"require": ["exp", "iss", "aud", "azp"]})
+    identity = claims["azp"]
+    if not isinstance(identity, str) or not identity.strip():
+        raise ValueError("Invalid client identity")
+    return identity
 
 
 @app.api_route("/tools/records/{record_id}", methods=["GET", "DELETE"])

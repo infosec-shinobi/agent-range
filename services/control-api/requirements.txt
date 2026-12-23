@@ -1,4 +1,6 @@
-fastapi==0.115.6
-uvicorn==0.34.0
+# Install all pins plus the requested crypto extra.
+-c requirements-lock.txt
+fastapi==0.168.4
+uvicorn==0.34.2
 httpx==0.28.1
-PyJWT[crypto]==2.10.1
+PyJWT[crypto]==2.15.1

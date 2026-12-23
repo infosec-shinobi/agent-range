@@ -18,7 +18,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(flow["permissions"], {"contents": "read"})
         self.assertEqual(set(flow["on"]), {"push", "pull_request", "workflow_dispatch"})
         jobs = flow["jobs"]
-        self.assertEqual(set(jobs), {"baseline", "dependency-audit"})
+        self.assertEqual(set(jobs), {"baseline", "dependency-audit", "control-api"})
         baseline = jobs["baseline"]
         self.assertEqual(baseline["strategy"]["fail-fast"], "false")
         rows = baseline["strategy"]["matrix"]["include"]
@@ -26,7 +26,14 @@ class WorkflowTests(unittest.TestCase):
             ("ubuntu-24.04", "bash", "bash"), ("windows-2025", "pwsh", "powershell-7"),
             ("windows-2025", "powershell", "powershell-5.1"), ("macos-15", "bash", "bash"),
         })
-        self.assertEqual(len({row["id"] for row in rows}), 4)
+        self.assertEqual(len({row["id"] for row in rows}), 5)
+        self.assertEqual({(row["id"], row["python"]) for row in rows}, {
+            ("linux-bash", "3.12"), ("linux-bash-python314", "3.14"),
+            ("windows-powershell-7", "3.12"), ("windows-powershell-5.1", "3.12"),
+            ("macos-bash", "3.12"),
+        })
+        setup = next(step for step in baseline["steps"] if step.get("uses", "").startswith("actions/setup-python@"))
+        self.assertEqual(setup["with"]["python-version"], "${{ matrix.python }}")
         for job in jobs.values():
             self.assertNotIn("services", job)
             self.assertNotIn("permissions", job)
@@ -63,6 +70,14 @@ class WorkflowTests(unittest.TestCase):
             upload = next(step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@"))
             for outcome in ("success", "failure"):
                 self.assertIn(f"steps.{validate['id']}.outcome == '{outcome}'", upload["if"])
+
+    def test_separate_control_api_install_and_runtime_check(self):
+        steps = self.workflow["jobs"]["control-api"]["steps"]
+        commands = "\n".join(step.get("run", "") for step in steps)
+        self.assertIn("-r services/control-api/requirements-lock.txt -r services/control-api/requirements.txt", commands)
+        self.assertIn("data/validation/service-venv/bin/python -m pip check", commands)
+        self.assertIn("-m unittest discover -s services/control-api", commands)
+        self.assertNotIn("dashboard/backend", commands)
 
     def test_shared_runner_and_exact_report_artifacts(self):
         jobs = self.workflow["jobs"]

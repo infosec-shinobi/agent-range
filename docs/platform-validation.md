@@ -62,10 +62,25 @@ PyYAML 6.0.2, so no 3.14+ certification. The prior hosted PS5.1/7 and macOS
 failures are detailed in [F05](release-checklist.md); current exact hosted
 acceptance pending. Browser and real infrastructure remain separate.
 
+### F05.2c Linux Python 3.14 candidate
+
+Separate clean local checkouts of `091cf37`, Linux x86-64, Python
+3.12.16, 3.13.5 and 3.14.11, fresh binary wheel installs and npm ci,
+Node 24.24.0/npm 11.21.3. Each F04 report passed all eight gates:
+249 tools (three skips), 252 backend (two skips), 72 frontend,
+568/573 per interpreter. Production build and packaged ASGI smoke pass.
+Independent control API Python 3.12 runtime 4/4, three-scope audit zero
+findings; see [F05.2c](release-checklist.md#f052c--control-api-dependency-review-and-python-314-compatibility).
+These are Linux automated results, not cross-platform 3.14 acceptance.
+
+The four hosted 3.12 lanes remain; a fifth Linux 3.14 lane and separate
+service/runtime job are added. Neither is a waiver of outstanding
+Windows/macOS, manual/browser or actual Docker checks.
+
 ## Run the automated baseline
 
 Use a clean checkout of the revision you want to validate with no dashboard
-process running in that checkout. Git, Python 3.12 or newer (3.12 is the CI baseline; validate newer interpreter
+process running in that checkout. Git, Python 3.12 or newer (3.12 is the cross-platform CI baseline; Linux 3.14 has a separate lane; validate other interpreter
 versions separately), Node.js 22 LTS or newer
 supported LTS, npm and dependency registry access are required for setup.
 Install in an isolated repository virtual environment, not system Python.

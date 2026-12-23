@@ -1,4 +1,4 @@
-"""F05: opt-in online advisory audit of the exact host and frontend locks."""
+"""F05: opt-in online advisory audit of the exact host, control API and frontend locks."""
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,7 @@ from tools.validate_workspace import FRONTEND, LOCK, ROOT, offline_environment, 
 NAME = r"[A-Za-z0-9_-]+"
 VERSION = r"[A-Za-z0-9_.+-]+"
 MARKERS = {'sys_platform == "win32"'}
+CONTROL_API_LOCK = ROOT / "services/control-api/requirements-lock.txt"
 SEVERITIES = ("info", "low", "moderate", "high", "critical")
 
 
@@ -26,7 +27,7 @@ def canonical(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def audit_pins(text):
+def audit_pins(text, *, markers=MARKERS):
     """Include conditional pins too: advisory inventory, not an install lock."""
     pins = {}
     for raw in text.splitlines():
@@ -34,14 +35,14 @@ def audit_pins(text):
         if not line:
             continue
         match = re.fullmatch(rf"({NAME})==({VERSION})(?:; (.+))?", line)
-        if not match or (match[3] is not None and match[3] not in MARKERS):
-            raise ValueError("Unsupported host lock entry")
+        if not match or (match[3] is not None and match[3] not in markers):
+            raise ValueError("Unsupported Python lock entry")
         name, version = canonical(match[1]), match[2]
         if name in pins:
-            raise ValueError("Duplicate host lock pin")
+            raise ValueError("Duplicate Python lock pin")
         pins[name] = version
     if not pins:
-        raise ValueError("Empty host lock")
+        raise ValueError("Empty Python lock")
     return pins
 
 
@@ -137,25 +138,29 @@ def validate():
     except metadata.PackageNotFoundError:
         version = None
     before = revision()
-    report = {"schema_version": 1, "scope": "online_dependency_advisory_audit",
+    report = {"schema_version": 2, "scope": "online_dependency_advisory_audit",
               "started_at": datetime.now(timezone.utc).isoformat(), "revision": before,
               "auditors": {"pip_audit": version,
                            "npm": probe([npm, "--version"], r"\d+\.\d+\.\d+") if npm else None},
               "checks": []}
-    try:
-        pins = audit_pins(LOCK.read_text(encoding="utf-8"))
-        with TemporaryDirectory(prefix="agent-range-audit-") as tmp:
-            path = Path(tmp) / "all-pins.txt"
-            path.write_text("".join(f"{name}=={version}\n" for name, version in sorted(pins.items())),
-                            encoding="utf-8")
-            report["checks"].append(audit(
-                "python_lock_audit", [sys.executable, "-m", "pip_audit", "--strict",
-                                      "--no-deps", "--disable-pip", "--progress-spinner", "off",
-                                      "--format", "json", "-r", str(path)],
-                lambda payload: python_summary(payload, pins)))
-    except (OSError, ValueError):
-        report["checks"].append({"id": "python_lock_audit", "status": "unavailable",
-                                 "exit_code": None, "reason": "invalid_or_unavailable_lock"})
+    for check_id, lock, markers in (
+        ("python_lock_audit", LOCK, MARKERS),
+        ("control_api_lock_audit", CONTROL_API_LOCK, set()),
+    ):
+        try:
+            pins = audit_pins(lock.read_text(encoding="utf-8"), markers=markers)
+            with TemporaryDirectory(prefix="agent-range-audit-") as tmp:
+                path = Path(tmp) / "all-pins.txt"
+                path.write_text("".join(f"{name}=={version}\n" for name, version in sorted(pins.items())),
+                                encoding="utf-8")
+                report["checks"].append(audit(
+                    check_id, [sys.executable, "-m", "pip_audit", "--strict",
+                               "--no-deps", "--disable-pip", "--progress-spinner", "off",
+                               "--format", "json", "-r", str(path)],
+                    lambda payload: python_summary(payload, pins)))
+        except (OSError, ValueError):
+            report["checks"].append({"id": check_id, "status": "unavailable",
+                                     "exit_code": None, "reason": "invalid_or_unavailable_lock"})
     report["checks"].append(audit(
         "npm_lock_audit", [npm, "audit", "--package-lock-only", "--audit-level=low", "--json",
                            "--fetch-retries=0", "--fetch-timeout=30000"], npm_summary, FRONTEND)

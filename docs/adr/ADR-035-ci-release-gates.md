@@ -56,6 +56,12 @@ not partial counts or raw timeout output. Successful completed Python suites
 print the ten slowest tests for cross-host diagnosis. Neither timeout identity
 nor local regression success establishes macOS acceptance.
 
+## F05.2c scope expansion
+
+[ADR-037](ADR-037-control-api-lock-and-python314.md) adds a separate service
+lock audit and isolated service contract tests, plus a fifth hosted baseline
+lane on Linux Python 3.14. Existing gates and deadlines remain.
+
 ## Consequences
 
 One workflow consumes the same baseline users can invoke locally. Tests

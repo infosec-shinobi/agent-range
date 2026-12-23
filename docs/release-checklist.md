@@ -25,7 +25,9 @@ does not fail fast, so one host failure does not hide other host results.
 | Baseline (windows-powershell-7) | windows-2025 | PowerShell 7+ | Python 3.12 / Node 24 |
 | Baseline (windows-powershell-5.1) | windows-2025 | Windows PowerShell 5.1 | Python 3.12 / Node 24 |
 | Baseline (macos-bash) | macos-15 | Bash | Python 3.12 / Node 24 |
+| Baseline (linux-bash-python314), added F05.2c | ubuntu-24.04 | Bash | Python 3.14 / Node 24 |
 | Dependency audit | ubuntu-24.04 | Bash | pip-audit 2.10.1 / bundled npm on Node 24 |
+| Control API, added F05.2c | ubuntu-24.04 | Bash | isolated Python 3.12 version lock and contract tests |
 
 The two Windows jobs check the actual shell version before declaring the
 shell label. Each baseline creates an isolated venv, installs the Python
@@ -35,7 +37,7 @@ auditor transitive dependencies are not fully immutable; the reports record
 observed Python, Node and npm versions rather than claiming byte-identical
 builds. Actual host/version support is limited to observed results.
 
-The four baseline jobs upload only `data/validation/ci-report.json` with
+The baseline jobs upload only `data/validation/ci-report.json` with
 separate matrix and run-attempt artifact names. The audit job uploads only
 `data/validation/dependency-audit.json`. Retention is 14 days. A failed
 validation/audit still attempts to upload its summary; missing summary is an
@@ -139,6 +141,11 @@ it never installs or upgrades application dependencies or starts Docker.
   The marker-free inventory is for advisory lookup only, not an install
   file or a dependency-resolution proof. Each pin must have a matching
   result; skipped, missing or inconsistent rows fail the audit.
+- **Control API Python:** scan the separate Linux/Python 3.12 service version
+  lock using the same strict exact-inventory scanner and a distinct
+  `control_api_lock_audit` row. All three checks are independently
+  attempted; any unavailable result or finding blocks the combined gate.
+  Audit JSON schema version 2 identifies the expanded three-check scope.
 - **npm:** `npm audit --package-lock-only --audit-level=low --json`
   checks the committed frontend lock (including development dependencies).
   Nonzero command exit, findings, missing/incomplete summaries or unavailable
@@ -148,12 +155,11 @@ it never installs or upgrades application dependencies or starts Docker.
   package/version/advisory-ID pairs (aliases may still represent the same
   underlying issue); npm reports affected package counts by severity. They
   include observed versions and sanitized findings, not raw scanner errors,
-  descriptions, URLs or local paths. Both scanners are attempted independently.
+  descriptions, URLs or local paths. All three scans are attempted independently.
 - No automatic fix, ignore list, severity waiver, retries at the project
   level, or `continue-on-error`. Audit failures block the candidate.
-  The optional MCP SDK, container image packages/layers, OS, unpinned
-  transitive control-api container requirements, and auditor environment
-  itself are outside this host/frontend lock audit and need separate review.
+  The optional MCP SDK, container image packages/layers, OS, actual
+  installed container inventory, and auditor environment itself are outside this host/frontend lock audit and need separate review.
 
 Run from the repository root in a clean disposable checkout. This creates
 an independent auditor venv under the ignored validation directory.
@@ -450,6 +456,87 @@ availability only, not installed Python 3.14 runtime or other-platform
 compatibility. The actual host lock remains unchanged. Review pins/advisories
 and execute clean 3.12/3.13/3.14 baseline, add a tested CI lane if appropriate.
 
+## F05.2c — Control API dependency review and Python 3.14 compatibility
+
+See [ADR-037](adr/ADR-037-control-api-lock-and-python314.md).
+
+- Reviewed the preceding exact [F05.2b hosted run 51383588275](https://github.com/infosec-shinobi/agent-range/actions/runs/51383588275) at `6adfe09`.
+  Linux and host/frontend audit completed successfully; both report artifacts
+  uploaded. Linux tools 246 run/three skips, backend 252 run/two skips,
+  frontend 72 passed; all eight gates passed. PowerShell 5.1 passed all eight gates (246 tools/three skips, 252 backend/two skips, 72 frontend; report uploaded), including the prior real authority transport failures. PowerShell 7 was still running and macOS queued at review; no pass inferred.
+- The prior control API scan reported 24 distinct findings. The PyJWT scan
+  supplied fixed-version floors from 2.12.0 through 2.15.0 (except the
+  disputed record already discussed); selected 2.15.1, retaining the
+  `crypto` extra and locking cryptography 51.0.1, cffi 2.1.1 and pycparser
+  3.12. FastAPI 0.168.4 and Starlette 1.11.2 align with the previously
+  reviewed host remediation. Keep HTTPX 0.28.1 and align Uvicorn 0.34.2.
+  The service has its own 21-pin Linux/Python 3.12 version lock; Docker
+  installs both lock and direct requirements and runs pip check. This
+  is version pinning, not hash locking or image inventory.
+- Require JWT expiry, issuer, audience and nonblank string authorized-party
+  claim; preserve RS256 allowlist and signature, issuer and audience
+  verification. JWKS uses a three-second network timeout; not an overall
+  request deadline. The service still uses synchronous authentication
+  and educational defaults; no production hardening or architecture
+  certification claimed.
+- Installed service in a fresh isolated Python 3.12.16 Linux environment
+  using binary wheels; pip check passed. Four runtime tests passed:
+  installed inventory matches the lock, actual RSA signatures and HTTP
+  JWKS positive/negative claims, temp SQLite registry admin and transitions,
+  and gateway authentication/allow/deny/503 interface using mocked
+  dependency HTTP responses. This is not actual Keycloak/OPA execution
+  or container validation. Existing Starlette TestClient warning remains.
+- Actual strict online audit of clean local `091cf37` (pip-audit 2.10.1,
+  npm 11.21.3): host 24 pins, separate service 21 pins, npm 216 reported
+  dependencies; all three returned zero findings, exit 0. No skip or
+  exception. The advisory service is time-varying; OS/image/bootstrap
+  packages, optional SDK and actual deployed inventory remain outside scope.
+- Updated PyYAML 6.0.5 and rpds-py 0.30.0 only for host interpreter
+  compatibility, and kept direct manifest requirements aligned. The
+  dedicated Linux CPython 3.14 CI lane supplements the four 3.12 lanes;
+  Windows/macOS and future interpreter support remain separately scoped.
+  The independent service test job runs on Linux 3.12 with a fresh
+  isolated venv. It does not start Docker.
+
+**Actual clean Linux candidate results:** separate clean checkouts of local
+implementation commit `091cf3726e9a25929da1b6a6d8b1c9551a028fff` (tree
+`90e3807385697178cdaa3b7a2ba090f5a601a127`, before documentation-only
+edits), x86-64, Node 24.24.0/npm 11.21.3, freshly installed binary wheels
+and npm ci. All three F04 JSON reports marked the revision clean at start
+and finish, all eight gates pass, identical counts per interpreter:
+
+| Python | Tools pass/run | Backend pass/run | Frontend pass/run | Total pass/run | Skips |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.12.16 | 246/249 | 250/252 | 72/72 | 568/573 | 5 |
+| 3.13.5 | 246/249 | 250/252 | 72/72 | 568/573 | 5 |
+| 3.14.11 | 246/249 | 250/252 | 72/72 | 568/573 | 5 |
+
+Three opt-in Docker and two optional MCP SDK skips, no errors or failures.
+Production build and actual packaged ASGI smoke pass; existing bundle-size
+and TestClient deprecation warnings. Four service-specific regressions
+are separate, not included in the 573 host count. Other operating systems
+on Python 3.14 have not been validated. No manual browser or live Docker
+test performed.
+
+Reproduce the service checks from root (in a dedicated clean checkout):
+
+```bash
+python3.12 -m venv data/validation/service-venv
+data/validation/service-venv/bin/python -m pip install --only-binary=:all: -r services/control-api/requirements-lock.txt -r services/control-api/requirements.txt
+data/validation/service-venv/bin/python -m pip check
+data/validation/service-venv/bin/python -m unittest discover -s services/control-api -p 'test_*.py' -v
+```
+
+Docker not available in development environment. On a dedicated local
+Docker host, use `docker compose build --pull registry gateway`, record
+base image and resulting image IDs/digests, inspect installed package
+inventory and run an image/OS-layer advisory scan. Follow Lab 01's README
+or its explicitly opt-in Compose integration test; verify actual Keycloak
+token claims and signature/JWKS, real registry state, OPA decision and
+fail-closed behavior. Clean up only the disposable lab project; do not
+remove existing user volumes. See [validation backlog](validation-todo.md).
+F05 remains in progress pending exact hosted candidate and release gates.
+
 ## Settings concurrency investigation
 
 The historically intermittent 409/409 from competing settings PUT requests
@@ -480,11 +567,13 @@ remain to be observed.
 - [x] Shared F04 command and CI workflow implemented; local policy and
   negative report tests pass.
 - [x] Local advisory audit executed; host findings **block release**.
-- [ ] Clean exact commit on all four CI lanes, archived validation reports
+- [ ] Clean exact commit on all five CI baseline lanes, archived validation reports
   with all eight required automated checks, inspect actual skip reasons.
 - [x] Remediate observed host Python findings; independent clean candidate
   scans return zero Python/npm findings. Re-run on each release candidate;
   no skipped/unavailable scan or unresolved finding treated as pass.
+- [x] Implement separate service exact version lock, isolated runtime contract
+  tests and third independent advisory scan.
 - [ ] Verify container image/base image and separately installed dependency
   advisories where relevant. Record exact image versions/digests and scope.
 - [ ] Review changed manifests, control IDs, schema/contract and historical
@@ -508,4 +597,6 @@ remain to be observed.
 - Updated host dependency lock and verified both online scans pass.
 - Preserved byte-pinned YAML/JSON checkout inputs, including historical manifests.
 - Separated Lab 09/10 nested local HTTP read budgets, reserved real unavailable endpoints, and added fail-closed suite timeout diagnostics.
+- Added a separate control API version lock, bounded JWKS request, required identity claims, isolated runtime checks, and a third advisory inventory.
+- Updated PyYAML/rpds-py for 3.14 and added a dedicated Linux 3.14 baseline lane.
 - Release remains blocked on hosted platform and container/manual acceptance.
