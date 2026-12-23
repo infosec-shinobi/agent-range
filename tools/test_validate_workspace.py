@@ -85,6 +85,31 @@ class ValidationTests(unittest.TestCase):
                 row = v.check_result("test", ["fixed"])
             self.assertEqual((row["status"], row["reason"]), ("fail", reason))
 
+    def test_timeout_keeps_only_bounded_unittest_identity_not_counts_or_diagnostics(self):
+        partial = (b"test_first (test_alpha.SomeTests.test_first) ... ok\r\n"
+                   b"sensitive diagnostic value\r\n"
+                   b"test_second (test_beta.OtherTests.test_second) ... "
+                   b"sensitive traceback\n" + python_output().encode())
+        console = io.StringIO()
+        with (patch.object(v, "invoke", side_effect=subprocess.TimeoutExpired([], 600, output=partial)),
+              contextlib.redirect_stdout(console)):
+            row = v.check_result("python_backend", ["fixed"], parser=v.parse_python_counts)
+        self.assertEqual((row["status"], row["reason"], row["exit_code"]), ("fail", "timeout", None))
+        self.assertEqual(row["last_started_test"], "test_beta.OtherTests.test_second")
+        self.assertNotIn("counts", row)
+        self.assertNotIn("sensitive", json.dumps(row) + console.getvalue())
+
+    def test_timeout_diagnostic_ignores_non_matching_output(self):
+        for output in (None, "secret diagnostic", b"test_name (test_mod.Class.different) ... ",
+                       "test_name (test_mod.Class.test_name) no start",
+                       "test_name (test_mod.In valid.test_name) ... "):
+            self.assertIsNone(v.last_started_python_test(output))
+        with (patch.object(v, "invoke", side_effect=subprocess.TimeoutExpired([], 600,
+                    output="test_name (test_mod.Class.test_name) ... ")),
+              contextlib.redirect_stdout(io.StringIO())):
+            row = v.check_result("frontend_tests", ["fixed"], parser=v.parse_node_counts)
+        self.assertNotIn("last_started_test", row)
+
     def test_lock_platform_markers_and_version_mismatch(self):
         lock = 'example==1.0\nwinonly==2.0; sys_platform == "win32"'
         installed = {"example": "1.0", "winonly": "2.0"}

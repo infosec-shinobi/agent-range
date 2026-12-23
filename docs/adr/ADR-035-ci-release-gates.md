@@ -42,6 +42,20 @@ state. A held real reader/commit regression reproduces the zero-timeout
 failure mechanism; the intermittent original two-writer pattern was not
 reproduced by the 100-attempt pre-change stress exercise.
 
+## F05.2b portability follow-up
+
+Reserve fault endpoints for the full regression rather than releasing an
+ephemeral listener before allocating a gateway. Separate finite read
+budgets for synchronous local audit, authority/resource, gateway and outer
+runner requests; keep connection/write/pool timeouts and overall execution
+deadlines, exact 503 decisions, independent effect counts and cleanup. This
+is fixture transport behavior, not a new control or evidence contract.
+Preserve the validator's 600-second check deadline and failed timeout
+status; report at most a strictly formatted last-observed unittest identity,
+not partial counts or raw timeout output. Successful completed Python suites
+print the ten slowest tests for cross-host diagnosis. Neither timeout identity
+nor local regression success establishes macOS acceptance.
+
 ## Consequences
 
 One workflow consumes the same baseline users can invoke locally. Tests

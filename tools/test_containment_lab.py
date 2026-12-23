@@ -3,13 +3,15 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
 from tools import containment_lab_fixture as f, run_containment_lab as r
 from tools import validate_lab09_atlas as atlas, validate_mitre_atlas as a
 from tools.telemetry_wire import new_id, traceparent
-from tools.mcp_lab_fixture import serving
+from tools.fixture_test_support import unavailable_endpoint
+from tools.mcp_lab_fixture import LocalHandler, serving
 
 
 class ContainmentTests(unittest.TestCase):
@@ -89,15 +91,41 @@ class ContainmentTests(unittest.TestCase):
             authority, resource, audit, base, resource_url, _ = services
             trace = new_id(32)
             _, _, token = r.issue(client, base, authority, trace, "normal")
-            # Start and close an independent local listener, then use that
-            # closed endpoint as the trusted gateway dependency.
-            with serving(f.AuthorityHandler, "state", authority) as closed:
-                pass
-            gateway = f.Gateway(authority.reporter, closed, resource_url, authority.gateway_key, resource.key)
-            with serving(f.GatewayHandler, "state", gateway) as url:
-                status, body = f.post(client, url, "/read", token, trace, {"record_id": f.RECORD})
+            # A bound, non-listening endpoint cannot be reassigned to the
+            # gateway while the real connection failure is exercised.
+            with unavailable_endpoint() as closed:
+                gateway = f.Gateway(authority.reporter, closed, resource_url, authority.gateway_key, resource.key)
+                with serving(f.GatewayHandler, "state", gateway) as url:
+                    self.assertNotEqual(url, closed)
+                    status, body = f.post(client, url, "/read", token, trace, {"record_id": f.RECORD})
             self.assertEqual((status, body), (503, {"decision": "authority_unavailable", "revision": None}))
             self.assertEqual(resource.reads, 0)
+
+    def test_stalled_authority_returns_real_503_before_outer_read_timeout(self):
+        # Real authority socket accepts the request but never answers. Release
+        # the handler after observing the gateway's own bounded read failure.
+        received, release = threading.Event(), threading.Event()
+
+        class SilentAuthority(LocalHandler):
+            def do_POST(self):
+                if self.body() is not None:
+                    received.set()
+                    release.wait(timeout=f.RUNNER_READ_TIMEOUT)
+
+        with f.lab_services() as services, f.local_client() as client:
+            authority, resource, audit, base, resource_url, _ = services
+            trace = new_id(32)
+            _, _, token = r.issue(client, base, authority, trace, "normal")
+            with serving(SilentAuthority, "state", None) as silent:
+                try:
+                    gateway = f.Gateway(authority.reporter, silent, resource_url, authority.gateway_key, resource.key)
+                    with serving(f.GatewayHandler, "state", gateway) as url:
+                        self.assertEqual(f.post(client, url, "/read", token, trace, {"record_id": f.RECORD}),
+                                         (503, {"decision": "authority_unavailable", "revision": None}))
+                        self.assertTrue(received.is_set())
+                        self.assertEqual(resource.reads, 0)
+                finally:
+                    release.set()
 
     def test_audit_loss_cannot_allow_suspended_agent(self):
         with f.lab_services() as services, f.local_client() as client:

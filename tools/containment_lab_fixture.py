@@ -21,6 +21,15 @@ RECORD = "demo-123"
 TTL = 600
 SHORT_TTL = 1
 MAX_EVENTS = 128
+# Local HTTP phase budgets, not total execution deadlines. A caller must
+# allow its dependency to finish a bounded downstream wait and return 503.
+# Audit is a leaf; authority/resource can emit one audit event; gateway can
+# call both plus its own audit; retirement scheduler can in turn call gateway.
+CONNECT_TIMEOUT = 2
+AUDIT_READ_TIMEOUT = 2
+SERVICE_READ_TIMEOUT = 5
+GATEWAY_READ_TIMEOUT = 13
+RUNNER_READ_TIMEOUT = 22
 
 
 def secret():
@@ -35,8 +44,9 @@ def post(client, url, path, token, trace, body):
     return response.status_code, parse_json(response.content)
 
 
-def local_client():
-    return httpx.Client(timeout=2, trust_env=False, follow_redirects=False)
+def local_client(*, read_timeout=RUNNER_READ_TIMEOUT):
+    return httpx.Client(timeout=httpx.Timeout(CONNECT_TIMEOUT, read=read_timeout),
+                        trust_env=False, follow_redirects=False)
 
 
 @dataclass
@@ -83,7 +93,7 @@ class Reporter:
         # Delivery is independent of enforcement. Missing events fail the lab,
         # never turn an authorization denial into an allow.
         try:
-            with local_client() as client:
+            with local_client(read_timeout=AUDIT_READ_TIMEOUT) as client:
                 post(client, self.url, "/v1/events/"+self.source, self.key, trace,
                      {"decision": decision, "status": status, "revision": revision})
         except (httpx.HTTPError, ValueError, OSError):
@@ -264,7 +274,7 @@ class GatewayHandler(BoundaryHandler):
             return
         revision = None
         try:
-            with local_client() as client:
+            with local_client(read_timeout=SERVICE_READ_TIMEOUT) as client:
                 status, response = post(client, g.authority_url, "/decide", g.authority_key, trace, {"credential": token})
                 if (set(response) != {"decision", "revision"} or type(response["revision"]) is not int
                         or not 0 <= response["revision"] <= 10 or (status, response["decision"]) not in

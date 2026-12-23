@@ -153,6 +153,12 @@ successful tests, failed commands and timeouts are failures. The runner has
 a ten-minute per-check timeout; if it expires, inspect the isolated test
 processes and state before another attempt. Direct-child timeout does not
 certify that every descendant has exited. No automatic retry or force cleanup.
+Successful or failed completed Python suites print the ten slowest completed
+tests. On timeout the validator may report a bounded `last_started_test`
+from the verbose unittest start prefix, not a causal diagnosis or accepted
+partial test count. No raw partial stdout/stderr is saved or printed by the
+timeout handler. Inspect the observed identity and process state before
+changing budgets or invoking another run.
 
 ## Reports and status semantics
 

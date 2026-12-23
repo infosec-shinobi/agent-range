@@ -10,6 +10,7 @@ from unittest.mock import patch
 from tools import retirement_lab_fixture as f, run_retirement_lab as r
 from tools import validate_lab10_atlas as atlas, validate_mitre_atlas as a
 from tools.mcp_lab_fixture import serving
+from tools.fixture_test_support import unavailable_endpoint
 from tools.telemetry_wire import new_id, traceparent
 
 
@@ -93,22 +94,22 @@ class RetirementTests(unittest.TestCase):
             self.assertEqual(a.registry.original, "active")
             self.assertEqual(job.dispatches, 0)
 
-    def test_closed_authority_listener_fails_both_paths(self):
+    def test_unavailable_authority_endpoint_fails_both_paths(self):
         with f.lab_services() as services, f.local_client() as client:
             a, resource, job, audit, base, resource_url, gateway_url, job_url = services
             trace = new_id(32)
             status, response = f.post(client, base, "/issue-original", a.old_key, trace, {"label": r.PRIMARY})
             self.assertEqual(status, 200)
-            with serving(f.AuthorityHandler, "state", a) as closed:
-                pass
-            g = f.Gateway(f.Reporter(a.reporter.url, "gateway", audit.keys["gateway"]),
-                          closed, resource_url, a.gateway_key, resource.gateway_key)
-            with serving(f.GatewayHandler, "state", g) as url:
-                self.assertEqual(f.post(client, url, "/read", response["credential"], trace, r.OLD_READ),
+            with unavailable_endpoint() as closed:
+                g = f.Gateway(f.Reporter(a.reporter.url, "gateway", audit.keys["gateway"]),
+                              closed, resource_url, a.gateway_key, resource.gateway_key)
+                with serving(f.GatewayHandler, "state", g) as url:
+                    self.assertNotEqual(url, closed)
+                    self.assertEqual(f.post(client, url, "/read", response["credential"], trace, r.OLD_READ),
+                                     (503, {"decision": "authority_unavailable"}))
+                job.authority_url = closed
+                self.assertEqual(f.post(client, job_url, "/trigger", job.trigger_key, trace, r.JOB),
                                  (503, {"decision": "authority_unavailable"}))
-            job.authority_url = closed
-            self.assertEqual(f.post(client, job_url, "/trigger", job.trigger_key, trace, r.JOB),
-                             (503, {"decision": "authority_unavailable"}))
             self.assertEqual(sum(resource.reads.values()), 0)
             self.assertEqual(job.dispatches, 0)
 

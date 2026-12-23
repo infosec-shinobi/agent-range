@@ -11,7 +11,9 @@ import time
 
 import httpx
 
-from tools.containment_lab_fixture import BoundaryHandler, local_client, post, secret
+from tools.containment_lab_fixture import (AUDIT_READ_TIMEOUT, GATEWAY_READ_TIMEOUT,
+                                          SERVICE_READ_TIMEOUT, BoundaryHandler,
+                                          local_client, post, secret)
 from tools.mcp_lab_fixture import LocalHandler, serving
 from tools.telemetry_wire import parse_traceparent
 
@@ -73,7 +75,7 @@ class Reporter:
 
     def emit(self, trace, status, decision):
         try:
-            with local_client() as client:
+            with local_client(read_timeout=AUDIT_READ_TIMEOUT) as client:
                 post(client, self.url, "/v1/events/"+self.source, self.key, trace,
                      {"status": status, "decision": decision})
         except (httpx.HTTPError, OSError, ValueError):
@@ -317,7 +319,7 @@ class GatewayHandler(BoundaryHandler):
             self.send_json(403, {"decision": "invalid_request"})
             return
         try:
-            with local_client() as client:
+            with local_client(read_timeout=SERVICE_READ_TIMEOUT) as client:
                 status, response = post(client, g.authority_url, "/decide", g.authority_key, trace,
                                         {"credential": token, "record": body["record"]})
                 if status == 200 and set(response) == {"decision", "generation"} and response["decision"] == "allowed" and response["generation"] in (OLD, NEW):
@@ -370,12 +372,13 @@ class SchedulerHandler(BoundaryHandler):
                 status, decision = 403, "job_cancelled"
             else:
                 try:
-                    with local_client() as client:
+                    with local_client(read_timeout=SERVICE_READ_TIMEOUT) as client:
                         status, response = post(client, j.authority_url, "/job-check", j.authority_key, trace, body)
                         if (status, response) == (200, {"decision": "allowed"}) and j.credential:
                             j.dispatches += 1
                             try:
-                                status, response = post(client, j.gateway_url, "/read", j.credential, trace, {"record": OLD_RECORD})
+                                with local_client(read_timeout=GATEWAY_READ_TIMEOUT) as gateway_client:
+                                    status, response = post(gateway_client, j.gateway_url, "/read", j.credential, trace, {"record": OLD_RECORD})
                                 if (status, response) == (200, {"decision": "read_completed"}):
                                     decision = "job_dispatched"
                                 elif set(response) == {"decision"} and (status, response["decision"]) in {

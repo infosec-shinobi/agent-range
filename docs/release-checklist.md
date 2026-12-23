@@ -332,6 +332,124 @@ root cause, remaining hosted checks and separately installed control API
 container dependency remediation. Do not imply the host audit covers
 container or optional SDK packages.
 
+## F05.2b — Nested fixture transport budgets and timeout diagnostics
+
+Reviewed exact [F05.2a hosted run 51279802403](https://github.com/infosec-shinobi/agent-range/actions/runs/51279802403)
+(`221d6ed`): Linux Bash and the Python/npm advisory gate passed. Both
+Windows lanes now ran all 243 tool tests (238 passes, two errors, three
+skips); no manifest digest or class setup failures remain. Both failed on
+the real authority-transport tests at the **outer** HTTP read. Backend
+252 run, two skips, no failures/errors; frontend, build and packaged ASGI
+smoke succeeded on both. Failed Windows reports uploaded. The earlier
+separate connection abort did not recur; no diagnosis or waiver from one
+non-recurrence. macOS was cancelled (no current result); its earlier
+600-second backend timeout remains open.
+
+The earlier test released its fault listener's ephemeral port before
+allocating another listener. A test-only, exclusively owned bound but
+non-listening loopback socket now prevents reuse until both failure probes
+finish. This exercises actual OS connection failure, not a mocked 503 or
+an available authority flag. The exact containment and retirement gateway
+503 bodies and zero resource reads/zero retirement job dispatches remain
+required. Retirement checks the independent scheduler path too.
+
+Lab 09/10 HTTP clients previously shared the same two-second timeout at
+every layer. A fresh real silent-authority regression using the former
+all-two-second configuration reproduced an outer `httpx.ReadTimeout` on
+Linux; the revised configuration observes the gateway's own 503 and zero
+reads. Loopback timeout budgets now distinguish connection/write/pool
+(2 s each), leaf audit read (2 s), authority/resource read (5 s), nested
+scheduler-to-gateway read (13 s) and outer caller read (22 s). These are
+per-phase budgets, not total elapsed-time guarantees or containment
+propagation SLOs. With local bounded fixtures, they leave room for nested
+calls to report their own failures. No retry, redirect, external URL,
+role/decision/effect change or overall dashboard execution deadline change.
+Delivery/evidence assertions and shutdown requirements still apply.
+
+The F04 Python suites now print the ten slowest completed tests and, on
+a timeout, may include a bounded `last_started_test` identity parsed from
+the actual verbose unittest prefix (including byte/CRLF output). The
+600-second per-check timeout remains unchanged. This diagnostic is not
+proof that the last test caused the timeout; absent or incomplete identity
+is permitted, partial counts and raw logs are never accepted or persisted
+as a result. The timeout still fails the gate. Review new macOS results and
+actual slow/last-started tests before changing any budget.
+
+F05.2c: independently resolve and review control API dependencies, remediate
+findings where applicable, preserve pinned install and runtime scope; review
+Python 3.14+ compatibility and hosted F05.2b results. Docker image/OS layer
+validation and user-local manual/browser acceptance remain separate.
+
+### F05.2b clean candidate results (2026-12-23)
+
+Linux x86-64/Bash, Python 3.12.16, Node 24.24.0/npm 11.21.3, clean local
+commit `f5251476d712e4242f5070a25f330623357b5472` (tree
+`89845c975776510a7c8a2b10ace54818a8b7504c` before documentation-only
+result recording), newly installed pinned Python venv and npm ci:
+
+| Suite | Run | Pass | Skip | Fail/error |
+| --- | ---: | ---: | ---: | ---: |
+| Tools | 246 | 243 | 3 | 0 |
+| Backend | 252 | 250 | 2 | 0 |
+| Frontend | 72 | 72 | 0 | 0 |
+| Total | 570 | 565 | 5 | 0 |
+
+All eight automated checks passed; the same five opt-in/optional skips,
+actual production build and packaged ASGI smoke pass (existing Vite
+bundle size and Starlette TestClient deprecation warnings). Separate
+16 Lab 09/10 and 16 validator targeted tests passed. Tools suite took
+35.35 s, backend 117.11 s; slowest backend test was the complete cross-lab
+manager/read-surface matrix at 20.27 s. These local timings are reference
+observations, not macOS diagnosis or timing guarantees. The actual online
+host audit on the same clean commit passed all 24 pin and 216 npm-reported
+dependency checks with zero reported findings. The remote candidate needs
+fresh hosted results. No Docker or interactive browser claim.
+
+### Preliminary separate control API audit (F05.2c input)
+
+On 2026-12-23, a Python 3.12.16 Linux x86-64 wheel-only pip dry-run of
+`services/control-api/requirements.txt` resolved 19 exact packages; this is
+one prospective fresh install, **not** an image SBOM or deployed inventory.
+A separate pip-audit 2.10.1 strict no-deps scan of those exact versions
+returned exit 1, 36 raw rows and 24 distinct package/version/advisory-ID
+pairs (no skipped packages). No scanner finding is suppressed:
+
+| Package / resolved version | Distinct IDs |
+| --- | --- |
+| PyJWT 2.10.1 | PYSEC-2025-183, PYSEC-2026-120, PYSEC-2026-175, PYSEC-2026-176, PYSEC-2026-177, PYSEC-2026-178, PYSEC-2026-179, PYSEC-2026-4140, PYSEC-2026-4141, PYSEC-2026-4144, PYSEC-2026-4145, PYSEC-2026-4147, PYSEC-2026-4148, PYSEC-2026-4149, PYSEC-2026-4152, PYSEC-2026-4183, GHSA-pxh4-856f-4h89 |
+| Starlette 0.41.3 (transitive under FastAPI 0.115.6) | PYSEC-2026-161, PYSEC-2026-1941, PYSEC-2026-1942, PYSEC-2026-2280, PYSEC-2026-2281, PYSEC-2026-248, PYSEC-2026-249 |
+
+The scanner's PyJWT 2.15.0 patch floor for PYSEC-2026-4141 agrees with
+[the publisher advisory](https://github.com/jpadilla/pyjwt/security/advisories/GHSA-42vr-xj54-vc7v).
+[PYSEC-2025-183](https://osv.dev/vulnerability/PYSEC-2025-183) has no listed
+fixed version in the scan; the published record describes supplier dispute
+and an affected range ending at 2.10.1. Re-review full advisory set and
+application key/algorithm/claim validation; don't infer exposure or ignore
+a finding merely because it is disputed. Starlette floors were previously
+reviewed for the related host framework chain.
+
+A separate temporary wheel-only dry-run of candidate direct pins FastAPI
+0.168.4, Uvicorn 0.34.2, HTTPX 0.28.1 and PyJWT[crypto] 2.15.1, constrained
+by existing shared host pins where applicable, resolved 21 packages on
+Linux/Python 3.12.16 (including cryptography 51.0.1, cffi 2.1.1,
+pycparser 3.12). The separate exact-inventory candidate scan exited 0,
+zero findings. **No service requirements or Docker files changed**; next
+increment must deliberately lock and install the service in its own
+scope, review publisher fixes, check actual service authentication,
+JWKS, policy and lifecycle behavior, and integrate service lock audit
+without hiding missing/failed results. Docker unavailable here; test the
+built image, OS layers/base image digest and live Compose path independently.
+
+### Python 3.14 resolver follow-up (F05.2c input)
+
+Using a temporary copy of the host lock with PyYAML 6.0.5 then revealed
+rpds-py 0.24.0 as a second blocker. With the additional temporary change
+to rpds-py 0.30.0 (all other pins retained), a Linux x86-64 Python 3.14
+wheel-only dry-run resolved successfully. This is metadata/wheel
+availability only, not installed Python 3.14 runtime or other-platform
+compatibility. The actual host lock remains unchanged. Review pins/advisories
+and execute clean 3.12/3.13/3.14 baseline, add a tested CI lane if appropriate.
+
 ## Settings concurrency investigation
 
 The historically intermittent 409/409 from competing settings PUT requests
@@ -389,4 +507,5 @@ remain to be observed.
 - Removed Python 3.10/3.11 host support; minimum 3.12, Linux 3.12/3.13 baseline passed.
 - Updated host dependency lock and verified both online scans pass.
 - Preserved byte-pinned YAML/JSON checkout inputs, including historical manifests.
+- Separated Lab 09/10 nested local HTTP read budgets, reserved real unavailable endpoints, and added fail-closed suite timeout diagnostics.
 - Release remains blocked on hosted platform and container/manual acceptance.

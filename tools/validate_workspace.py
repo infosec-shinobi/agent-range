@@ -114,13 +114,31 @@ def python_suite(name):
     for key in DOCKER_FLAGS:
         os.environ.pop(key, None)
     suite = unittest.defaultTestLoader.discover(SUITES[name], pattern="test_*.py")
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    result = unittest.TextTestRunner(verbosity=2, durations=10).run(suite)
     counts = dict(tests_run=result.testsRun, failures=len(result.failures),
                   errors=len(result.errors), skipped=len(result.skipped),
                   expected_failures=len(result.expectedFailures),
                   unexpected_successes=len(result.unexpectedSuccesses))
     print(MARKER + json.dumps(counts), flush=True)
     return 0 if result.wasSuccessful() and result.testsRun else 1
+
+
+def last_started_python_test(output):
+    """Bounded diagnostic from unittest's verbose test prefix, not a result.
+
+    TimeoutExpired.output can be bytes even in text mode. Never persist or
+    replay the raw partial output, which could contain diagnostic data.
+    """
+    if isinstance(output, bytes):
+        output = output.decode("utf-8", errors="replace")
+    if not isinstance(output, str):
+        return None
+    pattern = (r"(?m)^(test_[A-Za-z0-9_]{1,100}) "
+               r"\((test_[A-Za-z0-9_]{1,100}\.[A-Za-z][A-Za-z0-9_]{0,100}\.\1)\) \.\.\.")
+    last = None
+    for match in re.finditer(pattern, output):
+        last = match.group(2)
+    return last
 
 
 def parse_python_counts(output):
@@ -221,8 +239,13 @@ def check_result(check_id, args, cwd=ROOT, parser=None):
                     row["reason"] = "no_passing_tests"
         elif result.returncode == 0:
             row["status"] = "pass"
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
         row["reason"] = "timeout"
+        if check_id in {f"python_{name}" for name in SUITES} and parser is parse_python_counts:
+            last = last_started_python_test(exc.output)
+            if last is not None:
+                row["last_started_test"] = last
+                print(f"Last observed unittest start (not a result or root cause): {last}", flush=True)
     except OSError:
         row["reason"] = "process_unavailable"
     except (ValueError, TypeError):
