@@ -545,6 +545,134 @@ fail-closed behavior. Clean up only the disposable lab project; do not
 remove existing user volumes. See [validation backlog](validation-todo.md).
 F05 remains in progress pending exact hosted candidate and release gates.
 
+## F05.2d — Hosted review and opt-in container acceptance
+
+See [ADR-038](adr/ADR-038-container-acceptance-boundary.md).
+
+Reviewed exact [F05.2c run 51385423919](https://github.com/infosec-shinobi/agent-range/actions/runs/51385423919)
+at `1bcdc45` (the subsequent `53ce238` was documentation-only).
+Six jobs completed successfully. Per completed host lane: tools 249
+(three skips), backend 252 (two skips), frontend 72; 568/573 passes,
+all eight gates, summary artifact uploaded. Both Windows transport
+regressions remain fixed on this candidate. Backend durations observed:
+Linux 3.12 119.65 s, Linux 3.14 124.56 s, PS7 330.80 s and PS5.1
+432.70 s. No deadline increase. Isolated control API 4/4 passed.
+The expanded independent audit logged pass for each of the three
+inventories and uploaded the summary. macOS was cancelled and job
+logs were unavailable: no current regression result or new timeout
+diagnosis. Earlier macOS timeout remains unresolved. Do not infer
+the reason for this cancellation or accept the run as a whole.
+
+### Live Lab 01 acceptance
+
+The separate [Lab 01 Docker acceptance workflow](../.github/workflows/lab01-docker-validation.yml)
+is manual-dispatch only, on GitHub-hosted Ubuntu with read-only repository
+permission and no persisted checkout credentials. Select main and **Run
+workflow** in Actions. It uses the existing pinned host environment,
+reports actual Docker versions, and executes the opt-in lifecycle suite.
+It is an independent job, not a replacement for the non-Docker baseline.
+No automatic Docker tests on PR/push; no deployment or release.
+
+Local equivalent, on a disposable dedicated Docker host with ports
+8000, 8001, 8081 free (activate the pinned host venv first):
+
+```bash
+EAS_RUN_INTEGRATION=1 python -m unittest discover -s tools -p 'test_compose_integration.py' -v
+```
+
+```powershell
+$env:EAS_RUN_INTEGRATION = '1'
+try {
+    python -m unittest discover -s tools -p 'test_compose_integration.py' -v
+    if ($LASTEXITCODE -ne 0) { throw 'Lab 01 Docker integration failed' }
+} finally {
+    Remove-Item Env:EAS_RUN_INTEGRATION -ErrorAction SilentlyContinue
+}
+```
+
+Expect two tests, no skips: two independent full lifecycle runs with
+403/403/200/403/403, fresh registry and verified project cleanup; plus a
+separate real OPA stop/start with an active registry and same Keycloak
+token (200 baseline, exact 503 while OPA stopped, 200 following bounded
+readiness after restart). The outage test stops only its own randomly
+named disposable Compose project and checks remaining project-labeled
+containers/networks/volumes. A test failure is not a policy denial.
+No live Docker execution was possible in the development environment.
+Do not substitute mocked results or an isolated service pass.
+
+### Exact local image advisory audit
+
+Install a reviewed Trivy release from its publisher separately; record
+the scanner version. See the [Trivy image CLI](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/)
+and [JSON reporting](https://trivy.dev/docs/latest/guide/configuration/reporting/).
+No automatic scanner install, remote image fallback, ignore list or
+severity filter. The separate audit reads local Docker images only,
+downloads advisory data into a temporary cache, and scans OS and
+language packages; no start/stop/build/pull commands in the auditor.
+It checks full local image IDs against scanner metadata, requires
+usable inventories, checks all 21 service lock pins against each
+control API image Python inventory, and reports sanitized findings
+and scanner version. Any finding, unavailable/incomplete scan,
+EOL or unidentified OS requires review and blocks a pass.
+Scratch/distroless images with no usable inventory may require a
+separate reviewed scan; no blanket waiver. This is not an SBOM or
+a proof of base-image provenance, deployed configuration, or absence
+of vulnerabilities.
+
+Obtain **actual running image IDs**, not mutable tags, on a dedicated
+disposable environment before teardown. For a manual Lab 01 run,
+use a separate unique project and the guide's commands adapted with
+that project on every Compose invocation. Record Docker/Compose
+versions, base image provenance/build metadata and registry repository
+digests; a local image ID is not a registry manifest digest. Do not
+infer the base digest from a tag after the build. Confirm the tested
+image IDs match those scanned; repeat if rebuilt. Example Bash
+(using an already started, explicitly selected disposable project):
+
+```bash
+# Set PROJECT to the exact disposable project you own.
+registry_id=$(docker inspect --format '{{.Image}}' "$(docker compose -p "$PROJECT" ps -q registry)")
+gateway_id=$(docker inspect --format '{{.Image}}' "$(docker compose -p "$PROJECT" ps -q gateway)")
+keycloak_id=$(docker inspect --format '{{.Image}}' "$(docker compose -p "$PROJECT" ps -q keycloak)")
+opa_id=$(docker inspect --format '{{.Image}}' "$(docker compose -p "$PROJECT" ps -q opa)")
+python -m tools.audit_container_images --registry "$registry_id" --gateway "$gateway_id" --keycloak "$keycloak_id" --opa "$opa_id"
+```
+
+PowerShell (same exact project):
+
+```powershell
+$registryId = docker inspect --format '{{.Image}}' (docker compose -p $project ps -q registry)
+$gatewayId = docker inspect --format '{{.Image}}' (docker compose -p $project ps -q gateway)
+$keycloakId = docker inspect --format '{{.Image}}' (docker compose -p $project ps -q keycloak)
+$opaId = docker inspect --format '{{.Image}}' (docker compose -p $project ps -q opa)
+python -m tools.audit_container_images --registry $registryId --gateway $gatewayId --keycloak $keycloakId --opa $opaId
+if ($LASTEXITCODE -ne 0) { throw 'Image advisory audit did not pass' }
+```
+
+The command writes a new local ignored JSON under `data/validation/`
+(or use `--report` for an unused path), and exits nonzero if not accepted.
+Review findings and provenance; verify image IDs/digests separately,
+and retain all release gates. Raw scanner output and image environment
+are excluded. No Docker/Trivy installation was available during
+development: the scan contract tests used fixtures, and **no actual
+image audit result** is claimed. Other images outside these four Lab 01
+services require separate inventory and review.
+
+**Clean local implementation results:** local revision `5116775`
+(tree `7a7fbbc0eecc724f9310f6aa613a66d2735e1b92`, prior to result-only
+docs), Linux x86-64/Bash, Python 3.12.16, Node 24.24.0/npm 11.21.3,
+existing pinned host venv (pip check passed) and fresh npm ci. All eight
+F04 checks passed: tools 253/257, backend 250/252, frontend 72/72,
+575/581 total, six skips (four opt-in Docker checks including the new
+outage test, two optional MCP checks). Production build and packaged
+ASGI smoke passed; TestClient deprecation warning remains. Seven new
+image/workflow contract regressions and all 22 targeted audit/workflow
+checks passed. Actual unavailable-path CLI check with deliberately
+synthetic image IDs returned four unavailable rows, no scanner version,
+exit 1 and `passed: false`. No actual image scan/hosted Docker execution,
+no dependency pin changes or new online dependency audit in this increment.
+The previous exact hosted audit is separate from the new candidate.
+
 ## Settings concurrency investigation
 
 The historically intermittent 409/409 from competing settings PUT requests

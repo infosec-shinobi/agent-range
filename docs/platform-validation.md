@@ -77,6 +77,14 @@ The four hosted 3.12 lanes remain; a fifth Linux 3.14 lane and separate
 service/runtime job are added. Neither is a waiver of outstanding
 Windows/macOS, manual/browser or actual Docker checks.
 
+### F05.2c hosted candidate
+
+Exact implementation `1bcdc45`, hosted Linux 3.12/3.14 and both Windows
+shells all passed 568/573 (five skips); separate service and all three
+advisory scans passed. macOS cancelled without logs. See the
+[F05.2d review](release-checklist.md#f052d--hosted-review-and-opt-in-container-acceptance).
+The new manual Docker workflow and image scan remain separate.
+
 ## Run the automated baseline
 
 Use a clean checkout of the revision you want to validate with no dashboard

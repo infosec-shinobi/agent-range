@@ -1,0 +1,32 @@
+name: Lab 01 Docker acceptance
+
+# Separate, explicit opt-in; never run containers on push or PR.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lab01:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned host dependencies
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r dashboard/backend/requirements-lock.txt
+          .venv/bin/python -m pip check
+      - name: Verify Docker versions and repeat live lifecycle
+        shell: bash
+        run: |
+          docker version --format '{{.Server.Version}}'
+          docker compose version
+          EAS_RUN_INTEGRATION=1 .venv/bin/python -m unittest discover -s tools -p 'test_compose_integration.py' -v

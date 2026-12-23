@@ -62,6 +62,12 @@ nor local regression success establishes macOS acceptance.
 lock audit and isolated service contract tests, plus a fifth hosted baseline
 lane on Linux Python 3.14. Existing gates and deadlines remain.
 
+## F05.2d follow-up
+
+[ADR-038](ADR-038-container-acceptance-boundary.md) separates an explicit
+manual hosted Docker acceptance workflow and local image advisory audit
+from the non-Docker baseline. No release gate is waived.
+
 ## Consequences
 
 One workflow consumes the same baseline users can invoke locally. Tests
