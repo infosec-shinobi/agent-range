@@ -46,6 +46,15 @@ cache, logs or credentials are uploaded as artifacts by this workflow.
 Initial CI execution/acceptance requires review of the actual run jobs and
 reports; local YAML/policy tests cannot prove that hosted runners executed.
 
+The [first hosted run (51255774328)](https://github.com/infosec-shinobi/agent-range/actions/runs/51255774328)
+at `b49b948` failed before any jobs were scheduled. GitHub's annotation
+rejected `matrix.shell` expressions in the step shell field. F05.1 follow-up
+uses explicit literal Bash, PowerShell 7 and Windows PowerShell 5.1 steps
+selected by matrix conditions; Windows setup checks native command exit
+codes explicitly. Three local workflow policy regressions pass, including
+shell lane selection and success/failure artifact conditions. Hosted
+acceptance remains open until actual jobs and reports are reviewed.
+
 Local F05.1 candidate validation (Linux x86-64/Bash, Python 3.12.16, Node
 24.24.0, npm 11.21.3, dirty worktree from `163b082` with existing pinned
 app environment): eight automated F04 checks passed. Tools 234/237,

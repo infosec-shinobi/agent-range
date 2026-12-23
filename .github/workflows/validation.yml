@@ -27,26 +27,18 @@ jobs:
             os: ubuntu-24.04
             shell: bash
             label: bash
-            python: .venv/bin/python
-            npm: npm
           - id: windows-powershell-7
             os: windows-2025
             shell: pwsh
             label: powershell-7
-            python: .\.venv\Scripts\python.exe
-            npm: npm.cmd
           - id: windows-powershell-5.1
             os: windows-2025
             shell: powershell
             label: powershell-5.1
-            python: .\.venv\Scripts\python.exe
-            npm: npm.cmd
           - id: macos-bash
             os: macos-15
             shell: bash
             label: bash
-            python: .venv/bin/python
-            npm: npm
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -58,32 +50,59 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Verify Windows shell version
-        if: runner.os == 'Windows'
-        shell: ${{ matrix.shell }}
+      # GitHub Actions does not accept matrix expressions in steps.shell.
+      # Select literal-shell steps using matrix conditions instead.
+      - name: Install locked dependencies (Bash)
+        if: matrix.shell == 'bash'
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r dashboard/backend/requirements-lock.txt
+          cd dashboard/frontend
+          npm ci --no-audit --no-fund
+      - name: Install locked dependencies (PowerShell 7)
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
         run: |
           $PSVersionTable.PSVersion
-          if ('${{ matrix.label }}' -eq 'powershell-5.1') {
-            if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Expected PowerShell 5.1' }
-          } elseif ($PSVersionTable.PSVersion.Major -lt 7) {
-            throw 'Expected PowerShell 7 or newer'
-          }
-      - name: Create isolated Python environment
-        shell: ${{ matrix.shell }}
-        run: python -m venv .venv
-      - name: Install pinned host dependencies
-        shell: ${{ matrix.shell }}
-        run: ${{ matrix.python }} -m pip install -r dashboard/backend/requirements-lock.txt
-      - name: Install locked frontend dependencies
-        shell: ${{ matrix.shell }}
-        working-directory: dashboard/frontend
-        run: ${{ matrix.npm }} ci --no-audit --no-fund
-      - name: Validate (non-Docker)
-        id: validate
-        shell: ${{ matrix.shell }}
-        run: ${{ matrix.python }} -m tools.validate_workspace --shell ${{ matrix.label }} --report data/validation/ci-report.json
+          if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Expected PowerShell 7 or newer' }
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -m pip install -r dashboard/backend/requirements-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location dashboard/frontend
+          npm.cmd ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies (Windows PowerShell 5.1)
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Expected PowerShell 5.1' }
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -m pip install -r dashboard/backend/requirements-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location dashboard/frontend
+          npm.cmd ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate (Bash, non-Docker)
+        if: matrix.shell == 'bash'
+        id: validate_bash
+        shell: bash
+        run: .venv/bin/python -m tools.validate_workspace --shell bash --report data/validation/ci-report.json
+      - name: Validate (PowerShell 7, non-Docker)
+        if: matrix.shell == 'pwsh'
+        id: validate_pwsh
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m tools.validate_workspace --shell powershell-7 --report data/validation/ci-report.json
+      - name: Validate (Windows PowerShell 5.1, non-Docker)
+        if: matrix.shell == 'powershell'
+        id: validate_powershell
+        shell: powershell
+        run: .\.venv\Scripts\python.exe -m tools.validate_workspace --shell powershell-5.1 --report data/validation/ci-report.json
       - name: Upload validation summary
-        if: ${{ always() && steps.validate.outcome != 'skipped' }}
+        if: ${{ always() && (steps.validate_bash.outcome == 'success' || steps.validate_bash.outcome == 'failure' || steps.validate_pwsh.outcome == 'success' || steps.validate_pwsh.outcome == 'failure' || steps.validate_powershell.outcome == 'success' || steps.validate_powershell.outcome == 'failure') }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: validation-${{ matrix.id }}-${{ github.run_attempt }}

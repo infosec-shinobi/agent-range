@@ -35,10 +35,34 @@ class WorkflowTests(unittest.TestCase):
             for step in job["steps"]:
                 self.assertNotIn("continue-on-error", step)
                 self.assertNotIn("env", step)
+                if "shell" in step:
+                    self.assertIn(step["shell"], {"bash", "pwsh", "powershell"})
                 if "uses" in step:
                     self.assertRegex(step["uses"], r"^actions/(checkout|setup-python|setup-node|upload-artifact)@[a-f0-9]{40}$")
                 if step.get("uses", "").startswith("actions/checkout@"):
                     self.assertEqual(step["with"]["persist-credentials"], "false")
+
+    def test_literal_shell_steps_cover_each_matrix_lane(self):
+        # GitHub's first hosted run rejected matrix expressions in steps.shell.
+        baseline = self.workflow["jobs"]["baseline"]
+        steps = baseline["steps"]
+        for row in baseline["strategy"]["matrix"]["include"]:
+            shell, label = row["shell"], row["label"]
+            selected = [step for step in steps if step.get("if") == f"matrix.shell == '{shell}'"]
+            self.assertEqual(len(selected), 2)
+            install, validate = selected
+            for step in selected:
+                self.assertEqual(step["shell"], shell)
+            self.assertIn("python -m venv .venv", install["run"])
+            self.assertIn("pip install -r dashboard/backend/requirements-lock.txt", install["run"])
+            self.assertIn("ci --no-audit --no-fund", install["run"])
+            if shell != "bash":
+                self.assertIn("$PSVersionTable.PSVersion", install["run"])
+                self.assertEqual(install["run"].count("if ($LASTEXITCODE -ne 0)"), 3)
+            self.assertIn(f"-m tools.validate_workspace --shell {label}", validate["run"])
+            upload = next(step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@"))
+            for outcome in ("success", "failure"):
+                self.assertIn(f"steps.{validate['id']}.outcome == '{outcome}'", upload["if"])
 
     def test_shared_runner_and_exact_report_artifacts(self):
         jobs = self.workflow["jobs"]

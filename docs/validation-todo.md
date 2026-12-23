@@ -29,7 +29,10 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
   and version lock (and separate container requirements where relevant),
   verify clean install, rerun F04 and online audit. No automatic fix,
   unreviewed waiver or claim of vulnerability absence.
-- [ ] Review GitHub Actions jobs and exact artifacts on a clean candidate
+- [x] Investigate initial hosted workflow rejection: [run 51255774328](https://github.com/infosec-shinobi/agent-range/actions/runs/51255774328)
+  had no jobs; GitHub rejected dynamic shell expressions. Use literal shell
+  steps and matrix selection conditions, with three passing policy tests.
+- [ ] Review corrected GitHub Actions jobs and exact artifacts on a clean candidate
   revision; setup failures, missing reports, failed tests and skip reasons
   recorded, not silently retried or marked pass. Repeat across the four
   specified hosted lanes after remediation.

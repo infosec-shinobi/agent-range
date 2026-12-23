@@ -17,7 +17,9 @@ Windows PowerShell 5.1 and 7+, and macOS Bash matrix lanes. Set finite job
 budgets, no matrix fail-fast, no untrusted-target PR trigger, no persisted
 checkout credential, no application secrets or service containers. Pin
 official actions to full reviewed commit SHAs. Each lane installs the
-committed host and npm locks and invokes F04 unchanged. Retain only
+committed host and npm locks and invokes F04 unchanged. Select literal-shell
+steps with matrix conditions, not a dynamic step shell expression (rejected
+by GitHub in the first hosted run). Retain only
 specific validation summary artifacts; failed setup is not a pass.
 
 Separately scan the exact Python host pin inventory (including conditional
