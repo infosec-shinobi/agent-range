@@ -32,7 +32,13 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
 - [x] Investigate initial hosted workflow rejection: [run 51255774328](https://github.com/infosec-shinobi/agent-range/actions/runs/51255774328)
   had no jobs; GitHub rejected dynamic shell expressions. Use literal shell
   steps and matrix selection conditions, with three passing policy tests.
-- [ ] Review corrected GitHub Actions jobs and exact artifacts on a clean candidate
+- [x] Corrected clean `72dcb4b` local Linux baseline: all eight checks,
+  557/562 tests, five skips. Hosted [run 51256306287](https://github.com/infosec-shinobi/agent-range/actions/runs/51256306287)
+  Linux job logs confirm the same outcome and artifact upload; independent
+  audit job confirms Python findings, npm pass, exit 1 and artifact upload.
+  Windows PS 5.1/7 and macOS were still running when recorded. Preliminary
+  advisory patch floors and resolver compatibility are in the release checklist.
+- [ ] Recheck remaining jobs from run 51256306287, then review corrected GitHub Actions jobs and exact artifacts on a clean candidate
   revision; setup failures, missing reports, failed tests and skip reasons
   recorded, not silently retried or marked pass. Repeat across the four
   specified hosted lanes after remediation.

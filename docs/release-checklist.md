@@ -55,6 +55,22 @@ codes explicitly. Three local workflow policy regressions pass, including
 shell lane selection and success/failure artifact conditions. Hosted
 acceptance remains open until actual jobs and reports are reviewed.
 
+Follow-up at clean revision `72dcb4b`: Linux x86-64/Bash (existing
+pinned app environment, not a clean install), all eight checks passed,
+557/562 regressions (238 tools, 252 backend, 72 frontend; five skips).
+The [corrected hosted run 51256306287](https://github.com/infosec-shinobi/agent-range/actions/runs/51256306287)
+scheduled all five jobs. Linux job logs confirm the same 557/562 results
+and all eight gates, including packaged smoke, and successful report
+artifact upload. The independent audit logged Python findings and npm
+pass, exited 1, and uploaded its report. The overall release gate remains
+blocked. Windows PowerShell 7, Windows PowerShell 5.1 and macOS Bash
+were still in progress at the observation; recheck all three, inspect their
+actual counts/skip reasons and artifact uploads before acceptance. This
+**documentation-only** observation commit uses `[skip ci]` so a new main
+push does not cancel the active run. No new code or configuration is in
+that commit and it is not an exact-commit CI pass or a release waiver.
+F05.2 must run the full gate on its resulting exact candidate.
+
 Local F05.1 candidate validation (Linux x86-64/Bash, Python 3.12.16, Node
 24.24.0, npm 11.21.3, dirty worktree from `163b082` with existing pinned
 app environment): eight automated F04 checks passed. Tools 234/237,
@@ -147,14 +163,55 @@ Overall audit exit 1 — **release blocked**.
 | idna 3.10 | PYSEC-2026-215 |
 | starlette 0.46.2 | PYSEC-2026-161, PYSEC-2026-1941, PYSEC-2026-1942, PYSEC-2026-2280, PYSEC-2026-2281, PYSEC-2026-248, PYSEC-2026-249 |
 
-These are observed scanner identifiers, not independent CVE verification,
-severity scoring, proof of exploitability in Agent Range or eleven unique
-root causes. The advisory service can change. No lock versions have been
+These are observed scanner identifiers, not proof of exploitability. A separate
+patch-version cross-check below confirms the corresponding published advisories,
+but not the application-specific impact, severity assessment or eleven
+unique root causes. The advisory service can change. No lock versions have been
 updated during F05.1. This is a real outstanding security review, not a
 test flake. F05.2 must verify publisher advisories and fixed versions,
 review FastAPI/Starlette compatibility and the remaining pins, update
 candidate locks deliberately, repeat the baseline and online audit, and
 record the new results. No ignored advisory or blanket exception.
+
+### F05.2 preliminary advisory triage
+
+A repeat four-package scanner query returned the same 11 distinct IDs.
+The following patch versions agree with the published advisory pages or
+GitHub-reviewed advisory database (checked 2026-12-23). These are minimum
+corrective-version candidates for the **observed** advisory set, not an
+installed/resolved lock or a guarantee against new advisories.
+
+| Package | Published advisories (GHSA) and patched versions | Candidate floor |
+| --- | --- | --- |
+| AnyIO | [5p39-cfhj-2xmp](https://github.com/agronholm/anyio/security/advisories/GHSA-5p39-cfhj-2xmp) 4.14.2; [82r6-8w77-94w6](https://github.com/advisories/GHSA-82r6-8w77-94w6) 4.14.2 (reviewed database; publisher page inaccessible) | 4.14.2 |
+| Certifi | [6q48-6c7w-9gw2](https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2) 2026.10.18 | 2026.10.18 |
+| IDNA | [65pc-fj4g-8rjx](https://github.com/kjd/idna/security/advisories/GHSA-65pc-fj4g-8rjx) 3.15 | 3.15 |
+| Starlette | [2c2j-9gv5-cj73](https://github.com/Kludex/starlette/security/advisories/GHSA-2c2j-9gv5-cj73) 0.47.2; [7f5h-v6xp-fcq8](https://github.com/Kludex/starlette/security/advisories/GHSA-7f5h-v6xp-fcq8) 0.49.1; [86qp-5c8j-p5mr](https://github.com/Kludex/starlette/security/advisories/GHSA-86qp-5c8j-p5mr) 1.0.1; [wqp7-x3pw-xc5r](https://github.com/Kludex/starlette/security/advisories/GHSA-wqp7-x3pw-xc5r) 1.1.0; [x746-7m8f-x49c](https://github.com/Kludex/starlette/security/advisories/GHSA-x746-7m8f-x49c) 1.1.0; [jp82-jpqv-5vv3](https://github.com/Kludex/starlette/security/advisories/GHSA-jp82-jpqv-5vv3) 1.3.0; [82w8-qh3p-5jfq](https://github.com/Kludex/starlette/security/advisories/GHSA-82w8-qh3p-5jfq) 1.3.1 | 1.3.1 |
+
+The existing installed FastAPI 0.115.12 package metadata requires
+`starlette>=0.40.0,<0.47.0`. Simply changing the Starlette pin is
+therefore inconsistent. Resolve a compatible FastAPI/Starlette pair and
+its transitive requirements in a separate fresh environment, review
+Python support (documented 3.10–3.13 candidate range), test relevant
+HTTP/ASGI, SSE, authorization and evidence boundaries, and re-run all
+baseline and advisory checks. The separately installed control API
+(`services/control-api/requirements.txt`) also has its own FastAPI pin
+and runtime scope; review it separately rather than implying host lock
+remediation covers containers. No dependency changes yet.
+
+A preliminary pip wheel-only dry-run (no application installation or
+version-lock modifications) retained direct Uvicorn, HTTPX, JSON Schema
+and PyYAML pins while requesting the four patch floors and a compatible
+FastAPI. The unconstrained Python 3.12 resolution selected FastAPI 0.168.4
+and Starlette 1.11.2, both requiring Python >=3.11. A second dry-run with
+`--python-version 3.10` selected FastAPI 0.162.5 and Starlette 1.7.0,
+with both declaring Python >=3.10; also AnyIO 4.16.0, Certifi 2026.11.20
+and IDNA 3.22. This is a resolver/metadata observation only, not endorsement,
+a clean audit, a portable lock, or an actual Python 3.10 run (environment
+markers may still differ). Review smaller compatible changes and new
+transitives, exercise the candidate in actual supported interpreters and
+hosted platforms, and retain existing minimum Python support unless the
+owner explicitly accepts a documented change.
 
 ## Settings concurrency investigation
 
