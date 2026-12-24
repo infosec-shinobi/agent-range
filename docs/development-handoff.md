@@ -45,6 +45,12 @@ single-vendor demo or compliance attestation engine.
 - Docker Compose where useful; lightweight, deterministic local fixtures when
   full infrastructure is unnecessary. Core labs require no paid LLM or
   external AI provider. Actual protected operations are synthetic and scoped.
+- Optional model-backed agents (H03–H05/I08): synthetic default, commercial
+  bring-your-own-key APIs and self-hosted/local model APIs by explicit opt-in.
+  Separate gateway provider from upstream choice; use scoped server-side
+  secret references, per-agent route authorization, egress/cost consent,
+  bounded calls and redacted evidence. Never embed raw upstream keys in
+  agents, exported settings or evidence; no real-provider calls in baseline CI.
 - Bash on Linux/macOS and Windows PowerShell 5.1/7+; follow the
   [cross-platform standard](labs/cross-platform-standard.md).
 - Manual guided exercises and automated assertions, Sandbox and Free Lab are

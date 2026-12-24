@@ -1069,3 +1069,7 @@ python -m tools.run_retirement_lab --verify-run RUN_ID
 
 [Lab 10 guide](../labs/10-retirement/README.md) ·
 [ADR-019](adr/ADR-019-local-retirement-recertification.md)
+
+## H03–H05 / I08 — Optional live model-provider acceptance (planned)
+
+- [ ] After implementation, opt in to one commercial test model with an owner-provided scoped key and one DIY/self-hosted test endpoint (authenticated when configured). Verify authorized agent routing, denied unapproved routes, invalid/revoked credentials, unreachable upstream, bounded request/token budgets, destination isolation, consent and no silent fallback. Record pinned versions and sanitized results only; never collect raw keys, prompts containing sensitive data or provider billing details in shared evidence. Synthetic CI remains offline; run actual calls only with owner consent and a defined cost budget.
