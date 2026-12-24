@@ -28,9 +28,9 @@ class WorkflowTests(unittest.TestCase):
         })
         self.assertEqual(len({row["id"] for row in rows}), 5)
         self.assertEqual({(row["id"], row["python"]) for row in rows}, {
-            ("linux-bash", "3.12"), ("linux-bash-python314", "3.14"),
-            ("windows-powershell-7", "3.12"), ("windows-powershell-5.1", "3.12"),
-            ("macos-bash", "3.12"),
+            ("linux-bash", "3.13"), ("linux-bash-python314", "3.14"),
+            ("windows-powershell-7", "3.13"), ("windows-powershell-5.1", "3.13"),
+            ("macos-bash", "3.13"),
         })
         setup = next(step for step in baseline["steps"] if step.get("uses", "").startswith("actions/setup-python@"))
         self.assertEqual(setup["with"]["python-version"], "${{ matrix.python }}")
@@ -78,6 +78,28 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("data/validation/service-venv/bin/python -m pip check", commands)
         self.assertIn("-m unittest discover -s services/control-api", commands)
         self.assertNotIn("dashboard/backend", commands)
+
+    def test_preferred_runtime_for_service_audit_and_manual_docker(self):
+        for job_name in ("control-api", "dependency-audit"):
+            steps = self.workflow["jobs"][job_name]["steps"]
+            setup = next(step for step in steps if step.get("uses", "").startswith("actions/setup-python@"))
+            self.assertEqual(setup["with"]["python-version"], "3.14")
+        manual = yaml.load((ROOT / ".github/workflows/lab01-docker-validation.yml").read_text(encoding="utf-8"),
+                           Loader=yaml.BaseLoader)
+        self.assertEqual(set(manual["on"]), {"workflow_dispatch"})
+        setup = next(step for step in manual["jobs"]["lab01"]["steps"] if step.get("uses", "").startswith("actions/setup-python@"))
+        self.assertEqual(setup["with"]["python-version"], "3.14")
+
+    def test_python_docker_bases_are_preferred_runtime_and_digest_pinned(self):
+        bases = []
+        for path in ("services/control-api/Dockerfile", "infrastructure/spire/Dockerfile",
+                     "infrastructure/free-lab/experiment/Dockerfile"):
+            matches = [line for line in (ROOT / path).read_text(encoding="utf-8").splitlines()
+                       if line.startswith("FROM python:")]
+            self.assertEqual(len(matches), 1)
+            self.assertRegex(matches[0], r"^FROM python:3\.14-slim-bookworm@sha256:[0-9a-f]{64}$")
+            bases.extend(matches)
+        self.assertEqual(len(set(bases)), 1)
 
     def test_shared_runner_and_exact_report_artifacts(self):
         jobs = self.workflow["jobs"]

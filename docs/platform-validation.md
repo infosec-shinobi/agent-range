@@ -9,7 +9,7 @@ desktop, shell and infrastructure acceptance. A passing fixture or a generated
 report is not proof of production readiness, compliance, or effectiveness
 outside the tested scenarios. Historical checks remain historical.
 
-## Current results
+## Historical F04 results
 
 | Environment | Automated baseline (F04 candidate) | Packaged browser and guided lab commands | Actual Docker / services |
 | --- | --- | --- | --- |
@@ -85,10 +85,33 @@ advisory scans passed. macOS cancelled without logs. See the
 [F05.2d review](release-checklist.md#f052d--hosted-review-and-opt-in-container-acceptance).
 The new manual Docker workflow and image scan remain separate.
 
+## F05.2f runtime policy migration
+
+The current version gate rejects Python 3.12 and older. CI targets Python 3.13 on Linux, Windows and macOS, plus Linux 3.14. Python 3.14 is preferred; isolated control API and manual Docker host checks also use 3.14. Previous results above are historical, not acceptance of the new candidate. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
+
+**Local F05.2f development validation (2026-12-24):** reconstructed the remote
+main tree byte-for-byte (400 files, tree `28c5b0e`) using the authorized
+connector. From clean local source candidate `96bf0e4`, two independent fresh
+Linux x86-64 checkouts, binary-only host venv installs and npm ci, Bash,
+Node 24.24.0/npm 11.21.3. Docs-only closeout follows the tested code candidate.
+
+| Interpreter | Tools | Backend | Frontend | Total passed / run | Skips | All eight gates |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Python 3.13.5 | 255/259 | 262/264 | 72/72 | 589/595 | 6 | PASS |
+| Python 3.14.11 | 255/259 | 262/264 | 72/72 | 589/595 | 6 | PASS |
+
+Four tools skips (opt-in runtime/optional SDK) and two backend opt-in
+Docker skips per interpreter; production build and packaged ASGI smoke pass.
+Existing Vite chunk-size and Starlette TestClient warnings persist.
+Isolated 3.14.11 service runtime 4/4; independent online dependency advisory
+gate all three scopes passed with zero findings. No live Docker, interactive
+browser or Windows/macOS run in this executor. Exact new main hosted results
+are separate and outstanding.
+
 ## Run the automated baseline
 
 Use a clean checkout of the revision you want to validate with no dashboard
-process running in that checkout. Git, Python 3.12 or newer (3.12 is the cross-platform CI baseline; Linux 3.14 has a separate lane; validate other interpreter
+process running in that checkout. Git, Python 3.13 or newer (3.13 is the cross-platform CI target; 3.14 preferred and has a dedicated Linux lane; validate other interpreter
 versions separately), Node.js 22 LTS or newer
 supported LTS, npm and dependency registry access are required for setup.
 Install in an isolated repository virtual environment, not system Python.
@@ -102,7 +125,7 @@ From the repository root on main (omit the pull when testing a fixed revision):
 
 ```bash
 git pull --ff-only &&
-python3.12 -m venv .venv &&
+python3.13 -m venv .venv &&
 .venv/bin/python -m pip install -r dashboard/backend/requirements-lock.txt &&
 (cd dashboard/frontend && npm ci) &&
 .venv/bin/python -m tools.validate_workspace --shell bash
@@ -118,7 +141,7 @@ From the repository root on main in Windows PowerShell 5.1 or PowerShell 7+ (omi
 ```powershell
 git pull --ff-only
 if ($LASTEXITCODE -ne 0) { throw "git pull failed" }
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw "venv setup failed" }
 .\.venv\Scripts\python.exe -m pip install -r dashboard/backend/requirements-lock.txt
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }

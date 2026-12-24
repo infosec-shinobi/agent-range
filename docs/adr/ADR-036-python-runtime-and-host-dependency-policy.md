@@ -1,6 +1,6 @@
 # ADR-036 — Python runtime floor and host dependency policy
 
-**Status:** Accepted (F05.2a implementation; hosted and newer interpreter acceptance scoped separately).
+**Status:** Historical F05.2a decision; runtime floor superseded by [ADR-040](ADR-040-python313-floor-python314-preferred.md). Dependency and checkout integrity policy retained.
 
 ## Context
 

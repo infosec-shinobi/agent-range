@@ -25,9 +25,15 @@ class RetirementFactsTests(unittest.TestCase):
         cls.output = cls.root / "lab-10"
         for ident, guided in ((AUTO, False), (GUIDED, True)):
             with patch("builtins.input", return_value=""):
-                code, _, _ = lab.run(output=cls.output, run_id=ident, guided=guided, print_results=False)
+                code, result, _ = lab.run(output=cls.output, run_id=ident, guided=guided, print_results=False)
             if code != 0:
-                raise AssertionError("Native retirement fixture failed")
+                failures = [(row["scenario"], row["outcome"], row["expected"], row["actual"])
+                            for row in result["scenarios"] if row["outcome"] in ("fail", "error")]
+                raise AssertionError(
+                    f"Native retirement fixture failed: guided={guided}; exit={code}; "
+                    f"cleanup={result['cleanup']}; assertions={failures[:1]}; "
+                    f"reason={result['reason']}"
+                )
         original = lab.f.done
 
         def hide_residual(handler, reporter, trace, status, decision, **extra):

@@ -21,13 +21,15 @@ does not fail fast, so one host failure does not hide other host results.
 
 | Job | Runner image | Shell | Runtime lane |
 | --- | --- | --- | --- |
-| Baseline (linux-bash) | ubuntu-24.04 | Bash | Python 3.12 / Node 24 |
-| Baseline (windows-powershell-7) | windows-2025 | PowerShell 7+ | Python 3.12 / Node 24 |
-| Baseline (windows-powershell-5.1) | windows-2025 | Windows PowerShell 5.1 | Python 3.12 / Node 24 |
-| Baseline (macos-bash) | macos-15 | Bash | Python 3.12 / Node 24 |
+| Baseline (linux-bash) | ubuntu-24.04 | Bash | Python 3.13 / Node 24 |
+| Baseline (windows-powershell-7) | windows-2025 | PowerShell 7+ | Python 3.13 / Node 24 |
+| Baseline (windows-powershell-5.1) | windows-2025 | Windows PowerShell 5.1 | Python 3.13 / Node 24 |
+| Baseline (macos-bash) | macos-15 | Bash | Python 3.13 / Node 24 |
 | Baseline (linux-bash-python314), added F05.2c | ubuntu-24.04 | Bash | Python 3.14 / Node 24 |
-| Dependency audit | ubuntu-24.04 | Bash | pip-audit 2.10.1 / bundled npm on Node 24 |
-| Control API, added F05.2c | ubuntu-24.04 | Bash | isolated Python 3.12 version lock and contract tests |
+| Dependency audit | ubuntu-24.04 | Bash | Python 3.14 / pip-audit 2.10.1 / npm on Node 24 |
+| Control API, added F05.2c | ubuntu-24.04 | Bash | isolated Python 3.14 version lock and contract tests |
+
+Current table reflects F05.2f runtime migration; historical 3.12 results below are retained unchanged. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 
 The two Windows jobs check the actual shell version before declaring the
 shell label. Each baseline creates an isolated venv, installs the Python
@@ -141,7 +143,7 @@ it never installs or upgrades application dependencies or starts Docker.
   The marker-free inventory is for advisory lookup only, not an install
   file or a dependency-resolution proof. Each pin must have a matching
   result; skipped, missing or inconsistent rows fail the audit.
-- **Control API Python:** scan the separate Linux/Python 3.12 service version
+- **Control API Python:** scan the separate Linux/Python 3.14 service version
   lock using the same strict exact-inventory scanner and a distinct
   `control_api_lock_audit` row. All three checks are independently
   attempted; any unavailable result or finding blocks the combined gate.
@@ -167,7 +169,7 @@ an independent auditor venv under the ignored validation directory.
 Bash (Linux/macOS):
 
 ```bash
-python3.12 -m venv data/validation/audit-venv &&
+python3.14 -m venv data/validation/audit-venv &&
 data/validation/audit-venv/bin/python -m pip install pip-audit==2.10.1 &&
 data/validation/audit-venv/bin/python -m tools.audit_dependencies
 ```
@@ -175,7 +177,7 @@ data/validation/audit-venv/bin/python -m tools.audit_dependencies
 PowerShell (Windows):
 
 ```powershell
-py -3.12 -m venv data/validation/audit-venv
+py -3.14 -m venv data/validation/audit-venv
 if ($LASTEXITCODE -ne 0) { throw "Auditor venv setup failed" }
 .\data\validation\audit-venv\Scripts\python.exe -m pip install pip-audit==2.10.1
 if ($LASTEXITCODE -ne 0) { throw "Auditor install failed" }
@@ -529,7 +531,7 @@ test performed.
 Reproduce the service checks from root (in a dedicated clean checkout):
 
 ```bash
-python3.12 -m venv data/validation/service-venv
+python3.14 -m venv data/validation/service-venv
 data/validation/service-venv/bin/python -m pip install --only-binary=:all: -r services/control-api/requirements-lock.txt -r services/control-api/requirements.txt
 data/validation/service-venv/bin/python -m pip check
 data/validation/service-venv/bin/python -m unittest discover -s services/control-api -p 'test_*.py' -v
@@ -701,6 +703,36 @@ because its F02 dependency is complete. Documentation-only publication
 uses `[skip ci]` to avoid superseding the active macOS rerun; exact
 candidate release validation is still required.
 
+## F05.2f — Runtime retirement and H03 hosted diagnosis
+
+[ADR-040](adr/ADR-040-python313-floor-python314-preferred.md) supersedes
+Python 3.12 support: host minimum 3.13, preferred 3.14. CI, launcher,
+runtime guards, host/service lock runtime labels, docs and three
+digest-pinned Python container bases changed; actual dependency pins
+unchanged. Verified official Docker OCI index SHA-256 against returned
+manifest bytes. Actual image pull/build/runtime, OS advisory and
+cross-platform acceptance all remain pending; no release waiver.
+
+Two clean independent local copies of source candidate `96bf0e4`,
+reconstructed from exact remote tree `28c5b0e`, fresh Python 3.13.5 and
+3.14.11 binary-only pinned installs, npm ci, Linux x86-64/Bash, Node
+24.24.0, npm 11.21.3: 589/595 tests each (255/259 tools, 262/264 backend,
+72/72 frontend), all eight gates pass including packaged HTTP smoke.
+Fresh isolated Linux Python 3.14 service install, pip check and 4/4
+runtime tests. Independent 3.14 pip-audit 2.10.1 and npm scan pass: 24 host
+pins, 21 service pins, 216 npm dependencies, zero findings in each.
+Actual Python 3.12.16 rejects launcher setup, manifest entry point,
+ASGI package, shared validator and both audit entry points before work.
+
+H03 exact hosted run 51647647891 had three passing host lanes 587/593
+each, isolated service and audit successes; PowerShell 7 retirement
+fixture setup failed, macOS backend reached deadline at last observed
+history-pagination test. Improved bounded test diagnostics without
+changing actual route logic, retry policy or 600-second suite deadline.
+Both formerly identified tests pass in the two new Linux suites; no
+Windows or macOS reproduction/root-cause claim. Inspect exact new hosted
+candidate and reports (F05 and H03 remain Awaiting validation).
+
 ## Settings concurrency investigation
 
 The historically intermittent 409/409 from competing settings PUT requests
@@ -757,7 +789,7 @@ remain to be observed.
 - Settings PUT briefly waits for a SQLite busy lock while retaining revision
   conflicts and fail-closed storage behavior.
 - E08 native walkthroughs and historical evidence contracts are unchanged.
-- Removed Python 3.10/3.11 host support; minimum 3.12, Linux 3.12/3.13 baseline passed.
+- Retired Python 3.12 and older; Python 3.13 minimum, 3.14 preferred. Local Linux 3.13/3.14 full baseline passes; new hosted and image acceptance pending.
 - Updated host dependency lock and verified both online scans pass.
 - Preserved byte-pinned YAML/JSON checkout inputs, including historical manifests.
 - Separated Lab 09/10 nested local HTTP read budgets, reserved real unavailable endpoints, and added fail-closed suite timeout diagnostics.

@@ -1,5 +1,5 @@
 FROM ghcr.io/spiffe/spire-server:1.11.2 AS spire
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FROM python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
 
 RUN install -d -m 0700 -o 1000 -g 1000 /run/spire/bootstrap
 COPY --from=spire /opt/spire/bin/spire-server /opt/spire/bin/spire-server

@@ -1,4 +1,4 @@
-# Dashboard host environment; Python 3.12 minimum (3.12 CI lane).
+# Dashboard host environment; Python 3.13 minimum (3.13 cross-platform CI; Linux 3.14 lane).
 # Version lock, not a hash-verified or independently resolved lock.
 fastapi==0.168.4
 uvicorn==0.34.2

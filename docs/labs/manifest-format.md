@@ -4,11 +4,11 @@ A manifest is declarative metadata, not executable code. Discovery should only s
 
 ## Validation
 
-Requires Python 3.12+ and the pinned dependencies. From repository root:
+Requires Python 3.13+ (3.14 preferred) and the pinned dependencies. From repository root:
 
 ### Bash (Linux/macOS)
 ```bash
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r tools/manifest-requirements.txt
 .venv/bin/python tools/validate_manifest.py examples/lab-manifest.yaml
 .venv/bin/python tools/validate_manifest.py examples/invalid-lab-manifest.yaml
@@ -17,7 +17,7 @@ echo $?
 
 ### Windows PowerShell 5.1/7+
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r tools/manifest-requirements.txt
 .\.venv\Scripts\python.exe tools/validate_manifest.py examples/lab-manifest.yaml
 .\.venv\Scripts\python.exe tools/validate_manifest.py examples/invalid-lab-manifest.yaml

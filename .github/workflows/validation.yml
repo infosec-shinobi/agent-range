@@ -27,7 +27,7 @@ jobs:
             os: ubuntu-24.04
             shell: bash
             label: bash
-            python: "3.12"
+            python: "3.13"
           - id: linux-bash-python314
             os: ubuntu-24.04
             shell: bash
@@ -37,17 +37,17 @@ jobs:
             os: windows-2025
             shell: pwsh
             label: powershell-7
-            python: "3.12"
+            python: "3.13"
           - id: windows-powershell-5.1
             os: windows-2025
             shell: powershell
             label: powershell-5.1
-            python: "3.12"
+            python: "3.13"
           - id: macos-bash
             os: macos-15
             shell: bash
             label: bash
-            python: "3.12"
+            python: "3.13"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -129,7 +129,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
-          python-version: '3.12'
+          python-version: '3.14'
       - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
         with:
           node-version: '24'
@@ -153,7 +153,7 @@ jobs:
           retention-days: 14
 
   control-api:
-    name: Control API (isolated Python 3.12)
+    name: Control API (isolated Python 3.14)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -162,7 +162,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
-          python-version: '3.12'
+          python-version: '3.14'
       - name: Install and test the service separately
         shell: bash
         run: |

@@ -7,8 +7,7 @@ implemented but awaits hosted acceptance. No gateway backend is enabled today.
 
 ## Ordering and prerequisites
 
-- Follow up F05 runtime policy (owner requests retiring Python 3.12; replacement
-  floor to confirm), H03 hosted failures and remaining F05 acceptance separately.
+- F05.2f implements the Python 3.13 minimum/3.14 preferred decision. Review the new hosted results, H03 hosted failures and remaining F05 acceptance separately.
 - Prioritize H02 scoped internal collection and OPA health. SPIRE server/agent
   live checks depend on D01 acceptance, but do not delay collector/OPA or
   independent H04.1 offline work waiting for Docker. H02 is not complete until

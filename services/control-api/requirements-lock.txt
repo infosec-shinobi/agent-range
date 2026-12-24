@@ -1,4 +1,4 @@
-# Linux Python 3.12 control API version lock; separate from the dashboard.
+# Linux Python 3.14 control API version lock; separate from the dashboard.
 PyJWT==2.15.1
 annotated-doc==0.0.7
 annotated-types==0.8.0

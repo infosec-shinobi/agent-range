@@ -127,12 +127,20 @@ class MultiLabHistoryTests(unittest.TestCase):
     def test_composite_identity_and_keyset_pagination(self):
         seen = []
         cursor = None
-        while True:
+        # Exactly nine immutable fixture reports: at most five nonempty pages.
+        # A bad cursor must fail promptly rather than hang the hosted suite.
+        cursors = set()
+        for _ in range(5):
             page = self.page(limit=2, **({"cursor": cursor} if cursor else {}))
+            self.assertTrue(page["runs"], "Pagination returned an unexpected empty page")
             seen.extend((r["lab_id"], r["run_id"]) for r in page["runs"])
             cursor = page["next_cursor"]
             if cursor is None:
                 break
+            self.assertNotIn(cursor, cursors, "Pagination repeated a cursor")
+            cursors.add(cursor)
+        else:
+            self.fail("Pagination exceeded five pages for nine known reports")
         self.assertEqual(len(seen), 9)
         self.assertEqual(len(set(seen)), 9)
         self.assertEqual(len(self.page(lab_id="lab-09")["runs"]), 1)

@@ -1,6 +1,6 @@
 # ADR-037 — Isolated control API dependency and Python 3.14 verification
 
-**Status:** Accepted implementation (F05.2c); actual hosted and Docker acceptance pending.
+**Status:** Accepted implementation (F05.2c); interpreter policy superseded by [ADR-040](ADR-040-python313-floor-python314-preferred.md), separate lock/audit policy retained. Actual Docker acceptance pending.
 
 ## Context
 

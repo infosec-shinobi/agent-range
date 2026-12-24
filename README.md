@@ -14,7 +14,7 @@ Labs 01 and 05–10 are available in dashboard Autopilot. [Lab 05 MCP tool autho
 
 **[System requirements and deployment sizing](docs/system-requirements.md)** — minimum and recommended CPU, RAM, storage and software by profile; hardware figures are planning estimates. No LLM, API key or GPU is needed for the core labs.
 
-**Host runtime:** Python 3.12 or newer (3.12 is the cross-platform hosted baseline; Linux 3.14 has a dedicated hosted lane; other combinations require validation). Recreate virtual environments made with Python 3.10/3.11 before upgrading.
+**Host runtime:** Python 3.13 minimum; Python 3.14 preferred. The cross-platform CI baseline now targets 3.13, with a dedicated Linux 3.14 lane; verify actual results in the [platform matrix](docs/platform-validation.md). Recreate virtual environments made with Python 3.12 or older before upgrading.
 
 All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md). Run the [cross-platform validation baseline](docs/platform-validation.md) with `python -m tools.validate_workspace` in a pinned environment to generate a local platform-specific JSON report without enabling Docker integration. See the [CI and release checklist](docs/release-checklist.md) for the hosted platform matrix and independent host, control API and npm dependency audit; a regression pass does not clear the release security gate. For optional real Lab 01 Docker lifecycle, OPA outage/recovery and exact-image advisory review, follow the [separate container acceptance guide](docs/release-checklist.md#f052d--hosted-review-and-opt-in-container-acceptance).
 

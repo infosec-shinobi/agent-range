@@ -34,12 +34,12 @@ server's own compatibility and resource requirements.
 
 ## Software and platform
 
-**Pending runtime policy migration:** the owner has requested retirement of Python 3.12. The table below describes the current implementation until the replacement floor is confirmed, code/locks/CI migrated and verified. Proposed minimum is 3.13 with 3.14 preferred.
+**Runtime policy:** Python 3.12 and older are no longer supported. Use Python 3.13 minimum or 3.14 (preferred). The three Python-based container builds target an immutable Python 3.14 base; actual Docker and cross-platform acceptance remain scoped separately. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 
 | Component | Requirement / baseline |
 | --- | --- |
 | Operating system | Linux, Windows or macOS; see [platform validation](platform-validation.md) for actually tested combinations. Linux x86-64 and Windows host lanes have hosted results; check backlog for macOS and live Docker acceptance. ARM64 and other combinations need explicit image/runtime qualification. |
-| Python | 3.12 minimum; 3.12 cross-platform CI baseline; Linux 3.14 separately tested. Create a fresh virtual environment; use pinned dependencies, not system-wide installs. |
+| Python | 3.13 minimum and 3.14 preferred; 3.13 cross-platform CI target, dedicated Linux 3.14 lane. Create a fresh virtual environment; use pinned dependencies, not system-wide installs. |
 | Node.js / npm | Node 22 LTS or newer supported LTS for UI setup/build/testing (CI uses Node 24); npm and committed lockfile. Node is not needed to serve an already-built packaged UI. |
 | Git | Required for checkout and updates. |
 | Shell | Bash (Linux/macOS), Windows PowerShell 5.1 or PowerShell 7+. |

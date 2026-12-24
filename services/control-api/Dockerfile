@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
 WORKDIR /app
 COPY services/control-api/requirements.txt services/control-api/requirements-lock.txt ./
 RUN pip install --no-cache-dir -r requirements-lock.txt -r requirements.txt && pip check

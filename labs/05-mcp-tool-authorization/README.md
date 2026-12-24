@@ -33,12 +33,12 @@ All three HTTP listeners run on automatically allocated IPv4 loopback ports in o
 
 ## Prerequisites and setup
 
-From the repository root, use Python 3.12 or later and the existing runner requirements. Use either Bash or PowerShell, not both. If you already have Agent Range's .venv and requirements installed, skip creation/install as appropriate.
+From the repository root, use Python 3.13 or later (3.14 preferred) and the existing runner requirements. Use either Bash or PowerShell, not both. If you already have Agent Range's .venv and requirements installed, skip creation/install as appropriate.
 
 **Bash (Linux/macOS)**
 
 ```bash
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r tools/runner-requirements.txt
 .venv/bin/python -m tools.validate_manifest labs/05-mcp-tool-authorization/manifest.yaml
 ```
@@ -46,7 +46,7 @@ python3.12 -m venv .venv
 **PowerShell (Windows 5.1/7+)**
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r tools/runner-requirements.txt
 .\.venv\Scripts\python.exe -m tools.validate_manifest labs/05-mcp-tool-authorization/manifest.yaml
 ```

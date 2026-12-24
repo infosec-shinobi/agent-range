@@ -51,12 +51,12 @@ This is the nine-span approved-write graph. A denied action does not have the tw
 
 ## Native prerequisites and walkthrough
 
-Python 3.12+ and existing runner requirements. Skip setup if already installed.
+Python 3.13+ (3.14 preferred) and existing runner requirements. Skip setup if already installed.
 
 **PowerShell (5.1/7+)**
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r tools/runner-requirements.txt
 .\.venv\Scripts\python.exe -m tools.validate_manifest labs/08-telemetry/manifest.yaml
 .\.venv\Scripts\python.exe -m tools.run_telemetry_lab
@@ -66,7 +66,7 @@ py -3.12 -m venv .venv
 **Bash (Linux/macOS)**
 
 ```bash
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r tools/runner-requirements.txt
 .venv/bin/python -m tools.validate_manifest labs/08-telemetry/manifest.yaml
 .venv/bin/python -m tools.run_telemetry_lab

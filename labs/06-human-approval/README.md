@@ -41,12 +41,12 @@ flowchart TB
 
 ## Prerequisites
 
-Python 3.12+ with the existing runner requirements. Skip setup if your Agent Range virtual environment is ready.
+Python 3.13+ (3.14 preferred) with the existing runner requirements. Skip setup if your Agent Range virtual environment is ready.
 
 **PowerShell (5.1/7+)**
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r tools/runner-requirements.txt
 .\.venv\Scripts\python.exe -m tools.validate_manifest labs/06-human-approval/manifest.yaml
 ```
@@ -54,7 +54,7 @@ py -3.12 -m venv .venv
 **Bash (Linux/macOS)**
 
 ```bash
-python3.12 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r tools/runner-requirements.txt
 .venv/bin/python -m tools.validate_manifest labs/06-human-approval/manifest.yaml
 ```
