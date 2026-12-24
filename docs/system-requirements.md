@@ -34,6 +34,8 @@ server's own compatibility and resource requirements.
 
 ## Software and platform
 
+**Pending runtime policy migration:** the owner has requested retirement of Python 3.12. The table below describes the current implementation until the replacement floor is confirmed, code/locks/CI migrated and verified. Proposed minimum is 3.13 with 3.14 preferred.
+
 | Component | Requirement / baseline |
 | --- | --- |
 | Operating system | Linux, Windows or macOS; see [platform validation](platform-validation.md) for actually tested combinations. Linux x86-64 and Windows host lanes have hosted results; check backlog for macOS and live Docker acceptance. ARM64 and other combinations need explicit image/runtime qualification. |
