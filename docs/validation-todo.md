@@ -1070,6 +1070,17 @@ python -m tools.run_retirement_lab --verify-run RUN_ID
 [Lab 10 guide](../labs/10-retirement/README.md) ·
 [ADR-019](adr/ADR-019-local-retirement-recertification.md)
 
-## H03–H05 / I08 — Optional live model-provider acceptance (planned)
+## H03–H05 / I08 — Optional live model-provider acceptance
+
+- [x] H03 targeted contract tests: `python -m unittest dashboard.backend.test_model_gateway_contract -v` — 12/12 pass on Linux Python 3.12.16, no networking, new dependencies or real credentials. Roadmap snapshot check passes.
+- [ ] H03 exact main commit full pinned baseline: `python -m tools.validate_workspace` after pinned Python install and `npm ci` in dashboard/frontend. Verify all eight gates and both Python suites (12 additional backend tests over F05.2d); review Linux 3.12/3.14, Windows PowerShell 5.1/7 and macOS, plus service/advisory checks and artifacts. Connector-only subset available locally; no full checkout credentials, no full baseline claim. F05.2d run 51462238653 attempt 2 six completed successes and macOS in progress at review; a new main push may supersede it. No manual Docker workflow runs in returned repository run list.
+- [ ] H04 separately pin and build each provider profile with synthetic upstream, then verify actual ingress identity, bound policy verdict, secret-reference resolution, total budget reservation/reconciliation with restart and concurrent calls, deadlines, fail-closed outage, egress allowlist, DNS/TLS/redirect handling, cross-environment and direct bypass denial. H03 only checks declarative limits and syntax; it provides no enforcement or deployment.
+- [ ] H05/I08 review safe local settings, apply/restart, approval window, isolated developer access and raw-secret exclusion from all exports and observed evidence; verify no model required by core flows.
+
+## System requirements and sizing
+
+- [ ] Qualify each applicable [sizing tier](system-requirements.md) on fresh pinned hosts/VMs. Record actual CPU/RAM, OS/arch, Docker VM allocation, free disk before/after image pulls and builds, startup times, peak memory/CPU, scenario pass/cleanup and evidence growth. Native and Lab 01 tiers first, then concurrent Free Lab and optional model gateways after H04; revise estimates based on observations. No hardware measurements have been collected yet.
+
+## Live provider acceptance (H04–H05 / I08)
 
 - [ ] After implementation, opt in to one commercial test model with an owner-provided scoped key and one DIY/self-hosted test endpoint (authenticated when configured). Verify authorized agent routing, denied unapproved routes, invalid/revoked credentials, unreachable upstream, bounded request/token budgets, destination isolation, consent and no silent fallback. Record pinned versions and sanitized results only; never collect raw keys, prompts containing sensitive data or provider billing details in shared evidence. Synthetic CI remains offline; run actual calls only with owner consent and a defined cost budget.

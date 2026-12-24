@@ -12,9 +12,15 @@ Labs 01 and 05–10 are available in dashboard Autopilot. [Lab 05 MCP tool autho
 
 [Start the dashboard](dashboard/README.md#b07--packaged-host-startup) · [Follow the Lab 01 walkthrough](dashboard/README.md#j05--guided-lab-01-walkthrough) · [Open the Free Lab guide](dashboard/README.md#free-lab-workspace) · [View the roadmap](ROADMAP.md) · [Development handoff](docs/development-handoff.md)
 
+**[System requirements and deployment sizing](docs/system-requirements.md)** — minimum and recommended CPU, RAM, storage and software by profile; hardware figures are planning estimates. No LLM, API key or GPU is needed for the core labs.
+
 **Host runtime:** Python 3.12 or newer (3.12 is the cross-platform hosted baseline; Linux 3.14 has a dedicated hosted lane; other combinations require validation). Recreate virtual environments made with Python 3.10/3.11 before upgrading.
 
 All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md). Run the [cross-platform validation baseline](docs/platform-validation.md) with `python -m tools.validate_workspace` in a pinned environment to generate a local platform-specific JSON report without enabling Docker integration. See the [CI and release checklist](docs/release-checklist.md) for the hosted platform matrix and independent host, control API and npm dependency audit; a regression pass does not clear the release security gate. For optional real Lab 01 Docker lifecycle, OPA outage/recovery and exact-image advisory review, follow the [separate container acceptance guide](docs/release-checklist.md#f052d--hosted-review-and-opt-in-container-acceptance).
+
+## Optional model gateways
+
+[H03 provider contract](docs/adr/ADR-039-model-gateway-provider-contract.md) defines gateway selection (none, LiteLLM, Bifrost) independently of upstream choice (synthetic, commercial BYOK or DIY/self-hosted API). The default is no model and offline operation. The contract and offline examples are implemented; live gateways, real model calls, credential resolution and budget/egress enforcement are not enabled yet (H04/H05/I08).
 
 ## Two views of agent security
 

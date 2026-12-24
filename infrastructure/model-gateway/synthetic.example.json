@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scope_id": "example-lab",
+  "generation": "00000000000000000000000000000000",
+  "gateway": "litellm",
+  "routes": [
+    {
+      "route_id": "fixture-chat",
+      "agent_ids": ["example-agent"],
+      "upstream": "synthetic",
+      "model": "fixture-chat",
+      "endpoint": null,
+      "credential_ref": null,
+      "allow_real_calls": false,
+      "limits": {
+        "timeout_seconds": 15,
+        "max_input_tokens": 256,
+        "max_output_tokens": 64,
+        "max_requests": 5,
+        "max_total_tokens": 1600,
+        "max_cost_cents": 0
+      }
+    }
+  ]
+}
