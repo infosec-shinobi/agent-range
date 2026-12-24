@@ -30,14 +30,14 @@ Observability, identity validation, authorization, and governance are continuous
 | Review/evolve | Revalidate owner, capabilities, identity, policy | Roll out reviewed version | Recertification and change record |
 | Retire/revoke | Mark retired, remove permissions and trust | Stop runtime, deny remaining requests | Revocation and retirement tests |
 
-## Three separate state machines
+## Three separate target state machines
 
 - **Registry:** draft → pending approval → approved → active → suspended → retired
 - **Identity:** unprovisioned → active → rotated/revoked
 - **Runtime:** stopped → running → quarantined/terminated
 
-Do not assume a transition in one state machine automatically completes the other two. Lifecycle orchestration must reconcile states and produce evidence of success or failure.
+These are target conceptual states, not a claim that every state is implemented. Lab 01 uses draft/active/suspended/retired registry states, not an enterprise approval workflow; Lab 06 is a separate exact-approval fixture; Lab 09/10 exercise bounded local authority and retirement. Integrated identity/runtime reconciliation remains D06 and follow-up work. Do not assume a transition in one state machine automatically completes the other two. Lifecycle orchestration must reconcile states and produce evidence of success or failure.
 
-## First end-to-end demonstration
+## Lab 01 bounded demonstration
 
 A registered read-only analyst agent retrieves a synthetic record, attempts an unauthorized deletion, and is then suspended. Its read succeeds before suspension, deletion is denied, and all subsequent protected actions are denied after suspension, including with an otherwise valid token.

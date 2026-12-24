@@ -9,6 +9,7 @@ The native control catalog is a versioned, vendor-neutral **draft design framewo
 | [0.2](controls.json) | 13 | 71 | Current draft; 30 refined original IDs and 41 new planned controls |
 | [0.1](history/0.1.json) | 8 | 30 | Immutable historical snapshot for G01, G02 and G07 |
 
+- [F06 architecture and manifest coverage review](../architecture/current-implementation-review.md): technical inventory of current authored scenario links and an advanced design backlog, separate from observed evidence.
 - [Control matrix](control-matrix.md): concise overview of canonical IDs, profile membership, owners, enforcement points and lab status.
 - [Control handbook](control-catalog.md): full objectives, risks, architecture patterns, technology categories, positive/negative acceptance criteria and proposed evidence requirements.
 - [Control profile design](profiles.md): foundational + sensitive data, high autonomy and multi-agent overlays; additive custom organizational design; explicit capability triggers and architecture examples.

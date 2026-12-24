@@ -673,6 +673,34 @@ exit 1 and `passed: false`. No actual image scan/hosted Docker execution,
 no dependency pin changes or new online dependency audit in this increment.
 The previous exact hosted audit is separate from the new candidate.
 
+## F05.2e — Hosted review and acceptance handoff (2026-12-24)
+
+Exact F05.2d [run 51462238653](https://github.com/infosec-shinobi/agent-range/actions/runs/51462238653)
+at `90ec76a`: six jobs succeeded. Linux 3.12, Linux 3.14, Windows PS5.1
+and PS7 logs each record tools 257 (four skips), backend 252 (two
+skips), frontend 72, 575/581 passes, all eight gates and summary artifacts
+uploaded. Backend suite elapsed times respectively 119.14, 110.11,
+267.58 and 430.33 seconds. No change to timeout. Isolated control
+API 4/4 and all three dependency inventory checks passed, audit artifact
+uploaded. macOS attempt 1 cancelled; no successful current result.
+
+Requested a **macOS-only rerun** of that same candidate through GitHub
+Actions; GitHub acknowledged it and attempt 2 macOS job
+[159634591849](https://github.com/infosec-shinobi/agent-range/actions/runs/51462238653/job/159634591849)
+was queued at review. Do not count queued work as a pass. The manual
+[Docker acceptance workflow](https://github.com/infosec-shinobi/agent-range/actions/workflows/lab01-docker-validation.yml)
+had zero runs; the connector lacked manual dispatch and the browser
+was signed out. It must still be explicitly started by an authenticated
+repository user. Docker/Trivy unavailable locally; no runtime/image
+acceptance claim.
+
+F05 implementation is now **Awaiting validation** (not Complete);
+F04/E08 and all release gates remain independently open. No code
+change in this follow-up. F06 architecture/catalog review may proceed
+because its F02 dependency is complete. Documentation-only publication
+uses `[skip ci]` to avoid superseding the active macOS rerun; exact
+candidate release validation is still required.
+
 ## Settings concurrency investigation
 
 The historically intermittent 409/409 from competing settings PUT requests

@@ -26,34 +26,27 @@ See [Control plane vs. data plane](docs/architecture/control-plane-vs-data-plane
 ## Architecture at a glance
 
 ```mermaid
-flowchart TB
-  subgraph CP["Security control plane"]
-    REG["Governance & lifecycle: registry, approvals, state"]
-    ID["Identity & trust: Keycloak, SPIRE"]
-    POL["Policy & authorization: OPA, OpenFGA"]
-    RESP["Response orchestration: suspension, revocation"]
-    REG --> ID
-    REG --> POL
-    REG --> RESP
+flowchart LR
+  subgraph HOST["Host-local Agent Range"]
+    UI["Dashboard / CLI"]
+    EV["Evidence and scoped control coverage"]
   end
-  subgraph DP["Execution / data plane"]
-    AG["Agent runtime"]
-    TOOL["Tool / MCP enforcement gateway"]
-    MODEL["Model gateway: optional LiteLLM / Bifrost (planned)"]
-    API["Mock enterprise APIs & data"]
-    AG --> TOOL --> API
-    AG --> MODEL
-  end
-  ID -. "identity verification" .-> TOOL
-  POL -. "policy decisions" .-> TOOL
-  RESP -. "containment" .-> AG
-  RESP -. "deny/revoke" .-> TOOL
-  TOOL --> OBS["Telemetry: OpenTelemetry, Loki, Tempo, Grafana"]
-  AG --> OBS
-  MODEL --> OBS
+  UI --> L1["Lab 01 Docker design: Keycloak, SQLite registry, OPA, gateway"]
+  UI --> N["Labs 05–10: separate native security fixtures"]
+  UI --> S["Sandbox: isolated comparison"]
+  UI --> F["Free Lab: persistent owned environments"]
+  L1 --> EV
+  N --> EV
+  T["Target enterprise capabilities — not deployed as one stack"]
+  T -. "future integration" .-> L1
+  T -. "bounded demonstrations" .-> N
 ```
 
-**Important:** The diagram separates *logical responsibility* from deployment location. The gateway is in the data plane but acts as a **policy enforcement point (PEP)**. OPA provides decisions, not enforcement by itself. Observability spans both planes. The model gateway is not a substitute for tool-level authorization.
+The [reference architecture](docs/architecture/reference-architecture.md)
+distinguishes the implemented Lab 01 Compose design, native learning paths
+and proposed enterprise target. The [F06 architecture and catalog review](docs/architecture/current-implementation-review.md)
+lists exact manifest design coverage and advanced control gaps. No diagram
+is an observation of a live deployment or enterprise control effectiveness.
 
 ## Intended audiences
 

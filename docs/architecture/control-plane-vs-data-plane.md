@@ -8,17 +8,19 @@ The **execution / data plane** runs agents, calls models, invokes tools, and acc
 
 This is a **logical separation**, not necessarily a set of distinct clusters or networks.
 
-| Component | Plane / function | Responsibility | Candidate implementation |
+The table distinguishes the implemented scoped lab behavior from the enterprise target; see [F06 current review](current-implementation-review.md).
+
+| Component | Plane / function | Responsibility | Current scope and target |
 | --- | --- | --- | --- |
-| Agent registry | Control: governance/lifecycle | Inventory, owner, purpose, version, approval, status | FastAPI + PostgreSQL |
-| Identity & trust | Control: identity | Authenticate humans/services, establish workload identity, revoke trust | Keycloak, SPIRE |
-| Policy decision point | Control: authorization | Decide whether an identified subject may perform a specific action on a resource in context | OPA; OpenFGA later |
-| Lifecycle orchestration | Control: coordination | Propagate suspension, retirement, access and runtime changes | Registry events + controllers |
-| Agent runtime | Data: execution | Plan and execute work | Python agent in Docker |
-| Tool/MCP gateway | Data: enforcement | Verify identity, check policy, enforce decision, audit invocation | FastAPI proxy |
-| Model gateway | Data: model access | Route and govern model calls, budgets and rate limits | LiteLLM |
-| Enterprise API/data | Data: protected resource | Enforce resource-specific permissions and data boundaries | Synthetic REST API |
-| Telemetry & response | Cross-cutting | Observe both planes; detect and coordinate containment | OpenTelemetry, Loki, Tempo, Grafana |
+| Agent registry | Control: governance/lifecycle | Inventory, owner, purpose, version, approval, status | Lab 01 FastAPI + SQLite; production inventory/owner review proposed |
+| Identity & trust | Control: identity | Authenticate humans/services, establish workload identity, revoke trust | Lab 01 Keycloak; standalone SPIRE scaffold; integrated workload trust proposed |
+| Policy decision point | Control: authorization | Decide whether an identified subject may perform a specific action on a resource in context | Lab 01 OPA; native fixture decisions; OpenFGA candidate only |
+| Lifecycle orchestration | Control: coordination | Propagate suspension, retirement, access and runtime changes | Lab 01 registry transitions; native containment/retirement fixtures; integrated controllers proposed |
+| Agent runtime | Data: execution | Plan and execute work | Host runner and synthetic fixtures; Free Lab isolated experiment pending Docker acceptance |
+| Tool/MCP gateway | Data: enforcement | Verify identity, check policy, enforce decision, audit invocation | Lab 01 FastAPI gateway; native MCP fixture |
+| Model gateway | Data: model access | Route and govern model calls, budgets and rate limits | LiteLLM/Bifrost proposed, H03–H05 |
+| Enterprise API/data | Data: protected resource | Enforce resource-specific permissions and data boundaries | Lab 01 synthetic gateway response; separate native protected-effect fixtures; independent production API enforcement proposed |
+| Telemetry & response | Cross-cutting | Observe both planes; detect and coordinate containment | Lab 08 native OTLP/Trace Explorer; optional Collector pending Docker; centralized backends proposed |
 
 ## Critical boundaries
 
@@ -34,7 +36,7 @@ This is a **logical separation**, not necessarily a set of distinct clusters or 
 
 **Control plane compromise matters.** Protect registry writes, policy changes, signing keys, and response APIs with distinct administrative roles, audit logs, and change review.
 
-## Example request path
+## Target example request path
 
 1. Agent is registered and approved, with an accountable owner and allowed capabilities.
 2. Agent authenticates with a distinct identity. Later labs use SPIRE for workload attestation.
@@ -45,7 +47,7 @@ This is a **logical separation**, not necessarily a set of distinct clusters or 
 7. Logs and traces correlate identity, policy version, decision, resource and result.
 8. On suspension, the next request is denied even if a token has not expired. Credential revocation and runtime containment follow; their completion is independently checked.
 
-## Control-plane and data-plane failure scenarios
+## Target control-plane and data-plane failure scenarios
 
 | Scenario | Expected secure behavior |
 | --- | --- |
