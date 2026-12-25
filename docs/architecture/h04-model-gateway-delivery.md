@@ -3,15 +3,12 @@
 Owner approved staged delivery on 2026-12-24. The formal H04 roadmap package
 remains Open; these increments do not increase the roadmap package total.
 [H03 provider contract](../adr/ADR-039-model-gateway-provider-contract.md) is
-implemented but awaits hosted acceptance. No gateway backend is enabled today.
+implemented; subsequent hosted baseline includes its regression suite, while actual provider acceptance remains pending. No gateway backend is enabled today.
 
 ## Ordering and prerequisites
 
 - F05.2f implements the Python 3.13 minimum/3.14 preferred decision. Review the new hosted results, H03 hosted failures and remaining F05 acceptance separately.
-- Prioritize H02 scoped internal collection and OPA health. SPIRE server/agent
-  live checks depend on D01 acceptance, but do not delay collector/OPA or
-  independent H04.1 offline work waiting for Docker. H02 is not complete until
-  scoped internal health/freshness, outage and recovery are validated.
+- H02.1–H02.5 implementation is delivered and Awaiting validation. Actual Linux/Docker Desktop, D01-dependent SPIRE and desktop qualification remain open. Begin H04.1 independently without claiming live H02 acceptance; qualify each provider separately before marking it supported.
 - Review pinned gateway releases and image dependencies before implementing each
   adapter. Do not infer identical behavior from their shared API style. Add scoped
   health observations as each adapter lands, respecting [ADR-008](../adr/ADR-008-service-observation-contract.md).

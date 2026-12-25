@@ -11,7 +11,7 @@ unchanged throughout.
 | H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
 | H02.3 | Implemented; fixture validation; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
 | H02.4 | Implemented (H02.4a–c); live acceptance pending | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
-| H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
+| H02.5 | Acceptance harness implemented; live qualification pending | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
 ## H02.1 implementation boundary
 
@@ -483,3 +483,70 @@ acceptance: exercise no-scope and registry-unavailable default behavior,
 two scopes and mid-request switching/rotation/revocation, stale health and
 deployment independently, refresh/timeout recovery, topology selection,
 keyboard focus, mobile layout, and dark/light contrast. See H02.5.
+
+## H02.5 — Isolation and recovery acceptance
+
+H02 implementation is complete; the parent is **Awaiting validation**, not
+Complete. This increment adds a cross-layer offline acceptance suite and a
+separate opt-in two-project Docker qualification. H04.1 offline synthetic
+model work can proceed without treating unavailable live H02 checks as passed.
+
+### Offline acceptance
+
+```bash
+python -m unittest dashboard.backend.test_observation_isolation -v
+python -m tools.validate_workspace
+```
+
+The cross-layer tests use real temporary SQLite, atomic files, the actual
+FastAPI read routes and deterministic clocks. They verify two independent
+scope/generation records including enabled, disabled and pending state,
+selective outage and recovery, independent deployment/health expiry,
+same-generation resume, cross-scope replay, rotation, revocation and
+unaffected neighbor. Deployment/health inputs are synthetic; these tests are
+not evidence of Docker networking, deployed control effectiveness or live
+workload identity. The offline validator now explicitly removes all five
+Docker integration opt-in flags from child processes, including the three
+observation flags, even if the parent shell set them.
+
+### Explicit two-project Docker qualification
+
+Use a dedicated **local** Docker Engine or Docker Desktop context, the
+pinned host dependencies, Docker Compose, and a qualified non-root writable
+bind owner/group as in H02.2. Do not use a shared production daemon or remote
+Docker context. This test checks the existing pinned local-context/daemon
+identity before each command, refuses a random project name collision, and
+only creates two disposable OPA/collector projects with no published host
+ports. It does not start Keycloak, registry, gateway, SPIRE, OpenBao or any
+LLM. Build/pull of the pinned images may require network access, but no
+external model requests are made. Allocate time for first image build and
+the real 30-second stale window.
+
+Bash:
+```bash
+EAS_RUN_OBSERVATION_ISOLATION_INTEGRATION=1 python -m unittest dashboard.backend.test_observation_isolation_docker -v
+```
+
+PowerShell:
+```powershell
+$env:EAS_RUN_OBSERVATION_ISOLATION_INTEGRATION = '1'
+try { python -m unittest dashboard.backend.test_observation_isolation_docker -v }
+finally { Remove-Item Env:EAS_RUN_OBSERVATION_ISOLATION_INTEGRATION -ErrorAction SilentlyContinue }
+```
+
+| Qualification case | Required observed result |
+| --- | --- |
+| Independent projects | Exact registration and generation labels; only OPA and collector are started, no published ports, separate internal networks and sole writable output mounts; non-root/read-only collector and capability drop. |
+| Cross-network reachability | Each healthy collector cannot connect directly to the other disposable project's verified OPA observation-network address; both still observe their own OPA. |
+| Selective outage/recovery | Stop one project's OPA only; its health becomes unavailable and deployment stopped, neighbor remains available/running; restart restores a newer available check with same service identity. |
+| Collector interruption and replay | Stop one collector; its health becomes stale and independent deployment inventory expires to unknown. Neighbor continues sampling. Copy the neighbor's real snapshot into the stopped writer directory; rejection cannot renew freshness. Restore the original snapshot and recreate the collector with resume; observe newer availability. |
+| Replacement and rotation | Force-recreate one disposable OPA under the old generation; trusted inventory rejects changed service identity. Down the old project, rotate the registration and confirm copied old generation data is rejected; new deployment/collector must become available independently. |
+| Revocation and cleanup | Down and revoke the first scope; its inventory is unavailable, the second scope continues independently. Cleanup attempts both projects and checks Docker container/network/volume labels for leftovers. If daemon identity changes, stop rather than clean another daemon; inspect and remove only the disposable test projects on the original context. |
+
+Record platform, Docker and Compose versions, immutable image IDs printed by
+the test, actual observations, cleanup and any failure. The executable test
+is opt-in and was skipped locally because Docker is unavailable; no successful
+live qualification is claimed. Continue to run the H02.2 and D01-dependent
+H02.3 live qualification and the H02.4c desktop checklist separately. Close
+H02 only after those actual acceptance results are recorded, including the
+Linux and Docker Desktop mount/network semantics.

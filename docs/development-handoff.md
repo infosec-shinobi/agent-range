@@ -21,6 +21,24 @@ docs/ADRs. Verify the Next line, status, prerequisites and acceptance criteria
 against the actual implementation. Continue from the current roadmap even if
 earlier notes are stale.
 
+## Current continuation checkpoint (2026-12-24)
+
+Next implementation: [H04.1 — deterministic synthetic model backend and shared
+provider adapter](architecture/h04-model-gateway-delivery.md). H02.1–H02.5
+implementation is delivered, with explicit [live acceptance backlog](validation-todo.md#h02--scoped-internal-monitoring):
+H02 remains Awaiting validation, not Complete. Do not repeat H02 design or
+treat the missing actual Docker/Desktop/SPIRE and browser checks as passed.
+H03 provider contract is implemented; begin H04.1 offline independently,
+using [ADR-039](adr/ADR-039-model-gateway-provider-contract.md) and the H04
+five-increment plan. H04.2 LiteLLM and H04.3 Bifrost are separate pinned
+optional profiles, followed by H04.4 commercial BYOK/DIY APIs and H04.5
+cross-provider validation. No LLM remains the default; no real credentials,
+paid calls or external model egress in baseline. Preserve scope/generation,
+identity, authorization, secret reference, budget and isolation boundaries.
+Python 3.13 minimum, 3.14 preferred. Review the latest exact hosted CI; macOS
+is temporarily nonblocking/manual advisory, revisit January–February 2027.
+No required Linux/Windows/control API/audit gate is waived.
+
 ## Vision
 
 Agent Range is a portable, interactive agent security laboratory and enterprise

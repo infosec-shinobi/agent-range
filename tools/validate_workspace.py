@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "dashboard/frontend"
 LOCK = ROOT / "dashboard/backend/requirements-lock.txt"
 SUITES = {"tools": "tools", "backend": "dashboard/backend"}
-DOCKER_FLAGS = ("EAS_RUN_INTEGRATION", "EAS_RUN_FREE_LAB_INTEGRATION")
+DOCKER_FLAGS = ("EAS_RUN_INTEGRATION", "EAS_RUN_FREE_LAB_INTEGRATION",
+                "EAS_RUN_OBSERVATION_INTEGRATION", "EAS_RUN_SPIRE_OBSERVATION_INTEGRATION",
+                "EAS_RUN_OBSERVATION_ISOLATION_INTEGRATION")
 MANUAL_CHECKS = ("powershell_or_bash_lab_walkthroughs", "interactive_browser",
                  "lab01_docker", "free_lab_docker", "spire_openbao_collector")
 MARKER = "AGENT_RANGE_UNITTEST_COUNTS="

@@ -34,6 +34,11 @@ class ValidationTests(unittest.TestCase):
         with patch.object(v, "invoke", return_value=result), contextlib.redirect_stdout(io.StringIO()):
             return v.check_result("test", ["fixed"], parser=parser)
 
+    def test_observation_opt_in_flags_are_explicitly_removed(self):
+        self.assertTrue({"EAS_RUN_OBSERVATION_INTEGRATION",
+                         "EAS_RUN_SPIRE_OBSERVATION_INTEGRATION",
+                         "EAS_RUN_OBSERVATION_ISOLATION_INTEGRATION"} <= set(v.DOCKER_FLAGS))
+
     def test_opt_in_flags_removed_only_from_child_environment(self):
         with patch.dict(os.environ, {key: "1" for key in v.DOCKER_FLAGS}):
             env = v.offline_environment()
