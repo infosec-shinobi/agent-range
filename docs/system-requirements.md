@@ -32,9 +32,11 @@ additional disk. A GPU is optional for CPU-capable inference but may be
 necessary for acceptable speed with larger models. Follow the chosen model
 server's own compatibility and resource requirements.
 
+The optional H02.2 internal observation collector is configured with a 128 MiB memory ceiling, 0.5 CPU and 32 PIDs per collector; actual image disk use, startup and resource consumption remain unmeasured. Budget for one per registered environment when qualified; it does not add an LLM, GPU or external connectivity requirement. See the [collector acceptance guide](architecture/h02-internal-monitoring-delivery.md#reproducible-acceptance).
+
 ## Software and platform
 
-**Runtime policy:** Python 3.12 and older are no longer supported. Use Python 3.13 minimum or 3.14 (preferred). The three Python-based container builds target an immutable Python 3.14 base; actual Docker and cross-platform acceptance remain scoped separately. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
+**Runtime policy:** Python 3.12 and older are no longer supported. Use Python 3.13 minimum or 3.14 (preferred). The four Python-based container builds (including the opt-in H02.2 collector) target an immutable Python 3.14 base; actual Docker and cross-platform acceptance remain scoped separately. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 
 | Component | Requirement / baseline |
 | --- | --- |

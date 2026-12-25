@@ -117,3 +117,5 @@ A loopback TCP success or Docker container state can inform narrower checks but 
 Implement OPA collection first as the H02 integration fixture, then exercise both SPIRE adapters after D01 resolves bootstrap. Record each environment and observed outage/recovery result before closing H02. J04 uses the contract for topology status. I01 and I06 reuse the same scope and generation rules for persistent environments.
 
 Implementation tracking: [H02 five-increment delivery plan](../architecture/h02-internal-monitoring-delivery.md). H02.1 implements the normalized local file handoff only; live adapter, lifecycle, UI and deployment acceptance remain open.
+
+H02.2 adds a fixed OPA probe and opt-in collector/network overlay following the pinned 0.70.0 health signature; [implementation and acceptance instructions](../architecture/h02-internal-monitoring-delivery.md#h022-implementation-boundary). B03 is unchanged. Live Docker and trusted lifecycle remain pending.

@@ -1,0 +1,32 @@
+# Explicit H02.2 opt-in overlay. Never included by default.
+# The trusted operator provisions exactly one empty output directory per generation.
+services:
+  opa:
+    networks: [default, observation]
+  observation-collector:
+    build:
+      context: .
+      dockerfile: services/observation-collector/Dockerfile
+    user: "${EAS_OBSERVATION_UID:?set a non-root writable output owner}:${EAS_OBSERVATION_GID:?set a non-root writable output group}"
+    environment:
+      EAS_OBSERVATION_SCOPE: "${EAS_OBSERVATION_SCOPE:?set registered scope}"
+      EAS_OBSERVATION_GENERATION: "${EAS_OBSERVATION_GENERATION:?set generation}"
+      EAS_OBSERVATION_MODE: "${EAS_OBSERVATION_MODE:?set new or resume}"
+    networks: [observation]
+    volumes:
+      - type: bind
+        source: "${EAS_OBSERVATION_DIR:?set dedicated existing absolute output directory}"
+        target: /observations
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    init: true
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+networks:
+  observation:
+    internal: true

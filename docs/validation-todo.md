@@ -5,6 +5,8 @@ Use the latest `main`. Record the platform, Docker Engine and Compose versions w
 
 ## F05 · CI and release validation
 
+- [x] Exact H02.1 hosted [run 51696453535](https://github.com/infosec-shinobi/agent-range/actions/runs/51696453535) at `138d6c9`: Linux 3.13/3.14 and Windows PS5.1/PS7 each passed all eight gates, 603/609 (259 tools, 278 backend, 72 frontend; six skips), service/audit successful. Prior PS7 retirement failures did not recur; macOS cancelled and release acceptance remains open.
+
 - [x] Reviewed exact F05.2f hosted [run 51680164290](https://github.com/infosec-shinobi/agent-range/actions/runs/51680164290) at `714070f`: Linux 3.13 and 3.14, Windows PS5.1, isolated control API and dependency audit successful. Windows PS7 tools 259 tests, backend 261 run with one failure (real retirement-to-containment run status error), one setup error (missing audit event must fail) and two skips. macOS cancelled. No root cause established; F05 remains awaiting validation.
 
 [Release checklist](release-checklist.md) · [ADR-035](adr/ADR-035-ci-release-gates.md)
@@ -1081,8 +1083,10 @@ python -m tools.run_retirement_lab --verify-run RUN_ID
 [Five-increment delivery plan](architecture/h02-internal-monitoring-delivery.md) · [ADR-008](adr/ADR-008-service-observation-contract.md)
 
 - [x] H02.1: Linux Python 3.13.5, 14/14 targeted actual filesystem and deterministic clock tests: scope/generation, intent, strict schema and bounds, sequence replay, atomic interruption, linked files/directories, resume and stale latch. No live service observed. Full Linux 3.13.5 baseline from exact reconstructed 714070f tree plus H02.1 changes: all eight gates, 603/609 regressions (259 tools, 278 backend, 72 frontend; six skips), packaged smoke passed.
-- [ ] H02.1 hosted supported-platform regression and real Docker/Desktop writable bind-mount, atomic replacement, linked/reparse handling and process interruption; verify same-generation restart and clean per-generation directory lifecycle.
-- [ ] H02.2: fixed OPA native HTTP adapter, restricted collector and monitoring network; validate real pinned OPA outage/recovery and response semantics, budgets, no published port, no sockets/credentials/app data mounts, no untrusted workloads on monitoring network.
+- [x] H02.1 exact hosted baseline passed Linux 3.13/3.14 and both Windows shells; macOS cancelled.
+- [ ] H02.1 real Docker/Desktop writable bind-mount, atomic replacement, linked/reparse handling and process interruption; verify same-generation restart and clean per-generation directory lifecycle.
+- [x] H02.2: fixed OPA native HTTP adapter (pinned source contract), bounded sequential collector, restricted opt-in overlay, seven-pin audited-host subset image lock and Dockerfile, 25/25 H02.1/H02.2 targeted tests on Linux 3.13.5. Corrected existing root .dockerignore exclusion of control API lock. Actual loopback HTTP tests, static Compose constraints, no live OPA image or container build. Full Linux 3.13.5 candidate all eight gates, 614/621 regressions (259 tools, 290 backend, 72 frontend, seven skips); final narrow malformed-status handling and Docker test assertion changes rechecked with 25/25 targeted fixtures and one opt-in skip. Exact final hosted matrix pending.
+- [ ] H02.2: run explicit [Docker lifecycle acceptance](architecture/h02-internal-monitoring-delivery.md#reproducible-acceptance) on dedicated Linux Docker and Docker Desktop; verify actual 200/connection failure/200 snapshots, sequence resume, real network and mount isolation, no published port/privileges/other mounts, clean resources and pinned collector/OPA image IDs and image advisories. Verify Docker build context also includes the existing control API lock. No Docker executable locally; opt-in integration skipped. Record exact platform and versions.
 - [ ] H02.3: SPIRE server and agent native readiness separately after D01 actual enrollment/restart; no socket exposure and exact failure semantics.
 - [ ] H02.4: trusted inventory and generation lifecycle, serialized refresh, versioned API and dashboard/topology integration; independent deployment versus availability versus control effectiveness.
 - [ ] H02.5: real cross-project isolation, collector interruption/recovery, disabled/pending/stale lifecycle, Linux and Docker Desktop acceptance. H02 remains in progress.

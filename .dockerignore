@@ -7,3 +7,14 @@ services/control-api/**
 !services/control-api/Dockerfile
 !services/control-api/app.py
 !services/control-api/requirements.txt
+!services/control-api/requirements-lock.txt
+!services/observation-collector/
+services/observation-collector/**
+!services/observation-collector/Dockerfile
+!services/observation-collector/requirements-lock.txt
+!dashboard/
+dashboard/**
+!dashboard/backend/
+dashboard/backend/**
+!dashboard/backend/service_observation.py
+!dashboard/backend/observation_collector.py

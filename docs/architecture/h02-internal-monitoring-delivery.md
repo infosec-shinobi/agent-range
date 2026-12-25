@@ -8,8 +8,8 @@ unchanged throughout.
 | Milestone | State | Deliverable and acceptance boundary |
 | --- | --- | --- |
 | H02.1 | Implemented; fixture validation | Scoped snapshot codec, sequence recovery, atomic writer, host reader and normalized projection. Test actual filesystem I/O and deterministic clock/failure cases without Docker. |
-| H02.2 | Next | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
-| H02.3 | Planned; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
+| H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
+| H02.3 | Next; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
 | H02.4 | Planned | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
 | H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
@@ -60,9 +60,8 @@ does not provide durable monotonic clock state across host restarts.
 Projection includes intent and adapter coverage from registration, unknown
 deployment, and control effectiveness always not_assessed. Disabled services
 remain disabled regardless of reachability. Pending or missing sample is
-unknown; stale includes original state and check time. This is a filesystem
-contract, not yet a collector service, API, dashboard update or live OPA/SPIRE
-observation. Trusted directory ownership and a dedicated writable mount are
+unknown; stale includes original state and check time. This milestone is a filesystem contract, not itself an API, dashboard update
+or live OPA/SPIRE observation. Trusted directory ownership and a dedicated writable mount are
 essential; the reader does not defend against a privileged host attacker
 replacing the directory hierarchy during a read or a compromised collector
 misrepresenting its own observations.
@@ -80,3 +79,93 @@ atomic update failure, restart/replay, and stale behavior. Symlink cases can
 skip when the OS disallows symlink creation. Docker and Desktop validation,
 live network segmentation and adapter-specific response criteria are tracked
 in the [validation backlog](../validation-todo.md).
+
+## H02.2 implementation boundary
+
+The [OPA adapter and sampler](../../dashboard/backend/observation_collector.py)
+uses one fixed, unauthenticated GET to `http://opa:8181/health`. No endpoint,
+header, credentials or transport setting is accepted from environment or
+snapshot data. The [pinned OPA 0.70.0 health API](https://github.com/open-policy-agent/opa/blob/v0.70.0/docs/content/rest-api.md#health-api)
+documents 200 with an empty JSON object for a healthy built-in policy query,
+and 500 plus a documented error object when unhealthy. The adapter implements
+those exact signatures; other statuses, wrong media type/encoding, malformed
+or oversized responses, and unrecognized 500 bodies remain unknown.
+Connection failure and timeout are unavailable; a timeout carries no status
+under v1. No response body or provider detail is persisted. This is built-in
+health only, not bundle/plugin readiness, policy correctness, authorization,
+or deployment inventory.
+
+One sequential probe starts on a ten-second interval; the entire async HTTP
+operation has a three-second deadline, not merely a per-read timeout. The
+response body has a 64 KiB cap, no compression or redirects, no environment
+proxy and no persistent cookies. The host session's pinned HTTP client
+dependencies are reused as a seven-pin, no-deps collector image lock. The
+collector has a read-only root, no capabilities, no-new-privileges, an
+explicit non-root numeric user/group, resource ceilings (128 MiB memory,
+0.5 CPU, 32 PIDs), no published ports and only one writable directory.
+It cannot start if root UID or GID is supplied. Resource ceilings are
+configuration, not measured sizing; Docker/Desktop still need qualification.
+
+The explicit [Compose overlay](../../compose.observation.yaml) attaches only
+OPA and the collector to a separate internal network; OPA also keeps its
+default network for the existing gateway. The collector is not on the
+default, identity or experiment network and has no socket, credential or
+data mount. Monitoring network membership permits connectivity to OPA itself,
+not an application-layer authorization boundary. No automatic launcher or
+dashboard registration is enabled yet. Base Compose and B03 remain unchanged.
+The host operator supplies one canonical dedicated existing output directory,
+scope/generation, the matching non-root UID/GID (on Linux use the output
+owner's IDs), and explicit new/resume mode. Never use an existing lab or
+sensitive directory. The Docker Desktop bind ownership and atomic replacement
+semantics are pending.
+
+New mode requires no final snapshot; resume mode requires a valid matching
+final snapshot. Stop the previous writer before recreating with resume.
+Do not automatically restart a failed writer or reset its sequence. A damaged
+directory/generation requires a new registration and dedicated directory; H02.4
+will own lifecycle and serialized registration. The host remains responsible
+for exclusivity, generation state and cleaning temporary siblings left by
+process termination. The current collector registers only OPA intent;
+other component intent is unknown until trusted inventory is integrated.
+
+### Reproducible acceptance
+
+Default offline test (supported Python, pinned host environment):
+
+```bash
+python -m unittest dashboard.backend.test_observation_collector dashboard.backend.test_service_observation -v
+```
+
+Separate **explicit** local Docker acceptance (dedicated Docker context,
+non-root host output ownership, no existing project modified). The test
+creates a random project and temporary output directory, starts only OPA and
+the collector, verifies the actual snapshot, inspects mount/network/port and
+privilege boundaries, stops/restores OPA, checks strictly later unavailable
+and available states, then recreates only the collector with resume. It
+removes the disposable project in a finally block. No model or external
+provider is called. Record Docker Engine/Compose version and OS; a shared
+daemon or remote Docker context without local bind support is unsuitable.
+On Linux use a non-root user/group with access to Docker; on Desktop validate
+that the default numeric UID/GID 65532 can write the shared temporary
+directory or set explicitly qualified EAS_OBSERVATION_UID/GID. No root
+fallback is supported.
+
+Bash:
+
+```bash
+EAS_RUN_OBSERVATION_INTEGRATION=1 python -m unittest dashboard.backend.test_observation_docker -v
+```
+
+PowerShell:
+
+```powershell
+$env:EAS_RUN_OBSERVATION_INTEGRATION = '1'
+try { python -m unittest dashboard.backend.test_observation_docker -v }
+finally { Remove-Item Env:EAS_RUN_OBSERVATION_INTEGRATION -ErrorAction SilentlyContinue }
+```
+
+The opt-in test is skipped by default. Record actual pinned image IDs and
+advisories separately for the new collector image, and do not enable
+automatic orchestration until H02.4/H02.5 acceptance. This implementation
+does not qualify the live OPA image, Docker build, Compose merge, isolation
+or Desktop bind mounts in environments without Docker.
