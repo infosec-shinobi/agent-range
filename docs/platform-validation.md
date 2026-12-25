@@ -87,7 +87,7 @@ The new manual Docker workflow and image scan remain separate.
 
 ## F05.2f runtime policy migration
 
-The current version gate rejects Python 3.12 and older. CI targets Python 3.13 on Linux, Windows and macOS, plus Linux 3.14. Python 3.14 is preferred; isolated control API and manual Docker host checks also use 3.14. Previous results above are historical, not acceptance of the new candidate. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
+The current version gate rejects Python 3.12 and older. CI targets Python 3.13 on Linux and Windows, plus Linux 3.14. macOS 3.13 is temporarily a separate manually dispatched advisory workflow (owner decision 2026-12-24); revisit January–February 2027. This does not certify macOS or waive the four required lanes. Python 3.14 is preferred; isolated control API and manual Docker host checks also use 3.14. Previous results above are historical, not acceptance of the new candidate. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 
 **Local F05.2f development validation (2026-12-24):** reconstructed the remote
 main tree byte-for-byte (400 files, tree `28c5b0e`) using the authorized

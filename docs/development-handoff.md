@@ -41,7 +41,7 @@ single-vendor demo or compliance attestation engine.
 
 ## Persistent implementation principles
 
-- Python 3.13 minimum and 3.14 preferred for host lab runners and FastAPI backend; React, TypeScript and Vite frontend. The cross-platform CI baseline targets 3.13 with a separate Linux 3.14 lane; the control API, SPIRE bootstrap and Free Lab experiment images target digest-pinned Python 3.14. Check actual hosted and image acceptance separately. Recreate Python 3.12 or older venvs. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
+- Python 3.13 minimum and 3.14 preferred for host lab runners and FastAPI backend; React, TypeScript and Vite frontend. The required CI baseline targets Linux/Windows 3.13 with a separate Linux 3.14 lane; macOS is temporarily manual/advisory until January–February 2027 review (see validation backlog; no macOS qualification claim); the control API, SPIRE bootstrap and Free Lab experiment images target digest-pinned Python 3.14. Check actual hosted and image acceptance separately. Recreate Python 3.12 or older venvs. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 - Docker Compose where useful; lightweight, deterministic local fixtures when
   full infrastructure is unnecessary. Core labs require no paid LLM or
   external AI provider. Actual protected operations are synthetic and scoped.

@@ -9,8 +9,8 @@ unchanged throughout.
 | --- | --- | --- |
 | H02.1 | Implemented; fixture validation | Scoped snapshot codec, sequence recovery, atomic writer, host reader and normalized projection. Test actual filesystem I/O and deterministic clock/failure cases without Docker. |
 | H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
-| H02.3 | Next; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
-| H02.4 | Planned | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
+| H02.3 | Implemented; fixture validation; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
+| H02.4 | Next | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
 | H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
 ## H02.1 implementation boundary
@@ -169,3 +169,90 @@ advisories separately for the new collector image, and do not enable
 automatic orchestration until H02.4/H02.5 acceptance. This implementation
 does not qualify the live OPA image, Docker build, Compose merge, isolation
 or Desktop bind mounts in environments without Docker.
+
+## H02.3 — SPIRE readiness adapters
+
+The fixed profile `opa-spire` extends the same registered snapshot with
+exactly three sequential samples: OPA, SPIRE server, SPIRE agent. The
+existing default OPA-only collector is unchanged. A trusted operator selects
+the additional [identity observation overlay](../../compose.observation.identity.yaml)
+after base, identity, and OPA observation overlays. This enables static
+[server](../../infrastructure/spire/server.observation.conf) and
+[agent](../../infrastructure/spire/agent.observation.conf) health listener
+templates on port 8082 internally, while preserving all baseline D01
+configuration and token generation. The agent template is mounted read-only
+into the existing networkless bootstrap; the collector sees neither
+bootstrap data nor Server/Workload API sockets. Server and agent retain the
+identity network and join a separate internal identity-observation network;
+OPA stays on its separate observation network, and only the restricted
+collector joins both. No host ports are published by any of those services.
+These are static design constraints; validate effective Compose and actual
+container membership. SPIRE listeners bind on both attached container
+interfaces; other trusted identity-network members can reach them. Network
+membership does not constrain the reachable service ports or authenticate a
+health response.
+
+Verified against v1.11.2 upstream
+[server](https://github.com/spiffe/spire/blob/v1.11.2/doc/spire_server.md#health-check-configuration),
+[agent](https://github.com/spiffe/spire/blob/v1.11.2/doc/spire_agent.md#health-check-configuration),
+[shared HTTP handler](https://github.com/spiffe/spire/blob/v1.11.2/pkg/common/health/health.go),
+[cache](https://github.com/spiffe/spire/blob/v1.11.2/pkg/common/health/cache.go),
+[server check](https://github.com/spiffe/spire/blob/v1.11.2/pkg/server/server.go)
+and [agent check](https://github.com/spiffe/spire/blob/v1.11.2/pkg/agent/agent.go).
+Both use native GET `/ready` with JSON subsystem details: 200 ready, 500
+not ready. The adapter requires the correct role marker, an empty role
+details object on 200, and on 500 allows null (initial check), empty role
+details (aggregate failure), or the expected role-specific error field
+(`get_bundle_err` or `make_new_x509_err`). Unknown/wrong/ambiguous role,
+unexpected statuses or malformed responses are unknown. Duplicate JSON keys,
+non-JSON constants, excess size and unsupported encoding are rejected.
+Other subsystem details are opaque, never persisted or logged. These
+markers are format checks, **not cryptographic service identities**.
+
+The native shared checker caches readiness (one-second initial checks until
+all ready, one-minute steady-state checks). The server top-level check
+fetches its local bundle; the agent's top-level check probes its local
+Workload API and only treats gRPC Unavailable as failing that call.
+Therefore agent readiness may remain available during server interruption,
+and a fresh collector sample can reflect cached native readiness rather than
+a new upstream check. No token issuance, enrollment, SVID validity, workload
+authorization, server dependency connectivity, or control effectiveness is
+inferred. Verify those independently in D01/D06 and the lab assertions.
+
+All three fixed checks share H02.2 bounds (three seconds per request,
+64 KiB body, no redirects/proxies), at most three sequential requests per
+batch, on ten-second start intervals without overlap/catch-up. Publish one
+atomic snapshot only after all results. Profile changes require a **new
+generation and dedicated output directory**, not resuming an OPA-only
+snapshot as an identity snapshot. Intent for other services remains unknown.
+No dashboard registration/inventory is implemented. Actual SPIRE enrollment
+and outage/recovery have not been executed in the local environment.
+
+### H02.3 live qualification after D01
+
+First complete the existing [D01 bootstrap acceptance](../validation-todo.md#d01--spire-bootstrap)
+on a dedicated Docker context. Run the H02.3 independent disposable project
+test (same non-root output owner requirements as H02.2):
+
+```bash
+EAS_RUN_SPIRE_OBSERVATION_INTEGRATION=1 python -m unittest dashboard.backend.test_spire_observation_docker -v
+```
+
+```powershell
+$env:EAS_RUN_SPIRE_OBSERVATION_INTEGRATION = '1'
+try { python -m unittest dashboard.backend.test_spire_observation_docker -v }
+finally { Remove-Item Env:EAS_RUN_SPIRE_OBSERVATION_INTEGRATION -ErrorAction SilentlyContinue }
+```
+
+The test starts only OPA, SPIRE server and collector before the agent;
+expects independent server available / agent unavailable, then starts the
+agent via D01 bootstrap and waits for both native readiness responses.
+Inspect actual mount, isolated network membership, and no published ports;
+stop/restart server separately from agent. Do not require agent to report
+unavailable when server stops; record its actual cached/local state and
+independent D01 evidence. Stop/restart the agent to validate a newer
+unavailable and recovered observation. Finally remove only the random
+project and its volumes/networks. Record pinned image IDs, Docker versions,
+startup/recovery durations and actual readiness semantics. On Linux/Desktop,
+verify writable mount and isolated network boundaries. This test is
+explicitly skipped by default, not evidence of a real SPIRE run.

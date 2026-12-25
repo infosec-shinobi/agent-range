@@ -1,0 +1,20 @@
+# H02.3: explicit fourth overlay, after base, identity and observation.
+# Do not use with an existing D01 project; re-register a fresh generation.
+services:
+  spire-server:
+    networks: [identity, identity-observation]
+    volumes:
+      - ./infrastructure/spire/server.observation.conf:/etc/spire/server/server.conf:ro
+  spire-bootstrap:
+    # Bootstrap still has no network; only its static config template changes.
+    volumes:
+      - ./infrastructure/spire/agent.observation.conf:/opt/spire/bootstrap/agent.conf:ro
+  spire-agent:
+    networks: [identity, identity-observation]
+  observation-collector:
+    environment:
+      EAS_OBSERVATION_PROFILE: opa-spire
+    networks: [observation, identity-observation]
+networks:
+  identity-observation:
+    internal: true

@@ -1,0 +1,49 @@
+# Temporarily manual/advisory per owner direction (review Jan-Feb 2027).
+# Retain honest results and artifacts without queuing macOS on main/PR pushes.
+name: Agent Range macOS advisory
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-advisory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: Advisory baseline (macos-bash)
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r dashboard/backend/requirements-lock.txt
+          cd dashboard/frontend
+          npm ci --no-audit --no-fund
+      - name: Validate (Bash, non-Docker)
+        id: validate_bash
+        shell: bash
+        run: .venv/bin/python -m tools.validate_workspace --shell bash --report data/validation/ci-report.json
+      - name: Upload advisory validation summary
+        if: ${{ always() && (steps.validate_bash.outcome == 'success' || steps.validate_bash.outcome == 'failure') }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: validation-macos-advisory-${{ github.run_attempt }}
+          path: data/validation/ci-report.json
+          if-no-files-found: error
+          retention-days: 14

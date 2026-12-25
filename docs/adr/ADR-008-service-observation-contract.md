@@ -119,3 +119,5 @@ Implement OPA collection first as the H02 integration fixture, then exercise bot
 Implementation tracking: [H02 five-increment delivery plan](../architecture/h02-internal-monitoring-delivery.md). H02.1 implements the normalized local file handoff only; live adapter, lifecycle, UI and deployment acceptance remain open.
 
 H02.2 adds a fixed OPA probe and opt-in collector/network overlay following the pinned 0.70.0 health signature; [implementation and acceptance instructions](../architecture/h02-internal-monitoring-delivery.md#h022-implementation-boundary). B03 is unchanged. Live Docker and trusted lifecycle remain pending.
+
+H02.3 adds the fixed SPIRE server/agent readiness profile and separate opt-in identity observation network. [Pinned readiness semantics and D01-dependent live qualification](../architecture/h02-internal-monitoring-delivery.md#h023--spire-readiness-adapters). A fresh collector observation may reflect cached native readiness, not new upstream connectivity or identity issuance.

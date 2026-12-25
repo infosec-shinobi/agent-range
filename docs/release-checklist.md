@@ -24,12 +24,12 @@ does not fail fast, so one host failure does not hide other host results.
 | Baseline (linux-bash) | ubuntu-24.04 | Bash | Python 3.13 / Node 24 |
 | Baseline (windows-powershell-7) | windows-2025 | PowerShell 7+ | Python 3.13 / Node 24 |
 | Baseline (windows-powershell-5.1) | windows-2025 | Windows PowerShell 5.1 | Python 3.13 / Node 24 |
-| Baseline (macos-bash) | macos-15 | Bash | Python 3.13 / Node 24 |
+| Advisory baseline (macos-bash), separate manual workflow | macos-15 | Bash | Python 3.13 / Node 24 |
 | Baseline (linux-bash-python314), added F05.2c | ubuntu-24.04 | Bash | Python 3.14 / Node 24 |
 | Dependency audit | ubuntu-24.04 | Bash | Python 3.14 / pip-audit 2.10.1 / npm on Node 24 |
 | Control API, added F05.2c | ubuntu-24.04 | Bash | isolated Python 3.14 version lock and contract tests |
 
-Current table reflects F05.2f runtime migration; historical 3.12 results below are retained unchanged. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
+Current table reflects F05.2f runtime migration and 2026-12-24 temporary owner-directed macOS exception. macOS is now [manual/advisory](../.github/workflows/macos-advisory.yml), not blocking automatic CI or release candidates. Review January–February 2027; do not claim macOS support without passing actual qualification. Linux and both Windows lanes, service/audit and Docker/manual acceptance remain required. The macOS workflow reports genuine failures; no continue-on-error or suppression. Historical 3.12 results below are retained unchanged. See [ADR-040](adr/ADR-040-python313-floor-python314-preferred.md).
 
 The two Windows jobs check the actual shell version before declaring the
 shell label. Each baseline creates an isolated venv, installs the Python
@@ -763,8 +763,9 @@ remain to be observed.
 - [x] Shared F04 command and CI workflow implemented; local policy and
   negative report tests pass.
 - [x] Local advisory audit executed; host findings **block release**.
-- [ ] Clean exact commit on all five CI baseline lanes, archived validation reports
+- [ ] Clean exact commit on all four required CI baseline lanes, archived validation reports
   with all eight required automated checks, inspect actual skip reasons.
+- [ ] Advisory macOS review January–February 2027: inspect capacity, run manual exact-revision workflow, investigate actual timeout if it recurs, and restore required coverage on owner review. Track as deferred, not a release blocker during temporary exception; macOS remains unqualified.
 - [x] Remediate observed host Python findings; independent clean candidate
   scans return zero Python/npm findings. Re-run on each release candidate;
   no skipped/unavailable scan or unresolved finding treated as pass.

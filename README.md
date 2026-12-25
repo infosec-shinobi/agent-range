@@ -14,13 +14,13 @@ Labs 01 and 05–10 are available in dashboard Autopilot. [Lab 05 MCP tool autho
 
 **[System requirements and deployment sizing](docs/system-requirements.md)** — minimum and recommended CPU, RAM, storage and software by profile; hardware figures are planning estimates. No LLM, API key or GPU is needed for the core labs.
 
-**Host runtime:** Python 3.13 minimum; Python 3.14 preferred. The cross-platform CI baseline now targets 3.13, with a dedicated Linux 3.14 lane; verify actual results in the [platform matrix](docs/platform-validation.md). Recreate virtual environments made with Python 3.12 or older before upgrading.
+**Host runtime:** Python 3.13 minimum; Python 3.14 preferred. The required CI baseline targets Linux/Windows 3.13, with a dedicated Linux 3.14 lane; macOS is temporarily manual/advisory (review January–February 2027); verify actual results in the [platform matrix](docs/platform-validation.md). Recreate virtual environments made with Python 3.12 or older before upgrading.
 
 All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.md). Run the [cross-platform validation baseline](docs/platform-validation.md) with `python -m tools.validate_workspace` in a pinned environment to generate a local platform-specific JSON report without enabling Docker integration. See the [CI and release checklist](docs/release-checklist.md) for the hosted platform matrix and independent host, control API and npm dependency audit; a regression pass does not clear the release security gate. For optional real Lab 01 Docker lifecycle, OPA outage/recovery and exact-image advisory review, follow the [separate container acceptance guide](docs/release-checklist.md#f052d--hosted-review-and-opt-in-container-acceptance).
 
 ## Optional internal monitoring
 
-[H02.2 OPA collector](docs/architecture/h02-internal-monitoring-delivery.md#h022-implementation-boundary) implements a restricted, opt-in Compose overlay for a fixed internal health endpoint. Scoped atomic observations are separate from host-loopback health, deployment inventory and control assertions. Default deployment is unchanged; live Docker/Desktop acceptance and dashboard integration remain pending.
+[H02.2/H02.3 OPA and SPIRE collector](docs/architecture/h02-internal-monitoring-delivery.md#h022-implementation-boundary) implements a restricted, opt-in Compose overlay for fixed internal OPA health and optional SPIRE server/agent readiness endpoints. SPIRE live qualification depends on D01. Scoped atomic observations are separate from host-loopback health, deployment inventory and control assertions. Default deployment is unchanged; live Docker/Desktop acceptance and dashboard integration remain pending.
 
 ## Optional model gateways
 

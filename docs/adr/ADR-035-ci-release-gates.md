@@ -77,3 +77,7 @@ the workflow policy and audit failure semantics, not actual hosted
 execution. Existing platform acceptance remains queued. See the
 [release checklist](../release-checklist.md) for observed scan outcomes,
 limits and remaining work.
+
+## Temporary macOS advisory policy (2026-12-24)
+
+Owner-directed capacity mitigation: remove macOS from the automatic push/PR matrix and retain it as a separate [manual advisory workflow](../../.github/workflows/macos-advisory.yml), with genuine success/failure and summary artifacts. macOS does not block ongoing development or release candidates during the exception; do not claim qualified macOS support without an actual pass. Linux 3.13/3.14, Windows PS5.1/7, isolated control API and advisory scans remain mandatory. Existing runtime and image acceptance gates are unchanged; do not waive actual Windows failures. No branch protection or required-check configuration was changed. Review capacity and actual macOS execution in January–February 2027; restore the required lane only after a reviewed successful exact-revision run and diagnosis of any backend timeout. Owner-reported capacity does not establish the cause of a job that started and timed out. [Follow-up](../validation-todo.md#f05--ci-and-release-validation).

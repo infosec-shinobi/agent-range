@@ -24,13 +24,12 @@ class WorkflowTests(unittest.TestCase):
         rows = baseline["strategy"]["matrix"]["include"]
         self.assertEqual({(row["os"], row["shell"], row["label"]) for row in rows}, {
             ("ubuntu-24.04", "bash", "bash"), ("windows-2025", "pwsh", "powershell-7"),
-            ("windows-2025", "powershell", "powershell-5.1"), ("macos-15", "bash", "bash"),
+            ("windows-2025", "powershell", "powershell-5.1"),
         })
-        self.assertEqual(len({row["id"] for row in rows}), 5)
+        self.assertEqual(len({row["id"] for row in rows}), 4)
         self.assertEqual({(row["id"], row["python"]) for row in rows}, {
             ("linux-bash", "3.13"), ("linux-bash-python314", "3.14"),
             ("windows-powershell-7", "3.13"), ("windows-powershell-5.1", "3.13"),
-            ("macos-bash", "3.13"),
         })
         setup = next(step for step in baseline["steps"] if step.get("uses", "").startswith("actions/setup-python@"))
         self.assertEqual(setup["with"]["python-version"], "${{ matrix.python }}")
@@ -48,6 +47,30 @@ class WorkflowTests(unittest.TestCase):
                     self.assertRegex(step["uses"], r"^actions/(checkout|setup-python|setup-node|upload-artifact)@[a-f0-9]{40}$")
                 if step.get("uses", "").startswith("actions/checkout@"):
                     self.assertEqual(step["with"]["persist-credentials"], "false")
+
+    def test_macos_advisory_is_manual_independent_and_honest(self):
+        mac = yaml.load((ROOT / ".github/workflows/macos-advisory.yml").read_text(encoding="utf-8"),
+                        Loader=yaml.BaseLoader)
+        self.assertEqual(set(mac["on"]), {"workflow_dispatch"})
+        self.assertEqual(mac["permissions"], {"contents": "read"})
+        self.assertNotEqual(mac["concurrency"]["group"], self.workflow["concurrency"]["group"])
+        self.assertEqual(set(mac["jobs"]), {"baseline"})
+        job = mac["jobs"]["baseline"]
+        self.assertEqual(job["runs-on"], "macos-15")
+        self.assertNotIn("continue-on-error", job)
+        self.assertNotIn("needs", job)
+        steps = job["steps"]
+        for step in steps:
+            self.assertNotIn("continue-on-error", step)
+            if "uses" in step:
+                self.assertRegex(step["uses"], r"^actions/(checkout|setup-python|setup-node|upload-artifact)@[a-f0-9]{40}$")
+        commands = "\n".join(step.get("run", "") for step in steps)
+        self.assertIn("pip install -r dashboard/backend/requirements-lock.txt", commands)
+        self.assertIn("npm ci --no-audit --no-fund", commands)
+        self.assertIn("tools.validate_workspace --shell bash --report data/validation/ci-report.json", commands)
+        self.assertIn("steps.validate_bash.outcome == 'failure'", steps[-1]["if"])
+        self.assertEqual(steps[-1]["with"]["if-no-files-found"], "error")
+        self.assertTrue(all("needs" not in job for job in self.workflow["jobs"].values()))
 
     def test_literal_shell_steps_cover_each_matrix_lane(self):
         # GitHub's first hosted run rejected matrix expressions in steps.shell.

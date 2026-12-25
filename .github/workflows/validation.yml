@@ -43,11 +43,6 @@ jobs:
             shell: powershell
             label: powershell-5.1
             python: "3.13"
-          - id: macos-bash
-            os: macos-15
-            shell: bash
-            label: bash
-            python: "3.13"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
