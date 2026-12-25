@@ -112,6 +112,9 @@ strict schema, consent, credential-reference shape, endpoint syntax, route
 and scope binding, token bounds, safe representation and both examples.
 Network creation is prohibited in default and matrix tests. No package or
 lockfile change. Real authentication, budget state, secret resolution,
-egress control, gateway deployment and invocation are explicitly unimplemented.
+egress control, gateway deployment and invocation were explicitly unimplemented
+in H03. H04.1 subsequently implements only the offline fixture and durable
+synthetic budget reservations in [ADR-041](ADR-041-offline-synthetic-model-provider.md);
+real provider enforcement remains future work.
 See [validation backlog](../validation-todo.md#h03h05--i08--optional-live-model-provider-acceptance)
 and [Free Lab isolation](ADR-010-free-lab-environments.md).

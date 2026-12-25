@@ -23,14 +23,16 @@ earlier notes are stale.
 
 ## Current continuation checkpoint (2026-12-24)
 
-Next implementation: [H04.1 — deterministic synthetic model backend and shared
-provider adapter](architecture/h04-model-gateway-delivery.md). H02.1–H02.5
+Next implementation: [H04.2 — pinned optional LiteLLM profile and security
+assertions](architecture/h04-model-gateway-delivery.md). H04.1 implemented the
+[offline fixture and shared adapter](adr/ADR-041-offline-synthetic-model-provider.md),
+with explicit scoped durable synthetic reservations; actual gateway, ingress
+identity, transport and egress remain unqualified. H02.1–H02.5
 implementation is delivered, with explicit [live acceptance backlog](validation-todo.md#h02--scoped-internal-monitoring):
 H02 remains Awaiting validation, not Complete. Do not repeat H02 design or
 treat the missing actual Docker/Desktop/SPIRE and browser checks as passed.
-H03 provider contract is implemented; begin H04.1 offline independently,
-using [ADR-039](adr/ADR-039-model-gateway-provider-contract.md) and the H04
-five-increment plan. H04.2 LiteLLM and H04.3 Bifrost are separate pinned
+H03 provider contract is implemented; use [ADR-039](adr/ADR-039-model-gateway-provider-contract.md)
+and ADR-041 with the H04 five-increment plan. H04.2 LiteLLM and H04.3 Bifrost are separate pinned
 optional profiles, followed by H04.4 commercial BYOK/DIY APIs and H04.5
 cross-provider validation. No LLM remains the default; no real credentials,
 paid calls or external model egress in baseline. Preserve scope/generation,

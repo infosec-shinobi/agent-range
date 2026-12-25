@@ -24,7 +24,7 @@ All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.
 
 ## Optional model gateways
 
-[H03 provider contract](docs/adr/ADR-039-model-gateway-provider-contract.md) defines gateway selection (none, LiteLLM, Bifrost) independently of upstream choice (synthetic, commercial BYOK or DIY/self-hosted API). The default is no model and offline operation. The contract and offline examples are implemented; live gateways, real model calls, credential resolution and budget/egress enforcement are not enabled yet (H04/H05/I08).
+[H03 provider contract](docs/adr/ADR-039-model-gateway-provider-contract.md) defines gateway selection (none, LiteLLM, Bifrost) independently of upstream choice (synthetic, commercial BYOK or DIY/self-hosted API). The default is no model and offline operation. The contract, offline examples and [H04.1 local synthetic provider](docs/adr/ADR-041-offline-synthetic-model-provider.md) are implemented. The opt-in in-process fixture has deterministic output, strict route admission and durable synthetic request/byte-unit budget reservations; it has no LLM or network. Live gateways, actual ingress authentication, real model calls, credential resolution, real cost/egress enforcement and UI selection remain future work (H04/H05/I08).
 
 ## Two views of agent security
 

@@ -3,7 +3,7 @@
 Owner approved staged delivery on 2026-12-24. The formal H04 roadmap package
 remains Open; these increments do not increase the roadmap package total.
 [H03 provider contract](../adr/ADR-039-model-gateway-provider-contract.md) is
-implemented; subsequent hosted baseline includes its regression suite, while actual provider acceptance remains pending. No gateway backend is enabled today.
+implemented; subsequent hosted baseline includes its regression suite, while actual provider acceptance remains pending. H04.1 implements an explicitly invoked in-process synthetic fixture; no gateway service is enabled today.
 
 ## Ordering and prerequisites
 
@@ -19,7 +19,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| H04.1 | Open | Deterministic synthetic model backend and shared provider adapter interface | Local scoped fixture, deterministic output without an LLM, explicit route, bounded requests, no credential/network egress; positive and negative real local assertions and independent request counts. |
+| H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; hosted qualification pending. |
 | H04.2 | Open | LiteLLM pinned optional profile and security assertions | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Open | Bifrost pinned optional profile and equivalent assertions | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Open | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
@@ -30,3 +30,10 @@ contract refinement as warranted, recorded validation limitations and an atomic
 commit. H04 is not Complete until the parent criteria and required acceptance
 are met; no implicit support for untested upstreams. No raw keys, prompts,
 provider errors, billing records or raw upstream destinations in evidence.
+
+H04.2 is next. Adapt the H04.1 typed dispatch contract to a fixed local
+synthetic HTTP facade only after reviewing the pinned LiteLLM release.
+Do not expose the trusted in-process adapter or ledger as agent ingress.
+Protect the approval-generation ledger lifecycle, enforce the real identity
+and authorization boundary before dispatch, and keep fixture byte units
+separate from actual provider metering.
