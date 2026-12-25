@@ -2,6 +2,7 @@
 
 Only a trusted local operator CLI may register/rotate/revoke. No Docker
 or browser-supplied filesystem paths, profiles or deployment state.
+Trusted inventory inspection is performed separately by the local CLI.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import stat
 from threading import Lock
 from uuid import uuid4
 
+from dashboard.backend.deployment_observation import Deployment, DeploymentError, DeploymentReader
 from dashboard.backend.observation_collector import OPA_ADAPTERS, IDENTITY_ADAPTERS
 from dashboard.backend.service_observation import (
     ObservationError, ObservationReader, Registration, _directory, _linked, _unique,
@@ -122,6 +124,7 @@ class Registry:
             with closing(sqlite3.connect(uri, uri=True, timeout=1.0)) as db, db:
                 if write:
                     db.execute("CREATE TABLE IF NOT EXISTS scopes (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+                    db.execute("CREATE TABLE IF NOT EXISTS deployments (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
                     db.execute("BEGIN IMMEDIATE")
                 yield db
         except (OSError, sqlite3.Error, ObservationError):
@@ -174,6 +177,7 @@ class Registry:
             _ensure_directory(target.parent)
             target.mkdir(mode=0o700, exist_ok=False)
             _directory(target)
+            db.execute("DELETE FROM deployments WHERE id = ?", (scope_id,))
             db.execute("INSERT OR REPLACE INTO scopes(id, body) VALUES (?, ?)",
                        (scope_id, json.dumps(scope.public(), separators=(",", ":"))))
         return scope
@@ -184,8 +188,52 @@ class Registry:
             current = self._get(db, scope_id)
             if current is None or current.registration.generation != previous:
                 raise RegistryError("generation_conflict")
+            db.execute("DELETE FROM deployments WHERE id = ?", (scope_id,))
             db.execute("DELETE FROM scopes WHERE id = ?", (scope_id,))
         # Never delete a possibly mounted directory or stop any container.
+
+    @staticmethod
+    def _deployment(db, scope):
+        # Read old H02.4a databases without writing/migrating from the API.
+        if db is None or db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='deployments'"
+        ).fetchone() is None:
+            return None
+        row = db.execute("SELECT body FROM deployments WHERE id = ?",
+                         (scope.registration.scope_id,)).fetchone()
+        try:
+            return None if row is None else Deployment.decode(row[0], scope.registration.generation)
+        except DeploymentError:
+            raise RegistryError("registry_unavailable") from None
+
+    def deployment(self, scope):
+        with self._db() as db:
+            if self._get(db, scope.registration.scope_id) != scope:
+                raise RegistryError("generation_conflict")
+            return self._deployment(db, scope)
+
+    def publish_deployment(self, scope, record, previous):
+        """CAS against both the registered generation and prior inspection."""
+        reg = scope.registration
+        with self._db(write=True) as db:
+            if self._get(db, reg.scope_id) != scope:
+                raise RegistryError("generation_conflict")
+            current = self._deployment(db, scope)
+            if current != previous:
+                raise RegistryError("inventory_conflict")
+            try:
+                candidate = Deployment.decode(record.encode(), reg.generation)
+            except (DeploymentError, ObservationError):
+                raise RegistryError("registry_unavailable") from None
+            if current and (candidate.checked_at <= current.checked_at
+                            or (current.engine is not None and candidate.engine != current.engine)
+                            or not set(current.identities) <= set(candidate.identities)):
+                raise RegistryError("inventory_conflict")
+            if candidate.result != "observed" and (candidate.engine != (current.engine if current else None)
+                or candidate.identities != (current.identities if current else ())):
+                raise RegistryError("inventory_conflict")
+            db.execute("INSERT OR REPLACE INTO deployments(id, body) VALUES (?, ?)",
+                       (reg.scope_id, candidate.encode()))
 
 
 class ObservationInventory:
@@ -220,11 +268,15 @@ class ObservationInventory:
             if entry is None or entry[0] != scope:
                 reader = ObservationReader(self.registry.directory_for(scope), scope.registration,
                                            wall=self.wall, monotonic=self.monotonic)
-                self._readers[scope_id] = (scope, reader)
+                deployment_reader = DeploymentReader(wall=self.wall, monotonic=self.monotonic)
+                self._readers[scope_id] = (scope, reader, deployment_reader)
             else:
-                reader = entry[1]
+                reader, deployment_reader = entry[1:]
             ingestion = reader.refresh()
             rows = reader.observations()
+            deployments = deployment_reader.project(self.registry.deployment(scope))
+            for row in rows:
+                row["deployment"] = deployments[row["service_id"]]
             # CLI mutations are external to the in-process lock. Recheck the
             # durable registration after reading before projecting the sample.
             if self.registry.get(scope_id) != scope:

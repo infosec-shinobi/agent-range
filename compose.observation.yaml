@@ -1,9 +1,22 @@
 # Explicit H02.2 opt-in overlay. Never included by default.
 # The trusted operator provisions exactly one empty output directory per generation.
 services:
+  keycloak:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
+  registry:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
+  gateway:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
   opa:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
     networks: [default, observation]
   observation-collector:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
     build:
       context: .
       dockerfile: services/observation-collector/Dockerfile

@@ -21,13 +21,21 @@ def main(argv=None, registry=None):
     revoke = commands.add_parser("revoke")
     revoke.add_argument("scope")
     revoke.add_argument("--expected-generation", required=True)
+    inspect = commands.add_parser("inspect")
+    inspect.add_argument("scope")
+    inspect.add_argument("--expected-generation", required=True)
     show = commands.add_parser("show")
     show.add_argument("scope")
     commands.add_parser("list")
     args = parser.parse_args(argv)
     registry = registry or Registry(ROOT/"data"/"observations")
     try:
-        if args.command == "list":
+        if args.command == "inspect":
+            from tools.inspect_observation_deployment import inspect
+            result = inspect(registry, args.scope, args.expected_generation)
+            print(json.dumps(result, indent=2))
+            return 0 if result["result"] == "observed" else 1
+        elif args.command == "list":
             result = {"scopes": [scope.public() for scope in registry.list()]}
         elif args.command == "revoke":
             registry.revoke(args.scope, args.expected_generation)

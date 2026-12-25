@@ -10,7 +10,7 @@ unchanged throughout.
 | H02.1 | Implemented; fixture validation | Scoped snapshot codec, sequence recovery, atomic writer, host reader and normalized projection. Test actual filesystem I/O and deterministic clock/failure cases without Docker. |
 | H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
 | H02.3 | Implemented; fixture validation; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
-| H02.4 | In progress (H02.4a implemented) | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
+| H02.4 | In progress (H02.4a/b implemented) | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
 | H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
 ## H02.1 implementation boundary
@@ -264,8 +264,8 @@ Deliver this increment in three independently reviewable slices:
 | Slice | Status | Boundary |
 | --- | --- | --- |
 | H02.4a | Implemented; local fixture validation | Trusted host-owned scope registration, generation rotation/revocation, serialized refresh and versioned read-only API. |
-| H02.4b | Next | Trusted explicit deployment-state inspection, scoped to the exact registered project and generation; independent freshness, unknown and unavailable states. No Docker access from the dashboard. |
-| H02.4c | Planned | Dashboard scope selection and topology projection; display intent, deployment, observational availability/freshness and control effectiveness separately. |
+| H02.4b | Implemented; fixture validation, live Docker pending | Trusted explicit deployment-state inspection, scoped to the exact registered project and generation; independent freshness, unknown and unavailable states. No Docker access from the dashboard. |
+| H02.4c | Next | Dashboard scope selection and topology projection; display intent, deployment, observational availability/freshness and control effectiveness separately. |
 
 ### H02.4a — Local registration and API
 
@@ -331,8 +331,9 @@ An in-process serialized reader refreshes the exact registered generation,
 evicts replaced scopes, and rechecks registration before returning. This
 preserves the monotonic freshness latch within the existing single dashboard
 process, not across process restarts. B03 host-loopback checks remain unchanged.
-Deployment is unknown and effectiveness not assessed; no live deployment
-ownership is inferred from registration. H02.4b/c and live acceptance remain
+Registration alone leaves deployment unknown and effectiveness not assessed;
+no live deployment ownership is inferred from registration. H02.4b below
+adds independently captured deployment state. H02.4c and live acceptance remain
 required.
 
 Offline regression:
@@ -340,3 +341,88 @@ Offline regression:
 ```bash
 python -m unittest dashboard.backend.test_observation_registry -v
 ```
+
+### H02.4b — Trusted deployment inventory
+
+The explicit trusted terminal command inspects a **local** Docker context,
+with a fixed read-only, project-filtered `docker ps --all --no-trunc` format.
+It does not invoke Compose lifecycle actions, access container environments,
+or accept custom Docker commands, filters or remote addresses. It uses the
+existing local-context validation and bounded CLI capture (10-second listing,
+256 KiB maximum accepted CLI output; at most 32 rows), rechecking the local
+daemon identity around the query. Docker availability is **not** a startup
+requirement; the dashboard never executes this command, invokes Docker or
+mounts a Docker socket.
+
+Use the registration's scope as the exact Compose project name (`-p`), and
+its generated generation for all selected services. The opt-in observation
+overlay now adds a generation label to the four base services and collector;
+the separate identity overlay labels the SPIRE services and bootstrap.
+For a registered OpenBao deployment explicitly append both
+`compose.secrets.yaml` and `compose.observation.secrets.yaml` in addition to
+base and observation (and identity overlays if required). The extra secret
+overlay only adds the label; it does not enable a new network or expose a
+secret. Unregistered/default Compose files remain unchanged. Do not adopt an
+existing deployment by relabeling or recreating it in place; use a fresh
+dedicated project/generation and the lifecycle above.
+
+Example after starting the intended registered lab with the explicit overlay:
+
+```text
+python -m tools.manage_observations inspect lab01-demo --expected-generation CURRENT_GENERATION
+```
+
+Supply the current generation printed by the registration CLI. Exit zero
+means a successful scoped inspection, not service health or control success.
+A nonzero exit indicates no anchor, unavailable inspection, identity conflict,
+or a concurrent change. A successful initial inspection requires a matching
+generation-labeled container; empty results before binding are unknown, not
+absence. Subsequent inspections must use the same context/daemon fingerprint.
+The host-only registry remembers each previously observed service container
+identity, including across absent results and inspection failures. A replaced
+service container must start a new registered generation. Collector/bootstrap
+auxiliaries are checked for matching scope/generation but may recreate within
+the generation (collector resume still requires the previous valid snapshot).
+A mixed generation, foreign project, unknown service, one-off container,
+duplicate service or malformed response fails the entire inspection. This
+initial implementation supports one container per service, not scaled
+deployments. An operator with Docker/host administrative privileges is trusted;
+labels are not cryptographic workload identity or proof of ownership by an
+untrusted daemon.
+
+| Docker inspection | Deployment projection |
+| --- | --- |
+| Running matching container | running |
+| Created/exited/dead matching container | stopped |
+| Paused/restarting/removing matching container | unknown |
+| Service missing from a complete successful query on the bound daemon | absent |
+| Missing anchor, failed or ambiguous query, changed daemon, or expired inventory | unknown |
+
+The SQLite record is outside collector writable directories. It stores the
+generation, start time of the inspection, normalized state map, daemon
+fingerprint and previously observed service container IDs (private host
+metadata, not returned by the API or CLI). Writes compare both generation and
+previous record; concurrent inspection or rotation cannot overwrite a newer
+registration. Rotation/revocation clears deployment inventory. Each detail
+response retains the original independently refreshed collector health and now
+contains deployment `state`, `observed_at`, `source`, `freshness` and a fixed
+`reason`. The API uses a process-local monotonic freshness latch and 30-second
+capture-time TTL; stale inventory projects unknown, not a stale running state.
+Failed inspections promptly replace the state map with unknown, preserving
+the private binding for a subsequent valid inspection. No automatic refresh
+or recurring Docker invocation is added; a trusted operator must inspect
+again within the freshness window. Control effectiveness remains not_assessed,
+and declared disabled intent can coexist with an actually running service.
+
+Offline regression:
+```bash
+python -m unittest dashboard.backend.test_deployment_observation -v
+```
+
+The existing explicit H02.2 Docker qualification now also registers the
+disposable project, checks actual scoped running/stopped/running inventory and
+absent gateway, independently of the OPA HTTP probe. Run it on Linux and Docker
+Desktop with the non-root writable directory permissions and local context
+described above. Further real mixed-generation/second-project/recreate/daemon
+mismatch and stale-inventory qualification remain H02.5. No actual Docker
+inspection was possible in the implementation environment.

@@ -2,14 +2,20 @@
 # Do not use with an existing D01 project; re-register a fresh generation.
 services:
   spire-server:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
     networks: [identity, identity-observation]
     volumes:
       - ./infrastructure/spire/server.observation.conf:/etc/spire/server/server.conf:ro
   spire-bootstrap:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
     # Bootstrap still has no network; only its static config template changes.
     volumes:
       - ./infrastructure/spire/agent.observation.conf:/opt/spire/bootstrap/agent.conf:ro
   spire-agent:
+    labels:
+      io.agentrange.observation.generation: "${EAS_OBSERVATION_GENERATION:?set generation}"
     networks: [identity, identity-observation]
   observation-collector:
     environment:

@@ -217,7 +217,12 @@ class ComposeContractTests(unittest.TestCase):
         base = yaml.safe_load((ROOT/"compose.yaml").read_text(encoding="utf-8"))
         overlay = yaml.safe_load((ROOT/"compose.observation.yaml").read_text(encoding="utf-8"))
         self.assertNotIn("observation-collector", base["services"])
-        self.assertEqual(set(overlay["services"]), {"opa", "observation-collector"})
+        self.assertEqual(set(overlay["services"]), {"opa", "observation-collector", "keycloak", "registry", "gateway"})
+        for name in ("keycloak", "registry", "gateway"):
+            self.assertEqual(set(overlay["services"][name]), {"labels"})
+        for service in overlay["services"].values():
+            self.assertEqual(service["labels"], {"io.agentrange.observation.generation":
+                                                "${EAS_OBSERVATION_GENERATION:?set generation}"})
         self.assertEqual(overlay["services"]["opa"]["networks"], ["default", "observation"])
         self.assertNotIn("ports", base["services"]["opa"])
         self.assertNotIn("ports", overlay["services"]["opa"])

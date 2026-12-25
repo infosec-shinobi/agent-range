@@ -11,6 +11,8 @@ import uuid
 
 from dashboard.backend.observation_collector import opa_registration
 from dashboard.backend.service_observation import ObservationReader
+from dashboard.backend.observation_registry import Registry, ObservationInventory
+from tools.inspect_observation_deployment import inspect
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -25,9 +27,12 @@ class ObservationDockerTests(unittest.TestCase):
         self.assertTrue(uid.isdecimal() and int(uid) > 0 and gid.isdecimal() and int(gid) > 0,
                         "Use a non-root output owner and group")
         project = "h02-" + uuid.uuid4().hex
-        gen = uuid.uuid4().hex
         with tempfile.TemporaryDirectory(prefix="h02-observation-") as temp:
-            directory = Path(temp).resolve()
+            registry = Registry(Path(temp).resolve()/"registry")
+            scope = registry.register(project, "opa")
+            gen = scope.registration.generation
+            directory = registry.directory_for(scope)
+            inventory = ObservationInventory(registry)
             env = dict(os.environ, EAS_OBSERVATION_UID=uid, EAS_OBSERVATION_GID=gid,
                        EAS_OBSERVATION_SCOPE=project, EAS_OBSERVATION_GENERATION=gen,
                        EAS_OBSERVATION_DIR=str(directory), EAS_OBSERVATION_MODE="new")
@@ -61,10 +66,21 @@ class ObservationDockerTests(unittest.TestCase):
                     time.sleep(0.5)
                 self.fail(f"Did not observe a newer {state} snapshot")
 
+            def check_deployment(expected):
+                result = inspect(registry, project, gen)
+                self.assertEqual(result["result"], "observed")
+                self.assertEqual(result["states"]["opa"], expected)
+                self.assertEqual(result["states"]["gateway"], "absent")
+                row = next(r for r in inventory.read(project)["observations"]
+                           if r["service_id"] == "opa")
+                self.assertEqual(row["deployment"]["state"], expected)
+                self.assertEqual(row["control_effectiveness"], "not_assessed")
+
             try:
                 # Only these services: no gateway, registry, Keycloak, or host ports.
                 command(["up", "--build", "-d", "opa", "observation-collector"], timeout=900)
                 available = wait_health("available")
+                check_deployment("running")
                 collector_id = command(["ps", "-q", "observation-collector"])
                 opa_id = command(["ps", "-q", "opa"])
                 collector_info = json.loads(command(["inspect", collector_id], compose=False))[0]
@@ -86,9 +102,11 @@ class ObservationDockerTests(unittest.TestCase):
                 self.assertTrue(network["Internal"])
                 self.assertEqual(set(network["Containers"]), {collector_info["Id"], opa_info["Id"]})
                 command(["stop", "opa"])
+                check_deployment("stopped")
                 unavailable = wait_health("unavailable", available)
                 command(["start", "opa"])
                 recovered = wait_health("available", unavailable)
+                check_deployment("running")
                 command(["stop", "observation-collector"])
                 reader.refresh()
                 stopped_sequence = reader.previous.sequence
