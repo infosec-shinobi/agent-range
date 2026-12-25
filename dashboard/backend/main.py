@@ -6,6 +6,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from dashboard.backend.labs import router
 from dashboard.backend.services import router as services_router
+from dashboard.backend.observation_api import router as observation_router
 from dashboard.backend.control_coverage import router as controls_router
 from dashboard.backend.multi_lab_coverage import router as scoped_controls_router
 from dashboard.backend.evidence_history import router as evidence_router
@@ -24,6 +25,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 
 app.include_router(router)
 app.include_router(services_router)
+app.include_router(observation_router)
 app.include_router(runs_router)
 app.include_router(controls_router)
 app.include_router(scoped_controls_router)

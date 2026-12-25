@@ -10,7 +10,7 @@ unchanged throughout.
 | H02.1 | Implemented; fixture validation | Scoped snapshot codec, sequence recovery, atomic writer, host reader and normalized projection. Test actual filesystem I/O and deterministic clock/failure cases without Docker. |
 | H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
 | H02.3 | Implemented; fixture validation; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
-| H02.4 | Next | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
+| H02.4 | In progress (H02.4a implemented) | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
 | H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
 ## H02.1 implementation boundary
@@ -256,3 +256,87 @@ project and its volumes/networks. Record pinned image IDs, Docker versions,
 startup/recovery durations and actual readiness semantics. On Linux/Desktop,
 verify writable mount and isolated network boundaries. This test is
 explicitly skipped by default, not evidence of a real SPIRE run.
+
+## H02.4 — Trusted registration, deployment inventory and dashboard integration
+
+Deliver this increment in three independently reviewable slices:
+
+| Slice | Status | Boundary |
+| --- | --- | --- |
+| H02.4a | Implemented; local fixture validation | Trusted host-owned scope registration, generation rotation/revocation, serialized refresh and versioned read-only API. |
+| H02.4b | Next | Trusted explicit deployment-state inspection, scoped to the exact registered project and generation; independent freshness, unknown and unavailable states. No Docker access from the dashboard. |
+| H02.4c | Planned | Dashboard scope selection and topology projection; display intent, deployment, observational availability/freshness and control effectiveness separately. |
+
+### H02.4a — Local registration and API
+
+The trusted operator runs the following commands in the pinned host environment
+(Bash or PowerShell). These write only local registration metadata; they never
+start or stop a deployment.
+
+```text
+python -m tools.manage_observations register lab01-demo --profile opa --enable gateway --disable openbao
+python -m tools.manage_observations show lab01-demo
+python -m tools.manage_observations list
+```
+
+A registration automatically enables its fixed OPA or OPA/SPIRE adapter set.
+Other service intent is unknown unless explicitly declared; conflicting intent
+is rejected. Intent is operator-declared, not verified deployment inventory.
+SPIRE needs the additional identity overlay and D01 qualification.
+
+Each registration receives a host-generated UUID generation and a new,
+exclusive empty directory at
+`data/observations/snapshots/<scope>/<generation>`. Only this exact directory
+may be mounted writable in the collector; never mount the parent, registry DB
+(`data/observations/registry.sqlite3`) or another scope. Metadata is restricted
+to 64 active scopes and 4 KiB per record. No database is created by read-only
+dashboard requests. Linked paths are rejected; the workspace and its registry
+parent must remain under trusted local operator control.
+
+Use the terminal's `show` output to set `EAS_OBSERVATION_SCOPE`,
+`EAS_OBSERVATION_GENERATION` and the absolute `EAS_OBSERVATION_DIR`. Set
+`EAS_OBSERVATION_MODE=new` for a fresh generation and explicitly qualify
+non-root `EAS_OBSERVATION_UID`/`EAS_OBSERVATION_GID` and writable directory
+ownership on the target platform. Use `resume` only for a stopped previous
+writer and a valid matching snapshot. Use the explicit overlays and acceptance
+steps above, not a broad parent-directory mount.
+
+Before changing intent/profile, recreating the project or recovering an
+unrecoverable sequence, stop the previous writer and rotate with the exact
+current generation. For removal, stop the writer and revoke:
+
+```text
+python -m tools.manage_observations rotate lab01-demo --profile opa --enable gateway --expected-generation CURRENT_GENERATION
+python -m tools.manage_observations revoke lab01-demo --expected-generation CURRENT_GENERATION
+```
+
+Supply the new complete intent when rotating; omitted declarations are unknown.
+The expected-generation guard prevents a stale terminal from overwriting a
+newer registration. Rotation/revocation do not stop containers or delete
+directories; old and orphaned generation directories are retained for manual
+cleanup after confirming no mounts or writers remain. Old output cannot be
+ingested by the newly registered generation.
+
+The local dashboard exposes only these read-only routes:
+
+| Route | Result |
+| --- | --- |
+| GET /api/v1/service-observations | Versioned registered scope list (empty by default). |
+| GET /api/v1/service-observations/{scope_id} | Versioned scope intent, ingestion diagnostic and normalized observations. |
+
+Responses are no-store; unknown/invalid scope returns 404, a concurrent
+generation change 409, and unavailable registry 503. No paths, raw snapshot
+payloads, Docker handles, credentials or mutation endpoints are returned.
+An in-process serialized reader refreshes the exact registered generation,
+evicts replaced scopes, and rechecks registration before returning. This
+preserves the monotonic freshness latch within the existing single dashboard
+process, not across process restarts. B03 host-loopback checks remain unchanged.
+Deployment is unknown and effectiveness not assessed; no live deployment
+ownership is inferred from registration. H02.4b/c and live acceptance remain
+required.
+
+Offline regression:
+
+```bash
+python -m unittest dashboard.backend.test_observation_registry -v
+```
