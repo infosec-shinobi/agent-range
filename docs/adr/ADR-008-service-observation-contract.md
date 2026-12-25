@@ -115,3 +115,5 @@ A loopback TCP success or Docker container state can inform narrower checks but 
 | Check published ports, write access, and the dashboard response | The dashboard uses its existing listener. OPA and SPIRE readiness stay internal. The collector sees only its own writable output directory and the API returns normalized fields. |
 
 Implement OPA collection first as the H02 integration fixture, then exercise both SPIRE adapters after D01 resolves bootstrap. Record each environment and observed outage/recovery result before closing H02. J04 uses the contract for topology status. I01 and I06 reuse the same scope and generation rules for persistent environments.
+
+Implementation tracking: [H02 five-increment delivery plan](../architecture/h02-internal-monitoring-delivery.md). H02.1 implements the normalized local file handoff only; live adapter, lifecycle, UI and deployment acceptance remain open.
