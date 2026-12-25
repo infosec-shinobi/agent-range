@@ -526,3 +526,12 @@ code, pre {font-family:var(--font-mono);}
 .lab-visualization-facts { border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-wrap: anywhere; min-width: 0; }
 .lab-visualization-facts h4 { margin: 0 0 8px; }
 .lab-visualization-facts p:last-child { margin-bottom: 0; }
+
+/* H02 scoped service observation: dimensions remain separate in cards and topology. */
+.scope-picker{margin:18px 0 12px;align-items:center}
+.scope-picker select{max-width:100%;min-width:0}
+.observation-fields{display:grid;grid-template-columns:minmax(95px,1fr) minmax(0,1.5fr);gap:8px 12px;margin:14px 0;align-items:start}
+.observation-fields dt{color:var(--muted);font-size:.88rem}
+.observation-fields dd{margin:0;overflow-wrap:anywhere;text-transform:none}
+.observation-fields dd small{display:block;letter-spacing:normal;margin-top:4px}
+.service-stale{color:var(--warning)}.service-disabled{color:var(--muted)}

@@ -109,9 +109,9 @@ Expect 24 tests (optional symlink skip). Start dashboard using commands above, b
 
 ### Planned monitoring expansion
 
-[ADR-008](../docs/adr/ADR-008-service-observation-contract.md) defines the service inventory, scope and freshness rules, and the internal collector handoff for H02. The implemented Services view continues to use the B03 host checks.
+[ADR-008](../docs/adr/ADR-008-service-observation-contract.md) defines the service inventory, scope and freshness rules, and the internal collector handoff for H02. The Services view defaults to the B03 host-loopback checks. H02.4c adds a read-only registered-scope selector, separate deployment and health freshness, service coverage, and a selectable logical topology. To register, rotate or inspect a scope, follow the [trusted terminal workflow](../docs/architecture/h02-internal-monitoring-delivery.md#h024a--local-registration-and-api); dashboard refresh reads existing records only. On generation rotation, refresh registered scopes and explicitly select the current generation. No Docker access or control-effectiveness inference is added.
 
-See roadmap H01–H05 for internal OPA/SPIRE observations, per-service coverage, and optional LiteLLM/Bifrost model gateway profiles. B03 unknown states remain accurate until those probes are implemented. No provider or collector implementation is included in B03.
+Internal OPA/SPIRE collector observations are scoped and optional; actual Docker qualification remains pending. Host-loopback OPA/SPIRE unknown states remain accurate and are never overwritten by a scoped observation. See H03–H05 for optional model gateways.
 
 ## B04 — Trusted execution
 

@@ -1,7 +1,12 @@
 import {useEffect,useState} from 'react';
 import {getServices,type ServiceObservation} from './api';
+import ScopeSelector from './features/observations/ScopedServices';
 
 export default function Services(){
+ return <ScopeSelector hostView={<HostServices/>}/>
+}
+
+function HostServices(){
  const [rows,setRows]=useState<ServiceObservation[]|null>(null);
  const [error,setError]=useState(false);
  const [attempt,setAttempt]=useState(0);

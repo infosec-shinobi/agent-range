@@ -10,7 +10,7 @@ unchanged throughout.
 | H02.1 | Implemented; fixture validation | Scoped snapshot codec, sequence recovery, atomic writer, host reader and normalized projection. Test actual filesystem I/O and deterministic clock/failure cases without Docker. |
 | H02.2 | Implemented; fixture validation, live Docker pending | Fixed OPA internal HTTP adapter, bounded non-overlapping sampler, dedicated Compose collector/network and output mount. Validate pinned OPA response and real outage/recovery on Docker; no published internal port. |
 | H02.3 | Implemented; fixture validation; live qualification depends on D01 | Native SPIRE server and agent HTTP readiness, without sharing either socket; validate pre-enrollment, enrollment and dependency failure on pinned SPIRE. |
-| H02.4 | In progress (H02.4a/b implemented) | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
+| H02.4 | Implemented (H02.4a–c); live acceptance pending | Trusted deployment registration and inventory, generation lifecycle, serialized refresh, versioned read-only API, dashboard/topology freshness and coverage. Keep configured intent, deployment, availability and effectiveness distinct. |
 | H02.5 | Planned | Cross-project isolation, collector interruption, recreation, stale/recovery, mounting/network inspection and Linux/Docker Desktop acceptance; close H02 only when demonstrated. |
 
 ## H02.1 implementation boundary
@@ -265,7 +265,7 @@ Deliver this increment in three independently reviewable slices:
 | --- | --- | --- |
 | H02.4a | Implemented; local fixture validation | Trusted host-owned scope registration, generation rotation/revocation, serialized refresh and versioned read-only API. |
 | H02.4b | Implemented; fixture validation, live Docker pending | Trusted explicit deployment-state inspection, scoped to the exact registered project and generation; independent freshness, unknown and unavailable states. No Docker access from the dashboard. |
-| H02.4c | Next | Dashboard scope selection and topology projection; display intent, deployment, observational availability/freshness and control effectiveness separately. |
+| H02.4c | Implemented; frontend fixtures and live API contract, desktop smoke pending | Dashboard scope selection and topology projection; display intent, deployment, observational availability/freshness and control effectiveness separately. |
 
 ### H02.4a — Local registration and API
 
@@ -333,8 +333,7 @@ preserves the monotonic freshness latch within the existing single dashboard
 process, not across process restarts. B03 host-loopback checks remain unchanged.
 Registration alone leaves deployment unknown and effectiveness not assessed;
 no live deployment ownership is inferred from registration. H02.4b below
-adds independently captured deployment state. H02.4c and live acceptance remain
-required.
+adds independently captured deployment state; H02.4c presents those dimensions. Live acceptance remains required.
 
 Offline regression:
 
@@ -426,3 +425,61 @@ Desktop with the non-root writable directory permissions and local context
 described above. Further real mixed-generation/second-project/recreate/daemon
 mismatch and stale-inventory qualification remain H02.5. No actual Docker
 inspection was possible in the implementation environment.
+
+### H02.4c — Dashboard scope selection and topology
+
+Open **Services**. Host loopback (unscoped) remains the default and retains
+the original B03 probes and refresh. Registered environments are optional:
+the scope selector fetches the read-only registration list independently,
+and an empty or unavailable list does not prevent host checks.
+
+Select a registered scope. The client binds the selected scope ID and exact
+generation, validates the versioned registration, complete allowlisted
+seven-service set, intent, coverage and normalized status fields before
+rendering. A malformed, mismatched, revoked or rotated generation cannot
+populate the selected view. Refresh registered scopes and explicitly choose
+the current generation after rotation; the client never silently substitutes
+another generation or host-loopback data. Scope switches/unmounts abort
+in-flight requests, and a request error removes the displayed scoped data.
+
+The view has separate service cards and a selectable logical service topology.
+The four base-service nodes show authored Lab 01 dependency edges, and the
+three optional service nodes are separate. Edges are never presented as
+measured traffic or discovered Docker membership. Node color and text represent
+only collector health; the node inspector and cards show configured intent,
+deployment with independent freshness, observed health with timestamp/reason,
+adapter coverage, and explicit not-assessed control effectiveness. A running
+service with disabled intent, or available health with stopped deployment,
+is not harmonized into a single status.
+
+Scoped reads automatically refresh ten seconds after a completed request
+(eight-second deadline, no overlap) and support manual refresh. This only
+reads existing trusted SQLite metadata and collector snapshots; it never
+launches Docker inspection or mutation. The UI also checks both observation
+timestamps and monotonic elapsed time every second. It conservatively expires
+records after 30 seconds and latches expiry for the same capture across
+rereads and clock rollback; only a strictly newer capture can renew it.
+The backend remains authoritative for generation and freshness, and the
+UI is sampled rather than instantaneous. An existing successful response may
+remain visible until the next bounded read or expiry, including while a
+refresh is pending.
+
+Regression:
+
+```bash
+cd dashboard/frontend
+node --experimental-strip-types --test tests/scoped-observations.test.mjs
+npm test
+npm run build
+```
+
+The TypeScript client was also exercised against an actual loopback FastAPI
+instance with two temporary SQLite registrations, atomic synthetic observations
+and trusted synthetic deployment records. All seven rows in each scope parsed,
+with contrasting health and independent deployment/disabled intent. This
+is not live Docker evidence. Browser interaction could not be verified here
+because the installed Chromium launcher points to a missing binary. Desktop
+acceptance: exercise no-scope and registry-unavailable default behavior,
+two scopes and mid-request switching/rotation/revocation, stale health and
+deployment independently, refresh/timeout recovery, topology selection,
+keyboard focus, mobile layout, and dark/light contrast. See H02.5.
