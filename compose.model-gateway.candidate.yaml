@@ -1,11 +1,13 @@
-# H04.2c2a standalone candidate; do not merge with compose.yaml.
-# DO NOT launch until H04.2c2b trusted registration/preflight is implemented.
+# Standalone model fixture; do not merge with compose.yaml or launch directly.
+# Only the registered model-deployment CLI renders and starts this candidate.
 # Fixed one-project network slots; actual Docker and vendor runtime unqualified.
 x-runtime: &runtime
   profiles: [synthetic-model-candidate]
   user: "${EAS_MODEL_UID:?non-root staged owner required}:${EAS_MODEL_GID:?staged group required}"
   read_only: true
   cap_drop: [ALL]
+  sysctls: {net.ipv4.ip_forward: "0"}
+  dns: ["127.0.0.1"]
   security_opt: ["no-new-privileges:true"]
   init: true
   restart: "no"
@@ -14,6 +16,7 @@ x-runtime: &runtime
   labels:
     io.agentrange.model.scope: "${EAS_MODEL_SCOPE:?registered scope required}"
     io.agentrange.model.generation: "${EAS_MODEL_GENERATION:?approved generation required}"
+    io.agentrange.model.deployment: "${EAS_MODEL_DEPLOYMENT:?registered deployment required}"
   pids_limit: 64
   mem_limit: 256m
   cpus: 0.5
@@ -91,10 +94,34 @@ services:
 networks:
   model-workload:
     internal: true
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    labels:
+      io.agentrange.model.scope: "${EAS_MODEL_SCOPE:?registered scope required}"
+      io.agentrange.model.generation: "${EAS_MODEL_GENERATION:?approved generation required}"
+      io.agentrange.model.deployment: "${EAS_MODEL_DEPLOYMENT:?registered deployment required}"
     ipam: {config: [{subnet: 172.29.252.0/29}]}
   model-gateway-front:
     internal: true
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    labels:
+      io.agentrange.model.scope: "${EAS_MODEL_SCOPE:?registered scope required}"
+      io.agentrange.model.generation: "${EAS_MODEL_GENERATION:?approved generation required}"
+      io.agentrange.model.deployment: "${EAS_MODEL_DEPLOYMENT:?registered deployment required}"
     ipam: {config: [{subnet: 172.29.252.8/29}]}
   model-gateway-back:
     internal: true
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    labels:
+      io.agentrange.model.scope: "${EAS_MODEL_SCOPE:?registered scope required}"
+      io.agentrange.model.generation: "${EAS_MODEL_GENERATION:?approved generation required}"
+      io.agentrange.model.deployment: "${EAS_MODEL_DEPLOYMENT:?registered deployment required}"
     ipam: {config: [{subnet: 172.29.252.16/29}]}

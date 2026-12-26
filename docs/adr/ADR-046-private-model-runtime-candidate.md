@@ -1,8 +1,6 @@
 # ADR-046 — Private synthetic runtime and isolated Compose candidate
 
-Status: Implemented as H04.2c2a candidate; do not launch until H04.2c2b
-registers the scope/root, verifies exact inputs, and guards activation.
-No actual Docker/OCI or LiteLLM runtime qualification.
+Status: Implemented as H04.2c2a candidate; H04.2c2b now provides the [registered preflight and operator launcher](ADR-047-registered-model-deployment.md). No raw Compose launch, actual Docker/OCI or LiteLLM runtime qualification.
 
 ## Decision
 
@@ -14,9 +12,7 @@ proxy, arbitrary URL or fallback. The intermediate standalone
 overlay to the main stack and all its services require the
 `synthetic-model-candidate` profile. There are no published ports or
 external/default networks. Do not run it directly or add it to default
-launchers. H04.2c2b will implement a trusted registered-root/approved-
-generation preflight and explicit start/stop path (including subnet
-conflict and Docker ownership checks). The fixed slots allow only one
+launchers. H04.2c2b implements a trusted registered-root/approved-generation preflight and explicit start/stop path (including subnet conflict and Docker ownership checks). The fixed slots allow only one
 isolated candidate project on a daemon at a time; a collision must deny
 rather than share a network or implicitly allocate a different address.
 
@@ -96,7 +92,7 @@ real staged role material and failed access, sanitized gateway config,
 lock/pin and statically parsed Compose networks, mounts and default
 exclusion. These are not live container or actual vendor protocol tests.
 
-H04.2c2b: register one scope/root against a trusted local daemon, validate
+H04.2c2b implemented: register one scope/root against a trusted local daemon, validate
 profile/generation ownership and exact staged material plus approved
 generation, select controlled Compose invocation without arbitrary
 overrides, reject collisions and unauthorized broad mounts, and qualify
