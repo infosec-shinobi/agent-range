@@ -1,9 +1,9 @@
-"""H04.2a: private synthetic OpenAI-style upstream, not agent ingress.
+"""Private synthetic OpenAI-style upstream, not agent ingress.
 
 No app registration or deployment by default. The host constructs the
 ASGI callable with an approved synthetic route and a separate service key.
 Actual agent identity, lifecycle, policy, budget and routing enforcement
-must happen *before* LiteLLM; the service key does not establish any of them.
+must happen *before* the selected gateway; the service key establishes none of them.
 """
 import asyncio
 import hmac
@@ -35,7 +35,8 @@ def _unique(pairs):
 class SyntheticUpstream:
     """Single scoped synthetic route; a narrow provider-side service interface."""
 
-    def __init__(self, config: GatewayConfig, service_key: bytes):
+    @staticmethod
+    def _validate_config(config: GatewayConfig):
         if (config.gateway != "litellm" or len(config.routes) != 1
                 or config.routes[0].upstream != "synthetic"
                 or config.routes[0].endpoint is not None
@@ -43,6 +44,9 @@ class SyntheticUpstream:
                 or config.routes[0].allow_real_calls is not False
                 or config.routes[0].limits.max_cost_cents != 0):
             raise FixtureError("fixture_config_denied")
+
+    def __init__(self, config: GatewayConfig, service_key: bytes):
+        self._validate_config(config)
         if type(service_key) is not bytes or not _KEY.fullmatch(service_key):
             raise FixtureError("invalid_service_credential")
         self._config = config

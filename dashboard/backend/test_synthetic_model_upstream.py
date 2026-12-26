@@ -25,9 +25,12 @@ def body(**overrides):
 
 
 class SyntheticUpstreamHTTPTests(unittest.TestCase):
+    upstream_factory = SyntheticUpstream
+    gateway = "litellm"
+
     @classmethod
     def setUpClass(cls):
-        cls.app = SyntheticUpstream(parse(config()), KEY)
+        cls.app = cls.upstream_factory(parse(config(gateway=cls.gateway)), KEY)
         sock = socket.socket()
         cls.addClassCleanup(sock.close)
         sock.bind(("127.0.0.1", 0))

@@ -21,7 +21,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | --- | --- | --- | --- |
 | H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; H04.1 exact hosted run 51727453539 passed all six required jobs. |
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
-| H04.3 | Open | Bifrost pinned optional profile and equivalent assertions | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
+| H04.3 | In progress | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Open | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
 | H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
@@ -50,3 +50,17 @@ roadmap package count. Parent acceptance is unchanged.
 Do not expose the trusted adapter or ledger as agent ingress. Preserve
 approval-generation ownership, identity and authorization before dispatch,
 and keep fixture byte units separate from actual provider metering.
+
+
+## H04.3 — Bifrost staged delivery
+
+| ID | Status | Scope |
+| --- | --- | --- |
+| H04.3a | Implemented (metadata and private local fixture) | [ADR-050](../adr/ADR-050-bifrost-release-and-synthetic-route.md): hash-reviewed v2.9.2 OSS OCI candidate and explicit synthetic model naming and upstream fixture; no signature or deployed provider claim. |
+| H04.3b | Open | Fixed Bifrost gateway transport, response and health contract, explicit provider-bound workload authority reuse and controlled local HTTP/SQLite assertions. |
+| H04.3c | Open | Provider-specific staged credentials/config, private runtime and registered deployment orchestration; preserve all isolation and lease/ownership guards. |
+| H04.3d | Open | Exact image/provenance/advisory, scoped readiness and workload acceptance; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
+
+H04.3 must not inherit a LiteLLM acceptance result or enable real provider
+fallback. Reuse the common boundary and acceptance methodology, not assumed
+vendor settings or endpoint semantics.

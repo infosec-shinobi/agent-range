@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "version": "2.9.2",
+  "image": "docker.io/maximhq/bifrost:v2.9.2@sha256:1d0a243bf1d1c3e52c4673e0b8a0fca937774c3172e46023d1b5865cde76352e",
+  "index_digest": "sha256:1d0a243bf1d1c3e52c4673e0b8a0fca937774c3172e46023d1b5865cde76352e",
+  "source_commit": "8dd4e5ce78e8571546a0020561ae66b141cc4ceb",
+  "platforms": {
+    "linux/amd64": {
+      "manifest_digest": "sha256:16b9fde0365c502d1b5a385d3c1b35b4e62b26e6eaa68161748d94ceaaf39778",
+      "config_digest": "sha256:56509b6c48d6aa81b4b8b3aa7a866b60b07d3ae44338a25638fac5e05ef76629"
+    },
+    "linux/arm64": {
+      "manifest_digest": "sha256:172a28a83f1e9d3abfc85484a7a64f1532ee4cd8f9f5e660cc299068aec19a62",
+      "config_digest": "sha256:3f27c70b0eec67bf00e96462a07d54c666841cb9fb3fd97dedc5487461391c8d"
+    }
+  },
+  "declared_user": "1000:0",
+  "declared_entrypoint": ["/app/docker-entrypoint.sh"],
+  "declared_command": ["/app/main"],
+  "declared_working_directory": "/app",
+  "declared_ports_tcp": [8080],
+  "declared_volumes": ["/app/data"],
+  "declared_health_path": "/health",
+  "release_notes": "https://github.com/maximhq/bifrost/releases/tag/transports/v2.9.2",
+  "registry_metadata_reviewed": "2026-12-26",
+  "qualification": "metadata_only",
+  "signature_verification": {"status": "not_verified"}
+}
