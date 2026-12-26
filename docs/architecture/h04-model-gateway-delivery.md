@@ -41,7 +41,8 @@ roadmap package count. Parent acceptance is unchanged.
 | H04.2a | Implemented (local fixture) | [ADR-042](../adr/ADR-042-litellm-release-and-synthetic-upstream.md): signature-verified immutable 1.115.1 candidate and actual scoped private synthetic HTTP facade; independent dispatch counts, no deployed gateway. |
 | H04.2b1 | Implemented (local fixture) | [ADR-043](../adr/ADR-043-model-workload-admission-authority.md): scoped local workload credential, independent policy and lifecycle checks, transactional approval-generation and durable budget authority, fixed in-process fixture effects. |
 | H04.2b2 | Implemented (local fixture) | [ADR-044](../adr/ADR-044-local-model-http-ingress.md): actual bounded loopback ingress and fixed LiteLLM-shaped transport using the authority; synthetic response validation, separate service credential, no retries, proxy or fallback. Actual LiteLLM and scoped OIDC/OPA remain unqualified. |
-| H04.2c | Next | Digest-pinned optional profile, protected service credentials, separate isolated networks, fixed readiness observations and no direct gateway/upstream access. |
+| H04.2c1 | Implemented (local staging) | [ADR-045](../adr/ADR-045-scoped-model-profile-staging.md): one scope/root-bound durable authority, exclusive per-generation role bundles, separate service credentials, explicit approval CAS and revocation. POSIX host-only; no deployment. |
+| H04.2c2 | Next | Digest-pinned standalone opt-in profile consuming the staged bundle, trusted root registration, fixed private service addressing, runtime ownership/mounts, isolated networks, readiness observations, no direct gateway/upstream access. |
 | H04.2d | Open | Actual pinned image/signature/advisory and runtime acceptance, no real upstream or bypass, negative denial/outage/recovery, independent request counts, sanitized telemetry and cleanup. |
 
 Do not expose the trusted adapter or ledger as agent ingress. Preserve
