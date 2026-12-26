@@ -18,3 +18,16 @@ dashboard/**
 dashboard/backend/**
 !dashboard/backend/service_observation.py
 !dashboard/backend/observation_collector.py
+!services/model-runtime/
+!services/model-runtime/Dockerfile
+!services/model-runtime/requirements-lock.txt
+!services/model-gateway/
+!services/model-gateway/Dockerfile
+!services/model-gateway/entrypoint.py
+!dashboard/backend/model_gateway_contract.py
+!dashboard/backend/model_provider.py
+!dashboard/backend/model_approval.py
+!dashboard/backend/model_profile.py
+!dashboard/backend/model_http_ingress.py
+!dashboard/backend/synthetic_model_upstream.py
+!dashboard/backend/model_runtime.py

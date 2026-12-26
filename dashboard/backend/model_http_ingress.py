@@ -37,23 +37,17 @@ def _unique(pairs):
     return obj
 
 
-class LocalLiteLLMTransport:
-    """One fixed 127.0.0.1 port, exact approved route, no redirect/retry/proxy.
+class _FixedTransport:
+    """Internal shared bounded protocol; concrete adapters fix the destination."""
 
-    Host-only synthetic protocol candidate; do not use this loopback HTTP
-    adapter for external or container-service endpoints.
-    """
-
-    def __init__(self, config: GatewayConfig, port: int, service_key: bytes):
+    def __init__(self, config: GatewayConfig, service_key: bytes, *, url: str):
         if not _valid_config(config):
             raise ModelTransportError("fixture_config_denied")
-        if type(port) is not int or not 1 <= port <= 65535:
-            raise ModelTransportError("gateway_destination_denied")
         if type(service_key) is not bytes or not _GATEWAY_KEY.fullmatch(service_key):
             raise ModelTransportError("gateway_credential_denied")
         self._config = config
         self._route = config.routes[0]
-        self._url = f"http://127.0.0.1:{port}{GATEWAY_CHAT_PATH}"
+        self._url = url
         self._key = service_key
 
     def _encode(self, request: ProviderRequest):
@@ -163,6 +157,15 @@ class LocalLiteLLMTransport:
             raise ModelTransportError("gateway_unavailable") from None
 
 
+class LocalLiteLLMTransport(_FixedTransport):
+    """Host-only synthetic protocol; never used for container destinations."""
+
+    def __init__(self, config: GatewayConfig, port: int, service_key: bytes):
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ModelTransportError("gateway_destination_denied")
+        super().__init__(config, service_key, url=f"http://127.0.0.1:{port}{GATEWAY_CHAT_PATH}")
+
+
 _STATUS = {
     "model_disabled": 404, "fixture_config_denied": 403, "identity_or_scope_denied": 401,
     "generation_denied": 403, "route_denied": 403, "call_limits_denied": 400,
@@ -176,9 +179,12 @@ class LocalModelIngress:
     """Bounded local ASGI ingress, constructed only by the trusted owner."""
 
     def __init__(self, config: GatewayConfig, store: ApprovalStore, *, gateway_port: int, gateway_key: bytes):
+        self._configure(config, store, LocalLiteLLMTransport(config, gateway_port, gateway_key))
+
+    def _configure(self, config, store, transport):
         self._config = config
         self._store = store
-        self._transport = LocalLiteLLMTransport(config, gateway_port, gateway_key)
+        self._transport = transport
         self._inflight = 0
 
     @staticmethod
@@ -216,6 +222,16 @@ class LocalModelIngress:
         if not task.cancelled():
             task.exception()
 
+    @staticmethod
+    def _boundary(scope):
+        headers = scope.get("headers", [])
+        client, server = scope.get("client"), scope.get("server")
+        hosts = [v for k, v in headers if k == b"host"]
+        return (bool(client and server) and client[0] == "127.0.0.1" and server[0] == "127.0.0.1"
+                and hosts == [f"127.0.0.1:{server[1]}".encode("ascii")]
+                and not any(k in (b"origin", b"forwarded", b"x-forwarded-for", b"x-forwarded-host",
+                                  b"x-forwarded-proto") for k, _ in headers))
+
     async def __call__(self, scope, receive, send):
         if scope["type"] == "lifespan":
             while True:
@@ -231,12 +247,7 @@ class LocalModelIngress:
         if scope["type"] != "http":
             return
         headers = scope.get("headers", [])
-        client, server = scope.get("client"), scope.get("server")
-        hosts = [v for k, v in headers if k == b"host"]
-        if (not client or client[0] != "127.0.0.1" or not server or server[0] != "127.0.0.1"
-                or hosts != [f"127.0.0.1:{server[1]}".encode("ascii")]
-                or any(k in (b"origin", b"forwarded", b"x-forwarded-for", b"x-forwarded-host",
-                             b"x-forwarded-proto") for k, _ in headers)):
+        if not self._boundary(scope):
             await self._deny(send, "local_boundary_denied", 403)
             return
         if scope.get("raw_path") != INVOKE_PATH or scope["method"] != "POST" or scope.get("query_string"):

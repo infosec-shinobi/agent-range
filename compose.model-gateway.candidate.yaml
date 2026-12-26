@@ -1,0 +1,100 @@
+# H04.2c2a standalone candidate; do not merge with compose.yaml.
+# DO NOT launch until H04.2c2b trusted registration/preflight is implemented.
+# Fixed one-project network slots; actual Docker and vendor runtime unqualified.
+x-runtime: &runtime
+  profiles: [synthetic-model-candidate]
+  user: "${EAS_MODEL_UID:?non-root staged owner required}:${EAS_MODEL_GID:?staged group required}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+  restart: "no"
+  logging: {driver: "none"}
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]
+  labels:
+    io.agentrange.model.scope: "${EAS_MODEL_SCOPE:?registered scope required}"
+    io.agentrange.model.generation: "${EAS_MODEL_GENERATION:?approved generation required}"
+  pids_limit: 64
+  mem_limit: 256m
+  cpus: 0.5
+services:
+  model-ingress:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: services/model-runtime/Dockerfile
+    command: ["ingress"]
+    networks:
+      model-workload: {ipv4_address: 172.29.252.2}
+      model-gateway-front: {ipv4_address: 172.29.252.10}
+    volumes:
+      - type: bind
+        source: "${EAS_MODEL_INGRESS_DIR:?verified ingress role required}"
+        target: /run/model-role
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${EAS_MODEL_AUTHORITY_DIR:?bound authority required}"
+        target: /run/model-authority
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD","python","-m","dashboard.backend.model_runtime","probe","ingress"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      model-gateway: {condition: service_healthy}
+  model-gateway:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: services/model-gateway/Dockerfile
+    networks:
+      model-gateway-front: {ipv4_address: 172.29.252.11}
+      model-gateway-back: {ipv4_address: 172.29.252.18}
+    volumes:
+      - type: bind
+        source: "${EAS_MODEL_GATEWAY_DIR:?verified gateway role required}"
+        target: /run/model-role
+        read_only: true
+        bind: {create_host_path: false}
+    mem_limit: 1536m
+    cpus: 1.0
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD","python","/app/agent-range-entrypoint.py","probe"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      model-upstream: {condition: service_healthy}
+  model-upstream:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: services/model-runtime/Dockerfile
+    command: ["upstream"]
+    networks:
+      model-gateway-back: {ipv4_address: 172.29.252.19}
+    volumes:
+      - type: bind
+        source: "${EAS_MODEL_UPSTREAM_DIR:?verified upstream role required}"
+        target: /run/model-role
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD","python","-m","dashboard.backend.model_runtime","probe","upstream"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+networks:
+  model-workload:
+    internal: true
+    ipam: {config: [{subnet: 172.29.252.0/29}]}
+  model-gateway-front:
+    internal: true
+    ipam: {config: [{subnet: 172.29.252.8/29}]}
+  model-gateway-back:
+    internal: true
+    ipam: {config: [{subnet: 172.29.252.16/29}]}
