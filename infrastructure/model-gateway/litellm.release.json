@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "version": "1.115.1",
+  "image": "ghcr.io/berriai/litellm:v1.115.1@sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110",
+  "index_digest": "sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110",
+  "platforms": {
+    "linux/amd64": {
+      "manifest_digest": "sha256:be859705e1b49f799f86802aa8a0408cbe1c559b9d6c91dc2ddcf48a93ba0cc9",
+      "config_digest": "sha256:64e6de6ba69210f417b231b9cf7101903dec2be9eb5d780582382ffc247d87a7"
+    },
+    "linux/arm64": {
+      "manifest_digest": "sha256:3b1cc78f5ddb949f25690ee0144ce07edf17505e285604890f288139c9e722e3",
+      "config_digest": "sha256:932864ee3fbb3389eee2da5725d32b7e5e60cb6ce3d105bb9f95420fe0b3c704"
+    }
+  },
+  "declared_user": "65532:65532",
+  "declared_entrypoint": [
+    "/app/docker-entrypoint.sh"
+  ],
+  "declared_ports_tcp": [
+    3000,
+    4000,
+    4001
+  ],
+  "release_notes": "https://docs.litellm.ai/release_notes/v1.115.1/v1-115-1",
+  "registry_metadata_reviewed": "2026-12-25",
+  "qualification": "metadata_only",
+  "signature_verification": {
+    "status": "verified",
+    "verified_on": "2026-12-25",
+    "tool": "cosign v3.1.7",
+    "certificate_identity": "https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main",
+    "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+    "verified_digest": "sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110"
+  }
+}

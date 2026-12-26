@@ -19,8 +19,8 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; hosted qualification pending. |
-| H04.2 | Open | LiteLLM pinned optional profile and security assertions | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
+| H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; H04.1 exact hosted run 51727453539 passed all six required jobs. |
+| H04.2 | In progress | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Open | Bifrost pinned optional profile and equivalent assertions | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Open | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
 | H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
@@ -31,9 +31,18 @@ commit. H04 is not Complete until the parent criteria and required acceptance
 are met; no implicit support for untested upstreams. No raw keys, prompts,
 provider errors, billing records or raw upstream destinations in evidence.
 
-H04.2 is next. Adapt the H04.1 typed dispatch contract to a fixed local
-synthetic HTTP facade only after reviewing the pinned LiteLLM release.
-Do not expose the trusted in-process adapter or ledger as agent ingress.
-Protect the approval-generation ledger lifecycle, enforce the real identity
-and authorization boundary before dispatch, and keep fixture byte units
-separate from actual provider metering.
+## H04.2 — LiteLLM staged delivery
+
+H04.2 is divided into reviewable increments without changing the formal
+roadmap package count. Parent acceptance is unchanged.
+
+| ID | Status | Scope |
+| --- | --- | --- |
+| H04.2a | Implemented (local fixture) | [ADR-042](../adr/ADR-042-litellm-release-and-synthetic-upstream.md): signature-verified immutable 1.115.1 candidate and actual scoped private synthetic HTTP facade; independent dispatch counts, no deployed gateway. |
+| H04.2b | Next | Trusted agent-facing ingress and fixed LiteLLM transport, real identity/lifecycle and policy checks, persistent budget reservation and protected approval-generation ownership. |
+| H04.2c | Open | Digest-pinned optional profile, protected service credentials, separate isolated networks, fixed readiness observations and no direct gateway/upstream access. |
+| H04.2d | Open | Actual pinned image/signature/advisory and runtime acceptance, no real upstream or bypass, negative denial/outage/recovery, independent request counts, sanitized telemetry and cleanup. |
+
+Do not expose the trusted adapter or ledger as agent ingress. Preserve
+approval-generation ownership, identity and authorization before dispatch,
+and keep fixture byte units separate from actual provider metering.

@@ -23,8 +23,7 @@ earlier notes are stale.
 
 ## Current continuation checkpoint (2026-12-24)
 
-Next implementation: [H04.2 — pinned optional LiteLLM profile and security
-assertions](architecture/h04-model-gateway-delivery.md). H04.1 implemented the
+Next implementation: [H04.2b — trusted ingress and fixed LiteLLM transport](architecture/h04-model-gateway-delivery.md). H04.2a verified the signed immutable 1.115.1 candidate and implemented the private synthetic HTTP upstream ([ADR-042](adr/ADR-042-litellm-release-and-synthetic-upstream.md)); no LiteLLM image or runtime qualified. H04.2c is the opt-in isolated profile and H04.2d is actual acceptance. H04.1 implemented the
 [offline fixture and shared adapter](adr/ADR-041-offline-synthetic-model-provider.md),
 with explicit scoped durable synthetic reservations; actual gateway, ingress
 identity, transport and egress remain unqualified. H02.1–H02.5
