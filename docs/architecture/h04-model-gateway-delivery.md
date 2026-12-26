@@ -39,7 +39,8 @@ roadmap package count. Parent acceptance is unchanged.
 | ID | Status | Scope |
 | --- | --- | --- |
 | H04.2a | Implemented (local fixture) | [ADR-042](../adr/ADR-042-litellm-release-and-synthetic-upstream.md): signature-verified immutable 1.115.1 candidate and actual scoped private synthetic HTTP facade; independent dispatch counts, no deployed gateway. |
-| H04.2b | Next | Trusted agent-facing ingress and fixed LiteLLM transport, real identity/lifecycle and policy checks, persistent budget reservation and protected approval-generation ownership. |
+| H04.2b1 | Implemented (local fixture) | [ADR-043](../adr/ADR-043-model-workload-admission-authority.md): scoped local workload credential, independent policy and lifecycle checks, transactional approval-generation and durable budget authority, fixed in-process fixture effects. |
+| H04.2b2 | Next | Fixed LiteLLM transport and bounded agent ingress using the authority; enforce fixed destinations, service-only credentials and deadlines. Scoped OIDC/OPA extension must be qualified separately; tool identity/policy is not model authorization. |
 | H04.2c | Open | Digest-pinned optional profile, protected service credentials, separate isolated networks, fixed readiness observations and no direct gateway/upstream access. |
 | H04.2d | Open | Actual pinned image/signature/advisory and runtime acceptance, no real upstream or bypass, negative denial/outage/recovery, independent request counts, sanitized telemetry and cleanup. |
 
