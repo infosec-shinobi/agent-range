@@ -203,6 +203,7 @@ class StaticCandidateTests(unittest.TestCase):
         self.assertTrue(all(v["internal"] is True for v in nets.values()))
         self.assertEqual({k:{net:v["ipv4_address"] for net,v in s["networks"].items()}
                           for k,s in self.services.items()},{
+            "model-workload":{"model-workload":WORKLOAD_IP},
             "model-ingress":{"model-workload":INGRESS_IP,"model-gateway-front":INGRESS_GATEWAY_IP},
             "model-gateway":{"model-gateway-front":GATEWAY_IP,"model-gateway-back":GATEWAY_UPSTREAM_IP},
             "model-upstream":{"model-gateway-back":UPSTREAM_IP}})
@@ -218,12 +219,13 @@ class StaticCandidateTests(unittest.TestCase):
             self.assertEqual(svc["cap_drop"],["ALL"])
             self.assertTrue(svc["read_only"])
             self.assertEqual(svc["logging"],{"driver":"none"})
-            self.assertEqual(svc["volumes"][0]["target"],"/run/model-role")
-            self.assertTrue(svc["volumes"][0]["read_only"])
-            self.assertFalse(svc["volumes"][0]["bind"]["create_host_path"])
+            if name != "model-workload":
+                self.assertEqual(svc["volumes"][0]["target"],"/run/model-role")
+                self.assertTrue(svc["volumes"][0]["read_only"])
+                self.assertFalse(svc["volumes"][0]["bind"]["create_host_path"])
             mounts={v["target"] for v in svc["volumes"]}
             self.assertEqual(mounts,{"/run/model-role","/run/model-authority"} if name=="model-ingress"
-                             else {"/run/model-role"})
+                             else set() if name=="model-workload" else {"/run/model-role"})
         default=yaml.safe_load((ROOT/"compose.yaml").read_text())
         self.assertFalse(set(default["services"]) & self.services.keys())
 

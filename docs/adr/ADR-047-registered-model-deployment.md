@@ -59,7 +59,7 @@ After startup, exact project/service/one-off/scope/generation/lease labels,
 container name/ID, private role/authority mounts, non-root user,
 capability/read-only/security settings, no published ports, fixed
 network endpoints and isolated network options/membership are checked.
-The authorized workload slot is not automatically populated. A container
+Originally the workload slot was not automatically populated; ADR-049 adds one registered idle no-mount controlled probe, not a general agent runtime. A container
 with altered ownership, mount or unexpected attached peer is not accepted.
 
 Status is a fresh terminal-only, scoped and generation-bound observation
@@ -107,9 +107,7 @@ the staging/registry root as recovery. In H04.2d qualify Docker inspect
 field shapes and CLI flag compatibility, actual UID/GID mapping, network
 options, no unintended host/external access and model request translation
 against the pinned gateway. The gateway master key is privileged, not
-an inference-only key. A separately controlled workload probe must be
-removed before cleanup; the launcher intentionally refuses unknown network
-members.
+an inference-only key. The registered idle workload probe added in ADR-049 is removed by the same exact-ID cleanup; unknown network members are still refused.
 
 ## Evidence
 

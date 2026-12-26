@@ -5,6 +5,10 @@ deployment preflight must reject overlap and bind a single registered
 scope/root/generation before the candidate may be launched.
 """
 import asyncio
+import json
+import secrets
+import socket
+import threading
 import os
 from pathlib import Path
 import re
@@ -13,13 +17,14 @@ import sys
 import httpx
 import uvicorn
 
-from dashboard.backend.model_approval import ApprovalError, ApprovalStore
+from dashboard.backend.model_approval import ApprovalError, ApprovalStore, _TOKEN
 from dashboard.backend.model_gateway_contract import MAX_CONFIG_BYTES
 from dashboard.backend.model_http_ingress import (
     GATEWAY_CHAT_PATH, LocalModelIngress, _FixedTransport,
 )
-from dashboard.backend.model_profile import ProfileError, _config, _directory, _read
+from dashboard.backend.model_profile import ProfileError, _config, _directory, _read, _mkdir, _write
 from dashboard.backend.synthetic_model_upstream import SyntheticUpstream
+from dashboard.backend.model_provider import FIXTURE_TEXT, MAX_RESPONSE_BYTES
 
 WORKLOAD_NET = "172.29.252.0/29"
 GATEWAY_NET = "172.29.252.8/29"
@@ -35,6 +40,7 @@ GATEWAY_PORT = 4000
 READY_PATH = b"/health/readiness"
 ROLE_PATH = Path("/run/model-role")
 AUTHORITY_PATH = Path("/run/model-authority")
+EFFECT_PATH = Path("/tmp/agent-range-model-effects")
 _MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", re.ASCII)
 _GATEWAY_KEY = re.compile(rb"sk-[A-Za-z0-9_-]{43}")
 _UPSTREAM_KEY = re.compile(rb"[A-Za-z0-9_-]{43}")
@@ -94,6 +100,37 @@ class PrivateModelIngress(LocalModelIngress):
 class PrivateSyntheticUpstream(SyntheticUpstream):
     """Only the fixed gateway peer invokes; self-only readiness."""
 
+    def enable_effect_observation(self, path):
+        # Runtime-only, private tmpfs. A new process gets a new epoch, not a
+        # continuation of the prior counter. No network counter endpoint.
+        _mkdir(path)
+        self._effect_path = path
+        self._effect_epoch = secrets.token_hex(16)
+        self._publish_effect()
+
+    def _publish_effect(self):
+        path = self._effect_path
+        pending = path / "pending"
+        _write(pending, json.dumps({"epoch": self._effect_epoch, "dispatches": self.request_count()},
+                                   separators=(",", ":")).encode("ascii"))
+        os.replace(pending, path/"count.json")
+
+    async def _reply(self, send, status, value):
+        if status == 200 and value.get("object") == "chat.completion" and hasattr(self, "_effect_path"):
+            try:
+                self._publish_effect()
+            except (OSError, ProfileError):
+                # A dispatch may already have happened. Never expose a stale
+                # count as a zero-effect observation; fail the runtime if the
+                # previous snapshot cannot be invalidated.
+                try:
+                    (self._effect_path/"count.json").unlink(missing_ok=True)
+                except OSError:
+                    os._exit(1)
+                await super()._reply(send, 503, {"error":{"code":"effect_observation_unavailable"}})
+                return
+        await super()._reply(send, status, value)
+
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
             peer = UPSTREAM_IP if scope.get("raw_path") == READY_PATH else GATEWAY_UPSTREAM_IP
@@ -136,6 +173,8 @@ def load_role(role, directory, authority=None):
 
 def probe(role):
     """Self readiness only; no model call, response body or credentials logged."""
+    if role == "workload":
+        return 0 if os.name == "posix" and os.getuid() != 0 else 1
     address = {"ingress":INGRESS_IP, "upstream":UPSTREAM_IP}.get(role)
     if address is None:
         return 1
@@ -148,15 +187,88 @@ def probe(role):
         return 1
 
 
+def effect_snapshot(path=EFFECT_PATH):
+    if (path/"pending").exists():
+        raise ValueError("effect_observation_denied")
+    value = json.loads(_read(path/"count.json", 256))
+    if (type(value) is not dict or set(value) != {"epoch", "dispatches"}
+            or type(value["epoch"]) is not str or not re.fullmatch(r"[0-9a-f]{32}", value["epoch"])
+            or type(value["dispatches"]) is not int or not 0 <= value["dispatches"] <= 2**63-1):
+        raise ValueError("effect_observation_denied")
+    return value
+
+
+def workload_probe(raw):
+    """Single fixed synthetic request; workload credential only via stdin."""
+    if not 1 <= len(raw) <= 512:
+        raise ValueError("probe_input_denied")
+    obj = json.loads(raw)
+    if (type(obj) is not dict or set(obj) != {"route", "authorization"}
+            or type(obj["route"]) is not str or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", obj["route"])
+            or type(obj["authorization"]) is not str or not _TOKEN.fullmatch(obj["authorization"])):
+        raise ValueError("probe_input_denied")
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=20) as client:
+        with client.stream("POST", f"http://{INGRESS_IP}:{PORT}/v1/model/invoke",
+                           headers={"authorization":obj["authorization"], "accept-encoding":"identity"},
+                           json={"route_id":obj["route"],"prompt":"hello","max_output_tokens":10}) as response:
+            if response.headers.get("content-encoding") not in (None, "identity"):
+                raise ValueError("probe_response_denied")
+            raw = bytearray()
+            for chunk in response.iter_raw():
+                if len(raw)+len(chunk)>MAX_RESPONSE_BYTES:
+                    raise ValueError("probe_response_denied")
+                raw.extend(chunk)
+            value = json.loads(raw)
+            ok = {"outcome":"synthetic_response","response":{"text":FIXTURE_TEXT[:10],
+                                                              "input_units":5,"output_units":10}}
+            if response.status_code == 200 and value == ok:
+                return {"status":200,"outcome":"synthetic_response"}
+            allowed = {401:"identity_or_scope_denied",403:"route_denied",429:"budget_denied"}
+            if ((response.status_code == 502 and value in ({"outcome":"gateway_unavailable"},
+                                                            {"outcome":"gateway_response_denied"}))
+                    or (response.status_code == 504 and value == {"outcome":"gateway_timeout"})):
+                return {"status":response.status_code,"outcome":"gateway_failed"}
+            if response.status_code in allowed and value == {"outcome":allowed[response.status_code]}:
+                return {"status":response.status_code,"outcome":allowed[response.status_code]}
+            raise ValueError("probe_response_denied")
+
+
+def workload_isolation():
+    """Fixed internal slots only; no external scanning or arbitrary target."""
+    checks = {}
+    for role,address,port in (("gateway",GATEWAY_IP,GATEWAY_PORT),("upstream",UPSTREAM_IP,PORT)):
+        try:
+            with socket.create_connection((address,port),timeout=2):
+                checks[role] = "reachable"
+        except (TimeoutError, ConnectionRefusedError, OSError):
+            checks[role] = "not_reached"
+    return checks
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 2 and args[0] == "probe":
         return probe(args[1])
+    if args == ["workload"] and os.name == "posix" and os.getuid() != 0:
+        threading.Event().wait()
+        return 0
+    if args in (["invoke"], ["effects"], ["isolation"]):
+        try:
+            if os.name != "posix" or os.getuid() == 0:
+                return 1
+            result = (workload_probe(sys.stdin.buffer.read(513)) if args == ["invoke"]
+                      else effect_snapshot() if args == ["effects"] else workload_isolation())
+            print(json.dumps(result,separators=(",",":")))
+            return 0
+        except (ValueError, OSError, ProfileError, httpx.HTTPError, RecursionError):
+            return 1
     if args not in (["ingress"], ["upstream"]):
         return 1
     role = args[0]
     try:
         app = load_role(role, ROLE_PATH, AUTHORITY_PATH if role == "ingress" else None)
+        if role == "upstream":
+            app.enable_effect_observation(EFFECT_PATH)
         uvicorn.run(app, host=INGRESS_IP if role == "ingress" else UPSTREAM_IP, port=PORT,
                     proxy_headers=False, access_log=False, log_level="critical",
                     ws="none", workers=1, lifespan="on", limit_concurrency=16,

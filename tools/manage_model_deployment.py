@@ -19,7 +19,7 @@ from dashboard.backend.model_approval import ApprovalError, ApprovalStore, _file
 from dashboard.backend.model_profile import ModelProfile, ProfileError, _directory, _mkdir, _read, _write
 from dashboard.backend.model_runtime import (
     WORKLOAD_NET, GATEWAY_NET, UPSTREAM_NET, INGRESS_IP, INGRESS_GATEWAY_IP,
-    GATEWAY_IP, GATEWAY_UPSTREAM_IP, UPSTREAM_IP, _MODEL,
+    GATEWAY_IP, GATEWAY_UPSTREAM_IP, UPSTREAM_IP, WORKLOAD_IP, _MODEL,
 )
 from tools.validate_manifest import ROOT
 
@@ -32,10 +32,11 @@ LEASE = "io.agentrange.model.deployment"
 MODE = "com.docker.network.bridge.gateway_mode_ipv4"
 PROFILE = "synthetic-model-candidate"
 SPEC = ROOT / "compose.model-gateway.candidate.yaml"
-SPEC_SHA = "284aee80b8163fc0d526f0aeaf0aebe38dfea3d639340ec1c9312d7d47f18bc4"
+SPEC_SHA = "00fda9a8de2f460d6bd9880c5d259b5108345fd50cb2d62264f8476f5b348bfb"
 NETS = {"model-workload": WORKLOAD_NET, "model-gateway-front": GATEWAY_NET,
         "model-gateway-back": UPSTREAM_NET}
 SERVICES = {
+    "model-workload": {"model-workload": WORKLOAD_IP},
     "model-ingress": {"model-workload": INGRESS_IP, "model-gateway-front": INGRESS_GATEWAY_IP},
     "model-gateway": {"model-gateway-front": GATEWAY_IP, "model-gateway-back": GATEWAY_UPSTREAM_IP},
     "model-upstream": {"model-gateway-back": UPSTREAM_IP},
@@ -95,6 +96,8 @@ def _labels(row):
 
 
 def _mounts(root, scope, gen, service):
+    if service == "model-workload":
+        return {}
     path = root / "bundles" / scope / gen
     mounts = {"/run/model-role": (str(path/service.removeprefix("model-")), False)}
     if service == "model-ingress":

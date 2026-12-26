@@ -29,7 +29,7 @@ Three independent point-in-time phases:
 | Phase | Required observations |
 | --- | --- |
 | preflight | Registered binding and current approved generation, local exact vendor image, empty project/no active lease on the registered daemon/no conflicting daemon subnet. Supports preflight of a newer approved generation after the old lease is released. |
-| running | Same approved registration, exact local vendor image, exact owned containers/networks, actual container image IDs, declared entrypoints/commands and environment matching image config, gateway layers extending exact local signed candidate by one COPY layer, stable container/image/network identities across inspection, all three self-readiness states ready. |
+| running | Same approved registration, exact local vendor image, exact owned containers/networks, actual container image IDs, declared entrypoints/commands and environment matching image config, gateway layers extending exact local signed candidate by one COPY layer, stable container/image/network identities across inspection, all candidate self-readiness states ready (four after ADR-049). |
 | cleanup | Exact registered scope and generation/daemon, no reserved lease or matching resources, same retained scope/authority binding even after revocation. Does not certify previous startup occurred or measure budget effects. |
 
 Inspect the local pinned GHCR reference only. Require the recorded
@@ -95,8 +95,8 @@ require operator-approved infrastructure network access, not model egress.
    start). Run the running phase; scan each distinct exact returned runtime
    image ID with the same reviewed scanner. This is a post-start trial
    observation, not a pre-execution derived-image admission gate: the current
-   launcher builds and starts together. No workload should be attached during
-   this trial. Before broader support, qualify actual derived image provenance
+   launcher builds and starts together. No workload inference should be invoked during
+   this trial; the idle registered workload slot added by ADR-049 contains no credentials. Before broader support, qualify actual derived image provenance
    and review any scan findings; stop the trial on failure.
 5. Stop only via ADR-047 on the exact registered generation, then run cleanup.
    On ambiguous failure, retain the registry lease and resolve ownership;

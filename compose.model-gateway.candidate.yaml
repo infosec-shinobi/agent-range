@@ -21,6 +21,20 @@ x-runtime: &runtime
   mem_limit: 256m
   cpus: 0.5
 services:
+  model-workload:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: services/model-runtime/Dockerfile
+    command: ["workload"]
+    networks:
+      model-workload: {ipv4_address: 172.29.252.3}
+    volumes: []
+    healthcheck:
+      test: ["CMD","python","-m","dashboard.backend.model_runtime","probe","workload"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
   model-ingress:
     <<: *runtime
     build:
