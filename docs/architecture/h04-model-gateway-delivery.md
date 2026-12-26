@@ -44,7 +44,8 @@ roadmap package count. Parent acceptance is unchanged.
 | H04.2c1 | Implemented (local staging) | [ADR-045](../adr/ADR-045-scoped-model-profile-staging.md): one scope/root-bound durable authority, exclusive per-generation role bundles, separate service credentials, explicit approval CAS and revocation. POSIX host-only; no deployment. |
 | H04.2c2a | Implemented (candidate, not launchable via supported workflow) | [ADR-046](../adr/ADR-046-private-model-runtime-candidate.md): private fixed-address runtime and self-readiness, role-specific staged mounts, pinned candidate Dockerfiles and standalone three-internal-network Compose specification. No Docker or vendor runtime qualification. |
 | H04.2c2b | Implemented (local orchestration fixture) | [ADR-047](../adr/ADR-047-registered-model-deployment.md): trusted registered scope/root/daemon, durable deployment lease, fixed preflight/launch/stop, exact-ID resource ownership, scoped readiness observations and preserved budget. No actual Docker or vendor runtime qualification. |
-| H04.2d | Next | Actual pinned image/signature/advisory and runtime acceptance, no real upstream or bypass, negative denial/outage/recovery, independent request counts, sanitized telemetry and cleanup. |
+| H04.2d1 | Implemented (local inventory fixture) | [ADR-048](../adr/ADR-048-model-acceptance-inventory.md): read-only registered preflight/running/cleanup observations, exact pinned vendor config and runtime image relationship, sanitized stage evidence and manual signature/advisory procedure. Actual Docker and scans unavailable. |
+| H04.2d2 | Next | Actual workload probe and independent upstream effects, identity/policy/budget denial, isolation, outage/recovery and evidence; complete actual pinned image/signature/advisory and runtime acceptance. |
 
 Do not expose the trusted adapter or ledger as agent ingress. Preserve
 approval-generation ownership, identity and authorization before dispatch,
