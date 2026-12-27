@@ -113,7 +113,7 @@ class SyntheticUpstream:
             return ProviderRequest(self._config.scope_id, self._config.generation,
                                    self._route.route_id, self._route.model,
                                    messages[0]["content"], limit,
-                                   self._route.limits.timeout_seconds)
+                                   self._route.limits.timeout_seconds, self._config.gateway)
         except (ValueError, RecursionError):
             raise FixtureError("invalid_request") from None
 

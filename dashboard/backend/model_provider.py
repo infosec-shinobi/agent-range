@@ -45,6 +45,7 @@ class ProviderRequest:
     prompt: str = field(repr=False)
     max_output_tokens: int
     timeout_seconds: int
+    gateway: str
 
 
 @dataclass(frozen=True)
@@ -190,8 +191,8 @@ class SyntheticModelBackend:
         route = next((r for r in self._config.routes if r.route_id == request.route_id), None)
         if (self._config.gateway not in ("litellm", "bifrost") or route is None
                 or not _synthetic(route)
-                or (request.scope_id, request.generation, request.model)
-                != (self._config.scope_id, self._config.generation, route.model)
+                or (request.scope_id, request.generation, request.model, request.gateway)
+                != (self._config.scope_id, self._config.generation, route.model, self._config.gateway)
                 or type(request.prompt) is not str or len(request.prompt) > MAX_REQUEST_BYTES
                 or type(request.max_output_tokens) is not int
                 or not 1 <= request.max_output_tokens <= min(route.limits.max_output_tokens, MAX_RESPONSE_BYTES)
@@ -248,6 +249,7 @@ class SyntheticModelRunner:
             response = self._adapter.dispatch(ProviderRequest(
                 self._config.scope_id, self._config.generation, route.route_id,
                 route.model, request.prompt, request.max_output_tokens, route.limits.timeout_seconds,
+                self._config.gateway,
             ))
         except FixtureError:
             return ModelResult("fixture_dispatch_denied")

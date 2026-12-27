@@ -40,20 +40,26 @@ def _unique(pairs):
 class _FixedTransport:
     """Internal shared bounded protocol; concrete adapters fix the destination."""
 
+    _accepts_config = staticmethod(_valid_config)
+    _key_pattern = _GATEWAY_KEY
+
     def __init__(self, config: GatewayConfig, service_key: bytes, *, url: str):
-        if not _valid_config(config):
+        if not self._accepts_config(config):
             raise ModelTransportError("fixture_config_denied")
-        if type(service_key) is not bytes or not _GATEWAY_KEY.fullmatch(service_key):
+        if type(service_key) is not bytes or not self._key_pattern.fullmatch(service_key):
             raise ModelTransportError("gateway_credential_denied")
         self._config = config
         self._route = config.routes[0]
         self._url = url
         self._key = service_key
 
+    def _wire_model(self):
+        return self._route.model
+
     def _encode(self, request: ProviderRequest):
         if (not isinstance(request, ProviderRequest)
-                or (request.scope_id, request.generation, request.route_id, request.model)
-                != (self._config.scope_id, self._config.generation, self._route.route_id, self._route.model)
+                or (request.scope_id, request.generation, request.route_id, request.model, request.gateway)
+                != (self._config.scope_id, self._config.generation, self._route.route_id, self._route.model, self._config.gateway)
                 or type(request.prompt) is not str or len(request.prompt) > MAX_REQUEST_BYTES
                 or type(request.max_output_tokens) is not int
                 or not 1 <= request.max_output_tokens <= self._route.limits.max_output_tokens
@@ -62,7 +68,7 @@ class _FixedTransport:
         try:
             size = len(request.prompt.encode("utf-8"))
             body = json.dumps({
-                "model": self._route.model,
+                "model": self._wire_model(),
                 "messages": [{"role": "user", "content": request.prompt}],
                 "max_tokens": request.max_output_tokens,
                 "stream": False,
@@ -116,6 +122,25 @@ class _FixedTransport:
         except (ValueError, RecursionError):
             raise ModelTransportError("gateway_response_denied") from None
 
+    @staticmethod
+    async def _read_response(response, limit=MAX_RESPONSE_BYTES):
+        if (response.headers.get_list("content-type") not in
+                [["application/json"], ["application/json; charset=utf-8"]]
+                or response.headers.get_list("content-encoding") not in ([], ["identity"])):
+            raise ModelTransportError("gateway_response_denied")
+        lengths = response.headers.get_list("content-length")
+        if lengths and (len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,6}", lengths[0])
+                        or not 1 <= int(lengths[0]) <= limit):
+            raise ModelTransportError("gateway_response_denied")
+        raw = bytearray()
+        async for chunk in response.aiter_raw():
+            if len(raw) + len(chunk) > limit:
+                raise ModelTransportError("gateway_response_denied")
+            raw.extend(chunk)
+        if lengths and len(raw) != int(lengths[0]):
+            raise ModelTransportError("gateway_response_denied")
+        return bytes(raw)
+
     async def dispatch(self, request: ProviderRequest) -> ProviderResponse:
         body, input_units = self._encode(request)
         try:
@@ -133,22 +158,8 @@ class _FixedTransport:
                     }) as response:
                         if response.status_code != 200:
                             raise ModelTransportError("gateway_response_denied")
-                        if (response.headers.get_list("content-type") not in
-                                [["application/json"], ["application/json; charset=utf-8"]]
-                                or response.headers.get_list("content-encoding") not in ([], ["identity"])):
-                            raise ModelTransportError("gateway_response_denied")
-                        lengths = response.headers.get_list("content-length")
-                        if lengths and (len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,6}", lengths[0])
-                                        or not 1 <= int(lengths[0]) <= MAX_RESPONSE_BYTES):
-                            raise ModelTransportError("gateway_response_denied")
-                        raw = bytearray()
-                        async for chunk in response.aiter_raw():
-                            if len(raw) + len(chunk) > MAX_RESPONSE_BYTES:
-                                raise ModelTransportError("gateway_response_denied")
-                            raw.extend(chunk)
-                        if lengths and len(raw) != int(lengths[0]):
-                            raise ModelTransportError("gateway_response_denied")
-                        return self._decode(bytes(raw), request, input_units)
+                        raw = await self._read_response(response)
+                        return self._decode(raw, request, input_units)
         except ModelTransportError:
             raise
         except (TimeoutError, httpx.TimeoutException):

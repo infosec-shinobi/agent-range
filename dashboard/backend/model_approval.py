@@ -78,9 +78,9 @@ class ApprovalStore:
         # Parent is explicitly host-owned; never supplied by an agent.
         self._path = Path(directory).absolute() / "model-approvals.sqlite"
 
-    @staticmethod
-    def initialize(directory: Path):
-        store = ApprovalStore(directory)
+    @classmethod
+    def initialize(cls, directory: Path):
+        store = cls(directory)
         try:
             # Reject linked or non-directory parent; ancestors are checked.
             store._check_directory()
@@ -141,9 +141,11 @@ class ApprovalStore:
         except (OSError, sqlite3.Error):
             raise ApprovalError("authority_unavailable") from None
 
-    @staticmethod
-    def _owned(db, config):
-        if not _valid_config(config):
+    _accepts_config = staticmethod(_valid_config)
+
+    @classmethod
+    def _owned(cls, db, config):
+        if not cls._accepts_config(config):
             raise ApprovalError("fixture_config_denied")
         row = db.execute("SELECT generation,binding FROM approvals WHERE scope=? AND active=1",
                          (config.scope_id,)).fetchone()
@@ -152,7 +154,7 @@ class ApprovalStore:
 
     def approve(self, config: GatewayConfig, *, previous: str | None = None):
         """Explicit host approval; never renew an existing generation."""
-        if not _valid_config(config):
+        if not self._accepts_config(config):
             raise ApprovalError("fixture_config_denied")
         with self._transaction() as db:
             active = db.execute("SELECT generation FROM approvals WHERE scope=? AND active=1",
@@ -218,7 +220,7 @@ class ApprovalStore:
         """Trusted internal admission+reservation; never expose result as an API."""
         if config.gateway == "none":
             return Prepared("model_disabled")
-        if not _valid_config(config):
+        if not self._accepts_config(config):
             return Prepared("fixture_config_denied")
         credential = _TOKEN.fullmatch(authorization) if type(authorization) is str and len(authorization) == 50 else None
         if credential is None:
@@ -257,7 +259,7 @@ class ApprovalStore:
                     return Prepared("budget_denied")
                 return Prepared("reserved", ProviderRequest(config.scope_id, config.generation,
                     route.route_id, route.model, request.prompt, request.max_output_tokens,
-                    route.limits.timeout_seconds))
+                    route.limits.timeout_seconds, config.gateway))
         except ApprovalError as exc:
             return Prepared(str(exc))
 

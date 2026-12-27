@@ -116,7 +116,7 @@ class PrivateBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(app.request_count(),1)
 
     async def test_private_transport_exact_literal_no_workload_or_proxy_override(self):
-        request=ProviderRequest("lab-one",GEN,"chat","fixture-chat","hello",10,15)
+        request=ProviderRequest("lab-one",GEN,"chat","fixture-chat","hello",10,15,"litellm")
         transport=PrivateLiteLLMTransport(self.cfg,KEY)
         seen=[]
         def handler(req):

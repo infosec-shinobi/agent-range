@@ -229,7 +229,7 @@ class SyntheticProviderTests(unittest.TestCase):
 
     def test_fixture_defensively_rejects_wrong_direct_dispatch_binding(self):
         adapter = SyntheticModelBackend(self.cfg)
-        request = ProviderRequest("lab-two", GEN, "chat", "fixture-chat", "hello", 10, 15)
+        request = ProviderRequest("lab-two", GEN, "chat", "fixture-chat", "hello", 10, 15, "litellm")
         with self.assertRaisesRegex(FixtureError, "^fixture_dispatch_denied$"):
             adapter.dispatch(request)
         self.assertEqual(adapter.request_count("chat"), 0)
