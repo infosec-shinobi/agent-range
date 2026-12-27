@@ -22,7 +22,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; H04.1 exact hosted run 51727453539 passed all six required jobs. |
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Implemented (awaiting live validation) | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
-| H04.4 | Open | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
+| H04.4 | In progress | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
 | H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
 Each increment gets targeted tests, full applicable regression review, ADR or
@@ -81,7 +81,7 @@ H04.3d1 implements the read-only Bifrost-specific image/runtime inventory
 and provenance/advisory procedure. H04.3d2 implements a separate Bifrost
 controlled workload/effect trial; actual Docker/vendor, broader egress and
 failed-upstream retry behavior remain queued independently of LiteLLM.
-All nine Bifrost implementation milestones are delivered. H04.4 is next:
+All nine Bifrost implementation milestones are delivered. H04.4 is in progress:
 opt-in commercial BYOK and DIY APIs, preserving offline default and
 independently scoped authority. Neither provider is live-qualified.
 
@@ -95,8 +95,8 @@ metering as a claim of real tokens or cost.
 
 | ID | Status | Scope |
 | --- | --- | --- |
-| H04.4a | Next | Real-route approval and metering contract: bind scoped consent, upstream/protocol, destination, opaque secret reference and reviewed pricing/token bounds to a non-renewable generation; define versioned evidence and reject unsupported routes before any transport. |
-| H04.4b | Open | Durable atomic request/token/cost reservations and conservative reconciliation; uncertainty and cancellation retain worst-case reservations; concurrent, crash/reopen, rotation and revocation fixture tests. |
+| H04.4a | Implemented (local contract) | [ADR-059](../adr/ADR-059-real-route-approval-metering-contract.md): strict private real-route review envelope, domain-separated generation binding, request-bound trusted metering, integer rounded cost proposal and sanitized evidence; no active authority, reservation, tokenization or transport. |
+| H04.4b | Next | Durable atomic request/token/cost reservations and conservative reconciliation; uncertainty and cancellation retain worst-case reservations; concurrent, crash/reopen, rotation and revocation fixture tests. |
 | H04.4c | Open | Scoped secret resolver and fixed destination/TLS enforcement; no ambient keys, proxy, redirects, address rebinding or unauthorized private/metadata destinations. Controlled local TLS/HTTP fixtures only. |
 | H04.4d | Open | Explicit commercial and DIY protocol adapters, bounded validated response/usage and unsupported feature rejection; integrate approved routes separately from each gateway's synthetic profile, never via implicit fallback. |
 | H04.4e | Open | Independent local and registered deployment/effect acceptance, operational documentation, opt-in cost/credential and actual egress qualification procedure. No paid call without explicit owner-provided key, reviewed destination/pricing and cost consent. |

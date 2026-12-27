@@ -115,6 +115,6 @@ lockfile change. Real authentication, budget state, secret resolution,
 egress control, gateway deployment and invocation were explicitly unimplemented
 in H03. H04.1 subsequently implements only the offline fixture and durable
 synthetic budget reservations in [ADR-041](ADR-041-offline-synthetic-model-provider.md);
-real provider enforcement remains future work.
+[ADR-059](ADR-059-real-route-approval-metering-contract.md) implements a separate real-route approval intent and conservative metering proposal around unchanged H03 v1. Durable real authority, tokenization, secret and transport enforcement remain future work.
 See [validation backlog](../validation-todo.md#h03h05--i08--optional-live-model-provider-acceptance)
 and [Free Lab isolation](ADR-010-free-lab-environments.md).
