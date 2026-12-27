@@ -59,14 +59,15 @@ and keep fixture byte units separate from actual provider metering.
 | H04.3a | Implemented (metadata and private local fixture) | [ADR-050](../adr/ADR-050-bifrost-release-and-synthetic-route.md): hash-reviewed v2.9.2 OSS OCI candidate and explicit synthetic model naming and upstream fixture; no signature or deployed provider claim. |
 | H04.3b | Implemented (local fixture) | [ADR-051](../adr/ADR-051-bifrost-local-transport-and-authority.md): fixed Bifrost gateway transport, response and health contract, explicit provider-bound workload authority reuse and controlled local HTTP/SQLite assertions; no vendor or Docker qualification. |
 | H04.3c1 | Implemented (host-only staging) | [ADR-052](../adr/ADR-052-bifrost-protected-role-staging.md): explicit provider-bound protected role staging, distinct candidate keys, one scope/root authority and generation CAS; no deployment. |
-| H04.3c2a | Open | Bifrost-specific fixed private runtime and immutable isolated Compose candidate; exact vendor config, storage and readiness; no launch until registered orchestration. |
+| H04.3c2a1 | Implemented (private role runtime candidate) | [ADR-053](../adr/ADR-053-bifrost-private-role-runtime.md): Bifrost-specific fixed private Python role runtime, provider-bound authority and readiness, independent effects and separate pinned Python runtime image specification. No vendor config or Compose. |
+| H04.3c2a2 | Open | Exact pinned vendor config/startup, storage and readiness; immutable isolated Bifrost Compose candidate, no launch until registered orchestration. |
 | H04.3c2b | Open | Trusted registration/preflight/start/stop for exact provider candidate; preserve daemon/lease, resource identity, authority and network guards. |
 | H04.3d | Open | Exact image/provenance/advisory, scoped readiness and workload acceptance; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
 
 H04.3c1 preserves one root/authority per registered scope across
 provider changes; no second provider-specific ledger or same-generation
 restaging. Keep existing LiteLLM bundle compatibility, exact role-file layout,
-provider-specific key shape and emergency revocation. H04.3c2a remains
+provider-specific key shape and emergency revocation. H04.3c2a2 remains
 unlaunchable until c2b exact registered preflight.
 
 H04.3 must not inherit a LiteLLM acceptance result or enable real provider

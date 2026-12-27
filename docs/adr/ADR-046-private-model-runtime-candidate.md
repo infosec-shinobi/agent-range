@@ -4,6 +4,12 @@ Status: Implemented as H04.2c2a candidate; H04.2c2b now provides the [registered
 
 ## Decision
 
+H04.3c2a1 [ADR-053](ADR-053-bifrost-private-role-runtime.md) extends the common
+private runtime operations using an explicit Bifrost entrypoint and image
+subset of its own; it preserves the shared fixed network slots and tightens
+role loading to canonical staged bytes for both providers. No Bifrost
+deployment or vendor qualification is implied.
+
 Keep the default Compose stack, dashboard and offline provider unchanged.
 Separate the existing local loopback transport from a private-only adapter
 with the same bounded request/response implementation, no retry, redirect,

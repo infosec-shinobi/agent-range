@@ -52,18 +52,16 @@ class BifrostReadiness:
     control_effectiveness: str = "not_assessed"
 
 
-class LocalBifrostTransport(_FixedTransport):
-    """Fixed single synthetic route, no arbitrary destination or fallback."""
+class _BifrostTransport(_FixedTransport):
+    """Internal shared Bifrost protocol; concrete adapters fix destinations."""
 
     _accepts_config = staticmethod(_valid_bifrost_config)
     _key_pattern = _BIFROST_KEY
 
-    def __init__(self, config: GatewayConfig, port: int, service_key: bytes):
-        if type(port) is not int or not 1 <= port <= 65535:
-            raise ModelTransportError("gateway_destination_denied")
-        super().__init__(config, service_key, url=f"http://127.0.0.1:{port}{GATEWAY_CHAT_PATH}")
+    def __init__(self, config: GatewayConfig, service_key: bytes, *, base: str):
+        super().__init__(config, service_key, url=base + GATEWAY_CHAT_PATH)
         self._mapping = bifrost_synthetic_route(config)
-        self._health_url = f"http://127.0.0.1:{port}{HEALTH_PATH}"
+        self._health_url = base + HEALTH_PATH
 
     def _wire_model(self):
         return self._mapping.gateway_model
@@ -107,6 +105,15 @@ class LocalBifrostTransport(_FixedTransport):
         return BifrostReadiness(self._config.scope_id, self._config.generation,
                                 checked, state, reason,
                                 max(0, round((time.monotonic() - start) * 1000)), status)
+
+
+class LocalBifrostTransport(_BifrostTransport):
+    """Fixed loopback-only destination; not a private deployed gateway."""
+
+    def __init__(self, config: GatewayConfig, port: int, service_key: bytes):
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ModelTransportError("gateway_destination_denied")
+        super().__init__(config, service_key, base=f"http://127.0.0.1:{port}")
 
 
 class LocalBifrostIngress(LocalModelIngress):

@@ -31,3 +31,9 @@ dashboard/backend/**
 !dashboard/backend/model_http_ingress.py
 !dashboard/backend/synthetic_model_upstream.py
 !dashboard/backend/model_runtime.py
+!services/bifrost-model-runtime/
+!services/bifrost-model-runtime/Dockerfile
+!dashboard/backend/bifrost_model_route.py
+!dashboard/backend/bifrost_model_http.py
+!dashboard/backend/bifrost_model_profile.py
+!dashboard/backend/bifrost_model_runtime.py

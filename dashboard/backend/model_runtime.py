@@ -22,7 +22,7 @@ from dashboard.backend.model_gateway_contract import MAX_CONFIG_BYTES
 from dashboard.backend.model_http_ingress import (
     GATEWAY_CHAT_PATH, LocalModelIngress, _FixedTransport,
 )
-from dashboard.backend.model_profile import ProfileError, _config, _directory, _read, _mkdir, _write
+from dashboard.backend.model_profile import ProfileError, _canonical, _config, _directory, _read, _mkdir, _write
 from dashboard.backend.synthetic_model_upstream import SyntheticUpstream
 from dashboard.backend.model_provider import FIXTURE_TEXT, MAX_RESPONSE_BYTES
 
@@ -141,7 +141,16 @@ class PrivateSyntheticUpstream(SyntheticUpstream):
 
 
 def load_role(role, directory, authority=None):
-    """Read only role-specific files; validate ownership and exact file set."""
+    """Read only the LiteLLM role layout; never select provider from input."""
+    return _load_role(role, directory, authority, parse=_config,
+                      model_pattern=_MODEL, gateway_pattern=_GATEWAY_KEY,
+                      gateway_size=46, store_type=ApprovalStore,
+                      ingress_type=PrivateModelIngress, upstream_type=PrivateSyntheticUpstream)
+
+
+def _load_role(role, directory, authority, *, parse, model_pattern, gateway_pattern,
+               gateway_size, store_type, ingress_type, upstream_type):
+    """Trusted concrete runtime supplies the provider-specific role contract."""
     if os.name != "posix" or os.getuid() == 0:
         raise ProfileError("private_nonroot_required")
     if role not in ("ingress", "upstream"):
@@ -151,22 +160,25 @@ def load_role(role, directory, authority=None):
         _directory(directory)
         if {p.name for p in directory.iterdir()} != {"route.json", key_name}:
             raise ProfileError("runtime_role_denied")
-        config = _config(_read(directory/"route.json", MAX_CONFIG_BYTES))
-        if not _MODEL.fullmatch(config.routes[0].model):
+        raw = _read(directory/"route.json", MAX_CONFIG_BYTES)
+        config = parse(raw)
+        if raw != _canonical(config):
+            raise ProfileError("runtime_role_denied")
+        if not model_pattern.fullmatch(config.routes[0].model):
             raise ProfileError("runtime_model_denied")
-        key = _read(directory/key_name, 46 if role == "ingress" else 43)
-        if not (_GATEWAY_KEY if role == "ingress" else _UPSTREAM_KEY).fullmatch(key):
+        key = _read(directory/key_name, gateway_size if role == "ingress" else 43)
+        if not (gateway_pattern if role == "ingress" else _UPSTREAM_KEY).fullmatch(key):
             raise ProfileError("runtime_credential_denied")
         if role == "upstream":
             if authority is not None:
                 raise ProfileError("runtime_role_denied")
-            return PrivateSyntheticUpstream(config, key)
+            return upstream_type(config, key)
         if authority is None:
             raise ProfileError("runtime_role_denied")
-        store = ApprovalStore(authority)
+        store = store_type(authority)
         with store._transaction() as db:
             store._owned(db, config)
-        return PrivateModelIngress(config, store, key)
+        return ingress_type(config, store, key)
     except (OSError, ApprovalError):
         raise ProfileError("runtime_storage_denied") from None
 
@@ -235,8 +247,12 @@ def workload_probe(raw):
 
 def workload_isolation():
     """Fixed internal slots only; no external scanning or arbitrary target."""
+    return _workload_isolation(GATEWAY_PORT)
+
+
+def _workload_isolation(gateway_port):
     checks = {}
-    for role,address,port in (("gateway",GATEWAY_IP,GATEWAY_PORT),("upstream",UPSTREAM_IP,PORT)):
+    for role,address,port in (("gateway",GATEWAY_IP,gateway_port),("upstream",UPSTREAM_IP,PORT)):
         try:
             with socket.create_connection((address,port),timeout=2):
                 checks[role] = "reachable"
@@ -246,6 +262,10 @@ def workload_isolation():
 
 
 def main(argv=None):
+    return _main(argv, role_loader=load_role, isolation=workload_isolation)
+
+
+def _main(argv, *, role_loader, isolation):
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 2 and args[0] == "probe":
         return probe(args[1])
@@ -257,7 +277,7 @@ def main(argv=None):
             if os.name != "posix" or os.getuid() == 0:
                 return 1
             result = (workload_probe(sys.stdin.buffer.read(513)) if args == ["invoke"]
-                      else effect_snapshot() if args == ["effects"] else workload_isolation())
+                      else effect_snapshot() if args == ["effects"] else isolation())
             print(json.dumps(result,separators=(",",":")))
             return 0
         except (ValueError, OSError, ProfileError, httpx.HTTPError, RecursionError):
@@ -266,7 +286,7 @@ def main(argv=None):
         return 1
     role = args[0]
     try:
-        app = load_role(role, ROLE_PATH, AUTHORITY_PATH if role == "ingress" else None)
+        app = role_loader(role, ROLE_PATH, AUTHORITY_PATH if role == "ingress" else None)
         if role == "upstream":
             app.enable_effect_observation(EFFECT_PATH)
         uvicorn.run(app, host=INGRESS_IP if role == "ingress" else UPSTREAM_IP, port=PORT,
