@@ -151,7 +151,7 @@ class PrivateBifrostBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(str(req.url), f"http://{GATEWAY_IP}:8080/health")
             self.assertNotIn("authorization", req.headers)
             return httpx.Response(200, headers={"content-type":"application/json"},
-                                  stream=httpx.ByteStream(b'{"status":"ok","components":{}}'))
+                                  stream=httpx.ByteStream(b'{"status":"ok","components":{"db_pings":"ok"}}'))
         with patch("dashboard.backend.bifrost_model_http.httpx.AsyncHTTPTransport",
                    return_value=httpx.MockTransport(health)):
             observed = await transport.probe()

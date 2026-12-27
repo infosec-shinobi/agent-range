@@ -60,14 +60,15 @@ and keep fixture byte units separate from actual provider metering.
 | H04.3b | Implemented (local fixture) | [ADR-051](../adr/ADR-051-bifrost-local-transport-and-authority.md): fixed Bifrost gateway transport, response and health contract, explicit provider-bound workload authority reuse and controlled local HTTP/SQLite assertions; no vendor or Docker qualification. |
 | H04.3c1 | Implemented (host-only staging) | [ADR-052](../adr/ADR-052-bifrost-protected-role-staging.md): explicit provider-bound protected role staging, distinct candidate keys, one scope/root authority and generation CAS; no deployment. |
 | H04.3c2a1 | Implemented (private role runtime candidate) | [ADR-053](../adr/ADR-053-bifrost-private-role-runtime.md): Bifrost-specific fixed private Python role runtime, provider-bound authority and readiness, independent effects and separate pinned Python runtime image specification. No vendor config or Compose. |
-| H04.3c2a2 | Open | Exact pinned vendor config/startup, storage and readiness; immutable isolated Bifrost Compose candidate, no launch until registered orchestration. |
+| H04.3c2a2i | Implemented (host-only config candidate) | [ADR-054](../adr/ADR-054-bifrost-vendor-config-candidate.md): exact source/schema-checked vendor config, scoped virtual and upstream keys, separate admin authentication with intended ephemeral config store, corrected exact vendor health shape; no wrapper/Compose or vendor execution. |
+| H04.3c2a2ii | Open | Pinned vendor startup wrapper, private runtime storage/local catalog inputs and immutable isolated Bifrost Compose candidate; no launch until registered orchestration. |
 | H04.3c2b | Open | Trusted registration/preflight/start/stop for exact provider candidate; preserve daemon/lease, resource identity, authority and network guards. |
 | H04.3d | Open | Exact image/provenance/advisory, scoped readiness and workload acceptance; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
 
 H04.3c1 preserves one root/authority per registered scope across
 provider changes; no second provider-specific ledger or same-generation
 restaging. Keep existing LiteLLM bundle compatibility, exact role-file layout,
-provider-specific key shape and emergency revocation. H04.3c2a2 remains
+provider-specific key shape and emergency revocation. H04.3c2a2ii remains
 unlaunchable until c2b exact registered preflight.
 
 H04.3 must not inherit a LiteLLM acceptance result or enable real provider

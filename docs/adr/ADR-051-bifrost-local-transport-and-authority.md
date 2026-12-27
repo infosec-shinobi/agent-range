@@ -60,8 +60,10 @@ with JSON status ok, optional component map, and 503 unavailable:
 [health path](https://github.com/maximhq/bifrost/blob/8dd4e5ce78e8571546a0020561ae66b141cc4ceb/docs/openapi/paths/management/health.yaml),
 [health schema](https://github.com/maximhq/bifrost/blob/8dd4e5ce78e8571546a0020561ae66b141cc4ceb/docs/openapi/schemas/management/health.yaml),
 [virtual keys](https://github.com/maximhq/bifrost/blob/8dd4e5ce78e8571546a0020561ae66b141cc4ceb/docs/features/governance/virtual-keys.mdx).
-The local no-store candidate accepts only exact status ok and absent/empty
-components; nonempty/unknown components are not qualified. The probe is
+The initial local no-store stand-in accepted absent/empty components;
+H04.3c2a2i [ADR-054](ADR-054-bifrost-vendor-config-candidate.md) corrects this
+to the pinned source handler's exact status ok and components.db_pings=ok;
+empty/disabled/unknown components now fail closed. The probe is
 bounded to two seconds/1024 bytes, no proxy/redirect/retry; normalized
 scope/generation, capture time, status, duration, state/reason, host_http
 and control_effectiveness not_assessed. This is a local fixture observation,

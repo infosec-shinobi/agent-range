@@ -66,12 +66,16 @@ class BifrostGatewayFixture:
                 await self.reply(send, 302, b"{}", extra=((b"location", b"/health"),))
             elif self.health_mode == "stores":
                 await self.reply(send, 200, b'{"status":"ok","components":{"config_store":"ok"}}')
+            elif self.health_mode == "disabled":
+                await self.reply(send, 200, b'{"status":"ok","components":{"db_pings":"disabled"}}')
+            elif self.health_mode == "empty":
+                await self.reply(send, 200, b'{"status":"ok","components":{}}')
             elif self.health_mode == "duplicate":
                 await self.reply(send, 200, b'{"status":"ok","status":"bad"}')
             elif self.health_mode == "oversize":
                 await self.reply(send, 200, b"x" * 1025)
             else:
-                await self.reply(send, 200, b'{"status":"ok","components":{}}')
+                await self.reply(send, 200, b'{"status":"ok","components":{"db_pings":"ok"}}')
             return
         self.calls += 1
         if (path != b"/v1/chat/completions" or scope["method"] != "POST"
@@ -214,7 +218,8 @@ class BifrostHTTPTests(unittest.TestCase):
         transport = LocalBifrostTransport(self.cfg, self.gateway_port, KEY)
         for mode, state, reason in (("normal", "available", "expected_response"),
                 ("unavailable", "unavailable", "not_ready"), ("redirect", "unknown", "invalid_response"),
-                ("stores", "unknown", "invalid_response"), ("duplicate", "unknown", "invalid_response"),
+                ("stores", "unknown", "invalid_response"), ("disabled", "unknown", "invalid_response"),
+                ("empty", "unknown", "invalid_response"), ("duplicate", "unknown", "invalid_response"),
                 ("oversize", "unknown", "invalid_response")):
             self.gateway.health_mode = mode
             observed = asyncio.run(transport.probe())
@@ -222,7 +227,7 @@ class BifrostHTTPTests(unittest.TestCase):
                              (self.cfg.scope_id, self.cfg.generation, state, reason))
             self.assertEqual(observed.control_effectiveness, "not_assessed")
             self.assertNotIn("private-sentinel", repr(observed))
-        self.assertEqual(self.gateway.health_calls, 6)
+        self.assertEqual(self.gateway.health_calls, 8)
         self.assertEqual(self.effects(), ((0, 0), 0, 0))
 
     def test_transport_and_authority_reject_provider_and_key_substitution(self):

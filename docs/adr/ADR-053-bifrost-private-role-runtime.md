@@ -55,7 +55,10 @@ uses the existing immutable Python 3.14 base and exact runtime dependency
 lock; it copies only the common and Bifrost modules, runs non-root and
 has a fixed Bifrost entrypoint. The image has not been built or run.
 
-## c2a2 vendor design inputs (not yet implemented)
+## c2a2 vendor design inputs
+
+[ADR-054](ADR-054-bifrost-vendor-config-candidate.md) implements c2a2i
+source/schema-reviewed config and health; c2a2ii wrapper/Compose remains open.
 
 Re-read the documentation at pinned source commit
 `8dd4e5ce78e8571546a0020561ae66b141cc4ceb`:

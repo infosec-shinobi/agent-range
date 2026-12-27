@@ -90,11 +90,9 @@ class _BifrostTransport(_FixedTransport):
                         elif status == 200:
                             raw = await self._read_response(response, HEALTH_BYTES)
                             obj = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique)
-                            # The local no-store candidate admits only no component
-                            # reports. A configured store is not a proven baseline.
-                            if (type(obj) is dict and obj.get("status") == "ok"
-                                    and set(obj) <= {"status", "components"}
-                                    and obj.get("components", {}) == {}):
+                            # Exact pinned health handler response; disabled DB
+                            # pings and unknown component shapes fail closed.
+                            if obj == {"status": "ok", "components": {"db_pings": "ok"}}:
                                 state, reason = "available", "expected_response"
         except (TimeoutError, httpx.TimeoutException):
             state, reason = "unavailable", "timeout"
