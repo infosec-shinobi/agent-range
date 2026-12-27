@@ -16,6 +16,9 @@ import subprocess
 import yaml
 
 from dashboard.backend.model_approval import ApprovalError, ApprovalStore, _file
+from dashboard.backend.bifrost_model_http import BifrostApprovalStore
+from dashboard.backend.bifrost_model_profile import BifrostModelProfile
+from dashboard.backend.bifrost_model_route import _ALIAS
 from dashboard.backend.model_profile import ModelProfile, ProfileError, _directory, _mkdir, _read, _write
 from dashboard.backend.model_runtime import (
     WORKLOAD_NET, GATEWAY_NET, UPSTREAM_NET, INGRESS_IP, INGRESS_GATEWAY_IP,
@@ -30,9 +33,13 @@ SCOPE = "io.agentrange.model.scope"
 GEN = "io.agentrange.model.generation"
 LEASE = "io.agentrange.model.deployment"
 MODE = "com.docker.network.bridge.gateway_mode_ipv4"
+PROVIDER = "io.agentrange.model.provider"
 PROFILE = "synthetic-model-candidate"
 SPEC = ROOT / "compose.model-gateway.candidate.yaml"
 SPEC_SHA = "00fda9a8de2f460d6bd9880c5d259b5108345fd50cb2d62264f8476f5b348bfb"
+BIFROST_PROFILE = "bifrost-model-candidate"
+BIFROST_SPEC = ROOT / "compose.bifrost-model-gateway.candidate.yaml"
+BIFROST_SPEC_SHA = "b62c6916de7194db00b159c07b2c0a57c02a63b24a9e3c1a854e345698b22705"
 NETS = {"model-workload": WORKLOAD_NET, "model-gateway-front": GATEWAY_NET,
         "model-gateway-back": UPSTREAM_NET}
 SERVICES = {
@@ -91,8 +98,25 @@ def _daemon(engine):
     return _digest(engine.identity.server_id)
 
 
+def _provider(provider):
+    if type(provider) is not str or provider not in ("litellm", "bifrost"):
+        _fail("deployment_provider_denied")
+    return provider
+
+
+def _candidate(provider):
+    if _provider(provider) == "bifrost":
+        return BIFROST_SPEC, BIFROST_SPEC_SHA, BIFROST_PROFILE
+    return SPEC, SPEC_SHA, PROFILE
+
+
 def _labels(row):
-    return {PROJECT:row["project"], SCOPE:row["scope"], GEN:row["generation"], LEASE:row["lease"]}
+    labels = {PROJECT:row["project"], SCOPE:row["scope"], GEN:row["generation"], LEASE:row["lease"]}
+    # Exact compatibility for existing LiteLLM leases/resources. Bifrost has
+    # an additional mandatory provider marker on both resource kinds.
+    if _provider(row["provider"]) == "bifrost":
+        labels[PROVIDER] = "bifrost"
+    return labels
 
 
 def _mounts(root, scope, gen, service):
@@ -105,19 +129,22 @@ def _mounts(root, scope, gen, service):
     return mounts
 
 
-def _profile(root, scope, generation):
+def _profile(root, scope, generation, provider="litellm"):
     """Revalidate staged material and the exact current approval; no reservation."""
     _scope(scope,generation)
     root = Path(root).absolute()
     if (root.resolve(strict=True) != root or root.is_relative_to(ROOT)
             or "$" in str(root) or any(ord(c)<32 for c in str(root))):
         _fail("profile_root_denied")
-    profile = ModelProfile(root)
+    if _provider(provider) == "bifrost":
+        profile, store, alias_pattern = BifrostModelProfile(root), BifrostApprovalStore, _ALIAS
+    else:
+        profile, store, alias_pattern = ModelProfile(root), ApprovalStore, _MODEL
     config = profile.load(scope,generation)
-    if not _MODEL.fullmatch(config.routes[0].model):
+    if not alias_pattern.fullmatch(config.routes[0].model):
         _fail("runtime_model_denied")
-    with ApprovalStore(root/"authority")._transaction() as db:
-        ApprovalStore._owned(db,config)
+    with store(root/"authority")._transaction() as db:
+        store._owned(db,config)
         binding = db.execute("SELECT binding FROM profile_scope WHERE scope=?", (scope,)).fetchone()
     if not binding or not _GEN.fullmatch(binding[0]):
         _fail("profile_binding_denied")
@@ -141,8 +168,9 @@ def _profile(root, scope, generation):
 
 
 def _render(row):
-    raw=SPEC.read_bytes()
-    if hashlib.sha256(raw).hexdigest()!=SPEC_SHA:
+    spec, digest, _ = _candidate(row["provider"])
+    raw=spec.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=digest:
         _fail("candidate_changed")
     doc=yaml.safe_load(raw)
     root=Path(row["root"])
@@ -151,6 +179,9 @@ def _render(row):
         service["labels"]=dict(labels)
         service["user"]=f"{os.getuid()}:{os.getgid()}"
         service["build"]["context"]=str(ROOT)
+        if row["provider"] == "bifrost" and name == "model-gateway":
+            service["tmpfs"] = ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
+                               "/app/data:" + _data_tmpfs()]
         expected=_mounts(root,row["scope"],row["generation"],name)
         for mount in service["volumes"]:
             mount["source"]=expected[mount["target"]][0]
@@ -186,7 +217,59 @@ def _project_ids(engine,project):
 
 
 def _matches(labels,expected):
-    return type(labels) is dict and all(labels.get(k)==v for k,v in expected.items())
+    return (type(labels) is dict and labels.get(PROVIDER) == expected.get(PROVIDER)
+            and all(labels.get(k)==v for k,v in expected.items()))
+
+
+def _data_tmpfs():
+    return f"rw,noexec,nosuid,nodev,size=128m,mode=0700,uid={os.getuid()},gid={os.getgid()}"
+
+
+def _tmpfs_options(value):
+    # Docker inspect may normalize the size to bytes. No extra/missing or
+    # duplicate options and no arbitrary sizes, UID/GID or mount destinations.
+    parts = value.replace("size=67108864", "size=64m").replace("size=134217728", "size=128m").split(",")
+    if len(parts) != len(set(parts)):
+        _fail("runtime_mount_denied")
+    return set(parts)
+
+
+def _check_tmpfs(host, item, row, role):
+    expected = {"/tmp": "rw,noexec,nosuid,nodev,size=64m,mode=1777"}
+    if row["provider"] == "bifrost" and role == "model-gateway":
+        expected["/app/data"] = _data_tmpfs()
+    temp = host.get("Tmpfs") or {}
+    if set(temp) != set(expected) or any(_tmpfs_options(temp[p]) != _tmpfs_options(v)
+                                         for p,v in expected.items()):
+        _fail("runtime_mount_denied")
+    mounts, seen = {}, set()
+    for mount in item["Mounts"]:
+        dest = mount["Destination"]
+        if dest in seen:
+            _fail("runtime_mount_denied")
+        seen.add(dest)
+        if mount["Type"] == "tmpfs" and dest in expected and mount["RW"] is True:
+            continue
+        if mount["Type"] != "bind" or dest in expected:
+            _fail("runtime_mount_denied")
+        mounts[dest] = (mount["Source"], mount["RW"])
+    return mounts
+
+
+def _check_bifrost_runtime(item, role):
+    # Structural binding only, actual image/layer provenance is H04.3d.
+    config = item["Config"]
+    if role == "model-gateway":
+        entry, cmd, health = ["/agent-range-bifrost"], [], ["CMD","/agent-range-bifrost","probe"]
+    else:
+        entry = ["python","-m","dashboard.backend.bifrost_model_runtime"]
+        cmd = [role.removeprefix("model-")]
+        health = ["CMD",*entry,"probe",*cmd]
+    actual_cmd = config["Cmd"]
+    cmd_valid = actual_cmd in (None, []) if role == "model-gateway" else actual_cmd == cmd
+    if (config.get("Entrypoint") != entry or not cmd_valid
+            or (config.get("Healthcheck") or {}).get("Test") != health):
+        _fail("runtime_provider_denied")
 
 
 def _inventory(engine,row,*,preflight=False):
@@ -239,16 +322,9 @@ def _inventory(engine,row,*,preflight=False):
                 or host.get("NetworkMode") not in {f'{row["project"]}_{n}' for n in SERVICES[role]}
                 or item["Config"]["User"]!=f"{os.getuid()}:{os.getgid()}"):
             _fail("runtime_boundary_denied")
-        temp=host.get("Tmpfs") or {}
-        if set(temp)!={"/tmp"} or set(temp["/tmp"].replace("size=67108864","size=64m").split(","))!={"rw","noexec","nosuid","nodev","size=64m","mode=1777"}:
-            _fail("runtime_mount_denied")
-        mounts={}
-        for mount in item["Mounts"]:
-            if mount["Type"]=="tmpfs" and mount["Destination"]=="/tmp":
-                continue
-            if mount["Type"]!="bind" or mount["Destination"] in mounts:
-                _fail("runtime_mount_denied")
-            mounts[mount["Destination"]]=(mount["Source"],mount["RW"])
+        if row["provider"] == "bifrost":
+            _check_bifrost_runtime(item, role)
+        mounts = _check_tmpfs(host, item, row, role)
         if mounts!=_mounts(root,row["scope"],row["generation"],role):
             _fail("runtime_mount_denied")
         endpoints=item["NetworkSettings"]["Networks"] or {}
@@ -292,7 +368,7 @@ def _observation(row,containers,observed_at):
         else:
             deployment,readiness="unknown","unknown"
         states[role]={"deployment":deployment,"readiness":readiness}
-    return {"scope_id":row["scope"],"generation":row["generation"],"observed_at":observed_at.isoformat(),
+    return {"scope_id":row["scope"],"generation":row["generation"],"provider":row["provider"],"observed_at":observed_at.isoformat(),
             "source":"trusted_docker_inventory","services":states,"control_effectiveness":"not_assessed"}
 
 
@@ -309,10 +385,11 @@ class Registry:
         _write(self.db,b"")
         with closing(sqlite3.connect(self.db)) as db,db:
             db.executescript("""CREATE TABLE version (version INTEGER NOT NULL);
-            INSERT INTO version VALUES(1);
+            INSERT INTO version VALUES(2);
             CREATE TABLE deployments (scope TEXT PRIMARY KEY, root TEXT NOT NULL UNIQUE,
               binding TEXT NOT NULL UNIQUE, daemon TEXT NOT NULL, project TEXT NOT NULL UNIQUE,
-              generation TEXT NOT NULL, lease TEXT);
+              generation TEXT NOT NULL, lease TEXT,
+              provider TEXT NOT NULL DEFAULT 'litellm' CHECK(provider IN ('litellm','bifrost')));
             CREATE UNIQUE INDEX live_slot ON deployments(daemon) WHERE lease IS NOT NULL;""")
 
     @contextmanager
@@ -331,9 +408,36 @@ class Registry:
                 _fail("deployment_busy")
             with closing(sqlite3.connect(self.db.as_uri()+"?mode=rw",uri=True,timeout=.5)) as db:
                 db.row_factory=sqlite3.Row
-                if [tuple(r) for r in db.execute("SELECT version FROM version")]!=[(1,)]:
-                    _fail("registry_denied")
+                self._version(db)
                 yield db
+
+    @staticmethod
+    def _version(db):
+        versions = [tuple(r) for r in db.execute("SELECT version FROM version")]
+        if versions not in ([(1,)], [(2,)]):
+            _fail("registry_denied")
+        version = versions[0][0]
+        columns = [r[1] for r in db.execute("PRAGMA table_info(deployments)")]
+        expected = ["scope","root","binding","daemon","project","generation","lease"]
+        if version == 2:
+            expected.append("provider")
+        if columns != expected:
+            _fail("registry_denied")
+        return version
+
+    def upgrade(self):
+        """Explicit atomic v1 -> v2, preserve every legacy LiteLLM lease."""
+        with self.locked() as db:
+            if self._version(db) != 1:
+                _fail("registry_upgrade_denied")
+            # DDL and version change must be in the same explicit transaction.
+            db.execute("BEGIN IMMEDIATE")
+            with db:
+                db.execute("ALTER TABLE deployments ADD COLUMN provider TEXT NOT NULL "
+                           "DEFAULT 'litellm' CHECK(provider IN ('litellm','bifrost'))")
+                db.execute("UPDATE version SET version=2")
+                if self._version(db) != 2:
+                    _fail("registry_upgrade_denied")
 
     @staticmethod
     def _row(db,scope):
@@ -341,6 +445,8 @@ class Registry:
         if not row:
             _fail("scope_unregistered")
         row=dict(row)
+        row.setdefault("provider","litellm")  # v1 rows predate Bifrost
+        _provider(row["provider"])
         _scope(row["scope"],row["generation"])
         if (not _GEN.fullmatch(row["binding"]) or not _ID.fullmatch(row["daemon"])
                 or row["project"]!="eas-model-"+_digest(scope)[:24]
@@ -349,47 +455,64 @@ class Registry:
             _fail("registry_denied")
         return row
 
-    def register(self,engine,root,scope,generation):
+    def register(self,engine,root,scope,generation,*,provider="litellm"):
+        _provider(provider)
         with self.locked() as db:
-            root,binding=_profile(root,scope,generation)
+            version = self._version(db)
+            if version == 1 and provider != "litellm":
+                _fail("registry_upgrade_required")
+            root,binding=_profile(root,scope,generation,provider)
             daemon=_daemon(engine)
             try:
                 with db:
-                    db.execute("INSERT INTO deployments VALUES (?,?,?,?,?,?,NULL)",
-                               (scope,str(root),binding,daemon,"eas-model-"+_digest(scope)[:24],generation))
+                    values = (scope,str(root),binding,daemon,"eas-model-"+_digest(scope)[:24],generation)
+                    if version == 1:
+                        db.execute("INSERT INTO deployments VALUES (?,?,?,?,?,?,NULL)", values)
+                    else:
+                        db.execute("INSERT INTO deployments VALUES (?,?,?,?,?,?,NULL,?)", (*values,provider))
             except sqlite3.IntegrityError:
                 _fail("registration_conflict")
 
-    def start(self,engine,scope,generation):
+    def start(self,engine,scope,generation,*,provider="litellm"):
         _scope(scope,generation)
+        _provider(provider)
         with self.locked() as db:
+            version = self._version(db)
+            if version == 1 and provider != "litellm":
+                _fail("registry_upgrade_required")
             row=self._row(db,scope)
             if row["daemon"]!=_daemon(engine):
                 _fail("daemon_conflict")
             if row["lease"]:
                 _fail("deployment_already_reserved")
-            root,binding=_profile(row["root"],scope,generation)
+            if row["provider"] != provider and row["generation"] == generation:
+                _fail("deployment_provider_denied")
+            root,binding=_profile(row["root"],scope,generation,provider)
             if binding!=row["binding"]:
                 _fail("profile_binding_denied")
             _inventory(engine,row,preflight=True)
-            row.update(generation=generation,lease=secrets.token_hex(16))
+            row.update(generation=generation,lease=secrets.token_hex(16),provider=provider)
             encoded=_render(row)
             try:
                 with db:
-                    db.execute("UPDATE deployments SET generation=?,lease=? WHERE scope=?",
-                               (generation,row["lease"],scope))
+                    if version == 1:
+                        db.execute("UPDATE deployments SET generation=?,lease=? WHERE scope=?",
+                                   (generation,row["lease"],scope))
+                    else:
+                        db.execute("UPDATE deployments SET generation=?,lease=?,provider=? WHERE scope=?",
+                                   (generation,row["lease"],provider,scope))
             except sqlite3.IntegrityError:
                 _fail("deployment_slot_reserved")
             # Durable lease before any Docker mutation. Failures never clear it.
             manifest=self.path/f'compose-{row["lease"]}.json'
             _write(manifest,encoded)
             args=("compose","--project-name",row["project"],"--project-directory",str(self.path),
-                  "--file",str(manifest),"--profile",PROFILE)
+                  "--file",str(manifest),"--profile",_candidate(provider)[2])
             engine.check_identity()
             engine._run(*args,"config","--quiet",capture=False,timeout=30)
             engine.check_identity()
             _inventory(engine,row,preflight=True)
-            if _render(row)!=_read(manifest,65536) or _profile(root,scope,generation)[1]!=binding:
+            if _render(row)!=_read(manifest,65536) or _profile(root,scope,generation,provider)[1]!=binding:
                 _fail("deployment_preflight_changed")
             engine.check_identity()
             engine._run(*args,"up","--detach","--build","--no-recreate",capture=False,timeout=600)
@@ -399,21 +522,23 @@ class Registry:
                 _fail("deployment_incomplete")
             return _observation(row,containers,observed_at)
 
-    def status(self,engine,scope,generation):
+    def status(self,engine,scope,generation,*,provider="litellm"):
         _scope(scope,generation)
+        _provider(provider)
         with self.locked() as db:
             row=self._row(db,scope)
-            if row["generation"]!=generation or row["daemon"]!=_daemon(engine):
+            if row["provider"]!=provider or row["generation"]!=generation or row["daemon"]!=_daemon(engine):
                 _fail("deployment_identity_conflict")
             observed_at=datetime.now(timezone.utc)
             containers,_=_inventory(engine,row)
             return _observation(row,containers,observed_at)
 
-    def stop(self,engine,scope,generation):
+    def stop(self,engine,scope,generation,*,provider="litellm"):
         _scope(scope,generation)
+        _provider(provider)
         with self.locked() as db:
             row=self._row(db,scope)
-            if row["generation"]!=generation or row["daemon"]!=_daemon(engine):
+            if row["provider"]!=provider or row["generation"]!=generation or row["daemon"]!=_daemon(engine):
                 _fail("deployment_identity_conflict")
             if not row["lease"]:
                 _fail("deployment_not_reserved")
@@ -445,10 +570,12 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
     sub.add_parser("init")
+    sub.add_parser("upgrade")
     for action in ("register","start","status","stop"):
         cmd=sub.add_parser(action)
         cmd.add_argument("scope")
         cmd.add_argument("generation")
+        cmd.add_argument("--provider", choices=("litellm","bifrost"), default="litellm")
         if action=="register":
             cmd.add_argument("--root",type=Path,required=True)
     args=parser.parse_args(argv)
@@ -458,15 +585,18 @@ def main(argv=None):
         if args.action=="init":
             registry.initialize()
             result={"status":"ok","operation":"init"}
+        elif args.action=="upgrade":
+            registry.upgrade()
+            result={"status":"ok","operation":"upgrade"}
         else:
             # The Docker adapter is imported only in this trusted CLI path.
             from dashboard.backend.free_lab_engine import Engine
             engine=Engine()
             if args.action=="register":
-                registry.register(engine,args.root,args.scope,args.generation)
+                registry.register(engine,args.root,args.scope,args.generation,provider=args.provider)
                 result={"status":"ok","operation":"register"}
             else:
-                result=getattr(registry,args.action)(engine,args.scope,args.generation)
+                result=getattr(registry,args.action)(engine,args.scope,args.generation,provider=args.provider)
         print(json.dumps(result))
         return 0
     except DeploymentError as error:

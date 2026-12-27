@@ -67,6 +67,7 @@ def run(registry, engine_factory, scope, generation, *, execute=_exec, wait=time
         engine = engine_factory()
         with registry.locked() as db:
             row = registry._row(db, scope)
+            _require(row["provider"] == "litellm")
             _require(row["generation"] == generation and row["lease"] is not None
                      and row["daemon"] == d._daemon(engine))
             root,binding = d._profile(row["root"],scope,generation)
@@ -219,6 +220,7 @@ def retained(registry,engine_factory,scope,generation):
         engine=engine_factory()
         with registry.locked() as db:
             row=registry._row(db,scope)
+            _require(row["provider"] == "litellm")
             _require(row["generation"]==generation and row["daemon"]==d._daemon(engine))
             root,binding=d._profile(row["root"],scope,generation)
             _require(binding==row["binding"])

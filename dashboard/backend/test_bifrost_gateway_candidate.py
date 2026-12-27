@@ -50,12 +50,12 @@ class BifrostCandidateTests(unittest.TestCase):
                 expected["healthcheck"]["test"][3] = "dashboard.backend.bifrost_model_runtime"
             self.assertEqual(service, expected, name)
 
-    def test_no_default_or_registered_bifrost_launch(self):
+    def test_no_default_bifrost_launch_and_fixed_registered_candidate(self):
         default = yaml.safe_load((ROOT/"compose.yaml").read_text())
         self.assertFalse(set(default["services"]) & self.bifrost["services"].keys())
         self.assertEqual(manage_model_deployment.PROFILE, "synthetic-model-candidate")
-        self.assertNotIn("compose.bifrost-model-gateway.candidate.yaml",
-                         (ROOT/"tools/manage_model_deployment.py").read_text())
+        self.assertEqual(manage_model_deployment.BIFROST_SPEC, ROOT/"compose.bifrost-model-gateway.candidate.yaml")
+        self.assertEqual(manage_model_deployment.BIFROST_PROFILE, "bifrost-model-candidate")
         self.assertNotIn("volumes", self.bifrost)
 
     def test_immutable_vendor_and_dependency_free_native_launcher(self):

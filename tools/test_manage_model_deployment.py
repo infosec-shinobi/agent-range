@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from dashboard.backend.model_approval import ApprovalStore, AuthorizedSyntheticIngress
 from dashboard.backend.model_profile import ModelProfile
+from dashboard.backend.bifrost_model_profile import BifrostModelProfile
 from dashboard.backend.test_model_gateway_contract import GEN, config
 from dashboard.backend.test_model_provider import payload
 from tools import manage_model_deployment as d
@@ -85,14 +86,17 @@ class FakeEngine:
                 nid=network_ids[net]
                 endpoints[project+"_"+net]={"NetworkID":nid,"IPAddress":ip}
                 self.networks[nid]["Containers"][cid]={}
+            bifrost = svc["profiles"] == [d.BIFROST_PROFILE]
+            entry = ["/agent-range-bifrost"] if role=="model-gateway" else ["python","-m","dashboard.backend.bifrost_model_runtime"]
             self.containers[cid]={"Id":cid,"Name":f"/{project}-{role}-1",
-                "Config":{"User":svc["user"],"Labels":{**svc["labels"],d.PROJECT:project,d.SERVICE:role,
+                "Config":{"User":svc["user"],"Entrypoint":entry if bifrost else None,
+                          "Cmd":svc.get("command",[]),"Healthcheck":{"Test":svc["healthcheck"]["test"]},"Labels":{**svc["labels"],d.PROJECT:project,d.SERVICE:role,
                                                         "com.docker.compose.oneoff":"False"}},
                 "HostConfig":{"Privileged":False,"ReadonlyRootfs":True,"CapDrop":["ALL"],"CapAdd":None,
                               "PortBindings":{},"PublishAllPorts":False,
                               "SecurityOpt":["no-new-privileges:true"],"Sysctls":{"net.ipv4.ip_forward":"0"},
                               "Dns":["127.0.0.1"],"LogConfig":{"Type":"none"},"RestartPolicy":{"Name":"no"},
-                              "Tmpfs":{"/tmp":"rw,noexec,nosuid,nodev,size=64m,mode=1777"},
+                              "Tmpfs":dict(x.split(":",1) for x in svc["tmpfs"]),
                               "NetworkMode":next(iter(endpoints))},
                 "Mounts":[{"Type":"bind","Source":m["source"],"Destination":m["target"],
                            "RW":not m.get("read_only",False)} for m in svc["volumes"]],

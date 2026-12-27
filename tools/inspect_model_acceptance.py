@@ -127,6 +127,7 @@ def inspect(registry, engine_factory, phase, scope, generation):
         engine = engine_factory()
         with registry.locked() as db:
             row = registry._row(db, scope)
+            _require(row["provider"] == "litellm")
             _require((phase == "preflight" or row["generation"] == generation)
                      and row["daemon"] == d._daemon(engine))
             if phase != "cleanup":

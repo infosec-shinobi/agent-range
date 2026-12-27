@@ -62,15 +62,24 @@ and keep fixture byte units separate from actual provider metering.
 | H04.3c2a1 | Implemented (private role runtime candidate) | [ADR-053](../adr/ADR-053-bifrost-private-role-runtime.md): Bifrost-specific fixed private Python role runtime, provider-bound authority and readiness, independent effects and separate pinned Python runtime image specification. No vendor config or Compose. |
 | H04.3c2a2i | Implemented (host-only config candidate) | [ADR-054](../adr/ADR-054-bifrost-vendor-config-candidate.md): exact source/schema-checked vendor config, scoped virtual and upstream keys, separate admin authentication with intended ephemeral config store, corrected exact vendor health shape; no wrapper/Compose or vendor execution. |
 | H04.3c2a2ii | Implemented (isolated startup candidate) | [ADR-055](../adr/ADR-055-bifrost-isolated-startup-candidate.md): pinned static native launcher derived from Bifrost Alpine image, private bounded tmpfs/local synthetic catalog configuration, distinct isolated standalone Compose candidate; no supported launch or vendor qualification. |
-| H04.3c2b | Open | Trusted registration/preflight/start/stop for exact provider candidate; preserve daemon/lease, resource identity, authority and network guards. |
+| H04.3c2b | Implemented (local orchestration fixture) | [ADR-056](../adr/ADR-056-bifrost-registered-deployment.md): explicit provider-bound registered start/status/stop, compatible registry v2 upgrade, shared lease and exact Bifrost candidate/inventory checks. Actual Docker/provider unqualified. |
 | H04.3d | Open | Exact image/provenance/advisory, scoped readiness and workload acceptance; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
 
 H04.3c1 preserves one root/authority per registered scope across
 provider changes; no second provider-specific ledger or same-generation
 restaging. Keep existing LiteLLM bundle compatibility, exact role-file layout,
-provider-specific key shape and emergency revocation. H04.3c2a2ii is implemented as a candidate only and remains
-unlaunchable via the supported workflow until c2b exact registered preflight.
+provider-specific key shape and emergency revocation. H04.3c2b implements the explicit registered candidate workflow.
+Actual Docker, image, network and provider behavior must be independently
+qualified in H04.3d; no raw Compose launch or real upstream support.
 
 H04.3 must not inherit a LiteLLM acceptance result or enable real provider
 fallback. Reuse the common boundary and acceptance methodology, not assumed
 vendor settings or endpoint semantics.
+
+For H04.3d, first implement the read-only Bifrost-specific image/runtime
+inventory and provenance/advisory record; then implement its controlled
+workload/effect trial and actual Docker acceptance. In particular, qualify
+virtual-key versus admin/direct-key separation, exact response translation,
+actual tmpfs/SQLite and local catalog behavior, egress and extra retry
+attempts independently of LiteLLM. The existing LiteLLM acceptance tools
+explicitly deny Bifrost rows until those provider-specific checks exist.

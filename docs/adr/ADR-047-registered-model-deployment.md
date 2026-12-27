@@ -5,6 +5,10 @@ LiteLLM runtime acceptance still H04.2d. No deployment by default.
 
 ## Decision
 
+[ADR-056](ADR-056-bifrost-registered-deployment.md) extends this contract
+with explicit Bifrost selection, registry v2/legacy compatibility and
+provider-bound resource validation; the shared authority and lease remain.
+
 The trusted terminal only CLI `python -m tools.manage_model_deployment`
 owns explicit registration, startup, readiness inspection and shutdown.
 It is not a dashboard, workload, HTTP or Free Lab API. It requires a

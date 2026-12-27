@@ -71,11 +71,10 @@ and upstream receive only their own read-only role. Gateway adds the bounded
 private tmpfs over /app/data; other existing least-privilege restrictions
 are unchanged (nonroot, read-only root, dropped capabilities, no forwarding,
 no published ports, no default network, no logs, no restart).
-Neither default stack nor registered deployment workflow references this
-candidate yet. Do not launch raw Compose or merge with another stack.
-Same slots intentionally conflict; c2b must preserve the one-daemon
-lease, provider-specific exact image/profile arguments, registry and
-resource guards; do not allow concurrent or unregistered deployment.
+The default stack does not reference this candidate. [ADR-056](ADR-056-bifrost-registered-deployment.md) implements
+explicit registered orchestration with the same intentionally conflicting
+slots/daemon lease, provider-specific manifest and resource guards.
+Do not launch raw Compose or merge with another stack.
 
 ## Validation and remaining acceptance
 
