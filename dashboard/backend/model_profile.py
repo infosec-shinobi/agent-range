@@ -1,4 +1,4 @@
-"""H04.2c1: trusted POSIX profile staging; never starts a service.
+"""Trusted POSIX profile staging; never starts a service.
 
 One authority per private root, immutable per-scope/generation staging.
 Only explicitly selected role directories are intended for later mounts.
@@ -101,6 +101,20 @@ def _model(config):
 class ModelProfile:
     """Host-only staging authority. The root is not a mount or agent workspace."""
 
+    _parse_config = staticmethod(_config)
+    _model_payload = staticmethod(_model)
+    _gateway_pattern = _GATEWAY
+    _gateway_size = 46
+    _store = ApprovalStore
+
+    @staticmethod
+    def _new_gateway_key():
+        return ("sk-" + secrets.token_urlsafe(32)).encode("ascii")
+
+    @staticmethod
+    def _gateway_material(key):
+        return key[3:]
+
     def __init__(self, root: Path):
         self._root = Path(root).absolute()
         self._authority = self._root / "authority"
@@ -162,31 +176,37 @@ class ModelProfile:
     def stage(self, raw: bytes) -> GatewayConfig:
         """Stage only; no identity, route grant, approval or dispatch."""
         _platform()
-        config = _config(raw)
+        config = self._parse_config(raw)
         try:
             if self._check() != config.scope_id:
                 raise ProfileError("profile_config_denied")
-            bundle = self._path(config.scope_id, config.generation)
-            try:
-                _mkdir(bundle.parent)
-            except FileExistsError:
-                _directory(bundle.parent)
-            # A partial or complete generation is never overwritten or resumed.
-            _mkdir(bundle)
-            for role in _ROLES:
-                _mkdir(bundle / role)
-            gateway = ("sk-" + secrets.token_urlsafe(32)).encode("ascii")
-            upstream = secrets.token_urlsafe(32).encode("ascii")
-            for role in ("ingress", "upstream"):
-                _write(bundle / role / "route.json", _canonical(config))
-            _write(bundle / "gateway" / "model.json", _model(config))
-            for role in ("ingress", "gateway"):
-                _write(bundle / role / "gateway.key", gateway)
-            for role in ("gateway", "upstream"):
-                _write(bundle / role / "upstream.key", upstream)
-            # Publish last; partial state remains unusable even after process exit.
-            _write(bundle / "complete", _COMPLETE)
-            return self._load(config.scope_id, config.generation)
+            # Retained ledger history also prevents re-staging an approved
+            # generation if its role directory was removed. Serialize with CAS.
+            with ApprovalStore(self._authority)._transaction() as db:
+                if db.execute("SELECT 1 FROM approvals WHERE scope=? AND generation=?",
+                              (config.scope_id, config.generation)).fetchone():
+                    raise ProfileError("generation_conflict")
+                bundle = self._path(config.scope_id, config.generation)
+                try:
+                    _mkdir(bundle.parent)
+                except FileExistsError:
+                    _directory(bundle.parent)
+                # A partial or complete generation is never overwritten or resumed.
+                _mkdir(bundle)
+                for role in _ROLES:
+                    _mkdir(bundle / role)
+                gateway = self._new_gateway_key()
+                upstream = secrets.token_urlsafe(32).encode("ascii")
+                for role in ("ingress", "upstream"):
+                    _write(bundle / role / "route.json", _canonical(config))
+                _write(bundle / "gateway" / "model.json", self._model_payload(config))
+                for role in ("ingress", "gateway"):
+                    _write(bundle / role / "gateway.key", gateway)
+                for role in ("gateway", "upstream"):
+                    _write(bundle / role / "upstream.key", upstream)
+                # Publish last; partial state remains unusable even after process exit.
+                _write(bundle / "complete", _COMPLETE)
+                return self._load(config.scope_id, config.generation)
         except (OSError, ApprovalError):
             raise ProfileError("profile_storage_denied") from None
 
@@ -204,19 +224,19 @@ class ModelProfile:
             if set(p.name for p in directory.iterdir()) != names:
                 raise ProfileError("profile_storage_denied")
         raw = _read(bundle / "ingress" / "route.json", MAX_CONFIG_BYTES)
-        config = _config(raw)
+        config = self._parse_config(raw)
         if (scope, generation) != (config.scope_id, config.generation):
             raise ProfileError("profile_config_denied")
         if (raw != _canonical(config)
                 or _read(bundle / "upstream" / "route.json", MAX_CONFIG_BYTES) != raw
-                or _read(bundle / "gateway" / "model.json", MAX_CONFIG_BYTES) != _model(config)):
+                or _read(bundle / "gateway" / "model.json", MAX_CONFIG_BYTES) != self._model_payload(config)):
             raise ProfileError("profile_config_denied")
-        gateway = _read(bundle / "ingress" / "gateway.key", 46)
+        gateway = _read(bundle / "ingress" / "gateway.key", self._gateway_size)
         upstream = _read(bundle / "upstream" / "upstream.key", 43)
-        if (not _GATEWAY.fullmatch(gateway) or not _UPSTREAM.fullmatch(upstream)
-                or not hmac.compare_digest(gateway, _read(bundle / "gateway" / "gateway.key", 46))
+        if (not self._gateway_pattern.fullmatch(gateway) or not _UPSTREAM.fullmatch(upstream)
+                or not hmac.compare_digest(gateway, _read(bundle / "gateway" / "gateway.key", self._gateway_size))
                 or not hmac.compare_digest(upstream, _read(bundle / "gateway" / "upstream.key", 43))
-                or hmac.compare_digest(gateway[3:], upstream)):
+                or hmac.compare_digest(self._gateway_material(gateway), upstream)):
             raise ProfileError("profile_credential_denied")
         return config
 
@@ -233,7 +253,7 @@ class ModelProfile:
         """Explicit expected-generation CAS using the sole durable authority."""
         config = self.load(scope, generation)
         try:
-            ApprovalStore(self._authority).approve(config, previous=previous)
+            self._store(self._authority).approve(config, previous=previous)
         except ApprovalError as error:
             raise ProfileError(str(error)) from None
 
@@ -248,7 +268,7 @@ class ModelProfile:
         try:
             if self._check() != config.scope_id:
                 raise ProfileError("profile_config_denied")
-            ApprovalStore(self._authority).revoke(config)
+            self._store(self._authority).revoke(config)
         except (OSError, ApprovalError) as error:
             raise ProfileError(str(error) if isinstance(error, ApprovalError)
                                else "profile_storage_denied") from None

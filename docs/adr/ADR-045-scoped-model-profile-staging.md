@@ -53,6 +53,11 @@ and independent route grant remain separate ADR-043 operations. Reopening
 the staged bundle cannot reset usage. Emergency revocation can use a
 trusted exact original config even if role material is damaged.
 
+**H04.3c1 extension:** [ADR-052](ADR-052-bifrost-protected-role-staging.md)
+adds an explicit Bifrost host-only adapter using this same root and
+authority, while preserving the original LiteLLM role layout and key shape.
+A provider change requires a fresh generation and the same approval CAS.
+
 ## Trusted CLI
 
 These commands are deliberately host-only and do not start Docker. Use a

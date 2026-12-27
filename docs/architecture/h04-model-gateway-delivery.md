@@ -58,12 +58,12 @@ and keep fixture byte units separate from actual provider metering.
 | --- | --- | --- |
 | H04.3a | Implemented (metadata and private local fixture) | [ADR-050](../adr/ADR-050-bifrost-release-and-synthetic-route.md): hash-reviewed v2.9.2 OSS OCI candidate and explicit synthetic model naming and upstream fixture; no signature or deployed provider claim. |
 | H04.3b | Implemented (local fixture) | [ADR-051](../adr/ADR-051-bifrost-local-transport-and-authority.md): fixed Bifrost gateway transport, response and health contract, explicit provider-bound workload authority reuse and controlled local HTTP/SQLite assertions; no vendor or Docker qualification. |
-| H04.3c1 | Open | Explicit provider-bound protected role staging, credential generation/validation, authority and scope/root ownership; no deployment. |
+| H04.3c1 | Implemented (host-only staging) | [ADR-052](../adr/ADR-052-bifrost-protected-role-staging.md): explicit provider-bound protected role staging, distinct candidate keys, one scope/root authority and generation CAS; no deployment. |
 | H04.3c2a | Open | Bifrost-specific fixed private runtime and immutable isolated Compose candidate; exact vendor config, storage and readiness; no launch until registered orchestration. |
 | H04.3c2b | Open | Trusted registration/preflight/start/stop for exact provider candidate; preserve daemon/lease, resource identity, authority and network guards. |
 | H04.3d | Open | Exact image/provenance/advisory, scoped readiness and workload acceptance; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
 
-H04.3c1 must preserve one root/authority per registered scope across
+H04.3c1 preserves one root/authority per registered scope across
 provider changes; no second provider-specific ledger or same-generation
 restaging. Keep existing LiteLLM bundle compatibility, exact role-file layout,
 provider-specific key shape and emergency revocation. H04.3c2a remains
