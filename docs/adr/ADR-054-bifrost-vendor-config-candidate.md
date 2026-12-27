@@ -87,7 +87,11 @@ A separate Python 3.14.11 process reopened a staged maximum-length alias
 role, rendered the exact schema-valid config, found no service/admin
 secret in config and verified role files unchanged. Full pinned Linux Python 3.13.5 passed all eight gates, 820/829 regressions (294 tools, 450 backend, 85 frontend; nine skips), packaged smoke passed.
 
-## c2a2ii remaining design and qualification
+## c2a2ii design inputs and remaining qualification
+
+[ADR-055](ADR-055-bifrost-isolated-startup-candidate.md) implements the
+launcher and standalone Compose candidate; the following design inputs
+remain relevant to actual Docker/vendor qualification.
 
 The pinned vendor image is Alpine (musl/CGO enabled); do not copy its
 binary into the existing Debian Python runtime and assume compatibility.

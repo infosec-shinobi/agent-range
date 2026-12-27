@@ -37,3 +37,7 @@ dashboard/backend/**
 !dashboard/backend/bifrost_model_http.py
 !dashboard/backend/bifrost_model_profile.py
 !dashboard/backend/bifrost_model_runtime.py
+!services/bifrost-model-gateway/
+!services/bifrost-model-gateway/Dockerfile
+!services/bifrost-model-gateway/main.go
+!services/bifrost-model-gateway/config.template.json

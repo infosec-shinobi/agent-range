@@ -58,7 +58,7 @@ has a fixed Bifrost entrypoint. The image has not been built or run.
 ## c2a2 vendor design inputs
 
 [ADR-054](ADR-054-bifrost-vendor-config-candidate.md) implements c2a2i
-source/schema-reviewed config and health; c2a2ii wrapper/Compose remains open.
+source/schema-reviewed config and health; [ADR-055](ADR-055-bifrost-isolated-startup-candidate.md) implements the c2a2ii wrapper/Compose candidate, awaiting registered orchestration and live acceptance.
 
 Re-read the documentation at pinned source commit
 `8dd4e5ce78e8571546a0020561ae66b141cc4ceb`:

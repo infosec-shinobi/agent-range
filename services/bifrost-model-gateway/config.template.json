@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "source_of_truth": "config.json",
+  "disable_onboarding": true,
+  "config_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {
+      "path": "/app/data/config.db"
+    }
+  },
+  "logs_store": {
+    "enabled": false
+  },
+  "vector_store": {
+    "enabled": false
+  },
+  "client": {
+    "enforce_auth_on_inference": true,
+    "allow_direct_keys": false,
+    "enable_logging": false,
+    "disable_content_logging": true,
+    "retain_content_in_object_storage": false,
+    "allow_per_request_content_storage_override": false,
+    "allow_per_request_raw_override": false,
+    "dump_errors_in_console_logs": false,
+    "logging_headers": [],
+    "allowed_origins": [],
+    "disable_db_pings_in_health": false,
+    "mcp_disable_auto_tool_inject": true,
+    "bifrost_mcp_allow_writes": false,
+    "max_request_body_size_mb": 1
+  },
+  "providers": {
+    "openai": {
+      "keys": [
+        {
+          "id": "fd780e49-694a-44c8-a73e-750a55b31250",
+          "name": "synthetic-upstream",
+          "value": "env.AGENT_RANGE_BIFROST_UPSTREAM_KEY",
+          "models": [
+            "agent-range-fixture-alias-placeholder"
+          ],
+          "weight": 1,
+          "enabled": true,
+          "use_for_batch_api": false
+        }
+      ],
+      "network_config": {
+        "base_url": "http://172.29.252.19:8000",
+        "allow_private_network": true,
+        "max_retries": 0,
+        "default_request_timeout_in_seconds": 15,
+        "insecure_skip_verify": false
+      },
+      "send_back_raw_request": false,
+      "send_back_raw_response": false,
+      "store_raw_request_response": false,
+      "on_client_disconnect": {
+        "unary": "cancel",
+        "stream": "cancel"
+      }
+    }
+  },
+  "governance": {
+    "auth_config": {
+      "admin_username": "agentrange-admin",
+      "admin_password": "env.AGENT_RANGE_BIFROST_ADMIN_PASSWORD",
+      "is_enabled": true,
+      "disable_auth_on_inference": false
+    },
+    "virtual_keys": [
+      {
+        "id": "a6ce1820-f12b-4406-98a4-224856290f02",
+        "name": "synthetic-ingress",
+        "value": "env.AGENT_RANGE_BIFROST_VIRTUAL_KEY",
+        "is_active": true,
+        "allow_all_providers": false,
+        "disable_content_logging": true,
+        "provider_configs": [
+          {
+            "provider": "openai",
+            "allowed_models": [
+              "agent-range-fixture-alias-placeholder"
+            ],
+            "key_ids": [
+              "fd780e49-694a-44c8-a73e-750a55b31250"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    ],
+    "routing_rules": []
+  },
+  "plugins": [],
+  "mcp": {
+    "client_configs": [],
+    "virtual_mcps": [],
+    "tool_groups": []
+  },
+  "framework": {
+    "pricing": {
+      "pricing_url": "file:///app/data/pricing.json",
+      "model_parameters_url": "file:///app/data/model-parameters.json",
+      "mcp_library_url": "file:///app/data/mcp-library.json",
+      "mcp_library_sync_interval": 0,
+      "live_models_sync_interval": 0,
+      "openapi_url": "openapi.json"
+    }
+  }
+}
