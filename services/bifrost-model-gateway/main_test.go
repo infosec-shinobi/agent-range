@@ -254,3 +254,45 @@ func TestProbeActualHTTP(t *testing.T) {
 		t.Fatal("direct local request denied")
 	}
 }
+
+func TestAcceptanceDenialsFixedRequests(t *testing.T) {
+	virtual := "sk-bf-" + strings.Repeat("a", 48)
+	upstream := strings.Repeat("b", 43)
+	for _, status := range []int{401, 403, 404, 302, 503, 200} {
+		calls := 0
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls++
+			if calls == 3 {
+				if r.Method != http.MethodGet || r.URL.Path != "/api/governance/virtual-keys" ||
+					r.Header.Get("Authorization") != "Bearer "+virtual {
+					t.Error("unexpected management probe")
+				}
+			} else {
+				expected := ""
+				if calls == 2 {
+					expected = "Bearer " + upstream
+				}
+				if r.Method != http.MethodPost || r.URL.Path != "/v1/chat/completions" ||
+					r.Header.Get("Authorization") != expected {
+					t.Error("unexpected inference probe")
+				}
+				var body map[string]any
+				if json.NewDecoder(r.Body).Decode(&body) != nil || body["model"] != "openai/fixture-chat" ||
+					body["stream"] != false || body["max_tokens"] != float64(10) {
+					t.Error("unexpected body")
+				}
+			}
+			w.Header().Set("Location", "/unexpected")
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte("private-sentinel"))
+		}))
+		good := status == 401 || status == 403
+		if inferenceDenials(server.URL, "openai/fixture-chat", virtual, upstream) != good {
+			t.Error("incorrect denial assessment")
+		}
+		server.Close()
+		if (good && calls != 3) || (!good && calls != 1) {
+			t.Error("probe retried or followed redirect")
+		}
+	}
+}

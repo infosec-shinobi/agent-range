@@ -108,12 +108,21 @@ class PrivateSyntheticUpstream(SyntheticUpstream):
         self._effect_epoch = secrets.token_hex(16)
         self._publish_effect()
 
+    def _effect_value(self):
+        return {"epoch": self._effect_epoch, "dispatches": self.request_count()}
+
     def _publish_effect(self):
         path = self._effect_path
         pending = path / "pending"
-        _write(pending, json.dumps({"epoch": self._effect_epoch, "dispatches": self.request_count()},
+        _write(pending, json.dumps(self._effect_value(),
                                    separators=(",", ":")).encode("ascii"))
         os.replace(pending, path/"count.json")
+
+    def _invalidate_effect(self):
+        try:
+            (self._effect_path/"count.json").unlink(missing_ok=True)
+        except OSError:
+            os._exit(1)
 
     async def _reply(self, send, status, value):
         if status == 200 and value.get("object") == "chat.completion" and hasattr(self, "_effect_path"):
@@ -123,10 +132,7 @@ class PrivateSyntheticUpstream(SyntheticUpstream):
                 # A dispatch may already have happened. Never expose a stale
                 # count as a zero-effect observation; fail the runtime if the
                 # previous snapshot cannot be invalidated.
-                try:
-                    (self._effect_path/"count.json").unlink(missing_ok=True)
-                except OSError:
-                    os._exit(1)
+                self._invalidate_effect()
                 await super()._reply(send, 503, {"error":{"code":"effect_observation_unavailable"}})
                 return
         await super()._reply(send, status, value)
@@ -199,13 +205,15 @@ def probe(role):
         return 1
 
 
-def effect_snapshot(path=EFFECT_PATH):
+def effect_snapshot(path=EFFECT_PATH, *, include_attempts=False):
     if (path/"pending").exists():
         raise ValueError("effect_observation_denied")
     value = json.loads(_read(path/"count.json", 256))
-    if (type(value) is not dict or set(value) != {"epoch", "dispatches"}
+    if (type(value) is not dict or set(value) != ({"epoch", "dispatches", "attempts"} if include_attempts else {"epoch", "dispatches"})
             or type(value["epoch"]) is not str or not re.fullmatch(r"[0-9a-f]{32}", value["epoch"])
             or type(value["dispatches"]) is not int or not 0 <= value["dispatches"] <= 2**63-1):
+        raise ValueError("effect_observation_denied")
+    if include_attempts and (type(value["attempts"]) is not int or not value["dispatches"] <= value["attempts"] <= 2**63-1):
         raise ValueError("effect_observation_denied")
     return value
 
@@ -265,7 +273,7 @@ def main(argv=None):
     return _main(argv, role_loader=load_role, isolation=workload_isolation)
 
 
-def _main(argv, *, role_loader, isolation):
+def _main(argv, *, role_loader, isolation, effects=effect_snapshot):
     args = sys.argv[1:] if argv is None else argv
     if len(args) == 2 and args[0] == "probe":
         return probe(args[1])
@@ -277,7 +285,7 @@ def _main(argv, *, role_loader, isolation):
             if os.name != "posix" or os.getuid() == 0:
                 return 1
             result = (workload_probe(sys.stdin.buffer.read(513)) if args == ["invoke"]
-                      else effect_snapshot() if args == ["effects"] else isolation())
+                      else effects() if args == ["effects"] else isolation())
             print(json.dumps(result,separators=(",",":")))
             return 0
         except (ValueError, OSError, ProfileError, httpx.HTTPError, RecursionError):

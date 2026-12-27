@@ -104,4 +104,4 @@ third-party dependency or runtime requirement.
 Full pinned Linux Python 3.13.5 passed all eight gates, 834/843 regressions (303 tools, 455 backend, 85 frontend; nine skips), packaged smoke passed. Existing Vite large-chunk and Starlette/Uvicorn
 deprecation warnings remain. No Docker executable in the local environment.
 
-H04.3d1 now implements the explicit [Bifrost read-only acceptance inventory](ADR-057-bifrost-acceptance-inventory.md) on these boundaries; H04.3d2 and live qualification remain open.
+H04.3d1 now implements the explicit [Bifrost read-only acceptance inventory](ADR-057-bifrost-acceptance-inventory.md) on these boundaries; [ADR-058](ADR-058-bifrost-workload-acceptance.md) implements H04.3d2, and live qualification remains open.

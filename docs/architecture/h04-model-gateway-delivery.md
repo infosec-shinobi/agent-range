@@ -21,7 +21,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | --- | --- | --- | --- |
 | H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; H04.1 exact hosted run 51727453539 passed all six required jobs. |
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
-| H04.3 | In progress | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
+| H04.3 | Implemented (awaiting live validation) | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Open | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
 | H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
@@ -64,7 +64,7 @@ and keep fixture byte units separate from actual provider metering.
 | H04.3c2a2ii | Implemented (isolated startup candidate) | [ADR-055](../adr/ADR-055-bifrost-isolated-startup-candidate.md): pinned static native launcher derived from Bifrost Alpine image, private bounded tmpfs/local synthetic catalog configuration, distinct isolated standalone Compose candidate; no supported launch or vendor qualification. |
 | H04.3c2b | Implemented (local orchestration fixture) | [ADR-056](../adr/ADR-056-bifrost-registered-deployment.md): explicit provider-bound registered start/status/stop, compatible registry v2 upgrade, shared lease and exact Bifrost candidate/inventory checks. Actual Docker/provider unqualified. |
 | H04.3d1 | Implemented (read-only inventory fixture) | [ADR-057](../adr/ADR-057-bifrost-acceptance-inventory.md): independent vendor/Python base metadata and derived image relationship, explicit Bifrost preflight/running/cleanup and provenance/advisory procedure. Actual Docker and scans pending. |
-| H04.3d2 | Open | Controlled Bifrost workload/effect trial; actual provider translation, outage/recovery, independent effects, isolation and retained authority. |
+| H04.3d2 | Implemented (local behavioral fixture) | [ADR-058](../adr/ADR-058-bifrost-workload-acceptance.md): explicit Bifrost trial, native vendor denial/storage observations, independent upstream attempts/dispatches, conservative budget, outage/recovery and retained authority; live Docker/vendor acceptance pending. |
 
 H04.3c1 preserves one root/authority per registered scope across
 provider changes; no second provider-specific ledger or same-generation
@@ -78,9 +78,32 @@ fallback. Reuse the common boundary and acceptance methodology, not assumed
 vendor settings or endpoint semantics.
 
 H04.3d1 implements the read-only Bifrost-specific image/runtime inventory
-and provenance/advisory procedure; next H04.3d2 implements its controlled
-workload/effect trial and queues actual Docker acceptance. In particular, qualify
-virtual-key versus admin/direct-key separation, exact response translation,
-actual tmpfs/SQLite and local catalog behavior, egress and extra retry
-attempts independently of LiteLLM. The existing LiteLLM acceptance tools
-explicitly deny Bifrost rows until those provider-specific checks exist.
+and provenance/advisory procedure. H04.3d2 implements a separate Bifrost
+controlled workload/effect trial; actual Docker/vendor, broader egress and
+failed-upstream retry behavior remain queued independently of LiteLLM.
+All nine Bifrost implementation milestones are delivered. H04.4 is next:
+opt-in commercial BYOK and DIY APIs, preserving offline default and
+independently scoped authority. Neither provider is live-qualified.
+
+## H04.4 — Commercial BYOK and DIY/self-hosted staged delivery
+
+Proposed implementation order (no real-provider support yet; no increase to
+formal roadmap work-package count). Preserve the exact H03 contract and keep
+each candidate behind explicit host approval; no implicit network access
+or credential fallback. Reuse the security authority, not synthetic byte-unit
+metering as a claim of real tokens or cost.
+
+| ID | Status | Scope |
+| --- | --- | --- |
+| H04.4a | Next | Real-route approval and metering contract: bind scoped consent, upstream/protocol, destination, opaque secret reference and reviewed pricing/token bounds to a non-renewable generation; define versioned evidence and reject unsupported routes before any transport. |
+| H04.4b | Open | Durable atomic request/token/cost reservations and conservative reconciliation; uncertainty and cancellation retain worst-case reservations; concurrent, crash/reopen, rotation and revocation fixture tests. |
+| H04.4c | Open | Scoped secret resolver and fixed destination/TLS enforcement; no ambient keys, proxy, redirects, address rebinding or unauthorized private/metadata destinations. Controlled local TLS/HTTP fixtures only. |
+| H04.4d | Open | Explicit commercial and DIY protocol adapters, bounded validated response/usage and unsupported feature rejection; integrate approved routes separately from each gateway's synthetic profile, never via implicit fallback. |
+| H04.4e | Open | Independent local and registered deployment/effect acceptance, operational documentation, opt-in cost/credential and actual egress qualification procedure. No paid call without explicit owner-provided key, reviewed destination/pricing and cost consent. |
+
+Review whether any commercial adapters can establish a trustworthy upper bound
+before issuing requests; do not enable them if pricing, tokenization or usage
+semantics are insufficient. Host-loopback DIY is not a container-host
+reachability guarantee. H04.5 owns cross-provider qualification; H05 owns
+configuration UI, apply/revision management and management API. Never turn H04.4
+into a dashboard credential upload or unchecked arbitrary URL proxy.

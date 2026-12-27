@@ -20,7 +20,7 @@ from dashboard.backend.model_profile import ModelProfile, ProfileError
 from dashboard.backend.model_provider import FixtureError, FIXTURE_TEXT, ProviderRequest, ProviderResponse
 from dashboard.backend.model_runtime import (
     GATEWAY_IP, GATEWAY_UPSTREAM_IP, INGRESS_GATEWAY_IP, INGRESS_IP, UPSTREAM_IP,
-    WORKLOAD_IP, effect_snapshot, load_role as lite_load,
+    WORKLOAD_IP, load_role as lite_load,
 )
 from dashboard.backend.test_model_gateway_contract import GEN, config, parse
 from dashboard.backend.test_model_provider import payload
@@ -172,14 +172,15 @@ class PrivateBifrostBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_independent_effect_snapshot_no_network_endpoint(self):
         effects = self.directory/"effects"
         self.upstream.enable_effect_observation(effects)
-        initial = effect_snapshot(effects)
+        initial = runtime.bifrost_effect_snapshot(effects)
         self.assertEqual(initial["dispatches"],0)
         with patch("dashboard.backend.model_http_ingress.httpx.AsyncHTTPTransport",
                    return_value=httpx.MockTransport(self.gateway)):
             self.assertEqual((await self.invoke())[0],200)
-        self.assertEqual(effect_snapshot(effects), initial | {"dispatches":1})
+        self.assertEqual(runtime.bifrost_effect_snapshot(effects), initial | {"dispatches":1,"attempts":1})
         self.assertEqual((await call(self.upstream, scope(GATEWAY_UPSTREAM_IP, UPSTREAM_IP,
                                     b"/effects","GET")))[0],404)
+        self.assertEqual(runtime.bifrost_effect_snapshot(effects), initial | {"dispatches":1,"attempts":2})
 
 
 @unittest.skipUnless(os.name=="posix" and getattr(os,"getuid",lambda:0)()!=0,

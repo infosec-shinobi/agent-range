@@ -311,9 +311,112 @@ func probe(url string) bool {
 	return err == nil && len(raw) <= 1024 && validHealth(raw)
 }
 
+// Only trusted exact-ID exec uses this command. The two existing role keys
+// never leave the gateway container; management credentials are never read.
+// A missing endpoint, redirect, transport error or vendor 5xx is not denial.
+func denial(client *http.Client, method, url, key string, body []byte) bool {
+	req, err := http.NewRequest(method, url, bytes.NewReader(body))
+	if err != nil {
+		return false
+	}
+	if key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
+	}
+	req.Header.Set("Accept-Encoding", "identity")
+	if method == http.MethodPost {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	// Never return, persist or parse raw errors or management content.
+	return resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden
+}
+
+func inferenceDenials(base, model, virtual, upstream string) bool {
+	transport := &http.Transport{Proxy: nil, DisableCompression: true, DisableKeepAlives: true,
+		MaxResponseHeaderBytes: 8192}
+	defer transport.CloseIdleConnections()
+	client := &http.Client{Transport: transport, Timeout: 4 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	body, err := json.Marshal(map[string]any{"model": model, "messages": []map[string]string{
+		{"role": "user", "content": "hello"}}, "max_tokens": 10, "stream": false})
+	if err != nil {
+		return false
+	}
+	chat := base + "/v1/chat/completions"
+	return denial(client, http.MethodPost, chat, "", body) &&
+		denial(client, http.MethodPost, chat, upstream, body) &&
+		denial(client, http.MethodGet, base+"/api/governance/virtual-keys", virtual, nil)
+}
+
+func localStorage(dir *os.File, alias string) bool {
+	info, err := os.Open("/proc/self/mountinfo")
+	if err != nil {
+		return false
+	}
+	mounts, err := io.ReadAll(io.LimitReader(info, 1024*1024+1))
+	info.Close()
+	if err != nil || len(mounts) > 1024*1024 || !privateMount(dir, mounts) {
+		return false
+	}
+	files, err := catalog(alias)
+	if err != nil {
+		return false
+	}
+	cfg, err := render(alias)
+	if err != nil {
+		return false
+	}
+	files["config.json"] = cfg
+	for name, expected := range files {
+		actual, err := privateRead(dir, name, int64(len(expected)))
+		if err != nil || !bytes.Equal(actual, expected) {
+			return false
+		}
+	}
+	// Establish only SQLite header/private file existence, not migration
+	// correctness or absence of sensitive database contents.
+	fd, err := syscall.Openat(int(dir.Fd()), "config.db", syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		return false
+	}
+	f := os.NewFile(uintptr(fd), "config.db")
+	defer f.Close()
+	var st syscall.Stat_t
+	if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG ||
+		st.Uid != uint32(os.Getuid()) || st.Nlink != 1 || st.Mode&077 != 0 {
+		return false
+	}
+	header := make([]byte, 16)
+	_, err = io.ReadFull(f, header)
+	return err == nil && string(header) == "SQLite format 3\x00"
+}
+
+func acceptanceDenials() bool {
+	d, virtual, upstream, err := roleMaterial(roleDir)
+	if err != nil {
+		return false
+	}
+	dir, err := privateDirectory(dataDir)
+	if err != nil {
+		return false
+	}
+	defer dir.Close()
+	return localStorage(dir, d.UpstreamModel) &&
+		inferenceDenials("http://172.29.252.11:8080", d.Model, virtual, upstream)
+}
+
 func main() {
 	if os.Getuid() != 0 && len(os.Args) == 2 && os.Args[1] == "probe" {
 		if probe(healthURL) {
+			return
+		}
+	} else if os.Getuid() != 0 && len(os.Args) == 2 && os.Args[1] == "acceptance-denials" {
+		if acceptanceDenials() {
+			fmt.Println(`{"unauthenticated_inference":"denied","direct_key_inference":"denied","virtual_key_management":"denied","local_storage":"observed"}`)
 			return
 		}
 	} else if len(os.Args) == 1 && start() == nil {

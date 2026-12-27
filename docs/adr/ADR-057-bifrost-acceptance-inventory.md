@@ -1,7 +1,7 @@
 # ADR-057 — Independent Bifrost read-only acceptance inventory
 
 **Status:** Accepted (H04.3d1 implementation; live qualification pending).
-H04.3d2 controlled workload/effects acceptance remains open. Offline/no model
+[ADR-058](ADR-058-bifrost-workload-acceptance.md) implements H04.3d2 controlled workload/effects acceptance; actual qualification remains open. Offline/no model
 remains the default, with no change to approval, budget or deployment authority.
 
 ## Decision
@@ -86,7 +86,7 @@ python -m tools.manage_model_deployment stop lab-one <generation> --provider bif
 python -m tools.inspect_bifrost_acceptance cleanup lab-one <generation>
 ```
 
-H04.3d2 must separately measure the actual Bifrost virtual-key versus admin/
+The separate H04.3d2 trial and remaining live acceptance must measure the actual Bifrost virtual-key versus admin/
 direct-key separation, exact provider translation, denial and independent
 upstream effects (including retry behavior), scoped durable budgets across
 outage/rotation, isolation, ephemeral config/SQLite and catalog behavior,

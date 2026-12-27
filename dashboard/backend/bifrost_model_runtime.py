@@ -10,9 +10,10 @@ from dashboard.backend.bifrost_model_profile import _config
 from dashboard.backend.bifrost_model_route import _ALIAS, bifrost_synthetic_route
 from dashboard.backend.model_http_ingress import ModelTransportError
 from dashboard.backend.model_provider import FixtureError
+from dashboard.backend.model_profile import ProfileError
 from dashboard.backend.model_runtime import (
     GATEWAY_IP, PrivateModelIngress, PrivateSyntheticUpstream,
-    _UPSTREAM_KEY, _load_role, _main, _workload_isolation,
+    _UPSTREAM_KEY, _load_role, _main, _workload_isolation, READY_PATH, effect_snapshot, EFFECT_PATH,
 )
 
 GATEWAY_PORT = 8080
@@ -41,6 +42,25 @@ class PrivateBifrostUpstream(PrivateSyntheticUpstream):
         if type(service_key) is not bytes or not _UPSTREAM_KEY.fullmatch(service_key):
             raise FixtureError("invalid_service_credential")
         super().__init__(config, service_key)
+        self._attempts = 0
+
+    def _effect_value(self):
+        return super()._effect_value() | {"attempts": self._attempts}
+
+    async def __call__(self, scope, receive, send):
+        # Count all HTTP attempts reaching the upstream except readiness,
+        # including rejected routes, credentials and model translations.
+        # Publish before processing; no stale snapshot may claim zero attempts.
+        if scope["type"] == "http" and scope.get("raw_path") != READY_PATH:
+            self._attempts += 1
+            if hasattr(self, "_effect_path"):
+                try:
+                    self._publish_effect()
+                except (OSError, ProfileError):
+                    self._invalidate_effect()
+                    await self._error(send, 503, "effect_observation_unavailable")
+                    return
+        await super().__call__(scope, receive, send)
 
     @staticmethod
     def _validate_config(config):
@@ -58,8 +78,12 @@ def workload_isolation():
     return _workload_isolation(GATEWAY_PORT)
 
 
+def bifrost_effect_snapshot(path=EFFECT_PATH):
+    return effect_snapshot(path, include_attempts=True)
+
+
 def main(argv=None):
-    return _main(argv, role_loader=load_role, isolation=workload_isolation)
+    return _main(argv, role_loader=load_role, isolation=workload_isolation, effects=bifrost_effect_snapshot)
 
 
 if __name__ == "__main__":
