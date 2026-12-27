@@ -1,0 +1,140 @@
+{
+  "bifrost": {
+    "image": "docker.io/maximhq/bifrost:v2.9.2@sha256:1d0a243bf1d1c3e52c4673e0b8a0fca937774c3172e46023d1b5865cde76352e",
+    "platforms": {
+      "linux/amd64": {
+        "manifest_digest": "sha256:16b9fde0365c502d1b5a385d3c1b35b4e62b26e6eaa68161748d94ceaaf39778",
+        "config_digest": "sha256:56509b6c48d6aa81b4b8b3aa7a866b60b07d3ae44338a25638fac5e05ef76629",
+        "diff_ids": [
+          "sha256:54ea9baa1bbd7651dbda5c61569dad60fa601c73e5b784e154e8ba0f314e84fd",
+          "sha256:7d31924cc108a373ae41f6e41b961a81b5cce13758a3e2288b6338db4b1afc56",
+          "sha256:fd3005a5d9ea599b22d543a248c0e0114b4362b03d302594450643f6a5a90bd8",
+          "sha256:c02a05047846ef5d07258d6d3c56d27e36a9d5289e147b21a89480adc575a9f4",
+          "sha256:7505051ae85e874d3f13a6bea4445be5f502f4602f920631a8de3e5b3779b0e4",
+          "sha256:1a947be858b6c5e829c0729780f17e3ebaf31251029b42cbeb73c5673df5758d"
+        ],
+        "config": {
+          "User": "1000:0",
+          "Entrypoint": [
+            "/app/docker-entrypoint.sh"
+          ],
+          "Cmd": [
+            "/app/main"
+          ],
+          "WorkingDir": "/app",
+          "Env": [
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "APP_PORT=8080",
+            "APP_HOST=0.0.0.0",
+            "LOG_LEVEL=info",
+            "LOG_STYLE=json",
+            "APP_DIR=/app/data",
+            "GOGC=",
+            "GOMEMLIMIT="
+          ],
+          "ExposedPorts": {
+            "8080/tcp": {}
+          },
+          "Volumes": {
+            "/app/data": {}
+          }
+        }
+      },
+      "linux/arm64": {
+        "manifest_digest": "sha256:172a28a83f1e9d3abfc85484a7a64f1532ee4cd8f9f5e660cc299068aec19a62",
+        "config_digest": "sha256:3f27c70b0eec67bf00e96462a07d54c666841cb9fb3fd97dedc5487461391c8d",
+        "diff_ids": [
+          "sha256:2f7dba9f9c89c5b6e380a5b9715b862f20d7e33da6e6923a90f089210f2a5de9",
+          "sha256:ffa0db4fb93854f18b51552e268bf796231320eb1e44200e6a35bd374a27e1a1",
+          "sha256:68bcc26119b6f48a4b215202e8eaabd18680f5100a59bd07ee4ff03c1b7ca6b5",
+          "sha256:8d431bef1e835861899b553f237732eb43cc42101ecf69c21301086c92bbaca6",
+          "sha256:d2da012326a4a64fa68e84a923489131d277b9bdf03f5047fba400aa2f07a36c",
+          "sha256:03c9c0a2a250915196a487546914a35cbaaefac95f32dce0c991e31bbaff9a23"
+        ],
+        "config": {
+          "User": "1000:0",
+          "Entrypoint": [
+            "/app/docker-entrypoint.sh"
+          ],
+          "Cmd": [
+            "/app/main"
+          ],
+          "WorkingDir": "/app",
+          "Env": [
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "APP_PORT=8080",
+            "APP_HOST=0.0.0.0",
+            "LOG_LEVEL=info",
+            "LOG_STYLE=json",
+            "APP_DIR=/app/data",
+            "GOGC=",
+            "GOMEMLIMIT="
+          ],
+          "ExposedPorts": {
+            "8080/tcp": {}
+          },
+          "Volumes": {
+            "/app/data": {}
+          }
+        }
+      }
+    }
+  },
+  "python": {
+    "image": "python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85",
+    "platforms": {
+      "linux/amd64": {
+        "manifest_digest": "sha256:e08165d28f0b838b25aba0a791cbea74e5d7e1136c20b45652d70ce0e0663e2a",
+        "config_digest": "sha256:57ae7aacd81fb2df224f629d34a09729f87921b20c21c2fd4d29ed467ca3f00b",
+        "diff_ids": [
+          "sha256:ec942b7e34ffedd8bc90eaa194d0b91defc1448e9ba4e797e025c7fcb0bbc7c2",
+          "sha256:26c26c59b7fd92217341b393d9f0f119fcda93230f521e8a4cea7877a3236563",
+          "sha256:5d7e8757f92995feb1fd2d715fd3c3a5844ff014bb42205a8512edacfba2feed",
+          "sha256:5fc2ef63c3f13eac42154a7f9ea9df42af6744453f5bdbaa54f799f83c5e74ca"
+        ],
+        "config": {
+          "User": null,
+          "Entrypoint": null,
+          "Cmd": [
+            "python3"
+          ],
+          "WorkingDir": null,
+          "Env": [
+            "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "LANG=C.UTF-8",
+            "PYTHON_VERSION=3.14.11",
+            "PYTHON_SHA256=700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+          ],
+          "ExposedPorts": null,
+          "Volumes": null
+        }
+      },
+      "linux/arm64": {
+        "manifest_digest": "sha256:424829d39445ded40211563e5d53fa5d492660fd3921e8e6deeb5202e78069ba",
+        "config_digest": "sha256:77993d43ddf996997e63a56e55b7b0f0818a0737447591eac11b2229d9091a2d",
+        "diff_ids": [
+          "sha256:e190899ff2103984cdf33e14b1584bff1cd30442db39125a0dd16780cd59f0bf",
+          "sha256:6d4e116f29749a714238ff5e7cd99e75765c19ee0e1b2ded24595374a6e51bd9",
+          "sha256:e52eb6d1b5bb1044441b081c17f1106709d92db88c5f9dee3964bf3b6d45bf22",
+          "sha256:5e3bd6fd098e1a751c4e82fb9249b855035e58273c1292c5508f1d08c7777810"
+        ],
+        "config": {
+          "User": null,
+          "Entrypoint": null,
+          "Cmd": [
+            "python3"
+          ],
+          "WorkingDir": null,
+          "Env": [
+            "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "LANG=C.UTF-8",
+            "PYTHON_VERSION=3.14.11",
+            "PYTHON_SHA256=700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+          ],
+          "ExposedPorts": null,
+          "Volumes": null
+        }
+      }
+    }
+  }
+}

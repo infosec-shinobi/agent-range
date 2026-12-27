@@ -106,12 +106,23 @@ def _runtime_images(engine, containers, base):
 
 
 def inspect(registry, engine_factory, phase, scope, generation):
-    """Bounded report with fixed check IDs and no daemon errors or configuration."""
+    """LiteLLM-only public entry point; Bifrost has its own inspector."""
+    def bases(engine):
+        base = _base(engine)
+        return base, {"base_image": {"id": base["Id"], "platform": "linux/" + base["Architecture"]}}
+    return _inspect(registry, engine_factory, phase, scope, generation,
+                    provider="litellm", profile="litellm_synthetic_candidate",
+                    bases=bases, runtime_images=_runtime_images)
+
+
+def _inspect(registry, engine_factory, phase, scope, generation, *,
+             provider, profile, bases, runtime_images):
+    """Shared ownership/readiness checks; provider-specific image verification."""
     d._scope(scope, generation)
     if phase not in CHECKS:
         raise ValueError("acceptance_phase_denied")
     report = {
-        "schema_version": 1, "profile": "litellm_synthetic_candidate", "phase": phase,
+        "schema_version": 1, "profile": profile, "phase": phase,
         "scope_id": scope, "generation": generation,
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "source": "trusted_local_docker_inventory",
@@ -127,17 +138,17 @@ def inspect(registry, engine_factory, phase, scope, generation):
         engine = engine_factory()
         with registry.locked() as db:
             row = registry._row(db, scope)
-            _require(row["provider"] == "litellm")
+            _require(row["provider"] == provider)
             _require((phase == "preflight" or row["generation"] == generation)
                      and row["daemon"] == d._daemon(engine))
             if phase != "cleanup":
                 # A running profile must still have the current approval.
-                _, binding = d._profile(row["root"], scope, generation)
+                _, binding = d._profile(row["root"], scope, generation, provider=provider)
                 _require(binding == row["binding"])
                 checks[active] = "pass"
                 active = "local_pinned_base"
-                base = _base(engine)
-                report["base_image"] = {"id": base["Id"], "platform": "linux/" + base["Architecture"]}
+                base, fields = bases(engine)
+                report.update(fields)
                 checks[active] = "pass"
             else:
                 checks[active] = "pass"
@@ -158,7 +169,8 @@ def inspect(registry, engine_factory, phase, scope, generation):
                     active = "authority_retained"
                     root = Path(row["root"])
                     d._directory(root)
-                    with d.ApprovalStore(root/"authority")._transaction() as authority:
+                    store = d.BifrostApprovalStore if provider == "bifrost" else d.ApprovalStore
+                    with store(root/"authority")._transaction() as authority:
                         binding = authority.execute("SELECT binding FROM profile_scope WHERE scope=?",
                                                     (scope,)).fetchone()
                     _require(binding is not None and binding[0] == row["binding"])
@@ -170,7 +182,7 @@ def inspect(registry, engine_factory, phase, scope, generation):
                 _require(set(containers) == set(d.SERVICES) and set(networks) == set(d.NETS))
                 checks[active] = "pass"
                 active = "runtime_image_relationship"
-                report["runtime_images"] = _runtime_images(engine, containers, base)
+                report["runtime_images"] = runtime_images(engine, containers, base)
                 # Recheck ownership *and* exact image/container identities after
                 # inspection, not a later unrelated replacement's readiness.
                 current, current_nets = d._inventory(engine, row)
@@ -192,8 +204,8 @@ def inspect(registry, engine_factory, phase, scope, generation):
     return report
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def _main(inspector, description, argv=None):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("phase", choices=CHECKS)
     parser.add_argument("scope")
     parser.add_argument("generation")
@@ -201,13 +213,17 @@ def main(argv=None):
     try:
         # Nothing is pulled, built, scanned, exec'd, or started by this command.
         from dashboard.backend.free_lab_engine import Engine
-        report = inspect(d.Registry(Path.home()/".agent-range-model-deployments"),
+        report = inspector(d.Registry(Path.home()/".agent-range-model-deployments"),
                          Engine, args.phase, args.scope, args.generation)
     except ERRORS:
         print(json.dumps({"status": "denied", "reason": "acceptance_input_denied"}))
         return 1
     print(json.dumps(report, sort_keys=True))
     return 0 if report["phase_passed"] else 1
+
+
+def main(argv=None):
+    return _main(inspect, __doc__, argv)
 
 
 if __name__ == "__main__":
