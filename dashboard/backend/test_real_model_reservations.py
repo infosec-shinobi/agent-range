@@ -248,8 +248,21 @@ class RealReservationTests(unittest.TestCase):
                 auth=self.start()
                 with ThreadPoolExecutor(max_workers=8) as pool:
                     results=list(pool.map(lambda _:self.reserve(auth,store=RealApprovalStore(self.directory)),range(12)))
-                self.assertEqual(sum(r.reason=="reserved" for r in results),2)
+                # Lock/sidecar contention is a permitted fail-closed result;
+                # it does not guarantee that every racing caller can fill
+                # the budget. Independently assert safety under concurrency
+                # and exact capacity once contention has ended. Never retry
+                # a possibly committed production request.
+                committed = sum(r.reason=="reserved" for r in results)
+                self.assertGreaterEqual(committed,1)
+                self.assertLessEqual(committed,2)
                 self.assertTrue({r.reason for r in results} <= {"reserved","budget_denied","authority_unavailable"})
+                self.assertEqual(self.rows("SELECT COUNT(*) FROM real_reservations WHERE scope=?",(scope,)),[(committed,)])
+                for index in range(2-committed):
+                    fresh = payload(prompt=f"independent-capacity-check-{index}")
+                    self.assertEqual(self.reserve(auth,raw=fresh,bound=self.bound(raw=fresh)).reason,"reserved")
+                extra = payload(prompt="independent-over-cap-check")
+                self.assertEqual(self.reserve(auth,raw=extra,bound=self.bound(raw=extra)).reason,"budget_denied")
                 self.assertEqual(self.rows("SELECT COUNT(*) FROM real_reservations WHERE scope=?",(scope,)),[(2,)])
 
     def test_v1_or_missing_database_requires_explicit_upgrade(self):

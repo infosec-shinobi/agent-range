@@ -141,7 +141,7 @@ class PrivateDeploymentStore:
     def upgrade(self):
         with self._authority._store._transaction() as db:
             version = _schema_version(db)
-            if version == 8:
+            if version >= 8:
                 return
             if version != 7:
                 raise ApprovalError("authority_unavailable")
@@ -160,7 +160,7 @@ class PrivateDeploymentStore:
         # CA check never connects. Compare again under lock with registration.
         _validate(intent, destination, review, ca_pem)
         with self._authority._store._transaction() as db:
-            if _schema_version(db) != 8:
+            if _schema_version(db) < 8:
                 raise ApprovalError("authority_unavailable")
             config = self._authority._owned(db, intent)
             if _scope_incident(db, config.scope_id) or not _fresh(review.reviewed_at, review.expires_at):
@@ -199,7 +199,7 @@ class PrivateDeploymentStore:
     def revoke(self, intent, route_id):
         """Emergency revocation independent of credential, expiry or effects."""
         with self._authority._store._transaction() as db:
-            if _schema_version(db) != 8:
+            if _schema_version(db) < 8:
                 raise ApprovalError("authority_unavailable")
             config = self._authority._owned(db, intent)
             if type(route_id) is not str or db.execute("""UPDATE real_private_deployments

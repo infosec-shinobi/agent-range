@@ -88,12 +88,12 @@ def _reviewed_profile(intent, route_id):
     reference = _reference_selected(intent, route_id)
     try:
         candidate = vllm.selected_profile(intent, route_id)
-        native = cohere.selected(intent, route_id)
+        native = cohere.selected_profile(intent, route_id)
     except (vllm.VllmReviewError, cohere.CohereReviewError):
         raise ProtocolError("protocol_meter_denied") from None
-    if sum((reference, candidate is not None, native)) > 1:
+    if sum((reference, candidate is not None, native is not None)) > 1:
         raise ProtocolError("protocol_meter_denied")
-    return "reference" if reference else "cohere" if native else candidate
+    return "reference" if reference else native if native is not None else candidate
 
 
 def _scalar_count(text):
@@ -120,8 +120,9 @@ def reviewed_meter_report(intent, raw, prepared=None):
     if profile == "reference":
         prompt = json.loads(canonical.body.decode("utf-8"))["messages"][0]["content"]
         digest, count = REFERENCE_METER_REVIEW, _scalar_count(prompt) + 4
-    elif profile == "cohere":
-        digest, count = cohere.METER_REVIEW, cohere.CONTEXT_TOKENS
+    elif profile in ("cohere", "cohere_account"):
+        digest = cohere.ACCOUNT_METER_REVIEW if profile == "cohere_account" else cohere.METER_REVIEW
+        count = cohere.CONTEXT_TOKENS
     else:
         # Capacity includes all chat framing. Do not estimate prompt length
         # from text bytes or assume the caller's max-output fits the context.

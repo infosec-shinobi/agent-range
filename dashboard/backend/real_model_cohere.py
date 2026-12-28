@@ -1,6 +1,7 @@
 """H04.4d2b2b3a: reviewed commercial native Chat V2 planning candidate.
 
-No credential, account authority, network dispatch, or actual billing claim.
+No credential access or network dispatch. Account candidate identifiers
+remain separate from the public-list planning profile.
 The documented token capacity and public list tariff are conservative within
 the reviewed text-only dimensions, not an account-specific spending guarantee.
 """
@@ -40,6 +41,24 @@ PRICING_REVIEW = _digest("pricing", (_REVIEW_DATE, METER_REVIEW, (37_500, 150_00
                                      "public_list_not_account_tariff"))
 
 
+# Account-specific candidate has a distinct meter identity. Rates are bound
+# to the immutable intent and this reviewed accounting formula. Dynamic price
+# input alone is not consent; only the host-owned account review may confirm
+# the upper bound for the exact canary.
+ACCOUNT_METER_REVIEW = _digest("account-meter", (_REVIEW_DATE, _RULE,
+    "fresh_scoped_owner_account_review", "single_exact_synthetic_canary",
+    "account_upper_tariff_no_discount"))
+MAX_ACCOUNT_COST_MICROUSD = 1_000_000
+MAX_ACCOUNT_COST_CENTS = 100
+
+
+def account_pricing_review(pricing):
+    return _digest("account-pricing", (_REVIEW_DATE, ACCOUNT_METER_REVIEW,
+        (pricing.input_microusd_per_million, pricing.output_microusd_per_million,
+         pricing.fixed_microusd_per_request, pricing.billing_quantum_microusd),
+        "upper_account_rates_including_fees_rounding_and_taxes"))
+
+
 class CohereReviewError(ValueError):
     """Fixed diagnostic; never includes provider data."""
 
@@ -49,24 +68,39 @@ def candidate(intent, route_id):
     review = next((r for r in intent.reviews if r.route_id == route_id), None)
     return (route is not None and review is not None
             and (route.model == COHERE_MODEL or review.protocol == COHERE_PROTOCOL
-                 or review.meter_review_sha256 == METER_REVIEW
-                 or review.pricing_review_sha256 == PRICING_REVIEW))
+                 or review.meter_review_sha256 in (METER_REVIEW, ACCOUNT_METER_REVIEW)
+                 or review.pricing_review_sha256 in (PRICING_REVIEW, account_pricing_review(review.pricing))))
 
 
-def selected(intent, route_id):
+def selected_profile(intent, route_id):
     if not candidate(intent, route_id):
-        return False
+        return None
     route = next(r for r in intent.config.routes if r.route_id == route_id)
     review = next(r for r in intent.reviews if r.route_id == route_id)
     if (route.model != COHERE_MODEL or route.endpoint != COHERE_ENDPOINT
             or route.upstream != "commercial" or route.allow_real_calls is not True
             or not route.credential_ref or review.authentication != "bearer"
-            or review.protocol != COHERE_PROTOCOL or review.meter_review_sha256 != METER_REVIEW
-            or review.pricing_review_sha256 != PRICING_REVIEW or review.pricing != PRICING
+            or review.protocol != COHERE_PROTOCOL
             or route.limits.max_input_tokens != CONTEXT_TOKENS
             or not 1 <= route.limits.max_output_tokens <= MAX_OUTPUT_TOKENS):
         raise CohereReviewError("protocol_meter_denied")
-    return True
+    if (review.meter_review_sha256 == METER_REVIEW
+            and review.pricing_review_sha256 == PRICING_REVIEW and review.pricing == PRICING):
+        return "cohere"
+    if (review.meter_review_sha256 == ACCOUNT_METER_REVIEW
+            and review.pricing_review_sha256 == account_pricing_review(review.pricing)
+            and review.pricing.input_microusd_per_million >= PRICING.input_microusd_per_million
+            and review.pricing.output_microusd_per_million >= PRICING.output_microusd_per_million
+            and len(intent.config.routes) == 1 and len(route.agent_ids) == 1
+            and route.limits.max_requests == 1
+            and route.limits.max_total_tokens == CONTEXT_TOKENS + route.limits.max_output_tokens
+            and 1 <= route.limits.max_cost_cents <= MAX_ACCOUNT_COST_CENTS):
+        return "cohere_account"
+    raise CohereReviewError("protocol_meter_denied")
+
+
+def selected(intent, route_id):
+    return selected_profile(intent, route_id) is not None
 
 
 def request_body(prompt, max_output_tokens):

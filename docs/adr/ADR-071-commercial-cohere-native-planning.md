@@ -113,3 +113,7 @@ owner/account/network/live test rather than treating source review or a
 fixture as real runtime qualification. No paid call without explicit owner
 consent and key. General DIY prompt preflight and data/egress consent remain
 separate work.
+
+[ADR-072](ADR-072-commercial-account-review-authority.md) implements the first
+account authority increment, with a distinct v9 profile. Neither review
+confers credential, budget or dispatch authority.

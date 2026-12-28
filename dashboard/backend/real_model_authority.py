@@ -307,11 +307,19 @@ class RealApprovalStore:
             from dashboard.backend.real_model_meter import validate_authority_bound, ProtocolError
             from dashboard.backend.real_model_deployment import _current_deployment, DeploymentError
             from dashboard.backend.real_model_vllm import private_candidate
+            from dashboard.backend import real_model_cohere as cohere
+            from dashboard.backend.real_model_commercial import _current_account, CommercialReviewError
+            from dashboard.backend.real_model_protocol import prepare_request
             try:
                 validate_authority_bound(intent, raw, route_id, bound)
                 if private_candidate(intent, route_id):
                     _current_deployment(db, intent, route_id)
-            except (ProtocolError, DeploymentError):
+                if cohere.selected_profile(intent, route_id) == "cohere_account":
+                    if _scope_incident(db, config.scope_id):
+                        return PlanResult("real_approval_denied")
+                    _current_account(db, intent, route_id, prepared=prepare_request(intent, raw),
+                                     agent_id=planned.plan.agent_id, cost_microusd=planned.plan.cost_microusd)
+            except (ProtocolError, DeploymentError, CommercialReviewError, cohere.CohereReviewError):
                 return PlanResult("metering_denied")
         return planned
 
@@ -339,7 +347,8 @@ class RealApprovalStore:
                 if planned.reason != "reservation_planned":
                     return ReservationResult(planned.reason)
                 # Native commercial planning is not account-level spending
-                # consent. No reservation can outlive this planning-only increment.
+                # consent. Even a registered account review is not a dispatch
+                # grant until the joined one-shot execution increment.
                 from dashboard.backend.real_model_cohere import candidate as commercial_candidate
                 if commercial_candidate(intent, request.route_id):
                     return ReservationResult("real_approval_denied")

@@ -117,8 +117,11 @@ def _peer(intent, review):
         elif (parsed.scheme!="https" or type(review.ca_sha256) is not str
               or not _DIGEST.fullmatch(review.ca_sha256) or review.ca_sha256=="0"*64):
             raise ValueError
+        from dashboard.backend import real_model_cohere as cohere
+        native = cohere.selected(intent, route.route_id)
+        path = "/v2/chat" if native else parsed.path.rstrip("/")+"/chat/completions"
         return _Peer(str(address),host,parsed.port or (443 if parsed.scheme=="https" else 80),
-                     parsed.scheme,parsed.path.rstrip("/")+"/chat/completions",route.limits.timeout_seconds)
+                     parsed.scheme,path,route.limits.timeout_seconds)
     except (ValueError,TypeError,AttributeError):
         raise DestinationError("destination_denied") from None
 
