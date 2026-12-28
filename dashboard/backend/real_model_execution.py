@@ -1,8 +1,8 @@
 """H04.4d2b1: private joined one-attempt controlled local execution.
 
 No ingress or gateway registration. Legacy literal-loopback DIY and explicit
-v8 reviewed private vLLM canary routes are eligible; no commercial dispatch
-or general prompt egress is enabled.
+v8 reviewed private vLLM and explicit v10 joined Cohere account canary routes
+are eligible; no general prompt egress or default network is enabled.
 """
 from dataclasses import dataclass, field
 import hashlib
@@ -20,6 +20,8 @@ from dashboard.backend.real_model_destination import DestinationError, _connect,
 from dashboard.backend.real_model_http import ExchangeError, _frame, _remaining, _read_response
 from dashboard.backend.real_model_deployment import DeploymentError, _current_deployment
 from dashboard.backend.real_model_vllm import private_candidate, PRIVATE_MAX_WIRE_BYTES
+from dashboard.backend import real_model_cohere as cohere
+from dashboard.backend.real_model_commercial import CommercialReviewError, _reservation_review
 from dashboard.backend.real_model_meter import (
     reference_usage, reviewed_meter_report, validate_execution_meter,
 )
@@ -49,7 +51,7 @@ class _Denied(ValueError):
 
 
 class ControlledRealModelExecutor:
-    """Trusted host only; private canary path requires an explicit v8 review."""
+    """Trusted host only; real canaries require exact current review and claim."""
 
     def __init__(self, authority: RealApprovalStore, credential_directory: Path):
         self._authority = authority
@@ -100,6 +102,15 @@ class ControlledRealModelExecutor:
             raise _Denied("execution_denied")
         return deployment
 
+    @staticmethod
+    def _commercial(db, intent, item, destination, prepared):
+        if not cohere.candidate(intent,item.plan.route_id):
+            return None
+        try:
+            return _reservation_review(db,intent,item,prepared,destination)
+        except (CommercialReviewError,cohere.CohereReviewError):
+            raise _Denied("execution_denied") from None
+
     def _claim(self, intent, raw, token, bound, item, destination, prepared, route, review, digest):
         with self._authority._store._transaction() as db:
             self._current(db,intent,raw,token,bound,item)
@@ -111,7 +122,11 @@ class ControlledRealModelExecutor:
                     raise _Denied("attempt_already_claimed")
             self._pending(db,item,destination.binding)
             deployment = self._deployment(db,intent,item,destination)
-            state,value = self._credentials._resolve_value(intent,route,review)
+            commercial = self._commercial(db,intent,item,destination,prepared)
+            if commercial is not None:
+                state,value = self._credentials._resolve_commercial_value(intent,route,commercial)
+            else:
+                state,value = self._credentials._resolve_value(intent,route,review)
             db.execute("INSERT INTO real_credential_claims VALUES (?,?)",(item.reservation_id,state))
             db.execute("INSERT INTO real_peer_attempts VALUES (?,?)",(item.reservation_id,destination.binding))
             db.execute("INSERT INTO real_dispatch_attempts VALUES (?,?,?,?, 'claimed')",
@@ -119,10 +134,10 @@ class ControlledRealModelExecutor:
             if deployment is not None:
                 db.execute("INSERT INTO real_private_dispatch_reviews VALUES (?,?)",
                            (item.reservation_id,deployment[0]))
-        return state,value,deployment
+        return state,value,deployment,commercial
 
     def _send(self, connection, peer, intent, raw, token, bound, item, destination, prepared,
-              value, digest, credential_state, deadline, deployment):
+              value, digest, credential_state, deadline, deployment, commercial):
         wire = _frame(peer,prepared,value)
         if deployment is not None:
             # Check the actual leaf on this socket, after normal CA/SAN
@@ -131,13 +146,20 @@ class ControlledRealModelExecutor:
             if (type(der) is not bytes or hashlib.sha256(der).hexdigest() != deployment[2]
                     or len(wire) > PRIVATE_MAX_WIRE_BYTES or credential_state != "resolved"):
                 raise _Denied("execution_denied")
+        if commercial is not None:
+            der = connection.getpeercert(binary_form=True)
+            if (type(der) is not bytes or hashlib.sha256(der).hexdigest() != commercial.account.leaf_der_sha256
+                    or len(wire) > cohere.MAX_ACCOUNT_REQUEST_WIRE_BYTES or credential_state != "resolved"
+                    or (peer.scheme,peer.host,peer.port,peer.path) != ("https","api.cohere.ai",443,"/v2/chat")):
+                raise _Denied("execution_denied")
         # Short, bounded write under the same authority lock as lifecycle,
         # policy and rotation. Never hold the lock while receiving a response.
         # Crash after send but before commit leaves the permanent claim.
         with self._authority._store._transaction() as db:
             self._current(db,intent,raw,token,bound,item)
             self._pending(db,item,destination.binding)
-            if self._deployment(db,intent,item,destination) != deployment:
+            if (self._deployment(db,intent,item,destination) != deployment
+                    or self._commercial(db,intent,item,destination,prepared) != commercial):
                 raise _Denied("execution_denied")
             if deployment is not None and db.execute(
                     "SELECT deployment_binding FROM real_private_dispatch_reviews WHERE reservation_id=?",
@@ -195,11 +217,13 @@ class ControlledRealModelExecutor:
             profile=validate_execution_meter(intent,raw,prepared,meter_report)
             peer=_peer(intent,destination)
             route,review=_route_review(intent,prepared.route_id)
-            # No commercial dispatch or non-loopback legacy adapter.
-            # The private profile still needs the durable v8 deployment row.
-            if (route.upstream!="self_hosted" or (profile != "vllm_private"
-                    and not ipaddress.ip_address(peer.address).is_loopback)
-                    or destination.route_id!=prepared.route_id
+            # Explicit account profile only; public-list and legacy commercial
+            # routes cannot dispatch. Legacy DIY remains literal-loopback;
+            # private DIY and commercial each require their own durable review.
+            eligible = ((route.upstream == "commercial" and profile == "cohere_account")
+                        or (route.upstream == "self_hosted" and (profile == "vllm_private"
+                            or ipaddress.ip_address(peer.address).is_loopback)))
+            if (not eligible or destination.route_id!=prepared.route_id
                     or reservation.plan.route_id!=prepared.route_id):
                 return ExecutionResult("execution_denied")
             context=_tls_context(peer,destination,ca_pem)
@@ -210,7 +234,7 @@ class ControlledRealModelExecutor:
         token=auth.group(1)
         deadline=time.monotonic()+peer.timeout_seconds
         try:
-            state,value,deployment=self._claim(intent,raw,token,bound,reservation,destination,prepared,route,review,digest)
+            state,value,deployment,commercial=self._claim(intent,raw,token,bound,reservation,destination,prepared,route,review,digest)
         except _Denied as exc:
             return ExecutionResult(str(exc))
         except ApprovalError:
@@ -222,8 +246,9 @@ class ControlledRealModelExecutor:
         try:
             with _connect(peer,context,deadline=deadline) as connection:
                 self._send(connection,peer,intent,raw,token,bound,reservation,destination,prepared,
-                           value,digest,state,deadline,deployment)
-                body=_read_response(connection,deadline)
+                           value,digest,state,deadline,deployment,commercial)
+                body=(_read_response(connection,deadline,max_body_bytes=cohere.MAX_WIRE_BYTES)
+                      if commercial is not None else _read_response(connection,deadline))
         except (OSError,ValueError,ApprovalError):
             outcome=self._settle(intent,reservation,claim)
             return ExecutionResult("usage_retained" if outcome=="usage_retained" else "authority_unavailable")
@@ -253,6 +278,8 @@ class ControlledRealModelExecutor:
         try:
             with self._authority._store._transaction() as db:
                 self._current(db,intent,raw,token,bound,reservation)
+                if self._commercial(db,intent,reservation,destination,prepared) != commercial:
+                    raise _Denied("execution_denied")
         except (ApprovalError,_Denied):
             return ExecutionResult("response_withheld")
         return ExecutionResult("response_released",observed.text)

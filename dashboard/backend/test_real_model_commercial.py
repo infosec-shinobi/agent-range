@@ -402,8 +402,8 @@ class CommercialAccountTests(unittest.TestCase):
         observation = self.accounts.observe(self.intent,"chat")
         evidence = commercial_review_evidence(observation)
         self.assertEqual(evidence,{"schema_version":1,"event":"commercial_account_review",
-                         "outcome":"review_active","budget_state":"not_reserved",
-                         "dispatch_state":"not_executed","qualification":"not_assessed"})
+                         "outcome":"review_active","budget_state":"not_assessed",
+                         "dispatch_state":"not_assessed","qualification":"not_assessed"})
         projected = repr(self.review)+repr(observation)+json.dumps(evidence)
         for marker in ("Hello","agent-one","api.cohere.ai",self.intent.binding,self.review.binding,
                        self.review.account_review_sha256,self.review.key_scope_review_sha256,

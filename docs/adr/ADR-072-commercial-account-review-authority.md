@@ -141,3 +141,7 @@ standalone credential or peer path, fallback, retries or default egress.
 Independent controlled effects and real loopback TLS fixtures are not
 qualification of Cohere; actual owned account price, key and consent, public
 peer and invoice/usage verification are H04.4e/H04.5 live backlog.
+
+[ADR-073](ADR-073-joined-commercial-canary-execution.md) implements the separate
+explicit v10 key and joined reservation/dispatch boundary. A v9 review alone
+still cannot provision a key, debit or dispatch.

@@ -21,6 +21,8 @@ from dashboard.backend.real_model_authority import (
 from dashboard.backend.real_model_contract import RealApprovalIntent, _validated_intent
 
 MAX_BEARER_BYTES = 4096
+_COMMERCIAL_SLOT_PREFIX = b"AR-COMMERCIAL-V1\0"
+_COMMERCIAL_NONCE_BYTES = 32
 _BEARER = re.compile(rb"[A-Za-z0-9._~+/-]+={0,2}", re.ASCII)
 _OUTCOMES = frozenset(("credential_resolved","credential_not_required","credential_unavailable",
                        "credential_denied","credential_already_claimed","authority_unavailable",
@@ -153,6 +155,82 @@ class RealCredentialStore:
                     temporary.unlink(missing_ok=True)
         except (OSError,ProfileError,ApprovalError):
             raise CredentialError("credential_unavailable") from None
+
+    def _commercial_root_digest(self):
+        # The protected POSIX file root is selected by the trusted owner.
+        # It must be the same directory when performing the joined claim.
+        resolved = self._directory.resolve(strict=True)
+        return hashlib.sha256(b"agent-range-commercial-root-v1\0" + os.fsencode(resolved)).hexdigest()
+
+    def provision_commercial(self, intent, route_id: str, secret: bytes, *, review_binding: str):
+        """Explicit owner provisioning for the exact active v10 account review.
+
+        The owner has independently confirmed this key belongs to the reviewed
+        account. A private random nonce seals the slot without persisting an
+        unsalted secret digest in the authority. File publication and DB commit
+        are fail-closed: an orphan file after interruption cannot be resolved
+        or overwritten; require a new generation and owner consent.
+        """
+        from dashboard.backend import real_model_cohere as cohere
+        from dashboard.backend.real_model_commercial import (
+            _current_account, _key_binding, CommercialReviewError,
+        )
+        route, review = _route_review(intent,route_id)
+        if (not _valid_bearer(secret) or type(review_binding) is not str
+                or review.authentication != "bearer"):
+            raise CredentialError("credential_denied")
+        try:
+            if cohere.selected_profile(intent,route_id) != "cohere_account":
+                raise CredentialError("credential_denied")
+            with self._authority._store._transaction() as db:
+                if _schema_version(db) < 10:
+                    raise CredentialError("credential_denied")
+                self._authority._owned(db,intent)
+                account = _current_account(db,intent,route_id)
+                if (account.binding != review_binding or _scope_incident(db,intent.config.scope_id)
+                        or db.execute("SELECT 1 FROM real_commercial_keys WHERE review_binding=?",
+                                      (account.binding,)).fetchone()
+                        or db.execute("SELECT 1 FROM real_commercial_reservation_reviews WHERE review_binding=?",
+                                      (account.binding,)).fetchone()):
+                    raise CredentialError("credential_denied")
+                path = self._path(intent,route)
+                root_digest = self._commercial_root_digest()
+                sealed = _COMMERCIAL_SLOT_PREFIX + secrets.token_bytes(_COMMERCIAL_NONCE_BYTES) + secret
+                slot_digest = hashlib.sha256(sealed).hexdigest()
+                binding = _key_binding(account.binding,root_digest,slot_digest)
+                temporary = path.with_name(".pending-"+secrets.token_hex(16))
+                try:
+                    _write(temporary,sealed)
+                except FileExistsError:
+                    raise CredentialError("credential_unavailable") from None
+                try:
+                    os.link(temporary,path,follow_symlinks=False)
+                finally:
+                    temporary.unlink(missing_ok=True)
+                # Never publish a second key or renew the consent even if the
+                # original slot later disappears. The database holds no key bytes.
+                db.execute("INSERT INTO real_commercial_keys VALUES (?,?,?,?)",
+                           (account.binding,binding,root_digest,slot_digest))
+        except (CommercialReviewError, cohere.CohereReviewError):
+            raise CredentialError("credential_denied") from None
+        except (OSError,ProfileError,ApprovalError):
+            raise CredentialError("credential_unavailable") from None
+
+    def _resolve_commercial_value(self,intent,route,commercial):
+        """Private joined claim only; verify exact sealed slot and root."""
+        try:
+            path = self._path(intent,route)
+            if self._commercial_root_digest() != commercial.key.root_digest:
+                raise CredentialError("credential_unavailable")
+            prefix = len(_COMMERCIAL_SLOT_PREFIX) + _COMMERCIAL_NONCE_BYTES
+            sealed = _read(path,prefix+MAX_BEARER_BYTES)
+            if (not sealed.startswith(_COMMERCIAL_SLOT_PREFIX)
+                    or hashlib.sha256(sealed).hexdigest() != commercial.key.slot_digest
+                    or not _valid_bearer(sealed[prefix:])):
+                raise CredentialError("credential_unavailable")
+            return "resolved",b"Bearer "+sealed[prefix:]
+        except (OSError,ProfileError,CredentialError):
+            return "unavailable",None
 
     def _resolve_value(self,intent,route,review):
         """Private shared lookup; caller must enforce authority and claim."""

@@ -81,7 +81,9 @@ def _recv(connection, deadline, size):
     return connection.recv(size)
 
 
-def _read_response(connection, deadline):
+def _read_response(connection, deadline, *, max_body_bytes=MAX_WIRE_RESPONSE_BYTES):
+    if type(max_body_bytes) is not int or not 1 <= max_body_bytes <= MAX_WIRE_RESPONSE_BYTES:
+        raise ExchangeError("exchange_denied")
     buffered = bytearray()
     while True:
         boundary = buffered.find(b"\r\n\r\n")
@@ -118,7 +120,7 @@ def _read_response(connection, deadline):
             or headers.get(b"connection", b"close").lower() != b"close"):
         raise ExchangeError("exchange_uncertain")
     size = int(length)
-    if not 1 <= size <= MAX_WIRE_RESPONSE_BYTES:
+    if not 1 <= size <= max_body_bytes:
         raise ExchangeError("exchange_uncertain")
     body = bytearray(buffered[boundary+4:])
     if len(body) > size:

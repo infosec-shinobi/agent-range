@@ -346,13 +346,30 @@ class RealApprovalStore:
                 planned = self._plan_owned(db, intent, raw, credential.group(1), request.route_id, bound)
                 if planned.reason != "reservation_planned":
                     return ReservationResult(planned.reason)
-                # Native commercial planning is not account-level spending
-                # consent. Even a registered account review is not a dispatch
-                # grant until the joined one-shot execution increment.
-                from dashboard.backend.real_model_cohere import candidate as commercial_candidate
-                if commercial_candidate(intent, request.route_id):
-                    return ReservationResult("real_approval_denied")
+                # Only the distinct account profile, explicit v10 migration,
+                # current review and owner-provisioned immutable key marker can
+                # debit a commercial reservation. List-price planning stays denied.
+                from dashboard.backend import real_model_cohere as cohere
+                from dashboard.backend.real_model_commercial import (
+                    _current_account, _commercial_key, CommercialReviewError,
+                )
+                from dashboard.backend.real_model_protocol import prepare_request
                 plan = planned.plan
+                commercial = None
+                if cohere.candidate(intent, request.route_id):
+                    if version < 10 or cohere.selected_profile(intent, request.route_id) != "cohere_account":
+                        return ReservationResult("real_approval_denied")
+                    try:
+                        account = _current_account(db,intent,request.route_id,
+                            prepared=prepare_request(intent,raw),agent_id=plan.agent_id,
+                            cost_microusd=plan.cost_microusd)
+                        key = _commercial_key(db,account.binding)
+                    except CommercialReviewError:
+                        return ReservationResult("real_approval_denied")
+                    if db.execute("SELECT 1 FROM real_commercial_reservation_reviews WHERE review_binding=?",
+                                  (account.binding,)).fetchone():
+                        return ReservationResult("budget_denied")
+                    commercial = (account.binding,key.binding)
                 if not _safe_plan(plan):
                     raise ApprovalError("authority_unavailable")
                 route = next(r for r in intent.config.routes if r.route_id == plan.route_id)
@@ -395,6 +412,9 @@ class RealApprovalStore:
                            (reservation_id, plan.scope_id, plan.generation, plan.route_id,
                             plan.approval_binding, plan.agent_id, plan.request_sha256,
                             plan.input_tokens, plan.output_tokens, plan.cost_microusd))
+                if commercial is not None:
+                    db.execute("INSERT INTO real_commercial_reservation_reviews VALUES (?,?,?)",
+                               (reservation_id,*commercial))
                 committed = CommittedReservation(reservation_id, plan)
             return ReservationResult("reserved", committed)
         except ApprovalError as exc:
@@ -480,6 +500,25 @@ class RealApprovalStore:
                     # Only its exact joined claim may settle already sent work.
                     if historical is None or linked != historical:
                         return ReconciliationResult("reconciliation_denied")
+                if profile == "cohere_account":
+                    from dashboard.backend.real_model_commercial import _historical_reservation_review, CommercialReviewError
+                    try:
+                        commercial = _historical_reservation_review(db,reservation)
+                    except CommercialReviewError:
+                        return ReconciliationResult("reconciliation_denied")
+                    if joined is not None:
+                        dispatch = db.execute("""SELECT destination_binding,body_sha256
+                            FROM real_dispatch_attempts WHERE reservation_id=?""",
+                            (reservation.reservation_id,)).fetchone()
+                        peer = db.execute("SELECT binding FROM real_peer_attempts WHERE reservation_id=?",
+                                          (reservation.reservation_id,)).fetchone()
+                        credential = db.execute("SELECT state FROM real_credential_claims WHERE reservation_id=?",
+                                                (reservation.reservation_id,)).fetchone()
+                        if (dispatch != (commercial.account.destination_binding,commercial.account.body_sha256)
+                                or peer != (commercial.account.destination_binding,)
+                                or credential not in (("resolved",),("unavailable",))
+                                or (usage is not None and credential != ("resolved",))):
+                            return ReconciliationResult("reconciliation_denied")
                 marker = db.execute("SELECT binding FROM real_approvals WHERE scope=? AND generation=?",
                                     (plan.scope_id,plan.generation)).fetchone()
                 approval = db.execute("SELECT binding FROM approvals WHERE scope=? AND generation=?",

@@ -173,6 +173,72 @@ def _current_account(db, intent, route_id, *, prepared=None, agent_id=None, cost
 
 
 @dataclass(frozen=True)
+class _CommercialKeyBinding:
+    binding: str = field(repr=False)
+    root_digest: str = field(repr=False)
+    slot_digest: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class _CommercialExecutionReview:
+    account: _AccountBinding = field(repr=False)
+    key: _CommercialKeyBinding = field(repr=False)
+
+
+def _key_binding(review_binding, root_digest, slot_digest):
+    raw = json.dumps((review_binding, root_digest, slot_digest), separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(b"agent-range-commercial-key-binding-v1\0" + raw).hexdigest()
+
+
+def _commercial_key(db, review_binding):
+    if _schema_version(db) < 10 or not _digest(review_binding):
+        raise CommercialReviewError("commercial_review_denied")
+    row = db.execute("SELECT binding,root_digest,slot_digest FROM real_commercial_keys WHERE review_binding=?",
+                     (review_binding,)).fetchone()
+    if (row is None or not all(_digest(v) for v in row)
+            or row[0] != _key_binding(review_binding, row[1], row[2])):
+        raise CommercialReviewError("commercial_review_denied")
+    return _CommercialKeyBinding(*row)
+
+
+def _reservation_review(db, intent, item, prepared, destination):
+    plan = item.plan
+    account = _current_account(db, intent, plan.route_id, prepared=prepared,
+                               agent_id=plan.agent_id, cost_microusd=plan.cost_microusd)
+    key = _commercial_key(db, account.binding)
+    if (destination.binding != account.destination_binding
+            or db.execute("""SELECT review_binding,key_binding FROM real_commercial_reservation_reviews
+                             WHERE reservation_id=?""", (item.reservation_id,)).fetchone()
+                              != (account.binding,key.binding)):
+        raise CommercialReviewError("commercial_review_denied")
+    return _CommercialExecutionReview(account,key)
+
+
+def _historical_reservation_review(db, item):
+    """Verify the immutable review/key link without requiring current consent.
+
+    Revoke/expire/rotate prevents new effects, not settlement of the exact
+    already-claimed attempt. No key file or credential is read here.
+    """
+    if _schema_version(db) < 10:
+        raise CommercialReviewError("commercial_review_denied")
+    plan = item.plan
+    account = _row(db,(plan.scope_id,plan.generation,plan.route_id))
+    if (account is None or account.approval_binding != plan.approval_binding
+            or account.agent_id != plan.agent_id or account.request_sha256 != plan.request_sha256
+            or not all(_digest(v) for v in (account.binding, account.destination_binding,
+                                             account.body_sha256, account.leaf_der_sha256))
+            or type(account.cost_ceiling_microusd) is not int
+            or not 1 <= plan.cost_microusd <= account.cost_ceiling_microusd):
+        raise CommercialReviewError("commercial_review_denied")
+    key = _commercial_key(db, account.binding)
+    if db.execute("""SELECT review_binding,key_binding FROM real_commercial_reservation_reviews
+                      WHERE reservation_id=?""",(item.reservation_id,)).fetchone() != (account.binding,key.binding):
+        raise CommercialReviewError("commercial_review_denied")
+    return _CommercialExecutionReview(account,key)
+
+
+@dataclass(frozen=True)
 class CommercialReviewObservation:
     outcome: str
 
@@ -182,8 +248,8 @@ def commercial_review_evidence(observation):
                and type(observation.outcome) is str and observation.outcome in
                ("review_active", "review_not_confirmed", "authority_unavailable") else "review_not_confirmed")
     return {"schema_version": 1, "event": "commercial_account_review",
-            "outcome": outcome, "budget_state": "not_reserved",
-            "dispatch_state": "not_executed", "qualification": "not_assessed"}
+            "outcome": outcome, "budget_state": "not_assessed",
+            "dispatch_state": "not_assessed", "qualification": "not_assessed"}
 
 
 class CommercialAccountStore:
@@ -195,7 +261,7 @@ class CommercialAccountStore:
     def upgrade(self):
         with self._authority._store._transaction() as db:
             version = _schema_version(db)
-            if version == 9:
+            if version >= 9:
                 return
             if version != 8:
                 raise ApprovalError("authority_unavailable")
@@ -210,6 +276,22 @@ class CommercialAccountStore:
                 CHECK(reviewed_at>0 AND expires_at>reviewed_at AND expires_at-reviewed_at<=3600),
                 PRIMARY KEY(scope,generation,route)) STRICT""")
             db.execute("UPDATE version SET schema_version=9")
+
+    def upgrade_execution(self):
+        """Explicit v9 -> v10 joined eligibility; no key, debit or attempt created."""
+        with self._authority._store._transaction() as db:
+            version = _schema_version(db)
+            if version == 10:
+                return
+            if version != 9:
+                raise ApprovalError("authority_unavailable")
+            db.execute("""CREATE TABLE real_commercial_keys (
+                review_binding TEXT NOT NULL PRIMARY KEY,binding TEXT NOT NULL UNIQUE,
+                root_digest TEXT NOT NULL,slot_digest TEXT NOT NULL) STRICT""")
+            db.execute("""CREATE TABLE real_commercial_reservation_reviews (
+                reservation_id TEXT NOT NULL PRIMARY KEY,review_binding TEXT NOT NULL UNIQUE,
+                key_binding TEXT NOT NULL) STRICT""")
+            db.execute("UPDATE version SET schema_version=10")
 
     def register(self, intent, destination, raw: bytes, review, *, ca_pem: bytes):
         """Atomically register owner review and exact peer, without connecting."""

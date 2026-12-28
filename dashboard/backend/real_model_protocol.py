@@ -171,6 +171,9 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
         if (not _matches(intent, request, route, review, prepared, reservation)
                 or type(response) is not bytes or not 1 <= len(response) <= MAX_WIRE_RESPONSE_BYTES):
             raise ProtocolError("protocol_response_denied")
+        native = cohere.selected(intent, route.route_id)
+        if native and len(response) > cohere.MAX_WIRE_BYTES:
+            raise ProtocolError("protocol_response_denied")
         obj = json.loads(response.decode("utf-8"), object_pairs_hook=_unique,
                          parse_constant=_reject_constant)
         uncertain = False
@@ -179,9 +182,8 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
             if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
             obj, uncertain = vllm.normalize_response(obj, private=profile == "vllm_private")
-        if cohere.selected(intent, route.route_id):
-            if (profile is not None or reservation.plan.input_tokens != cohere.CONTEXT_TOKENS
-                    or len(response) > cohere.MAX_WIRE_BYTES):
+        if native:
+            if profile is not None or reservation.plan.input_tokens != cohere.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
             message_text, i, o, uncertain = cohere.response_parts(obj)
             if len(message_text.encode("utf-8")) > MAX_RESPONSE_BYTES:
