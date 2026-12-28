@@ -69,12 +69,18 @@ def _file(path: Path, *, missing=False):
 def _schema_version(db):
     rows = db.execute("SELECT schema_version FROM version").fetchall()
     marker = db.execute("SELECT type FROM sqlite_master WHERE name='real_approvals'").fetchall()
-    if rows == [(1,)] and not marker:
+    ledger = db.execute("SELECT type FROM sqlite_master WHERE name='real_reservations'").fetchall()
+    if rows == [(1,)] and not marker and not ledger:
         return 1
-    if rows == [(2,)] and marker == [("table",)]:
-        # Fail closed for missing/malformed marker schema.
+    if rows in ([(2,)], [(3,)]) and marker == [("table",)]:
         db.execute("SELECT scope,generation,binding FROM real_approvals LIMIT 0")
-        return 2
+        if rows == [(2,)] and not ledger:
+            return 2
+        if rows == [(3,)] and ledger == [("table",)]:
+            db.execute("""SELECT reservation_id,scope,generation,route,binding,agent,
+                request_sha256,input_tokens,output_tokens,cost_microusd
+                FROM real_reservations LIMIT 0""")
+            return 3
     raise ApprovalError("authority_unavailable")
 
 
@@ -215,7 +221,7 @@ class ApprovalStore:
         row = db.execute("SELECT generation,binding FROM approvals WHERE scope=? AND active=1",
                          (config.scope_id,)).fetchall()
         if (row != [(config.generation, _binding(config))]
-                or (_schema_version(db) == 2 and db.execute(
+                or (_schema_version(db) >= 2 and db.execute(
                     "SELECT 1 FROM real_approvals WHERE scope=? AND generation=?",
                     (config.scope_id, config.generation)).fetchone())):
             raise ApprovalError("generation_denied")

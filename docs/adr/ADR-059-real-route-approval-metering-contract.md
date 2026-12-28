@@ -1,7 +1,7 @@
 # ADR-059 — Real-route approval and metering contract
 
 **Status:** Accepted (H04.4a local contract implementation; no runtime
-qualification). H04 remains Open. [ADR-060](ADR-060-shared-real-model-authority.md) implements H04.4b1 durable shared approval; b2/b3 own reservation and reconciliation. No model or network is enabled by this change.
+qualification). H04 remains Open. [ADR-060](ADR-060-shared-real-model-authority.md) implements H04.4b1 durable shared approval; [ADR-061](ADR-061-atomic-real-model-reservations.md) implements b2 atomic reservation; b3 owns reconciliation. No model or network is enabled by this change.
 
 ## Decision
 
