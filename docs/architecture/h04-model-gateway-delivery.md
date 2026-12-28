@@ -109,7 +109,9 @@ metering as a claim of real tokens or cost.
 | H04.4d2a | Implemented (private transport component) | [ADR-066](../adr/ADR-066-bounded-real-model-http-exchange.md): fixed one-shot HTTP/1.1 exchange, exact bounded framing/deadline, controlled same-peer TCP/TLS fixtures; no durable execution or provider registration. |
 | H04.4d2b | In progress (1/2) | Join current scope/generation authorization, reviewed meter, credential and peer attempt with exact body; settle before text release, preserve debit and incident hold on failure. |
 | H04.4d2b1 | Implemented (controlled local execution) | [ADR-067](../adr/ADR-067-joined-controlled-real-execution.md): explicit v7 joined claims, current authorization under write lock, one same-peer exchange and claim-bound settlement/release; actual loopback TCP/TLS fixtures only. |
-| H04.4d2b2 | Next | Independently reviewed actual meter/usage/pricing semantics and immutable adapter selection, explicitly opt-in commercial and non-loopback DIY enablement, no fallback; fail closed where review cannot establish conservative bounds. |
+| H04.4d2b2 | In progress (1/2) | Independently reviewed actual meter/usage/pricing semantics and immutable adapter selection, explicitly opt-in commercial and non-loopback DIY enablement, no fallback; fail closed where review cannot establish conservative bounds. |
+| H04.4d2b2a | Implemented (controlled reference) | [ADR-068](../adr/ADR-068-closed-reviewed-reference-meter.md): closed immutable reference meter/tariff selection, exact canonical request and independent response counting; no real LLM or external dispatch. |
+| H04.4d2b2b | Next | Independent actual provider/model metering, usage and tariff review; explicit eligible commercial and non-loopback DIY opt-in only when conservative bounds are established. |
 | H04.4e | Open | Independent local and registered deployment/effect acceptance, operational documentation, opt-in cost/credential and actual egress qualification procedure. No paid call without explicit owner-provided key, reviewed destination/pricing and cost consent. |
 
 Review whether any commercial adapters can establish a trustworthy upper bound

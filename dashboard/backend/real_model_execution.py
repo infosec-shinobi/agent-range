@@ -13,11 +13,14 @@ import time
 
 from dashboard.backend.model_approval import ApprovalError, _schema_version, _TOKEN
 from dashboard.backend.real_model_authority import (
-    RealApprovalStore, TrustedUsage, _matches_reservation, _scope_incident, _valid_reservation,
+    RealApprovalStore, ReservationResult, TrustedUsage, _matches_reservation, _scope_incident, _valid_reservation,
 )
 from dashboard.backend.real_model_credentials import RealCredentialStore, CredentialError, _route_review
 from dashboard.backend.real_model_destination import DestinationError, _connect, _peer, _tls_context
 from dashboard.backend.real_model_http import ExchangeError, _frame, _remaining, _read_response
+from dashboard.backend.real_model_meter import (
+    reference_usage, reviewed_meter_report, validate_execution_meter,
+)
 from dashboard.backend.real_model_protocol import (
     ProtocolError, bind_meter, prepare_request, parse_response,
 )
@@ -125,6 +128,26 @@ class ControlledRealModelExecutor:
     def _settle(self, intent, item, claim, usage=None):
         return self._authority._reconcile(intent,item,usage=usage,claim=claim).reason
 
+    def reserve_reviewed(self, intent, raw: bytes, *, authorization: str | None) -> ReservationResult:
+        """Explicit reference-only reservation with no caller-supplied meter."""
+        try:
+            prepared = prepare_request(intent, raw)
+            report = reviewed_meter_report(intent, raw, prepared)
+            bound = bind_meter(intent, raw, prepared, report)
+        except ProtocolError:
+            return ReservationResult("metering_denied")
+        return self._authority.reserve(intent, raw, authorization=authorization, bound=bound)
+
+    def execute_reviewed(self, intent, raw: bytes, *, authorization: str | None,
+                         reservation, destination, ca_pem: bytes | None = None) -> ExecutionResult:
+        """Explicit closed reviewed path; never accepts a caller-supplied token count."""
+        try:
+            report = reviewed_meter_report(intent, raw)
+        except ProtocolError:
+            return ExecutionResult("execution_denied")
+        return self.execute(intent, raw, authorization=authorization, meter_report=report,
+                            reservation=reservation, destination=destination, ca_pem=ca_pem)
+
     def execute(self, intent, raw: bytes, *, authorization: str | None, meter_report,
                 reservation, destination, ca_pem: bytes | None = None) -> ExecutionResult:
         """Controlled fixture dispatch; meter report is trusted host input only.
@@ -138,6 +161,7 @@ class ControlledRealModelExecutor:
         try:
             prepared=prepare_request(intent,raw)
             bound=bind_meter(intent,raw,prepared,meter_report)
+            reference=validate_execution_meter(intent,raw,prepared,meter_report)
             peer=_peer(intent,destination)
             route,review=_route_review(intent,prepared.route_id)
             # Hard stop before credential access, claim or socket for any
@@ -173,6 +197,12 @@ class ControlledRealModelExecutor:
             return ExecutionResult("usage_retained" if outcome=="usage_retained" else "authority_unavailable")
         observed=parse_response(intent,raw,prepared,reservation,body)
         candidate=observed.usage
+        # A peer may report smaller, syntactically valid usage. The reference
+        # adapter has independently computable exact semantics; never release
+        # text or refund an in-bound mismatch. Preserve actual over-bound
+        # reports for the scope-wide incident path.
+        if reference:
+            candidate = reference_usage(meter_report, observed, reservation.plan.output_tokens)
         # Promotion is restricted to the controlled, exact verified peer
         # exchange; this is not a claim of real vendor billing semantics.
         usage=(TrustedUsage(candidate.reservation_id,candidate.approval_binding,candidate.request_sha256,

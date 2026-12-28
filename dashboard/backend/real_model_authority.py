@@ -299,8 +299,17 @@ class RealApprovalStore:
     def _plan_owned(self, db, intent, raw, token, route_id, bound):
         config = self._owned(db, intent)
         agent, decision = _identity_policy(db, config, token, route_id)
-        return plan_reservation(intent, raw, active_binding=intent.binding,
-                                agent=agent, decision=decision, bound=bound)
+        planned = plan_reservation(intent, raw, active_binding=intent.binding,
+                                   agent=agent, decision=decision, bound=bound)
+        if planned.reason == "reservation_planned":
+            # Lazy import: the private protocol module depends on reservation
+            # types in this module. Check only after identity/policy admission.
+            from dashboard.backend.real_model_meter import validate_authority_bound, ProtocolError
+            try:
+                validate_authority_bound(intent, raw, route_id, bound)
+            except ProtocolError:
+                return PlanResult("metering_denied")
+        return planned
 
     def reserve(self, intent: RealApprovalIntent, raw: bytes, *, authorization: str | None,
                 bound: TrustedInputBound | None) -> ReservationResult:
@@ -398,6 +407,13 @@ class RealApprovalStore:
             return ReconciliationResult("reconciliation_denied")
         review = next((r for r in intent.reviews if r.route_id == plan.route_id), None)
         if review is None:
+            return ReconciliationResult("reconciliation_denied")
+        from dashboard.backend.real_model_meter import _reference_selected, ProtocolError
+        try:
+            reference = _reference_selected(intent, plan.route_id)
+        except ProtocolError:
+            return ReconciliationResult("reconciliation_denied")
+        if reference and claim is None and usage is not None:
             return ReconciliationResult("reconciliation_denied")
         reserved = (plan.input_tokens, plan.output_tokens, plan.cost_microusd)
         if usage is not None:

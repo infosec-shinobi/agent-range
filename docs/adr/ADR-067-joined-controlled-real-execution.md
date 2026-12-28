@@ -2,7 +2,7 @@
 
 **Status:** Accepted (H04.4d2b1 controlled local execution). No commercial
 or non-loopback DIY dispatch, actual tokenizer, registered deployment or
-vendor qualification. H04.4d2b2 owns independently reviewed provider enablement.
+vendor qualification. [ADR-068](ADR-068-closed-reviewed-reference-meter.md) implements closed reference meter selection (H04.4d2b2a); H04.4d2b2b owns independently reviewed actual provider enablement.
 
 ## Decision
 
