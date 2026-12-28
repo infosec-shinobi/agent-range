@@ -87,12 +87,12 @@ def _reference_selected(intent, route_id):
 def _reviewed_profile(intent, route_id):
     reference = _reference_selected(intent, route_id)
     try:
-        candidate = vllm.selected(intent, route_id)
+        candidate = vllm.selected_profile(intent, route_id)
     except vllm.VllmReviewError:
         raise ProtocolError("protocol_meter_denied") from None
     if reference and candidate:
         raise ProtocolError("protocol_meter_denied")
-    return "reference" if reference else ("vllm" if candidate else None)
+    return "reference" if reference else candidate
 
 
 def _scalar_count(text):
@@ -122,7 +122,8 @@ def reviewed_meter_report(intent, raw, prepared=None):
     else:
         # Capacity includes all chat framing. Do not estimate prompt length
         # from text bytes or assume the caller's max-output fits the context.
-        digest, count = vllm.VLLM_METER_REVIEW, vllm.CONTEXT_TOKENS
+        digest = vllm.PRIVATE_METER_REVIEW if profile == "vllm_private" else vllm.VLLM_METER_REVIEW
+        count = vllm.CONTEXT_TOKENS
     report = MeterReport(canonical.approval_binding, canonical.route_id,
                          canonical.request_sha256, canonical.body_sha256, digest, count)
     # Reject over-limit reports before reserving, never clip a token count.

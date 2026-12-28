@@ -1,8 +1,8 @@
 """H04.4d2b1: private joined one-attempt controlled local execution.
 
-No ingress, gateway registration, actual tokenizer or external provider
-enablement. Only explicitly approved literal-loopback DIY routes are eligible
-until independent provider metering and billing reviews are implemented.
+No ingress or gateway registration. Legacy literal-loopback DIY and explicit
+v8 reviewed private vLLM canary routes are eligible; no commercial dispatch
+or general prompt egress is enabled.
 """
 from dataclasses import dataclass, field
 import hashlib
@@ -18,6 +18,8 @@ from dashboard.backend.real_model_authority import (
 from dashboard.backend.real_model_credentials import RealCredentialStore, CredentialError, _route_review
 from dashboard.backend.real_model_destination import DestinationError, _connect, _peer, _tls_context
 from dashboard.backend.real_model_http import ExchangeError, _frame, _remaining, _read_response
+from dashboard.backend.real_model_deployment import DeploymentError, _current_deployment
+from dashboard.backend.real_model_vllm import private_candidate, PRIVATE_MAX_WIRE_BYTES
 from dashboard.backend.real_model_meter import (
     reference_usage, reviewed_meter_report, validate_execution_meter,
 )
@@ -47,7 +49,7 @@ class _Denied(ValueError):
 
 
 class ControlledRealModelExecutor:
-    """Trusted host only, explicit v7 upgrade, no external execution path."""
+    """Trusted host only; private canary path requires an explicit v8 review."""
 
     def __init__(self, authority: RealApprovalStore, credential_directory: Path):
         self._authority = authority
@@ -56,7 +58,7 @@ class ControlledRealModelExecutor:
     def upgrade(self):
         with self._authority._store._transaction() as db:
             version = _schema_version(db)
-            if version == 7:
+            if version >= 7:
                 return
             if version != 6:
                 raise ApprovalError("authority_unavailable")
@@ -69,7 +71,7 @@ class ControlledRealModelExecutor:
             db.execute("UPDATE version SET schema_version=7")
 
     def _current(self, db, intent, raw, token, bound, item):
-        if _schema_version(db) != 7:
+        if _schema_version(db) < 7:
             raise ApprovalError("authority_unavailable")
         planned = self._authority._plan_owned(db, intent, raw, token, item.plan.route_id, bound)
         if (planned.reason != "reservation_planned" or planned.plan != item.plan
@@ -86,6 +88,18 @@ class ControlledRealModelExecutor:
                               (item.reservation_id,)).fetchone()):
             raise _Denied("execution_denied")
 
+    @staticmethod
+    def _deployment(db, intent, item, destination):
+        if not private_candidate(intent, item.plan.route_id):
+            return None
+        try:
+            deployment = _current_deployment(db, intent, item.plan.route_id)
+        except DeploymentError:
+            raise _Denied("execution_denied") from None
+        if deployment[1] != destination.binding:
+            raise _Denied("execution_denied")
+        return deployment
+
     def _claim(self, intent, raw, token, bound, item, destination, prepared, route, review, digest):
         with self._authority._store._transaction() as db:
             self._current(db,intent,raw,token,bound,item)
@@ -96,22 +110,39 @@ class ControlledRealModelExecutor:
                               (item.reservation_id,)).fetchone():
                     raise _Denied("attempt_already_claimed")
             self._pending(db,item,destination.binding)
+            deployment = self._deployment(db,intent,item,destination)
             state,value = self._credentials._resolve_value(intent,route,review)
             db.execute("INSERT INTO real_credential_claims VALUES (?,?)",(item.reservation_id,state))
             db.execute("INSERT INTO real_peer_attempts VALUES (?,?)",(item.reservation_id,destination.binding))
             db.execute("INSERT INTO real_dispatch_attempts VALUES (?,?,?,?, 'claimed')",
                        (item.reservation_id,destination.binding,prepared.body_sha256,digest))
-        return state,value
+            if deployment is not None:
+                db.execute("INSERT INTO real_private_dispatch_reviews VALUES (?,?)",
+                           (item.reservation_id,deployment[0]))
+        return state,value,deployment
 
     def _send(self, connection, peer, intent, raw, token, bound, item, destination, prepared,
-              value, digest, credential_state, deadline):
+              value, digest, credential_state, deadline, deployment):
         wire = _frame(peer,prepared,value)
+        if deployment is not None:
+            # Check the actual leaf on this socket, after normal CA/SAN
+            # verification and before transmitting any application bytes.
+            der = connection.getpeercert(binary_form=True)
+            if (type(der) is not bytes or hashlib.sha256(der).hexdigest() != deployment[2]
+                    or len(wire) > PRIVATE_MAX_WIRE_BYTES or credential_state != "resolved"):
+                raise _Denied("execution_denied")
         # Short, bounded write under the same authority lock as lifecycle,
         # policy and rotation. Never hold the lock while receiving a response.
         # Crash after send but before commit leaves the permanent claim.
         with self._authority._store._transaction() as db:
             self._current(db,intent,raw,token,bound,item)
             self._pending(db,item,destination.binding)
+            if self._deployment(db,intent,item,destination) != deployment:
+                raise _Denied("execution_denied")
+            if deployment is not None and db.execute(
+                    "SELECT deployment_binding FROM real_private_dispatch_reviews WHERE reservation_id=?",
+                    (item.reservation_id,)).fetchone() != (deployment[0],):
+                raise _Denied("execution_denied")
             if (db.execute("""SELECT destination_binding,body_sha256,claim_sha256,state
                     FROM real_dispatch_attempts WHERE reservation_id=?""",
                     (item.reservation_id,)).fetchone() != (destination.binding,prepared.body_sha256,digest,"claimed")
@@ -164,9 +195,10 @@ class ControlledRealModelExecutor:
             profile=validate_execution_meter(intent,raw,prepared,meter_report)
             peer=_peer(intent,destination)
             route,review=_route_review(intent,prepared.route_id)
-            # Hard stop before credential access, claim or socket for any
-            # non-loopback or commercial route. Approved local fixtures only.
-            if (route.upstream!="self_hosted" or not ipaddress.ip_address(peer.address).is_loopback
+            # No commercial dispatch or non-loopback legacy adapter.
+            # The private profile still needs the durable v8 deployment row.
+            if (route.upstream!="self_hosted" or (profile != "vllm_private"
+                    and not ipaddress.ip_address(peer.address).is_loopback)
                     or destination.route_id!=prepared.route_id
                     or reservation.plan.route_id!=prepared.route_id):
                 return ExecutionResult("execution_denied")
@@ -178,7 +210,7 @@ class ControlledRealModelExecutor:
         token=auth.group(1)
         deadline=time.monotonic()+peer.timeout_seconds
         try:
-            state,value=self._claim(intent,raw,token,bound,reservation,destination,prepared,route,review,digest)
+            state,value,deployment=self._claim(intent,raw,token,bound,reservation,destination,prepared,route,review,digest)
         except _Denied as exc:
             return ExecutionResult(str(exc))
         except ApprovalError:
@@ -190,7 +222,7 @@ class ControlledRealModelExecutor:
         try:
             with _connect(peer,context,deadline=deadline) as connection:
                 self._send(connection,peer,intent,raw,token,bound,reservation,destination,prepared,
-                           value,digest,state,deadline)
+                           value,digest,state,deadline,deployment)
                 body=_read_response(connection,deadline)
         except (OSError,ValueError,ApprovalError):
             outcome=self._settle(intent,reservation,claim)

@@ -305,9 +305,13 @@ class RealApprovalStore:
             # Lazy import: the private protocol module depends on reservation
             # types in this module. Check only after identity/policy admission.
             from dashboard.backend.real_model_meter import validate_authority_bound, ProtocolError
+            from dashboard.backend.real_model_deployment import _current_deployment, DeploymentError
+            from dashboard.backend.real_model_vllm import private_candidate
             try:
                 validate_authority_bound(intent, raw, route_id, bound)
-            except ProtocolError:
+                if private_candidate(intent, route_id):
+                    _current_deployment(db, intent, route_id)
+            except (ProtocolError, DeploymentError):
                 return PlanResult("metering_denied")
         return planned
 
@@ -450,6 +454,18 @@ class RealApprovalStore:
                         return ReconciliationResult("reconciliation_denied")
                 elif claim is not None:
                     return ReconciliationResult("reconciliation_denied")
+                if profile == "vllm_private" and claim is not None:
+                    if version < 8:
+                        return ReconciliationResult("reconciliation_denied")
+                    historical = db.execute("""SELECT binding FROM real_private_deployments
+                        WHERE scope=? AND generation=? AND route=?""",
+                        (plan.scope_id,plan.generation,plan.route_id)).fetchone()
+                    linked = db.execute("SELECT deployment_binding FROM real_private_dispatch_reviews WHERE reservation_id=?",
+                                        (reservation.reservation_id,)).fetchone()
+                    # Historical review survives expiry and revocation.
+                    # Only its exact joined claim may settle already sent work.
+                    if historical is None or linked != historical:
+                        return ReconciliationResult("reconciliation_denied")
                 marker = db.execute("SELECT binding FROM real_approvals WHERE scope=? AND generation=?",
                                     (plan.scope_id,plan.generation)).fetchone()
                 approval = db.execute("SELECT binding FROM approvals WHERE scope=? AND generation=?",

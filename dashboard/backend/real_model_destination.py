@@ -230,6 +230,9 @@ class RealDestinationStore:
         try:
             request=parse_request(raw)
             peer=_peer(intent,review)
+            from dashboard.backend.real_model_vllm import private_candidate
+            if private_candidate(intent, review.route_id):
+                return PeerResult("destination_denied")
             context=_tls_context(peer,review,ca_pem)
         except (FixtureError,DestinationError):
             return PeerResult("destination_denied")

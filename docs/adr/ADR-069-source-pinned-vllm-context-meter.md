@@ -1,8 +1,9 @@
 # ADR-069 — Source-pinned vLLM/TinyLlama context-capacity meter
 
 **Status:** Accepted (H04.4d2b2b1 controlled local implementation).
-Not live-qualified, installed, registered as a gateway, or enabled for
-non-loopback destinations. Commercial dispatch remains disabled.
+Not live-qualified, installed or registered as a gateway. The original
+profile stays loopback-only; [ADR-070](ADR-070-restricted-private-diy-deployment-authority.md)
+adds a distinct restricted private canary review. Commercial dispatch remains disabled.
 Do not infer native vendor behavior from compatible fixture responses.
 
 ## Decision

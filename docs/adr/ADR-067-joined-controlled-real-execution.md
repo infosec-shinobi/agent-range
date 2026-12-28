@@ -3,6 +3,7 @@
 **Status:** Accepted (H04.4d2b1 controlled local execution). No commercial
 or non-loopback DIY dispatch, actual tokenizer, registered deployment or
 vendor qualification. [ADR-068](ADR-068-closed-reviewed-reference-meter.md) implements closed reference meter selection (H04.4d2b2a); H04.4d2b2b owns independently reviewed actual provider enablement.
+[ADR-070](ADR-070-restricted-private-diy-deployment-authority.md) adds the distinct v8 private canary review and exact historical dispatch binding; the v7 boundary described here remains valid for legacy paths.
 
 ## Decision
 

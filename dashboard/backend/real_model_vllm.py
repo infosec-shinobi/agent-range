@@ -59,37 +59,85 @@ VLLM_METER_REVIEW = _digest("meter", (VLLM_MODEL, VLLM_RELEASE, VLLM_REVISION,
     CONTEXT_TOKENS, MAX_GENERATED_TOKENS, VOCAB_SIZE, _DEPLOYMENT_RULE))
 VLLM_PRICING_REVIEW = _digest("pricing", (VLLM_MODEL, VLLM_METER_REVIEW, (0, 0, 0, 1)))
 
+# The private profile is deliberately a closed, synthetic canary, not
+# general remote prompt handling. This sequence was independently generated
+# from the pinned tokenizer/template (ADR-069); no new tokenizer dependency.
+PRIVATE_CANARY = "Hello"
+PRIVATE_CANARY_IDS = (529, 29989, 1792, 29989, 29958, 13, 10994, 2, 29871, 13,
+                      29966, 29989, 465, 22137, 29989, 29958, 13)
+PRIVATE_MAX_BODY_BYTES = 512
+PRIVATE_MAX_WIRE_BYTES = 8192
+_PRIVATE_NETWORKS = tuple(ipaddress.ip_network(n) for n in
+    ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"))
+PRIVATE_DEPLOYMENT_RULE = (*_DEPLOYMENT_RULE[:-1],
+    "bearer_tls_literal_private_or_loopback_leaf_pin",
+    "owner_reviewed_immutable_artifacts_and_serving_config",
+    "no_remote_code_dynamic_loading_prompt_logging_or_retention",
+    "no_unapproved_egress_or_hidden_services",
+    "authorized_fixed_synthetic_canary_only")
+PRIVATE_CONFIG_REVIEW = _digest("deployment-config", PRIVATE_DEPLOYMENT_RULE)
+PRIVATE_METER_REVIEW = _digest("private-meter", (VLLM_METER_REVIEW,
+    PRIVATE_CONFIG_REVIEW, PRIVATE_CANARY, PRIVATE_CANARY_IDS,
+    PRIVATE_MAX_BODY_BYTES, PRIVATE_MAX_WIRE_BYTES))
+PRIVATE_PRICING_REVIEW = _digest("private-pricing", (VLLM_MODEL, PRIVATE_METER_REVIEW, (0, 0, 0, 1)))
+
+
 
 class VllmReviewError(ValueError):
     """Fixed sanitized diagnostic, never contains raw peer data."""
 
 
-def selected(intent, route_id):
+def selected_profile(intent, route_id):
     # Caller has already validated the intent. Reserve every profile
-    # identifier to prevent selecting just one or downgrading the codec.
+    # identifier so partial or mixed reviews cannot downgrade the codec.
     route = next((r for r in intent.config.routes if r.route_id == route_id), None)
     review = next((r for r in intent.reviews if r.route_id == route_id), None)
     if route is None or review is None:
         raise VllmReviewError("protocol_meter_denied")
-    claims = (route.model == VLLM_MODEL, review.meter_review_sha256 == VLLM_METER_REVIEW,
-              review.pricing_review_sha256 == VLLM_PRICING_REVIEW)
-    if not any(claims):
-        return False
+    claims = (review.meter_review_sha256, review.pricing_review_sha256)
+    local = (VLLM_METER_REVIEW, VLLM_PRICING_REVIEW)
+    private = (PRIVATE_METER_REVIEW, PRIVATE_PRICING_REVIEW)
+    if route.model != VLLM_MODEL and not (claims[0] in (local[0], private[0])
+                                           or claims[1] in (local[1], private[1])):
+        return None
     try:
         endpoint = urlsplit(route.endpoint)
         literal = ipaddress.ip_address(endpoint.hostname)
-        local_tls = (literal.is_loopback and endpoint.scheme == "https"
-                     and endpoint.path == "/v1")
+        eligible = (endpoint.scheme == "https" and endpoint.path == "/v1"
+                    and "%" not in endpoint.hostname and str(literal) == endpoint.hostname
+                    and (literal.is_loopback or (claims == private and
+                         any(literal in n for n in _PRIVATE_NETWORKS))))
     except (ValueError, TypeError):
-        local_tls = False
-    if (not all(claims) or route.upstream != "self_hosted" or not local_tls
+        eligible = False
+    if (route.model != VLLM_MODEL or claims not in (local, private)
+            or route.upstream != "self_hosted" or not eligible
             or route.allow_real_calls is not True or not route.credential_ref
             or review.authentication != "bearer" or review.protocol != "openai_chat_completions_v1"
             or review.pricing != VLLM_PRICING or route.limits.max_cost_cents != 0
             or route.limits.max_input_tokens != CONTEXT_TOKENS
             or not 1 <= route.limits.max_output_tokens <= MAX_GENERATED_TOKENS):
         raise VllmReviewError("protocol_meter_denied")
-    return True
+    return "vllm_private" if claims == private else "vllm"
+
+
+def selected(intent, route_id):
+    return selected_profile(intent, route_id) is not None
+
+
+def private_candidate(intent, route_id):
+    # For standalone paths, any reserved private ID requires the joined
+    # deployment boundary, even on a malformed partial selection.
+    review = next((r for r in intent.reviews if r.route_id == route_id), None)
+    return review is not None and (review.meter_review_sha256 == PRIVATE_METER_REVIEW
+                                   or review.pricing_review_sha256 == PRIVATE_PRICING_REVIEW)
+
+
+def check_private_canary(prompt, output_tokens, body):
+    # Exact decoded prompt (not a prefix/truncated string), fixed body
+    # length and pre-reviewed native prompt token IDs including framing.
+    if (prompt != PRIVATE_CANARY or len(PRIVATE_CANARY_IDS) + output_tokens > CONTEXT_TOKENS
+            or not 1 <= len(body) <= PRIVATE_MAX_BODY_BYTES):
+        raise VllmReviewError("protocol_request_denied")
 
 
 def request_body(model, prompt, max_output_tokens):
@@ -119,7 +167,7 @@ def _ids(value, *, nonempty=False):
     return len(value)
 
 
-def normalize_response(obj):
+def normalize_response(obj, *, private=False):
     """Validate vLLM-specific fields, then project the strict shared envelope.
 
     Count token-ID array lengths independently of the usage fields. On a
@@ -171,7 +219,8 @@ def normalize_response(obj):
     if (any(type(n) is not int for n in (i, o, total)) or i < 1 or o < 0 or total != i + o):
         raise VllmReviewError("protocol_response_denied")
     uncertain = ((i, o) != (counted_in, counted_out) or i + o > CONTEXT_TOKENS
-                 or counted_in + counted_out > CONTEXT_TOKENS)
+                 or counted_in + counted_out > CONTEXT_TOKENS
+                 or (private and tuple(obj["prompt_token_ids"]) != PRIVATE_CANARY_IDS))
     i, o = max(i, counted_in), max(o, counted_out)
     return ({"id": obj["id"], "object": obj["object"], "created": obj["created"],
              "model": obj["model"], "choices": [{"index": choice["index"],

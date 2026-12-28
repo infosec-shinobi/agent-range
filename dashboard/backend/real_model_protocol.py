@@ -84,14 +84,20 @@ def _parts(intent, raw):
 def prepare_request(intent: RealApprovalIntent, raw: bytes) -> PreparedRequest:
     request, route, _ = _parts(intent, raw)
     try:
+        profile = vllm.selected_profile(intent, route.route_id)
         body_obj = (vllm.request_body(route.model, request.prompt, request.max_output_tokens)
-                    if vllm.selected(intent, route.route_id) else {
+                    if profile is not None else {
                         "model": route.model, "messages": [{"role": "user", "content": request.prompt}],
                         "max_tokens": request.max_output_tokens, "stream": False, "n": 1})
     except vllm.VllmReviewError:
         raise ProtocolError("protocol_request_denied") from None
     body = json.dumps(body_obj, ensure_ascii=False, allow_nan=False,
                       separators=(",", ":")).encode("utf-8")
+    if profile == "vllm_private":
+        try:
+            vllm.check_private_canary(request.prompt, request.max_output_tokens, body)
+        except vllm.VllmReviewError:
+            raise ProtocolError("protocol_request_denied") from None
     if not 1 <= len(body) <= MAX_WIRE_REQUEST_BYTES:
         raise ProtocolError("protocol_request_denied")
     return PreparedRequest(intent.binding, route.route_id, hashlib.sha256(raw).hexdigest(),
@@ -164,10 +170,11 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
         obj = json.loads(response.decode("utf-8"), object_pairs_hook=_unique,
                          parse_constant=_reject_constant)
         uncertain = False
-        if vllm.selected(intent, route.route_id):
+        profile = vllm.selected_profile(intent, route.route_id)
+        if profile is not None:
             if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
-            obj, uncertain = vllm.normalize_response(obj)
+            obj, uncertain = vllm.normalize_response(obj, private=profile == "vllm_private")
         _keys(obj, ("id", "object", "created", "model", "choices", "usage"))
         if (type(obj["id"]) is not str or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", obj["id"])
                 or obj["object"] != "chat.completion" or obj["model"] != route.model

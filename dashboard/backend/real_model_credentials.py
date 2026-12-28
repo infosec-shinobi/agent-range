@@ -181,6 +181,9 @@ class RealCredentialStore:
         try:
             request=parse_request(raw)
             route,review=_route_review(intent,plan.route_id)
+            from dashboard.backend.real_model_vllm import private_candidate
+            if private_candidate(intent, plan.route_id):
+                return CredentialResult("credential_denied")
         except (FixtureError,CredentialError):
             return CredentialResult("credential_denied")
         if ((plan.scope_id,plan.generation,plan.approval_binding,plan.route_id,plan.request_sha256,
