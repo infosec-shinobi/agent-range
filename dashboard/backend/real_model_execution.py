@@ -129,7 +129,7 @@ class ControlledRealModelExecutor:
         return self._authority._reconcile(intent,item,usage=usage,claim=claim).reason
 
     def reserve_reviewed(self, intent, raw: bytes, *, authorization: str | None) -> ReservationResult:
-        """Explicit reference-only reservation with no caller-supplied meter."""
+        """Explicit closed reviewed reservation with no caller-supplied meter."""
         try:
             prepared = prepare_request(intent, raw)
             report = reviewed_meter_report(intent, raw, prepared)
@@ -161,7 +161,7 @@ class ControlledRealModelExecutor:
         try:
             prepared=prepare_request(intent,raw)
             bound=bind_meter(intent,raw,prepared,meter_report)
-            reference=validate_execution_meter(intent,raw,prepared,meter_report)
+            profile=validate_execution_meter(intent,raw,prepared,meter_report)
             peer=_peer(intent,destination)
             route,review=_route_review(intent,prepared.route_id)
             # Hard stop before credential access, claim or socket for any
@@ -201,7 +201,7 @@ class ControlledRealModelExecutor:
         # adapter has independently computable exact semantics; never release
         # text or refund an in-bound mismatch. Preserve actual over-bound
         # reports for the scope-wide incident path.
-        if reference:
+        if profile == "reference":
             candidate = reference_usage(meter_report, observed, reservation.plan.output_tokens)
         # Promotion is restricted to the controlled, exact verified peer
         # exchange; this is not a claim of real vendor billing semantics.

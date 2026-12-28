@@ -1,7 +1,7 @@
 # ADR-068 — Closed reviewed reference meter selection
 
 **Status:** Accepted (H04.4d2b2a, controlled local reference only).
-H04.4d2b2b must independently review and qualify actual commercial and DIY
+[ADR-069](ADR-069-source-pinned-vllm-context-meter.md) starts H04.4d2b2b1 using a source-pinned controlled DIY candidate. H04.4d2b2b must independently review and qualify actual commercial and DIY
 provider tokenization, overhead, usage and pricing before external enablement.
 No model or real gateway is enabled by this ADR.
 

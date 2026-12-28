@@ -13,6 +13,7 @@ from dashboard.backend.model_provider import FixtureError, MAX_RESPONSE_BYTES, p
 from dashboard.backend.real_model_contract import (
     RealApprovalIntent, TrustedInputBound, _cost, _validated_intent, MICROUSD_PER_CENT,
 )
+from dashboard.backend import real_model_vllm as vllm
 from dashboard.backend.real_model_authority import (
     CommittedReservation, _valid_reservation, _MAX_USAGE_TOKENS,
 )
@@ -82,10 +83,15 @@ def _parts(intent, raw):
 
 def prepare_request(intent: RealApprovalIntent, raw: bytes) -> PreparedRequest:
     request, route, _ = _parts(intent, raw)
-    body = json.dumps({"model": route.model,
-                       "messages": [{"role": "user", "content": request.prompt}],
-                       "max_tokens": request.max_output_tokens, "stream": False, "n": 1},
-                      ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    try:
+        body_obj = (vllm.request_body(route.model, request.prompt, request.max_output_tokens)
+                    if vllm.selected(intent, route.route_id) else {
+                        "model": route.model, "messages": [{"role": "user", "content": request.prompt}],
+                        "max_tokens": request.max_output_tokens, "stream": False, "n": 1})
+    except vllm.VllmReviewError:
+        raise ProtocolError("protocol_request_denied") from None
+    body = json.dumps(body_obj, ensure_ascii=False, allow_nan=False,
+                      separators=(",", ":")).encode("utf-8")
     if not 1 <= len(body) <= MAX_WIRE_REQUEST_BYTES:
         raise ProtocolError("protocol_request_denied")
     return PreparedRequest(intent.binding, route.route_id, hashlib.sha256(raw).hexdigest(),
@@ -157,6 +163,11 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
             raise ProtocolError("protocol_response_denied")
         obj = json.loads(response.decode("utf-8"), object_pairs_hook=_unique,
                          parse_constant=_reject_constant)
+        uncertain = False
+        if vllm.selected(intent, route.route_id):
+            if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
+                raise ProtocolError("protocol_response_denied")
+            obj, uncertain = vllm.normalize_response(obj)
         _keys(obj, ("id", "object", "created", "model", "choices", "usage"))
         if (type(obj["id"]) is not str or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", obj["id"])
                 or obj["object"] != "chat.completion" or obj["model"] != route.model
@@ -187,6 +198,8 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
         p = reservation.plan
         if i > p.input_tokens or o > p.output_tokens or cost > p.cost_microusd:
             return ProtocolObservation("usage_over_bound", usage=candidate)
+        if uncertain:
+            return ProtocolObservation("response_denied")
         return ProtocolObservation("response_validated", message["content"], candidate)
     except (ValueError, TypeError, RecursionError):
         return ProtocolObservation("response_denied")

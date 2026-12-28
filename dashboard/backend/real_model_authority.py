@@ -408,12 +408,12 @@ class RealApprovalStore:
         review = next((r for r in intent.reviews if r.route_id == plan.route_id), None)
         if review is None:
             return ReconciliationResult("reconciliation_denied")
-        from dashboard.backend.real_model_meter import _reference_selected, ProtocolError
+        from dashboard.backend.real_model_meter import _reviewed_profile, ProtocolError
         try:
-            reference = _reference_selected(intent, plan.route_id)
+            profile = _reviewed_profile(intent, plan.route_id)
         except ProtocolError:
             return ReconciliationResult("reconciliation_denied")
-        if reference and claim is None and usage is not None:
+        if profile is not None and claim is None and usage is not None:
             return ReconciliationResult("reconciliation_denied")
         reserved = (plan.input_tokens, plan.output_tokens, plan.cost_microusd)
         if usage is not None:

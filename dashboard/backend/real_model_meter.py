@@ -11,7 +11,8 @@ import ipaddress
 import json
 from urllib.parse import urlsplit
 
-from dashboard.backend.real_model_contract import Pricing
+from dashboard.backend.real_model_contract import Pricing, TrustedInputBound
+from dashboard.backend import real_model_vllm as vllm
 from dashboard.backend.real_model_protocol import (
     MeterReport, ProtocolError, bind_meter, prepare_request,
 )
@@ -83,6 +84,17 @@ def _reference_selected(intent, route_id):
     return True
 
 
+def _reviewed_profile(intent, route_id):
+    reference = _reference_selected(intent, route_id)
+    try:
+        candidate = vllm.selected(intent, route_id)
+    except vllm.VllmReviewError:
+        raise ProtocolError("protocol_meter_denied") from None
+    if reference and candidate:
+        raise ProtocolError("protocol_meter_denied")
+    return "reference" if reference else ("vllm" if candidate else None)
+
+
 def _scalar_count(text):
     # Python Unicode code points, with surrogate code points forbidden.
     # This is the exact *reference* tokenizer, not a UTF-8 byte estimate.
@@ -101,12 +113,18 @@ def reviewed_meter_report(intent, raw, prepared=None):
     canonical = prepare_request(intent, raw)
     if prepared is not None and prepared != canonical:
         raise ProtocolError("protocol_meter_denied")
-    if not _reference_selected(intent, canonical.route_id):
+    profile = _reviewed_profile(intent, canonical.route_id)
+    if profile is None:
         raise ProtocolError("protocol_meter_denied")
-    prompt = json.loads(canonical.body.decode("utf-8"))["messages"][0]["content"]
+    if profile == "reference":
+        prompt = json.loads(canonical.body.decode("utf-8"))["messages"][0]["content"]
+        digest, count = REFERENCE_METER_REVIEW, _scalar_count(prompt) + 4
+    else:
+        # Capacity includes all chat framing. Do not estimate prompt length
+        # from text bytes or assume the caller's max-output fits the context.
+        digest, count = vllm.VLLM_METER_REVIEW, vllm.CONTEXT_TOKENS
     report = MeterReport(canonical.approval_binding, canonical.route_id,
-                         canonical.request_sha256, canonical.body_sha256,
-                         REFERENCE_METER_REVIEW, _scalar_count(prompt) + 4)
+                         canonical.request_sha256, canonical.body_sha256, digest, count)
     # Reject over-limit reports before reserving, never clip a token count.
     bind_meter(intent, raw, canonical, report)
     return report
@@ -114,20 +132,21 @@ def reviewed_meter_report(intent, raw, prepared=None):
 
 def validate_authority_bound(intent, raw, route_id, bound):
     """Validate only reserved reference identifiers; legacy fixture contracts remain unchanged."""
-    if not _reference_selected(intent, route_id):
+    if _reviewed_profile(intent, route_id) is None:
         return
     prepared = prepare_request(intent, raw)
-    if bound != bind_meter(intent, raw, prepared, reviewed_meter_report(intent, raw, prepared)):
+    if type(bound) is not TrustedInputBound or bound != bind_meter(intent, raw, prepared, reviewed_meter_report(intent, raw, prepared)):
         raise ProtocolError("protocol_meter_denied")
 
 
 def validate_execution_meter(intent, raw, prepared, report):
     """Recompute any reserved reference review on every execution attempt."""
-    if not _reference_selected(intent, prepared.route_id):
-        return False
+    profile = _reviewed_profile(intent, prepared.route_id)
+    if profile is None:
+        return None
     if report != reviewed_meter_report(intent, raw, prepared):
         raise ProtocolError("protocol_meter_denied")
-    return True
+    return profile
 
 
 def reference_usage(report, observation, output_bound):
