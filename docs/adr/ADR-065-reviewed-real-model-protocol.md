@@ -1,7 +1,7 @@
 # ADR-065 — Reviewed real-model text protocol contract
 
 **Status:** Accepted (H04.4d1 pure local implementation). No real provider
-enabled or qualified; [ADR-066](ADR-066-bounded-real-model-http-exchange.md) covers the private transport component; H04.4d2b owns joined execution.
+enabled or qualified; [ADR-066](ADR-066-bounded-real-model-http-exchange.md) covers the private transport component; [ADR-067](ADR-067-joined-controlled-real-execution.md) covers joined controlled local execution. Actual provider meter and usage semantics remain outstanding.
 
 ## Decision
 

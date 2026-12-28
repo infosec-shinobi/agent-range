@@ -152,6 +152,18 @@ class RealCredentialStore:
         except (OSError,ProfileError,ApprovalError):
             raise CredentialError("credential_unavailable") from None
 
+    def _resolve_value(self,intent,route,review):
+        """Private shared lookup; caller must enforce authority and claim."""
+        if review.authentication=="none":
+            return "none",None
+        try:
+            secret=_read(self._path(intent,route),MAX_BEARER_BYTES)
+            if not _valid_bearer(secret):
+                raise CredentialError("credential_unavailable")
+            return "resolved",b"Bearer "+secret
+        except (OSError,ProfileError,CredentialError):
+            return "unavailable",None
+
     def resolve(self,intent: RealApprovalIntent,reservation: CommittedReservation,raw: bytes,
                 *,authorization: str | None) -> CredentialResult:
         """One durable claim after exact pending reservation and current authority.
@@ -204,18 +216,7 @@ class RealCredentialStore:
                 if db.execute("SELECT 1 FROM real_credential_claims WHERE reservation_id=?",
                               (reservation.reservation_id,)).fetchone():
                     return CredentialResult("credential_already_claimed")
-                value=None
-                if review.authentication=="none":
-                    state="none"
-                else:
-                    try:
-                        secret=_read(self._path(intent,route),MAX_BEARER_BYTES)
-                        if not _valid_bearer(secret):
-                            raise CredentialError("credential_unavailable")
-                        value=b"Bearer "+secret
-                        state="resolved"
-                    except (OSError,ProfileError,CredentialError):
-                        state="unavailable"
+                state,value=self._resolve_value(intent,route,review)
                 db.execute("INSERT INTO real_credential_claims VALUES (?,?)",(reservation.reservation_id,state))
             if state=="unavailable":
                 return CredentialResult("credential_unavailable")

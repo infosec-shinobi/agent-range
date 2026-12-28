@@ -2,7 +2,7 @@
 
 **Status:** Accepted (H04.4d2a private transport component; controlled local
 HTTP/TLS fixtures). No provider integration, authority grant or live
-qualification. H04.4d2b owns the durable joined execution and settlement.
+qualification. [ADR-067](ADR-067-joined-controlled-real-execution.md) joins the controlled local execution and settlement; H04.4d2b2 owns actual reviewed provider enablement.
 
 ## Decision
 

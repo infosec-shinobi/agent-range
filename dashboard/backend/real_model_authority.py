@@ -385,6 +385,10 @@ class RealApprovalStore:
         may settle that hold. Conflicting valid receipts or overages create a
         durable real-scope incident; no request refund, retry, or clear path.
         """
+        return self._reconcile(intent, reservation, usage=usage)
+
+    def _reconcile(self, intent, reservation, *, usage=None, claim=None):
+        """Joined executions may settle only with their ephemeral claim."""
         if not _valid_reservation(reservation) or not _validated_intent(intent):
             return ReconciliationResult("reconciliation_denied")
         plan = reservation.plan
@@ -418,8 +422,18 @@ class RealApprovalStore:
             ).hexdigest())
         try:
             with self._store._transaction() as db:
-                if _schema_version(db) < 4:
+                version = _schema_version(db)
+                if version < 4:
                     raise ApprovalError("authority_unavailable")
+                joined = (db.execute("SELECT claim_sha256,state FROM real_dispatch_attempts WHERE reservation_id=?",
+                                     (reservation.reservation_id,)).fetchone() if version >= 7 else None)
+                if joined is not None:
+                    if (type(claim) is not str or hashlib.sha256(claim.encode("utf-8")).hexdigest()!=joined[0]
+                            or joined[1] not in ("claimed","sent")
+                            or (usage is not None and joined[1]!="sent")):
+                        return ReconciliationResult("reconciliation_denied")
+                elif claim is not None:
+                    return ReconciliationResult("reconciliation_denied")
                 marker = db.execute("SELECT binding FROM real_approvals WHERE scope=? AND generation=?",
                                     (plan.scope_id,plan.generation)).fetchone()
                 approval = db.execute("SELECT binding FROM approvals WHERE scope=? AND generation=?",
@@ -455,6 +469,9 @@ class RealApprovalStore:
                     input_tokens=excluded.input_tokens,output_tokens=excluded.output_tokens,
                     cost_microusd=excluded.cost_microusd,receipt_digest=excluded.receipt_digest""",
                     (reservation.reservation_id,state,*final,digest))
+                if joined is not None:
+                    db.execute("UPDATE real_dispatch_attempts SET state='complete' WHERE reservation_id=?",
+                               (reservation.reservation_id,))
             return ReconciliationResult({"retained":"usage_retained","settled":"usage_reconciled",
                                          "incident":"usage_incident"}[state],reservation,*final)
         except ApprovalError:

@@ -109,3 +109,9 @@ H04.4b2 hosted 52210916642 passed all six required jobs including both
 Windows shells. Historical intermittent Windows MCP/context/approval/
 retirement failures remain open, without root-cause or waiver; macOS
 advisory remains nonblocking until review.
+
+## Joined controlled execution (H04.4d2b1)
+
+[ADR-067](ADR-067-joined-controlled-real-execution.md) adds an ephemeral
+joined attempt claim to guard v7 execution settlement. Standalone settlement
+cannot reduce or settle a joined reservation; a lost claim retains its debit.

@@ -190,7 +190,7 @@ class RealDestinationStore:
     def upgrade(self):
         with self._authority._store._transaction() as db:
             version=_schema_version(db)
-            if version==6:
+            if version>=6:
                 return
             if version!=5:
                 raise ApprovalError("authority_unavailable")
@@ -205,7 +205,7 @@ class RealDestinationStore:
         peer=_peer(intent,review)
         _tls_context(peer,review,ca_pem)
         with self._authority._store._transaction() as db:
-            if _schema_version(db)!=6:
+            if _schema_version(db)<6:
                 raise ApprovalError("authority_unavailable")
             config=self._authority._owned(db,intent)
             if _scope_incident(db,config.scope_id):
@@ -239,7 +239,7 @@ class RealDestinationStore:
             return PeerResult("destination_denied")
         try:
             with self._authority._store._transaction() as db:
-                if _schema_version(db)!=6:
+                if _schema_version(db)<6:
                     raise ApprovalError("authority_unavailable")
                 config=self._authority._owned(db,intent)
                 agent,decision=_identity_policy(db,config,credential.group(1),plan.route_id)

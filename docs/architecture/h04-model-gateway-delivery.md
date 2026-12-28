@@ -107,7 +107,9 @@ metering as a claim of real tokens or cost.
 | H04.4d1 | Implemented (pure protocol contract) | [ADR-065](../adr/ADR-065-reviewed-real-model-protocol.md): exact fixed text-only body, bound reviewed meter report, bounded strict response/usage, tariff candidate and over-bound withholding; no actual tokenizer, dispatch or settlement. |
 | H04.4d2 | In progress (1/2) | Reviewed meter and single authorized attempt on the same verified connection, bounded framing/deadline, durable settlement before text release; no implicit enablement. |
 | H04.4d2a | Implemented (private transport component) | [ADR-066](../adr/ADR-066-bounded-real-model-http-exchange.md): fixed one-shot HTTP/1.1 exchange, exact bounded framing/deadline, controlled same-peer TCP/TLS fixtures; no durable execution or provider registration. |
-| H04.4d2b | Next | Join current scope/generation authorization, reviewed meter, credential and peer attempt with exact body; settle before text release, preserve debit and incident hold on failure. |
+| H04.4d2b | In progress (1/2) | Join current scope/generation authorization, reviewed meter, credential and peer attempt with exact body; settle before text release, preserve debit and incident hold on failure. |
+| H04.4d2b1 | Implemented (controlled local execution) | [ADR-067](../adr/ADR-067-joined-controlled-real-execution.md): explicit v7 joined claims, current authorization under write lock, one same-peer exchange and claim-bound settlement/release; actual loopback TCP/TLS fixtures only. |
+| H04.4d2b2 | Next | Independently reviewed actual meter/usage/pricing semantics and immutable adapter selection, explicitly opt-in commercial and non-loopback DIY enablement, no fallback; fail closed where review cannot establish conservative bounds. |
 | H04.4e | Open | Independent local and registered deployment/effect acceptance, operational documentation, opt-in cost/credential and actual egress qualification procedure. No paid call without explicit owner-provided key, reviewed destination/pricing and cost consent. |
 
 Review whether any commercial adapters can establish a trustworthy upper bound
