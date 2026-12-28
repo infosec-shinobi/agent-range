@@ -24,6 +24,9 @@ MAX_FIXED = 10**9
 MAX_QUANTUM = 10**6
 _DIGEST = re.compile(r"[0-9a-f]{64}", re.ASCII)
 _PROTOCOL = "openai_chat_completions_v1"
+COHERE_PROTOCOL = "cohere_chat_v2"
+COHERE_MODEL = "command-r7b-12-2024"
+COHERE_ENDPOINT = "https://api.cohere.ai/v2"
 
 
 @dataclass(frozen=True)
@@ -119,9 +122,12 @@ def _pricing(raw):
 def _review(raw, route: Route):
     _keys(raw, ("route_id", "protocol", "authentication", "meter_review_sha256",
                 "pricing_review_sha256", "pricing"))
-    if (raw["route_id"] != route.route_id or raw["protocol"] != _PROTOCOL
+    if (raw["route_id"] != route.route_id or raw["protocol"] not in (_PROTOCOL, COHERE_PROTOCOL)
             or raw["authentication"] != ("bearer" if route.credential_ref else "none")
             or (raw["authentication"] == "none" and route.upstream != "self_hosted")):
+        raise ContractError("real route review denied")
+    if raw["protocol"] == COHERE_PROTOCOL and (route.upstream != "commercial"
+            or route.model != COHERE_MODEL or route.endpoint != COHERE_ENDPOINT):
         raise ContractError("real route review denied")
     pricing = _pricing(raw["pricing"])
     if route.upstream == "commercial" and not any((
@@ -132,7 +138,7 @@ def _review(raw, route: Route):
     # Larger calls are independently checked by the planner.
     if _cost(pricing, 1, 1) > route.limits.max_cost_cents * MICROUSD_PER_CENT:
         raise ContractError("pricing exceeds consent budget")
-    return RouteReview(route.route_id, _PROTOCOL, raw["authentication"],
+    return RouteReview(route.route_id, raw["protocol"], raw["authentication"],
                        _digest(raw["meter_review_sha256"]), _digest(raw["pricing_review_sha256"]),
                        pricing)
 
@@ -230,12 +236,22 @@ def plan_reservation(intent: RealApprovalIntent, raw: bytes, *, active_binding: 
     route = next(r for r in intent.config.routes if r.route_id == request.route_id)
     review = next((r for r in intent.reviews if r.route_id == request.route_id), None)
     if (review is None or route.upstream == "synthetic" or route.allow_real_calls is not True
-            or review.protocol != _PROTOCOL):
+            or review.protocol not in (_PROTOCOL, COHERE_PROTOCOL)):
         return PlanResult("real_approval_denied")
     if (not isinstance(bound, TrustedInputBound)
             or (bound.approval_binding, bound.route_id, bound.request_sha256, bound.meter_review_sha256)
             != (active_binding, request.route_id, hashlib.sha256(raw).hexdigest(), review.meter_review_sha256)
             or type(bound.input_tokens_upper_bound) is not int or bound.input_tokens_upper_bound < 1):
+        return PlanResult("metering_denied")
+    # Even a pure plan cannot use an arbitrary lower commercial meter or
+    # downgrade to the generic fixture protocol. Account review is still absent.
+    from dashboard.backend import real_model_cohere as cohere
+    try:
+        if cohere.selected(intent, route.route_id):
+            cohere.request_body(request.prompt, request.max_output_tokens)
+            if bound.input_tokens_upper_bound != cohere.CONTEXT_TOKENS:
+                return PlanResult("metering_denied")
+    except cohere.CohereReviewError:
         return PlanResult("metering_denied")
     admission = admit(intent.config, agent, request.route_id, decision=decision,
                       input_tokens=bound.input_tokens_upper_bound, output_tokens=request.max_output_tokens)

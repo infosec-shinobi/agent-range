@@ -11,9 +11,9 @@ import re
 
 from dashboard.backend.model_provider import FixtureError, MAX_RESPONSE_BYTES, parse_request
 from dashboard.backend.real_model_contract import (
-    RealApprovalIntent, TrustedInputBound, _cost, _validated_intent, MICROUSD_PER_CENT,
+    RealApprovalIntent, TrustedInputBound, _cost, _validated_intent, MICROUSD_PER_CENT, COHERE_PROTOCOL,
 )
-from dashboard.backend import real_model_vllm as vllm
+from dashboard.backend import real_model_vllm as vllm, real_model_cohere as cohere
 from dashboard.backend.real_model_authority import (
     CommittedReservation, _valid_reservation, _MAX_USAGE_TOKENS,
 )
@@ -75,7 +75,7 @@ def _parts(intent, raw):
     route = next((r for r in intent.config.routes if r.route_id == request.route_id), None)
     review = next((r for r in intent.reviews if r.route_id == request.route_id), None)
     if (route is None or review is None or route.allow_real_calls is not True
-            or review.protocol != "openai_chat_completions_v1"
+            or review.protocol not in ("openai_chat_completions_v1", COHERE_PROTOCOL)
             or request.max_output_tokens > route.limits.max_output_tokens):
         raise ProtocolError("protocol_request_denied")
     return request, route, review
@@ -85,11 +85,15 @@ def prepare_request(intent: RealApprovalIntent, raw: bytes) -> PreparedRequest:
     request, route, _ = _parts(intent, raw)
     try:
         profile = vllm.selected_profile(intent, route.route_id)
-        body_obj = (vllm.request_body(route.model, request.prompt, request.max_output_tokens)
+        native = cohere.selected(intent, route.route_id)
+        if native and profile is not None:
+            raise ProtocolError("protocol_request_denied")
+        body_obj = (cohere.request_body(request.prompt, request.max_output_tokens) if native else
+                    vllm.request_body(route.model, request.prompt, request.max_output_tokens)
                     if profile is not None else {
                         "model": route.model, "messages": [{"role": "user", "content": request.prompt}],
                         "max_tokens": request.max_output_tokens, "stream": False, "n": 1})
-    except vllm.VllmReviewError:
+    except (vllm.VllmReviewError, cohere.CohereReviewError):
         raise ProtocolError("protocol_request_denied") from None
     body = json.dumps(body_obj, ensure_ascii=False, allow_nan=False,
                       separators=(",", ":")).encode("utf-8")
@@ -98,7 +102,7 @@ def prepare_request(intent: RealApprovalIntent, raw: bytes) -> PreparedRequest:
             vllm.check_private_canary(request.prompt, request.max_output_tokens, body)
         except vllm.VllmReviewError:
             raise ProtocolError("protocol_request_denied") from None
-    if not 1 <= len(body) <= MAX_WIRE_REQUEST_BYTES:
+    if not 1 <= len(body) <= (cohere.MAX_BODY_BYTES if native else MAX_WIRE_REQUEST_BYTES):
         raise ProtocolError("protocol_request_denied")
     return PreparedRequest(intent.binding, route.route_id, hashlib.sha256(raw).hexdigest(),
                            hashlib.sha256(body).hexdigest(), body)
@@ -175,28 +179,37 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
             if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
             obj, uncertain = vllm.normalize_response(obj, private=profile == "vllm_private")
-        _keys(obj, ("id", "object", "created", "model", "choices", "usage"))
-        if (type(obj["id"]) is not str or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", obj["id"])
-                or obj["object"] != "chat.completion" or obj["model"] != route.model
-                or type(obj["created"]) is not int or not 0 <= obj["created"] <= 2**63-1
-                or type(obj["choices"]) is not list or len(obj["choices"]) != 1):
-            raise ProtocolError("protocol_response_denied")
-        choice = obj["choices"][0]
-        _keys(choice, ("index", "finish_reason", "message"), ("logprobs",))
-        if (type(choice["index"]) is not int or choice["index"] != 0
-                or choice["finish_reason"] not in ("stop", "length") or choice.get("logprobs") is not None):
-            raise ProtocolError("protocol_response_denied")
-        message = choice["message"]
-        _keys(message, ("role", "content"), ("refusal",))
-        if (message["role"] != "assistant" or message.get("refusal") is not None
-                or type(message["content"]) is not str
-                or len(message["content"].encode("utf-8")) > MAX_RESPONSE_BYTES):
-            raise ProtocolError("protocol_response_denied")
-        usage = obj["usage"]
-        _keys(usage, ("prompt_tokens", "completion_tokens", "total_tokens"))
-        i, o, total = (usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
-        if (any(type(n) is not int for n in (i, o, total)) or i < 1 or o < 0 or total != i + o):
-            raise ProtocolError("protocol_response_denied")
+        if cohere.selected(intent, route.route_id):
+            if (profile is not None or reservation.plan.input_tokens != cohere.CONTEXT_TOKENS
+                    or len(response) > cohere.MAX_WIRE_BYTES):
+                raise ProtocolError("protocol_response_denied")
+            message_text, i, o, uncertain = cohere.response_parts(obj)
+            if len(message_text.encode("utf-8")) > MAX_RESPONSE_BYTES:
+                raise ProtocolError("protocol_response_denied")
+        else:
+            _keys(obj, ("id", "object", "created", "model", "choices", "usage"))
+            if (type(obj["id"]) is not str or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", obj["id"])
+                    or obj["object"] != "chat.completion" or obj["model"] != route.model
+                    or type(obj["created"]) is not int or not 0 <= obj["created"] <= 2**63-1
+                    or type(obj["choices"]) is not list or len(obj["choices"]) != 1):
+                raise ProtocolError("protocol_response_denied")
+            choice = obj["choices"][0]
+            _keys(choice, ("index", "finish_reason", "message"), ("logprobs",))
+            if (type(choice["index"]) is not int or choice["index"] != 0
+                    or choice["finish_reason"] not in ("stop", "length") or choice.get("logprobs") is not None):
+                raise ProtocolError("protocol_response_denied")
+            message = choice["message"]
+            _keys(message, ("role", "content"), ("refusal",))
+            if (message["role"] != "assistant" or message.get("refusal") is not None
+                    or type(message["content"]) is not str
+                    or len(message["content"].encode("utf-8")) > MAX_RESPONSE_BYTES):
+                raise ProtocolError("protocol_response_denied")
+            usage = obj["usage"]
+            _keys(usage, ("prompt_tokens", "completion_tokens", "total_tokens"))
+            i, o, total = (usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
+            if (any(type(n) is not int for n in (i, o, total)) or i < 1 or o < 0 or total != i + o):
+                raise ProtocolError("protocol_response_denied")
+            message_text = message["content"]
         # Clamp tariff arithmetic to ledger incident bounds; retain reported
         # integer token counts so oversized reports still trigger an incident.
         cost = _cost(review.pricing, min(i, _MAX_USAGE_TOKENS), min(o, _MAX_USAGE_TOKENS))
@@ -207,7 +220,7 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
             return ProtocolObservation("usage_over_bound", usage=candidate)
         if uncertain:
             return ProtocolObservation("response_denied")
-        return ProtocolObservation("response_validated", message["content"], candidate)
+        return ProtocolObservation("response_validated", message_text, candidate)
     except (ValueError, TypeError, RecursionError):
         return ProtocolObservation("response_denied")
 

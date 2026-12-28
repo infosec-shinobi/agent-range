@@ -203,6 +203,9 @@ class RealDestinationStore:
 
     def register(self,intent: RealApprovalIntent,review: DestinationReview,*,ca_pem: bytes | None=None):
         peer=_peer(intent,review)
+        from dashboard.backend.real_model_cohere import candidate as commercial_candidate
+        if commercial_candidate(intent, review.route_id):
+            raise DestinationError("destination_denied")
         _tls_context(peer,review,ca_pem)
         with self._authority._store._transaction() as db:
             if _schema_version(db)<6:
@@ -231,7 +234,8 @@ class RealDestinationStore:
             request=parse_request(raw)
             peer=_peer(intent,review)
             from dashboard.backend.real_model_vllm import private_candidate
-            if private_candidate(intent, review.route_id):
+            from dashboard.backend.real_model_cohere import candidate as commercial_candidate
+            if private_candidate(intent, review.route_id) or commercial_candidate(intent, review.route_id):
                 return PeerResult("destination_denied")
             context=_tls_context(peer,review,ca_pem)
         except (FixtureError,DestinationError):

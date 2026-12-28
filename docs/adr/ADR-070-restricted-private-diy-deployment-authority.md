@@ -140,3 +140,7 @@ and dependency audit. The earlier intermittent Windows MCP, context,
 approval, retirement and containment issues remain open; macOS advisory
 unscheduled. H04.4d2b2b3 independently reviews eligible commercial
 model/tariff/usage bounds; nothing here implies commercial consent.
+
+[ADR-071](ADR-071-commercial-cohere-native-planning.md) defines the separate
+closed native commercial planning candidate; the private deployment review
+confers no account-level spending or external consent.

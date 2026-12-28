@@ -128,7 +128,9 @@ class RealCredentialStore:
         be resolved. No overwrite or rotation of an existing slot.
         """
         route,review=_route_review(intent,route_id)
-        if review.authentication!="bearer" or not _valid_bearer(secret):
+        from dashboard.backend.real_model_cohere import candidate as commercial_candidate
+        if (commercial_candidate(intent, route_id) or review.authentication!="bearer"
+                or not _valid_bearer(secret)):
             raise CredentialError("credential_denied")
         try:
             with self._authority._store._transaction() as db:
@@ -182,7 +184,8 @@ class RealCredentialStore:
             request=parse_request(raw)
             route,review=_route_review(intent,plan.route_id)
             from dashboard.backend.real_model_vllm import private_candidate
-            if private_candidate(intent, plan.route_id):
+            from dashboard.backend.real_model_cohere import candidate as commercial_candidate
+            if private_candidate(intent, plan.route_id) or commercial_candidate(intent, plan.route_id):
                 return CredentialResult("credential_denied")
         except (FixtureError,CredentialError):
             return CredentialResult("credential_denied")

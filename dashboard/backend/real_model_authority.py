@@ -338,6 +338,11 @@ class RealApprovalStore:
                 planned = self._plan_owned(db, intent, raw, credential.group(1), request.route_id, bound)
                 if planned.reason != "reservation_planned":
                     return ReservationResult(planned.reason)
+                # Native commercial planning is not account-level spending
+                # consent. No reservation can outlive this planning-only increment.
+                from dashboard.backend.real_model_cohere import candidate as commercial_candidate
+                if commercial_candidate(intent, request.route_id):
+                    return ReservationResult("real_approval_denied")
                 plan = planned.plan
                 if not _safe_plan(plan):
                     raise ApprovalError("authority_unavailable")

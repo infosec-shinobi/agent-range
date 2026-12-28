@@ -12,7 +12,7 @@ import json
 from urllib.parse import urlsplit
 
 from dashboard.backend.real_model_contract import Pricing, TrustedInputBound
-from dashboard.backend import real_model_vllm as vllm
+from dashboard.backend import real_model_vllm as vllm, real_model_cohere as cohere
 from dashboard.backend.real_model_protocol import (
     MeterReport, ProtocolError, bind_meter, prepare_request,
 )
@@ -88,11 +88,12 @@ def _reviewed_profile(intent, route_id):
     reference = _reference_selected(intent, route_id)
     try:
         candidate = vllm.selected_profile(intent, route_id)
-    except vllm.VllmReviewError:
+        native = cohere.selected(intent, route_id)
+    except (vllm.VllmReviewError, cohere.CohereReviewError):
         raise ProtocolError("protocol_meter_denied") from None
-    if reference and candidate:
+    if sum((reference, candidate is not None, native)) > 1:
         raise ProtocolError("protocol_meter_denied")
-    return "reference" if reference else candidate
+    return "reference" if reference else "cohere" if native else candidate
 
 
 def _scalar_count(text):
@@ -119,6 +120,8 @@ def reviewed_meter_report(intent, raw, prepared=None):
     if profile == "reference":
         prompt = json.loads(canonical.body.decode("utf-8"))["messages"][0]["content"]
         digest, count = REFERENCE_METER_REVIEW, _scalar_count(prompt) + 4
+    elif profile == "cohere":
+        digest, count = cohere.METER_REVIEW, cohere.CONTEXT_TOKENS
     else:
         # Capacity includes all chat framing. Do not estimate prompt length
         # from text bytes or assume the caller's max-output fits the context.
