@@ -103,7 +103,7 @@ class RealCredentialStore:
         """Explicit v4 -> v5; no credential, activation or claim created."""
         with self._authority._store._transaction() as db:
             version=_schema_version(db)
-            if version==5:
+            if version>=5:
                 return
             if version!=4:
                 raise ApprovalError("authority_unavailable")
@@ -132,7 +132,7 @@ class RealCredentialStore:
             raise CredentialError("credential_denied")
         try:
             with self._authority._store._transaction() as db:
-                if _schema_version(db)!=5:
+                if _schema_version(db)<5:
                     raise ApprovalError("authority_unavailable")
                 self._authority._owned(db,intent)
                 if _scope_incident(db,intent.config.scope_id):
@@ -178,7 +178,7 @@ class RealCredentialStore:
             return CredentialResult("credential_denied")
         try:
             with self._authority._store._transaction() as db:
-                if _schema_version(db)!=5:
+                if _schema_version(db)<5:
                     raise ApprovalError("authority_unavailable")
                 config=self._authority._owned(db,intent)
                 agent,decision=_identity_policy(db,config,credential.group(1),plan.route_id)
@@ -194,6 +194,12 @@ class RealCredentialStore:
                     return CredentialResult("usage_incident")
                 if db.execute("SELECT 1 FROM real_reconciliations WHERE reservation_id=?",
                               (reservation.reservation_id,)).fetchone():
+                    return CredentialResult("credential_denied")
+                # A closed peer-only probe is not a dispatch grant. The
+                # future adapter must join peer and claim in one attempt.
+                if _schema_version(db)>=6 and db.execute(
+                        "SELECT 1 FROM real_peer_attempts WHERE reservation_id=?",
+                        (reservation.reservation_id,)).fetchone():
                     return CredentialResult("credential_denied")
                 if db.execute("SELECT 1 FROM real_credential_claims WHERE reservation_id=?",
                               (reservation.reservation_id,)).fetchone():

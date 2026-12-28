@@ -72,26 +72,33 @@ def _schema_version(db):
     ledger = db.execute("SELECT type FROM sqlite_master WHERE name='real_reservations'").fetchall()
     settlements = db.execute("SELECT type FROM sqlite_master WHERE name='real_reconciliations'").fetchall()
     claims = db.execute("SELECT type FROM sqlite_master WHERE name='real_credential_claims'").fetchall()
-    if rows == [(1,)] and not marker and not ledger and not settlements and not claims:
+    destinations = db.execute("SELECT type FROM sqlite_master WHERE name='real_destinations'").fetchall()
+    attempts = db.execute("SELECT type FROM sqlite_master WHERE name='real_peer_attempts'").fetchall()
+    if rows == [(1,)] and not any((marker,ledger,settlements,claims,destinations,attempts)):
         return 1
-    if rows in ([(2,)], [(3,)], [(4,)], [(5,)]) and marker == [("table",)]:
+    if rows in ([(2,)], [(3,)], [(4,)], [(5,)], [(6,)]) and marker == [("table",)]:
         db.execute("SELECT scope,generation,binding FROM real_approvals LIMIT 0")
-        if rows == [(2,)] and not ledger and not settlements and not claims:
+        if rows == [(2,)] and not any((ledger,settlements,claims,destinations,attempts)):
             return 2
-        if rows in ([(3,)], [(4,)], [(5,)]) and ledger == [("table",)]:
+        if rows in ([(3,)], [(4,)], [(5,)], [(6,)]) and ledger == [("table",)]:
             db.execute("""SELECT reservation_id,scope,generation,route,binding,agent,
                 request_sha256,input_tokens,output_tokens,cost_microusd
                 FROM real_reservations LIMIT 0""")
-            if rows == [(3,)] and not settlements and not claims:
+            if rows == [(3,)] and not any((settlements,claims,destinations,attempts)):
                 return 3
-            if rows in ([(4,)], [(5,)]) and settlements == [("table",)]:
+            if rows in ([(4,)], [(5,)], [(6,)]) and settlements == [("table",)]:
                 db.execute("""SELECT reservation_id,state,input_tokens,output_tokens,
                     cost_microusd,receipt_digest FROM real_reconciliations LIMIT 0""")
-                if rows == [(4,)] and not claims:
+                if rows == [(4,)] and not any((claims,destinations,attempts)):
                     return 4
-                if rows == [(5,)] and claims == [("table",)]:
+                if rows in ([(5,)], [(6,)]) and claims == [("table",)]:
                     db.execute("SELECT reservation_id,state FROM real_credential_claims LIMIT 0")
-                    return 5
+                    if rows == [(5,)] and not any((destinations,attempts)):
+                        return 5
+                    if rows == [(6,)] and destinations == [("table",)] and attempts == [("table",)]:
+                        db.execute("SELECT scope,generation,route,binding FROM real_destinations LIMIT 0")
+                        db.execute("SELECT reservation_id,binding FROM real_peer_attempts LIMIT 0")
+                        return 6
     raise ApprovalError("authority_unavailable")
 
 

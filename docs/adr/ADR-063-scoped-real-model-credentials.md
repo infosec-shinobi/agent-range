@@ -1,8 +1,6 @@
 # ADR-063 — Scoped private real-model credential resolution
 
-**Status:** Accepted (H04.4c1 local implementation). Destination and TLS
-qualification H04.4c2, protocol adapter H04.4d, and live acceptance H04.4e
-remain open. No provider network, inference or paid call is enabled.
+**Status:** Accepted (H04.4c1 local implementation). [ADR-064](ADR-064-fixed-real-model-destinations.md) implements local destination/TLS peer boundary H04.4c2. Protocol adapter H04.4d and live acceptance H04.4e remain open. No provider network, inference or paid call is enabled.
 
 ## Decision
 
