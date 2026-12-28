@@ -102,6 +102,21 @@ def _valid_reservation(item):
             and _RESERVATION_ID.fullmatch(item.reservation_id) is not None and _safe_plan(item.plan))
 
 
+def _matches_reservation(db, reservation):
+    plan = reservation.plan
+    row = db.execute("""SELECT scope,generation,route,binding,agent,request_sha256,
+        input_tokens,output_tokens,cost_microusd FROM real_reservations WHERE reservation_id=?""",
+        (reservation.reservation_id,)).fetchone()
+    return row == (plan.scope_id,plan.generation,plan.route_id,plan.approval_binding,
+                   plan.agent_id,plan.request_sha256,plan.input_tokens,plan.output_tokens,plan.cost_microusd)
+
+
+def _scope_incident(db, scope):
+    return db.execute("""SELECT 1 FROM real_reconciliations c
+        JOIN real_reservations r USING(reservation_id)
+        WHERE r.scope=? AND c.state='incident' LIMIT 1""",(scope,)).fetchone() is not None
+
+
 def _valid_charges(values):
     return all(type(n) is int and 0 <= n <= cap for n, cap in
                zip(values, (_MAX_USAGE_TOKENS, _MAX_USAGE_TOKENS, _MAX_USAGE_COST), strict=True))
@@ -189,7 +204,7 @@ class RealApprovalStore:
         """Explicit v3 -> v4; old reservations remain fully charged."""
         with self._store._transaction() as db:
             version = _schema_version(db)
-            if version == 4:
+            if version >= 4:
                 return
             if version != 3:
                 raise ApprovalError("authority_unavailable")
@@ -318,13 +333,10 @@ class RealApprovalStore:
                 # Each immutable row represents exactly one reserved request.
                 # No separate mutable counter to drift or reset. The route cap
                 # is at most 1000 rows per approved generation.
-                if version == 4:
+                if version >= 4:
                     # An incident freezes real inference for this scope, even
                     # after rotation. There is deliberately no clear API.
-                    if db.execute("""SELECT 1 FROM real_reconciliations c
-                        JOIN real_reservations r USING(reservation_id)
-                        WHERE r.scope=? AND c.state='incident' LIMIT 1""",
-                        (plan.scope_id,)).fetchone():
+                    if _scope_incident(db, plan.scope_id):
                         return ReservationResult("usage_incident")
                     requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
                         COALESCE(SUM(COALESCE(c.input_tokens,r.input_tokens)
@@ -406,18 +418,13 @@ class RealApprovalStore:
             ).hexdigest())
         try:
             with self._store._transaction() as db:
-                if _schema_version(db) != 4:
+                if _schema_version(db) < 4:
                     raise ApprovalError("authority_unavailable")
                 marker = db.execute("SELECT binding FROM real_approvals WHERE scope=? AND generation=?",
                                     (plan.scope_id,plan.generation)).fetchone()
                 approval = db.execute("SELECT binding FROM approvals WHERE scope=? AND generation=?",
                                       (plan.scope_id,plan.generation)).fetchone()
-                row = db.execute("""SELECT scope,generation,route,binding,agent,request_sha256,
-                    input_tokens,output_tokens,cost_microusd FROM real_reservations WHERE reservation_id=?""",
-                    (reservation.reservation_id,)).fetchone()
-                if (marker != (plan.approval_binding,) or approval != marker or row != (
-                        plan.scope_id,plan.generation,plan.route_id,plan.approval_binding,plan.agent_id,
-                        plan.request_sha256,*reserved)):
+                if marker != (plan.approval_binding,) or approval != marker or not _matches_reservation(db,reservation):
                     return ReconciliationResult("reconciliation_denied")
                 existing = db.execute("""SELECT state,input_tokens,output_tokens,cost_microusd,receipt_digest
                     FROM real_reconciliations WHERE reservation_id=?""",

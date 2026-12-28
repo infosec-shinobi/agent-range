@@ -1,8 +1,7 @@
 # ADR-062 — Conservative real-model usage reconciliation
 
 **Status:** Accepted (H04.4b3 local implementation). H04.4b implementation
-complete; real-provider resolver, transport, runtime qualification and
-independent live usage evidence remain pending.
+complete; [ADR-063](ADR-063-scoped-real-model-credentials.md) implements local scoped resolver. Secure transport, runtime qualification and independent live usage evidence remain pending.
 
 ## Decision
 
@@ -102,7 +101,7 @@ reports, persistent scope hold across rotation, other-scope isolation,
 concurrent conflicting receipts, rollback, schema downgrade and process
 exit before/after commit. No actual provider, key, native usage,
 metering, pricing, egress, registered deployment or runtime qualification.
-H04.4c next: scoped secret resolution and fixed destination/TLS controls.
+H04.4c1 scoped secret resolution is implemented in ADR-063; c2 next fixed destination/TLS controls.
 H04.4d integrates reviewed protocol-specific adapter and meter/usage
 validation; H04.4e independently qualifies controlled/live behavior.
 

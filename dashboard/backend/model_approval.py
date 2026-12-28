@@ -71,22 +71,27 @@ def _schema_version(db):
     marker = db.execute("SELECT type FROM sqlite_master WHERE name='real_approvals'").fetchall()
     ledger = db.execute("SELECT type FROM sqlite_master WHERE name='real_reservations'").fetchall()
     settlements = db.execute("SELECT type FROM sqlite_master WHERE name='real_reconciliations'").fetchall()
-    if rows == [(1,)] and not marker and not ledger and not settlements:
+    claims = db.execute("SELECT type FROM sqlite_master WHERE name='real_credential_claims'").fetchall()
+    if rows == [(1,)] and not marker and not ledger and not settlements and not claims:
         return 1
-    if rows in ([(2,)], [(3,)], [(4,)]) and marker == [("table",)]:
+    if rows in ([(2,)], [(3,)], [(4,)], [(5,)]) and marker == [("table",)]:
         db.execute("SELECT scope,generation,binding FROM real_approvals LIMIT 0")
-        if rows == [(2,)] and not ledger and not settlements:
+        if rows == [(2,)] and not ledger and not settlements and not claims:
             return 2
-        if rows in ([(3,)], [(4,)]) and ledger == [("table",)]:
+        if rows in ([(3,)], [(4,)], [(5,)]) and ledger == [("table",)]:
             db.execute("""SELECT reservation_id,scope,generation,route,binding,agent,
                 request_sha256,input_tokens,output_tokens,cost_microusd
                 FROM real_reservations LIMIT 0""")
-            if rows == [(3,)] and not settlements:
+            if rows == [(3,)] and not settlements and not claims:
                 return 3
-            if rows == [(4,)] and settlements == [("table",)]:
+            if rows in ([(4,)], [(5,)]) and settlements == [("table",)]:
                 db.execute("""SELECT reservation_id,state,input_tokens,output_tokens,
                     cost_microusd,receipt_digest FROM real_reconciliations LIMIT 0""")
-                return 4
+                if rows == [(4,)] and not claims:
+                    return 4
+                if rows == [(5,)] and claims == [("table",)]:
+                    db.execute("SELECT reservation_id,state FROM real_credential_claims LIMIT 0")
+                    return 5
     raise ApprovalError("authority_unavailable")
 
 
