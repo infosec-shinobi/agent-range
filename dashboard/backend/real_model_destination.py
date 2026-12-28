@@ -144,7 +144,7 @@ def _tls_context(peer,review,ca_pem):
         raise DestinationError("destination_denied") from None
 
 
-def _connect(peer,context):
+def _connect(peer,context,*,deadline=None):
     """One numeric socket connection; verifies actual peer and TLS identity.
 
     Returns a private socket only to trusted caller. No redirect handling,
@@ -153,10 +153,16 @@ def _connect(peer,context):
     address=ipaddress.ip_address(peer.address)
     family=socket.AF_INET if address.version==4 else socket.AF_INET6
     target=(peer.address,peer.port) if address.version==4 else (peer.address,peer.port,0,0)
-    deadline=time.monotonic()+peer.timeout_seconds
+    # A caller performing an exchange can share one absolute deadline across
+    # connect, TLS, send and receive. Never extend the reviewed route timeout.
+    route_deadline=time.monotonic()+peer.timeout_seconds
+    deadline=route_deadline if deadline is None else min(deadline,route_deadline)
+    remaining=deadline-time.monotonic()
+    if remaining<=0:
+        raise DestinationError("peer_unavailable")
     sock=socket.socket(family,socket.SOCK_STREAM,socket.IPPROTO_TCP)
     try:
-        sock.settimeout(peer.timeout_seconds)
+        sock.settimeout(remaining)
         sock.connect(target)
         def check(connection):
             remote=connection.getpeername()
@@ -168,7 +174,7 @@ def _connect(peer,context):
             if remaining<=0:
                 raise DestinationError("peer_unavailable")
             sock.settimeout(remaining)
-            sock=context.wrap_socket(sock,server_hostname=peer.host)
+            sock=context.wrap_socket(sock,server_hostname=peer.host,suppress_ragged_eofs=False)
             check(sock)
         return sock
     except BaseException:

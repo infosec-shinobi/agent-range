@@ -1,8 +1,8 @@
 # ADR-064 — Fixed real-model destination and TLS peer boundary
 
 **Status:** Accepted (H04.4c2 local peer implementation). H04.4c complete
-locally. The pure protocol contract is implemented in [ADR-065](ADR-065-reviewed-real-model-protocol.md); actual dispatch correlation and independent
-registered/live qualification remain H04.4d2/e. No provider request or
+locally. The pure protocol contract is implemented in [ADR-065](ADR-065-reviewed-real-model-protocol.md); the private transport component is implemented in [ADR-066](ADR-066-bounded-real-model-http-exchange.md); durable dispatch correlation and independent
+registered/live qualification remain H04.4d2b/e. No provider request or
 paid inference is enabled.
 
 ## Decision
