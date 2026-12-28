@@ -1,7 +1,7 @@
 # ADR-060 — Shared durable real-model approval authority
 
 **Status:** Accepted (H04.4b1 local implementation only). [ADR-061](ADR-061-atomic-real-model-reservations.md) implements H04.4b2 atomic
-reservation; b3 reconciliation remains open. No real provider, network,
+reservation; [ADR-062](ADR-062-conservative-real-model-reconciliation.md) implements b3 reconciliation. No real provider, network,
 credential resolution, metering implementation or dispatch is enabled.
 
 ## Decision

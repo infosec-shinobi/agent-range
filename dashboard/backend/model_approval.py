@@ -70,17 +70,23 @@ def _schema_version(db):
     rows = db.execute("SELECT schema_version FROM version").fetchall()
     marker = db.execute("SELECT type FROM sqlite_master WHERE name='real_approvals'").fetchall()
     ledger = db.execute("SELECT type FROM sqlite_master WHERE name='real_reservations'").fetchall()
-    if rows == [(1,)] and not marker and not ledger:
+    settlements = db.execute("SELECT type FROM sqlite_master WHERE name='real_reconciliations'").fetchall()
+    if rows == [(1,)] and not marker and not ledger and not settlements:
         return 1
-    if rows in ([(2,)], [(3,)]) and marker == [("table",)]:
+    if rows in ([(2,)], [(3,)], [(4,)]) and marker == [("table",)]:
         db.execute("SELECT scope,generation,binding FROM real_approvals LIMIT 0")
-        if rows == [(2,)] and not ledger:
+        if rows == [(2,)] and not ledger and not settlements:
             return 2
-        if rows == [(3,)] and ledger == [("table",)]:
+        if rows in ([(3,)], [(4,)]) and ledger == [("table",)]:
             db.execute("""SELECT reservation_id,scope,generation,route,binding,agent,
                 request_sha256,input_tokens,output_tokens,cost_microusd
                 FROM real_reservations LIMIT 0""")
-            return 3
+            if rows == [(3,)] and not settlements:
+                return 3
+            if rows == [(4,)] and settlements == [("table",)]:
+                db.execute("""SELECT reservation_id,state,input_tokens,output_tokens,
+                    cost_microusd,receipt_digest FROM real_reconciliations LIMIT 0""")
+                return 4
     raise ApprovalError("authority_unavailable")
 
 

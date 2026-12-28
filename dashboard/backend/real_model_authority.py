@@ -1,10 +1,12 @@
-"""H04.4b1/b2: private shared durable real-route approval and reservation.
+"""H04.4b1/b2/b3: private durable real-route authority, reservation and reconciliation.
 
 Requires an existing protected ApprovalStore database and explicit upgrade.
-No dispatch, secret resolution, reconciliation or public endpoint.
+No dispatch, secret resolution or public endpoint.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
+import hashlib
+import json
 import secrets
 import re
 
@@ -15,13 +17,13 @@ from dashboard.backend.model_approval import (
 from dashboard.backend.model_provider import FixtureError, parse_request
 from dashboard.backend.real_model_contract import (
     MICROUSD_PER_CENT, PlanResult, RealApprovalIntent, ReservationPlan, TrustedInputBound,
-    _REASONS, _safe_plan, _validated_intent, plan_reservation,
+    _REASONS, _cost, _safe_plan, _validated_intent, plan_reservation,
 )
 
 
 _RESERVATION_ID = re.compile(r"[0-9a-f]{32}", re.ASCII)
 _RESERVATION_REASONS = (_REASONS - {"reservation_planned"}) | {
-    "reserved", "budget_denied", "authority_unavailable",
+    "reserved", "budget_denied", "authority_unavailable", "usage_incident",
 }
 
 
@@ -62,6 +64,82 @@ def committed_reservation_evidence(result: ReservationResult) -> dict:
     return evidence
 
 
+# Bounded incident observations: 1000 maximum reservations per generation/route,
+# so even worst-case recorded costs fit an SQLite signed 64-bit aggregate.
+_MAX_USAGE_TOKENS = 1_000_000_000
+_MAX_USAGE_COST = 3_000_000_000_000_000
+
+
+@dataclass(frozen=True)
+class TrustedUsage:
+    """Only a reviewed host adapter may construct this from validated usage.
+
+    No assertion of provider authenticity or actual billing is made here.
+    The reported charge is a conservative upper bound independently reviewed
+    by that adapter; the store also calculates the approved tariff.
+    """
+    reservation_id: str = field(repr=False)
+    approval_binding: str = field(repr=False)
+    request_sha256: str = field(repr=False)
+    meter_review_sha256: str = field(repr=False)
+    pricing_review_sha256: str = field(repr=False)
+    input_tokens: int
+    output_tokens: int
+    cost_microusd: int
+
+
+@dataclass(frozen=True)
+class ReconciliationResult:
+    reason: str
+    reservation: CommittedReservation | None = field(default=None, repr=False)
+    charged_input_tokens: int = 0
+    charged_output_tokens: int = 0
+    charged_cost_microusd: int = 0
+
+
+def _valid_reservation(item):
+    return (type(item) is CommittedReservation and type(item.reservation_id) is str
+            and _RESERVATION_ID.fullmatch(item.reservation_id) is not None and _safe_plan(item.plan))
+
+
+def _valid_charges(values):
+    return all(type(n) is int and 0 <= n <= cap for n, cap in
+               zip(values, (_MAX_USAGE_TOKENS, _MAX_USAGE_TOKENS, _MAX_USAGE_COST), strict=True))
+
+
+def reconciliation_evidence(result: ReconciliationResult) -> dict:
+    """Sanitized local authority observation, never proof of provider billing."""
+    allowed = {"usage_retained", "usage_reconciled", "usage_incident",
+               "reconciliation_denied", "authority_unavailable"}
+    reason = (result.reason if type(result) is ReconciliationResult
+              and type(result.reason) is str and result.reason in allowed
+              else "reconciliation_denied")
+    positive = reason in {"usage_retained", "usage_reconciled", "usage_incident"}
+    if positive and not (_valid_reservation(result.reservation) and _valid_charges(
+            (result.charged_input_tokens, result.charged_output_tokens, result.charged_cost_microusd))):
+        reason, positive = "reconciliation_denied", False
+    if positive:
+        plan = result.reservation.plan
+        reserved = (plan.input_tokens, plan.output_tokens, plan.cost_microusd)
+        charged = (result.charged_input_tokens, result.charged_output_tokens, result.charged_cost_microusd)
+        if ((reason == "usage_retained" and charged != reserved)
+                or (reason == "usage_reconciled" and (charged[0] == 0 or
+                    any(a > b for a,b in zip(charged,reserved,strict=True))))
+                or (reason == "usage_incident" and any(a < b for a,b in zip(charged,reserved,strict=True)))):
+            reason, positive = "reconciliation_denied", False
+    evidence = {"schema_version": 1, "event": "real_usage_reconciliation", "outcome": reason,
+                "budget_state": {"usage_retained":"reserved", "usage_reconciled":"reconciled",
+                                 "usage_incident":"incident"}.get(reason, "not_confirmed"),
+                "dispatch_state": "not_assessed", "qualification": "not_assessed"}
+    if positive:
+        plan = result.reservation.plan
+        evidence.update(scope_id=plan.scope_id, generation=plan.generation, route_id=plan.route_id,
+                        charged_requests=1, charged_input_tokens=result.charged_input_tokens,
+                        charged_output_tokens=result.charged_output_tokens,
+                        charged_cost_microusd=result.charged_cost_microusd)
+    return evidence
+
+
 class RealApprovalStore:
     """Use the SAME directory/active-generation namespace as synthetic authority."""
 
@@ -90,7 +168,7 @@ class RealApprovalStore:
         """Explicit v2 -> v3 migration; never silently create or reset a ledger."""
         with self._store._transaction() as db:
             version = _schema_version(db)
-            if version == 3:
+            if version >= 3:
                 return
             if version != 2:
                 raise ApprovalError("authority_unavailable")
@@ -106,6 +184,27 @@ class RealApprovalStore:
             db.execute("""CREATE INDEX real_reservations_route
                 ON real_reservations(scope,generation,route)""")
             db.execute("UPDATE version SET schema_version=3")
+
+    def upgrade_reconciliation(self):
+        """Explicit v3 -> v4; old reservations remain fully charged."""
+        with self._store._transaction() as db:
+            version = _schema_version(db)
+            if version == 4:
+                return
+            if version != 3:
+                raise ApprovalError("authority_unavailable")
+            db.execute("""CREATE TABLE real_reconciliations (
+                reservation_id TEXT NOT NULL PRIMARY KEY,
+                state TEXT NOT NULL CHECK(state IN ('retained','settled','incident')),
+                input_tokens INTEGER NOT NULL CHECK(input_tokens BETWEEN 0 AND 1000000000),
+                output_tokens INTEGER NOT NULL CHECK(output_tokens BETWEEN 0 AND 1000000000),
+                cost_microusd INTEGER NOT NULL CHECK(cost_microusd BETWEEN 0 AND 3000000000000000),
+                receipt_digest TEXT,
+                CHECK((state='retained' AND receipt_digest IS NULL)
+                    OR (state='settled' AND receipt_digest IS NOT NULL)
+                    OR state='incident')
+            ) STRICT""")
+            db.execute("UPDATE version SET schema_version=4")
 
     @staticmethod
     def _config(intent):
@@ -205,7 +304,8 @@ class RealApprovalStore:
             return ReservationResult("invalid_request")
         try:
             with self._store._transaction() as db:
-                if _schema_version(db) != 3:
+                version = _schema_version(db)
+                if version < 3:
                     raise ApprovalError("authority_unavailable")
                 planned = self._plan_owned(db, intent, raw, credential.group(1), request.route_id, bound)
                 if planned.reason != "reservation_planned":
@@ -218,11 +318,33 @@ class RealApprovalStore:
                 # Each immutable row represents exactly one reserved request.
                 # No separate mutable counter to drift or reset. The route cap
                 # is at most 1000 rows per approved generation.
-                requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
-                    COALESCE(SUM(input_tokens+output_tokens),0),COALESCE(SUM(cost_microusd),0),
-                    COALESCE(SUM(CASE WHEN binding<>? THEN 1 ELSE 0 END),0)
-                    FROM real_reservations WHERE scope=? AND generation=? AND route=?""",
-                    (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
+                if version == 4:
+                    # An incident freezes real inference for this scope, even
+                    # after rotation. There is deliberately no clear API.
+                    if db.execute("""SELECT 1 FROM real_reconciliations c
+                        JOIN real_reservations r USING(reservation_id)
+                        WHERE r.scope=? AND c.state='incident' LIMIT 1""",
+                        (plan.scope_id,)).fetchone():
+                        return ReservationResult("usage_incident")
+                    requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
+                        COALESCE(SUM(COALESCE(c.input_tokens,r.input_tokens)
+                                   +COALESCE(c.output_tokens,r.output_tokens)),0),
+                        COALESCE(SUM(COALESCE(c.cost_microusd,r.cost_microusd)),0),
+                        COALESCE(SUM(CASE WHEN r.binding<>? OR
+                            (c.state='retained' AND (c.input_tokens<>r.input_tokens OR
+                                c.output_tokens<>r.output_tokens OR c.cost_microusd<>r.cost_microusd))
+                            OR (c.state='settled' AND (c.input_tokens>r.input_tokens OR
+                                c.output_tokens>r.output_tokens OR c.cost_microusd>r.cost_microusd))
+                            THEN 1 ELSE 0 END),0)
+                        FROM real_reservations r LEFT JOIN real_reconciliations c USING(reservation_id)
+                        WHERE r.scope=? AND r.generation=? AND r.route=?""",
+                        (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
+                else:
+                    requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
+                        COALESCE(SUM(input_tokens+output_tokens),0),COALESCE(SUM(cost_microusd),0),
+                        COALESCE(SUM(CASE WHEN binding<>? THEN 1 ELSE 0 END),0)
+                        FROM real_reservations WHERE scope=? AND generation=? AND route=?""",
+                        (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
                 if foreign or any(type(n) is not int or n < 0 for n in (requests,tokens,cost)):
                     raise ApprovalError("authority_unavailable")
                 if (requests + 1 > limits.max_requests
@@ -240,3 +362,93 @@ class RealApprovalStore:
             reason = str(exc)
             return ReservationResult("authority_unavailable" if reason == "authority_unavailable"
                                      else "real_approval_denied")
+
+
+    def reconcile(self, intent: RealApprovalIntent, reservation: CommittedReservation,
+                  *, usage: TrustedUsage | None = None) -> ReconciliationResult:
+        """Trusted host only; never accept agent-reported usage or issue a dispatch grant.
+
+        Exact historical reservations may reconcile after revoke/rotation.
+        None means uncertainty (retain full worst-case). A later exact receipt
+        may settle that hold. Conflicting valid receipts or overages create a
+        durable real-scope incident; no request refund, retry, or clear path.
+        """
+        if not _valid_reservation(reservation) or not _validated_intent(intent):
+            return ReconciliationResult("reconciliation_denied")
+        plan = reservation.plan
+        config = intent.config
+        if (plan.scope_id, plan.generation, plan.approval_binding) != (
+                config.scope_id, config.generation, intent.binding):
+            return ReconciliationResult("reconciliation_denied")
+        review = next((r for r in intent.reviews if r.route_id == plan.route_id), None)
+        if review is None:
+            return ReconciliationResult("reconciliation_denied")
+        reserved = (plan.input_tokens, plan.output_tokens, plan.cost_microusd)
+        if usage is not None:
+            if (type(usage) is not TrustedUsage or
+                    (usage.reservation_id, usage.approval_binding, usage.request_sha256,
+                     usage.meter_review_sha256, usage.pricing_review_sha256) !=
+                    (reservation.reservation_id, plan.approval_binding, plan.request_sha256,
+                     review.meter_review_sha256, review.pricing_review_sha256)):
+                return ReconciliationResult("reconciliation_denied")
+            reported = (usage.input_tokens, usage.output_tokens, usage.cost_microusd)
+            if any(type(n) is not int or n < 0 for n in reported) or usage.input_tokens == 0:
+                return ReconciliationResult("reconciliation_denied")
+            # Oversized but otherwise exact reports are incidents, never
+            # converted to a small/negative charge or passed to SQLite.
+            oversized = not _valid_charges(reported)
+            bounded = tuple(min(n, cap) for n, cap in zip(reported,
+                (_MAX_USAGE_TOKENS, _MAX_USAGE_TOKENS, _MAX_USAGE_COST), strict=True))
+            charges = (bounded[0], bounded[1], max(bounded[2], _cost(review.pricing,*bounded[:2])))
+            over = oversized or any(a > b for a,b in zip(charges,reserved,strict=True))
+            receipt = (None if oversized else hashlib.sha256(
+                b"agent-range-real-usage-v1\0" + json.dumps(reported,separators=(",",":")).encode("ascii")
+            ).hexdigest())
+        try:
+            with self._store._transaction() as db:
+                if _schema_version(db) != 4:
+                    raise ApprovalError("authority_unavailable")
+                marker = db.execute("SELECT binding FROM real_approvals WHERE scope=? AND generation=?",
+                                    (plan.scope_id,plan.generation)).fetchone()
+                approval = db.execute("SELECT binding FROM approvals WHERE scope=? AND generation=?",
+                                      (plan.scope_id,plan.generation)).fetchone()
+                row = db.execute("""SELECT scope,generation,route,binding,agent,request_sha256,
+                    input_tokens,output_tokens,cost_microusd FROM real_reservations WHERE reservation_id=?""",
+                    (reservation.reservation_id,)).fetchone()
+                if (marker != (plan.approval_binding,) or approval != marker or row != (
+                        plan.scope_id,plan.generation,plan.route_id,plan.approval_binding,plan.agent_id,
+                        plan.request_sha256,*reserved)):
+                    return ReconciliationResult("reconciliation_denied")
+                existing = db.execute("""SELECT state,input_tokens,output_tokens,cost_microusd,receipt_digest
+                    FROM real_reconciliations WHERE reservation_id=?""",
+                    (reservation.reservation_id,)).fetchone()
+                prior = existing[1:4] if existing else reserved
+                if existing and (not _valid_charges(prior)
+                    or (existing[0]=="retained" and prior != reserved)
+                    or (existing[0]=="settled" and any(a>b for a,b in zip(prior,reserved,strict=True)))):
+                    raise ApprovalError("authority_unavailable")
+                if existing and existing[0]=="incident":
+                    # A confirmed incident never clears; preserve larger
+                    # observations from a later exact receipt as applicable.
+                    state = "incident"
+                    final = tuple(max(a,b) for a,b in zip(prior,charges if usage else reserved,strict=True))
+                    digest = existing[4]
+                elif usage is None:
+                    if existing and existing[0]=="settled":
+                        return ReconciliationResult("usage_reconciled",reservation,*prior)
+                    state, final, digest = "retained", reserved, None
+                elif over or (existing and existing[0]=="settled" and existing[4]!=receipt):
+                    state = "incident"
+                    final = tuple(max(a,b,c) for a,b,c in zip(reserved,prior,charges,strict=True))
+                    digest = receipt
+                else:
+                    state, final, digest = "settled", charges, receipt
+                db.execute("""INSERT INTO real_reconciliations VALUES (?,?,?,?,?,?)
+                    ON CONFLICT(reservation_id) DO UPDATE SET state=excluded.state,
+                    input_tokens=excluded.input_tokens,output_tokens=excluded.output_tokens,
+                    cost_microusd=excluded.cost_microusd,receipt_digest=excluded.receipt_digest""",
+                    (reservation.reservation_id,state,*final,digest))
+            return ReconciliationResult({"retained":"usage_retained","settled":"usage_reconciled",
+                                         "incident":"usage_incident"}[state],reservation,*final)
+        except ApprovalError:
+            return ReconciliationResult("authority_unavailable")

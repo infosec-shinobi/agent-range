@@ -1,8 +1,7 @@
 # ADR-061 — Atomic real-model budget reservations
 
-**Status:** Accepted (H04.4b2 local authority implementation). H04.4b3
-reconciliation, resolver, transport and provider runtime qualification
-are pending. Offline operation remains the default.
+**Status:** Accepted (H04.4b2 local authority implementation). [ADR-062](ADR-062-conservative-real-model-reconciliation.md) implements H04.4b3
+reconciliation; resolver, transport and provider runtime qualification are pending. Offline operation remains the default.
 
 ## Decision
 
