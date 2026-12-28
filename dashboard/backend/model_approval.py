@@ -66,6 +66,72 @@ def _file(path: Path, *, missing=False):
         raise ApprovalError("authority_unavailable")
 
 
+def _schema_version(db):
+    rows = db.execute("SELECT schema_version FROM version").fetchall()
+    marker = db.execute("SELECT type FROM sqlite_master WHERE name='real_approvals'").fetchall()
+    if rows == [(1,)] and not marker:
+        return 1
+    if rows == [(2,)] and marker == [("table",)]:
+        # Fail closed for missing/malformed marker schema.
+        db.execute("SELECT scope,generation,binding FROM real_approvals LIMIT 0")
+        return 2
+    raise ApprovalError("authority_unavailable")
+
+
+def _activate(db, config, binding, previous):
+    active = db.execute("SELECT generation FROM approvals WHERE scope=? AND active=1",
+                        (config.scope_id,)).fetchall()
+    if active != ([] if previous is None else [(previous,)]):
+        raise ApprovalError("generation_conflict")
+    if db.execute("SELECT 1 FROM approvals WHERE scope=? AND generation=?",
+                  (config.scope_id, config.generation)).fetchone():
+        raise ApprovalError("generation_conflict")
+    db.execute("UPDATE approvals SET active=0 WHERE scope=? AND active=1", (config.scope_id,))
+    db.execute("INSERT INTO approvals VALUES (?,?,?,1)",
+               (config.scope_id, config.generation, binding))
+
+
+def _issue(db, config, agent_id, ttl_seconds):
+    token = secrets.token_urlsafe(32)
+    if db.execute("SELECT 1 FROM identities WHERE scope=? AND generation=? AND agent=?",
+                  (config.scope_id, config.generation, agent_id)).fetchone():
+        raise ApprovalError("identity_exists")
+    db.execute("INSERT INTO identities VALUES (?,?,?,?,?,'draft')",
+               (config.scope_id, config.generation, agent_id, _digest(token),
+                int(time.time()) + ttl_seconds))
+    return token
+
+
+def _transition(db, config, agent_id, previous, state):
+    changed = db.execute("""UPDATE identities SET lifecycle=?
+        WHERE scope=? AND generation=? AND agent=? AND lifecycle=?""",
+        (state, config.scope_id, config.generation, agent_id, previous))
+    if changed.rowcount != 1:
+        raise ApprovalError("lifecycle_denied")
+
+
+def _policy(db, config, agent_id, route_id, allowed):
+    if not db.execute("SELECT 1 FROM identities WHERE scope=? AND generation=? AND agent=?",
+                      (config.scope_id, config.generation, agent_id)).fetchone():
+        raise ApprovalError("identity_denied")
+    db.execute("INSERT OR REPLACE INTO policies VALUES (?,?,?,?,?)",
+               (config.scope_id, config.generation, agent_id, route_id, int(allowed)))
+
+
+def _identity_policy(db, config, token, route_id):
+    row = db.execute("""SELECT agent,lifecycle,expires FROM identities
+        WHERE scope=? AND generation=? AND digest=?""",
+        (config.scope_id, config.generation, _digest(token))).fetchone()
+    if row is None or row[1] != "active" or type(row[2]) is not int or row[2] <= int(time.time()):
+        return None, None
+    agent = TrustedAgent(config.scope_id, config.generation, row[0], True)
+    policy = db.execute("""SELECT allowed FROM policies
+        WHERE scope=? AND generation=? AND agent=? AND route=?""",
+        (config.scope_id, config.generation, agent.agent_id, route_id)).fetchone()
+    return agent, RoutePolicyDecision(config.scope_id, config.generation, agent.agent_id,
+                                      route_id, policy == (1,))
+
+
 class ApprovalStore:
     """One protected host database, explicit initialization only.
 
@@ -135,8 +201,7 @@ class ApprovalStore:
             with closing(sqlite3.connect(self._path.as_uri() + "?mode=rw", uri=True,
                                          timeout=0.5)) as db, db:
                 db.execute("BEGIN IMMEDIATE")
-                if db.execute("SELECT schema_version FROM version").fetchall() != [(1,)]:
-                    raise ApprovalError("authority_unavailable")
+                _schema_version(db)
                 yield db
         except (OSError, sqlite3.Error):
             raise ApprovalError("authority_unavailable") from None
@@ -148,8 +213,11 @@ class ApprovalStore:
         if not cls._accepts_config(config):
             raise ApprovalError("fixture_config_denied")
         row = db.execute("SELECT generation,binding FROM approvals WHERE scope=? AND active=1",
-                         (config.scope_id,)).fetchone()
-        if row != (config.generation, _binding(config)):
+                         (config.scope_id,)).fetchall()
+        if (row != [(config.generation, _binding(config))]
+                or (_schema_version(db) == 2 and db.execute(
+                    "SELECT 1 FROM real_approvals WHERE scope=? AND generation=?",
+                    (config.scope_id, config.generation)).fetchone())):
             raise ApprovalError("generation_denied")
 
     def approve(self, config: GatewayConfig, *, previous: str | None = None):
@@ -157,16 +225,7 @@ class ApprovalStore:
         if not self._accepts_config(config):
             raise ApprovalError("fixture_config_denied")
         with self._transaction() as db:
-            active = db.execute("SELECT generation FROM approvals WHERE scope=? AND active=1",
-                                (config.scope_id,)).fetchone()
-            if active != (None if previous is None else (previous,)):
-                raise ApprovalError("generation_conflict")
-            if db.execute("SELECT 1 FROM approvals WHERE scope=? AND generation=?",
-                          (config.scope_id, config.generation)).fetchone():
-                raise ApprovalError("generation_conflict")
-            db.execute("UPDATE approvals SET active=0 WHERE scope=? AND active=1", (config.scope_id,))
-            db.execute("INSERT INTO approvals VALUES (?,?,?,1)",
-                       (config.scope_id, config.generation, _binding(config)))
+            _activate(db, config, _binding(config), previous)
             db.executemany("INSERT INTO usage VALUES (?,?,?,0,0)", [
                 (config.scope_id, config.generation, route.route_id) for route in config.routes])
 
@@ -181,27 +240,16 @@ class ApprovalStore:
         if (type(ttl_seconds) is not int or not 1 <= ttl_seconds <= MAX_TTL_SECONDS
                 or not any(agent_id in route.agent_ids for route in config.routes)):
             raise ApprovalError("identity_denied")
-        token = secrets.token_urlsafe(32)
         with self._transaction() as db:
             self._owned(db, config)
-            if db.execute("SELECT 1 FROM identities WHERE scope=? AND generation=? AND agent=?",
-                          (config.scope_id, config.generation, agent_id)).fetchone():
-                raise ApprovalError("identity_exists")
-            db.execute("INSERT INTO identities VALUES (?,?,?,?,?,'draft')",
-                       (config.scope_id, config.generation, agent_id, _digest(token),
-                        int(time.time()) + ttl_seconds))
-        return token
+            return _issue(db, config, agent_id, ttl_seconds)
 
     def transition(self, config: GatewayConfig, agent_id: str, previous: str, state: str):
         if state not in _TRANSITIONS.get(previous, set()):
             raise ApprovalError("lifecycle_denied")
         with self._transaction() as db:
             self._owned(db, config)
-            changed = db.execute("""UPDATE identities SET lifecycle=?
-                WHERE scope=? AND generation=? AND agent=? AND lifecycle=?""",
-                (state, config.scope_id, config.generation, agent_id, previous))
-            if changed.rowcount != 1:
-                raise ApprovalError("lifecycle_denied")
+            _transition(db, config, agent_id, previous, state)
 
     def policy(self, config: GatewayConfig, agent_id: str, route_id: str, allowed: bool):
         """Independent explicit route policy; absent row is deny."""
@@ -210,11 +258,7 @@ class ApprovalStore:
             raise ApprovalError("route_denied")
         with self._transaction() as db:
             self._owned(db, config)
-            if not db.execute("SELECT 1 FROM identities WHERE scope=? AND generation=? AND agent=?",
-                              (config.scope_id, config.generation, agent_id)).fetchone():
-                raise ApprovalError("identity_denied")
-            db.execute("INSERT OR REPLACE INTO policies VALUES (?,?,?,?,?)",
-                       (config.scope_id, config.generation, agent_id, route_id, int(allowed)))
+            _policy(db, config, agent_id, route_id, allowed)
 
     def _prepare(self, config: GatewayConfig, raw: bytes, authorization: str | None) -> Prepared:
         """Trusted internal admission+reservation; never expose result as an API."""
@@ -233,17 +277,9 @@ class ApprovalStore:
         try:
             with self._transaction() as db:
                 self._owned(db, config)
-                row = db.execute("""SELECT agent,lifecycle,expires FROM identities
-                    WHERE scope=? AND generation=? AND digest=?""",
-                    (config.scope_id, config.generation, _digest(credential.group(1)))).fetchone()
-                if row is None or row[1] != "active" or type(row[2]) is not int or row[2] <= int(time.time()):
+                agent, decision = _identity_policy(db, config, credential.group(1), request.route_id)
+                if agent is None:
                     return Prepared("identity_or_scope_denied")
-                agent = TrustedAgent(config.scope_id, config.generation, row[0], True)
-                policy = db.execute("""SELECT allowed FROM policies
-                    WHERE scope=? AND generation=? AND agent=? AND route=?""",
-                    (config.scope_id, config.generation, agent.agent_id, request.route_id)).fetchone()
-                decision = RoutePolicyDecision(config.scope_id, config.generation, agent.agent_id,
-                                               request.route_id, policy == (1,))
                 admission = admit(config, agent, request.route_id, decision=decision,
                                   input_tokens=size, output_tokens=request.max_output_tokens)
                 if not admission.allowed:

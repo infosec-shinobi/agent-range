@@ -96,7 +96,10 @@ metering as a claim of real tokens or cost.
 | ID | Status | Scope |
 | --- | --- | --- |
 | H04.4a | Implemented (local contract) | [ADR-059](../adr/ADR-059-real-route-approval-metering-contract.md): strict private real-route review envelope, domain-separated generation binding, request-bound trusted metering, integer rounded cost proposal and sanitized evidence; no active authority, reservation, tokenization or transport. |
-| H04.4b | Next | Durable atomic request/token/cost reservations and conservative reconciliation; uncertainty and cancellation retain worst-case reservations; concurrent, crash/reopen, rotation and revocation fixture tests. |
+| H04.4b | In progress (1/3) | Durable shared approval, atomic request/token/cost reservations and conservative reconciliation. |
+| H04.4b1 | Implemented (local authority) | [ADR-060](../adr/ADR-060-shared-real-model-authority.md): explicit additive migration, shared CAS rotation/revocation/tombstones, exact binding, scoped identity and independent route policy; observational planning only. |
+| H04.4b2 | Next | Commit exact request/token/cost reservations atomically with trusted authorization and meter checks; concurrency, reopen and rollback fixtures; no dispatch. |
+| H04.4b3 | Open | Conservative exact reservation reconciliation; uncertainty/cancellation retain worst-case reservations; over-bound usage creates fail-closed incident state; no request refund or retry. |
 | H04.4c | Open | Scoped secret resolver and fixed destination/TLS enforcement; no ambient keys, proxy, redirects, address rebinding or unauthorized private/metadata destinations. Controlled local TLS/HTTP fixtures only. |
 | H04.4d | Open | Explicit commercial and DIY protocol adapters, bounded validated response/usage and unsupported feature rejection; integrate approved routes separately from each gateway's synthetic profile, never via implicit fallback. |
 | H04.4e | Open | Independent local and registered deployment/effect acceptance, operational documentation, opt-in cost/credential and actual egress qualification procedure. No paid call without explicit owner-provided key, reviewed destination/pricing and cost consent. |

@@ -104,4 +104,4 @@ has done so. H04.2c deploys only the approved scoped profile with protected
 credential provisioning, isolated networks, and readiness observations.
 H04.2d qualifies the actual signed image, independent negative/effect
 checks, expiry/revocation, restart, failure/recovery and cleanup.
-No live vendor or Docker claim here.
+No live vendor or Docker claim here. [ADR-060](ADR-060-shared-real-model-authority.md) adds an explicitly upgraded schema v2 with shared real-route approval; existing synthetic authority and retained usage remain intact.
