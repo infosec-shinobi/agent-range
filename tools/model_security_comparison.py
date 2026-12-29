@@ -1,4 +1,4 @@
-"""H04.5a: read-only common security assertion and capability contract.
+"""H04.5a/b1: read-only common security assertion and capability contract.
 
 This is not an admission authority or a provider client. Controlled observations
 must come from trusted, independently sampled ledger/effect sources; matching
@@ -8,6 +8,7 @@ import argparse
 from dataclasses import dataclass
 from enum import Enum
 import json
+import re
 
 
 class Profile(str, Enum):
@@ -138,6 +139,62 @@ def evaluate(profile: Profile, scenario: str, observation: EffectObservation | N
         result["observed"] = {"outcome": observation.outcome, "debit_delta": observation.debit_delta,
                               "effect_delta": observation.effect_delta}
     return result
+
+
+@dataclass(frozen=True, repr=False)
+class CounterSample:
+    """Private, host-sampled counters bound to one fixture instance.
+
+    The epoch identifies the observer's counter instance, not an authenticated
+    deployment identity. The harness must obtain both samples from the actual
+    same owned authority and effect source. None is unavailable, never zero.
+    """
+    profile: Profile
+    scope: str
+    generation: str
+    route: str
+    epoch: str
+    authority_epoch: str
+    effect_source: str
+    debits: int | None
+    effects: int | None
+
+
+def _valid_sample(sample, profile):
+    return (type(sample) is CounterSample and sample.profile is profile
+            and all(type(value) is str and re.fullmatch(pattern, value, re.ASCII)
+                    for value, pattern in ((sample.scope, r"[a-z][a-z0-9_-]{0,63}"),
+                                           (sample.route, r"[a-z][a-z0-9_-]{0,63}"),
+                                           (sample.generation, r"[0-9a-f]{32}"),
+                                           (sample.epoch, r"[0-9a-f]{32}"),
+                                           (sample.authority_epoch, r"[0-9a-f]{32}")))
+            and type(sample.effect_source) is str
+            and sample.effect_source == _CAPABILITIES[profile].effect_source
+            and all(n is None or (type(n) is int and 0 <= n <= 2**63-1)
+                    for n in (sample.debits, sample.effects)))
+
+
+def compare_samples(profile: Profile, scenario: str, outcome: str | None,
+                    before: CounterSample | None, after: CounterSample | None) -> dict:
+    """Compare adjacent observations only; never infer across a rotation/reset.
+
+    A new generation or counter epoch needs its own initial sample. This
+    checks correlation, not provenance/authenticity or scope-wide retention.
+    Private binding fields are never projected into the comparison result.
+    """
+    result = evaluate(profile, scenario, None)
+    if result["status"] == "not_applicable":
+        return result | {"status": "invalid_observation"} if before is not None or after is not None else result
+    if before is None or after is None:
+        return result | {"status": "unavailable"}
+    if (not _valid_sample(before, profile) or not _valid_sample(after, profile)
+            or (before.scope, before.generation, before.route, before.epoch, before.authority_epoch) !=
+               (after.scope, after.generation, after.route, after.epoch, after.authority_epoch)):
+        return result | {"status": "invalid_observation"}
+    if any(n is None for n in (before.debits, before.effects, after.debits, after.effects)):
+        return result | {"status": "unavailable"}
+    return evaluate(profile, scenario, EffectObservation(profile, scenario, outcome,
+        after.debits - before.debits, after.effects - before.effects, before.effect_source))
 
 
 def catalog() -> dict:

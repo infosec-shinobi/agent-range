@@ -150,7 +150,9 @@ qualification remain independent of controlled implementation.
 | ID | Status | Scope |
 | --- | --- | --- |
 | H04.5a | Implemented (contract only) | [ADR-079](../adr/ADR-079-cross-provider-security-comparison-contract.md): closed six-profile capability/gap matrix and versioned controlled effect comparison; strict profile/case/source binding, unknown vs zero, no inherited qualification. Exercise existing independent controlled reports without changing runtime. |
-| H04.5b | Open | Shared identity/lifecycle and policy denial, exact scope/generation/route/provider isolation, cross-profile rotation and retained authority. Verify no direct bypass and no effects for denied calls; preserve historical rows. |
+| H04.5b | In progress (1/2) | Shared identity/lifecycle and policy denial, exact scope/generation/route/provider isolation, cross-profile rotation and retained authority. Verify no direct bypass and no effects for denied calls; preserve historical rows. |
+| H04.5b1 | Implemented (controlled gateway trials) | [ADR-080](../adr/ADR-080-cross-gateway-authority-isolation.md): scope/route/generation/provider/epoch correlation, simultaneous neighbor, opposite provider rotation, stale/wrong credential and owner denials, actual local HTTP effects and retained durable authority. |
+| H04.5b2 | Open | Synthetic/real and commercial/general DIY cross-profile authorization, owner review, one-shot claims, durable history and scope incident retention. |
 | H04.5c | Open | Concurrent/reopened budget windows, upper bounds, separate byte/token/cost meters, independent effects; distinguish failed admissions, retained reservations, settlement and incident holds. |
 | H04.5d | Open | Controlled outage/recovery and transport rejection, no implicit retries/fallback, independent attempt and application counts, explicit fresh real-provider review vs same-generation gateway recovery. |
 | H04.5e | Open | Scoped credential protection, revocation and evidence sanitization, provider-specific admin/native boundary and direct/egress gaps; no raw material or unjustified Windows ACL claims. |
