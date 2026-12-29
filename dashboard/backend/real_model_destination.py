@@ -80,7 +80,7 @@ def _is_public(address):
     return True
 
 
-def _peer(intent, review):
+def _review_peer(intent, review):
     if (not _validated_intent(intent) or type(review) is not DestinationReview
             or type(review.approval_binding) is not str or review.approval_binding!=intent.binding
             or type(review.route_id) is not str or type(review.address) is not str
@@ -118,15 +118,34 @@ def _peer(intent, review):
               or not _DIGEST.fullmatch(review.ca_sha256) or review.ca_sha256=="0"*64):
             raise ValueError
         from dashboard.backend import real_model_cohere as cohere
-        from dashboard.backend.real_model_vllm import general_candidate
-        if general_candidate(intent, route.route_id):
-            raise DestinationError("destination_denied")
         native = cohere.selected(intent, route.route_id)
         path = "/v2/chat" if native else parsed.path.rstrip("/")+"/chat/completions"
         return _Peer(str(address),host,parsed.port or (443 if parsed.scheme=="https" else 80),
                      parsed.scheme,path,route.limits.timeout_seconds)
     except (ValueError,TypeError,AttributeError):
         raise DestinationError("destination_denied") from None
+
+
+def _peer(intent, review):
+    peer = _review_peer(intent, review)
+    from dashboard.backend.real_model_vllm import general_candidate
+    if general_candidate(intent, review.route_id):
+        raise DestinationError("destination_denied")
+    return peer
+
+
+def _general_review_peer(intent, review):
+    """Host-only review validation, never connects or grants probe access."""
+    peer = _review_peer(intent, review)
+    from dashboard.backend import real_model_vllm as vllm
+    try:
+        if (vllm.selected_profile(intent, review.route_id) != "vllm_general_preflight"
+                or peer.scheme != "https" or peer.address != peer.host
+                or peer.path != "/v1/chat/completions"):
+            raise DestinationError("destination_denied")
+    except ValueError:
+        raise DestinationError("destination_denied") from None
+    return peer
 
 
 def _tls_context(peer,review,ca_pem):

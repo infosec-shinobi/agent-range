@@ -124,3 +124,8 @@ join, durable one-shot reservation/claim/reconciliation and revalidation.
 Do not enable a generalized network path just because a prompt fits.
 Then H04.4e2 independent registered/controlled effects and operator/live
 acceptance; H04.5 cross-provider qualification, H05 management.
+
+[ADR-075](ADR-075-general-diy-data-egress-review.md) implements b1 owner
+review authority with a separate atomic destination registration. Ordinary
+preflight-only use and standalone effect paths remain denied; b2 owns
+the joined execution path.

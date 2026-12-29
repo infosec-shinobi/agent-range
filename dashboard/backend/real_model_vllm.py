@@ -106,6 +106,16 @@ GENERAL_METER_REVIEW = _digest("general-preflight-meter", (
     PRIVATE_CANARY_IDS))
 GENERAL_PRICING_REVIEW = _digest("general-preflight-pricing", (
     VLLM_MODEL, GENERAL_METER_REVIEW, (0, 0, 0, 1)))
+# Distinct deployment review: the old canary config does not consent to
+# general data. A wire ceiling is reviewed now and enforced at the later
+# execution join, never by the observational preflight itself.
+GENERAL_MAX_WIRE_BYTES = 16384
+GENERAL_DEPLOYMENT_CONFIG_REVIEW = _digest("general-deployment-config", (
+    *PRIVATE_DEPLOYMENT_RULE[:-1], GENERAL_METER_REVIEW,
+    "owner_reviewed_general_data_and_exact_request_consent",
+    "local_native_preflight_runtime_provenance_and_deployed_id_correlation",
+    GENERAL_MAX_WIRE_BYTES))
+
 
 
 class VllmReviewError(ValueError):

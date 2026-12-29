@@ -122,7 +122,9 @@ metering as a claim of real tokens or cost.
 | H04.4e | In progress (0/2) | General DIY prompt preflight and explicit data/egress consent; independent local and registered deployment/effect acceptance and operational documentation. |
 | H04.4e1 | In progress (1/2) | Offline native fit and explicit data-egress consent/authority, separate from closed canaries. |
 | H04.4e1a | Implemented (offline preflight-only) | [ADR-074](../adr/ADR-074-offline-native-diy-preflight.md): pinned artifact bytes and optional runtime, exact native template/ID self-check, bounded prompt/body/render and full output fit, private request-bound observation; no egress or ledger effects. Real native runtime acceptance pending. |
-| H04.4e1b | Next | Explicit owner-reviewed request data classification and scope/generation/agent/route/destination/deployment consent, exact preflight/body binding, bounded wire and durable reservation/claim/settlement and release revalidation. |
+| H04.4e1b | In progress (1/2) | Exact owner review authority then joined one-shot effects. |
+| H04.4e1b1 | Implemented (local review only) | [ADR-075](../adr/ADR-075-general-diy-data-egress-review.md): explicit v11 immutable deployment and request/data-owner consent, locally recomputed exact preflight/peer/agent binding, atomic destination registration, current authorization/freshness and permanent revocation. Nothing reserved or dispatched. |
+| H04.4e1b2 | Next | Protected scoped credential, one-shot budget debit and claim bound to exact owner review and native preflight; CA/SAN/leaf and bounded application wire, usage/ID correlation, historical settlement and current release revalidation. |
 | H04.4e2 | Open | Independent controlled registered/local effects and operational/live acceptance procedure; actual provider, deployment, cost/credential/egress qualification when available and owner-approved. Record unavailable checks rather than claiming qualification. |
 
 Review whether any commercial adapters can establish a trustworthy upper bound

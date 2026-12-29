@@ -281,7 +281,7 @@ class CommercialAccountStore:
         """Explicit v9 -> v10 joined eligibility; no key, debit or attempt created."""
         with self._authority._store._transaction() as db:
             version = _schema_version(db)
-            if version == 10:
+            if version >= 10:
                 return
             if version != 9:
                 raise ApprovalError("authority_unavailable")

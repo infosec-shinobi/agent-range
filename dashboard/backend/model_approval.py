@@ -81,12 +81,13 @@ def _schema_version(db):
         ("real_commercial_reviews", "scope,generation,route,binding,approval_binding,destination_binding,leaf_der_sha256,agent,request_sha256,body_sha256,cost_ceiling_microusd,reviewed_at,expires_at,consent_digest,active"),
         ("real_commercial_keys", "review_binding,binding,root_digest,slot_digest"),
         ("real_commercial_reservation_reviews", "reservation_id,review_binding,key_binding"),
+        ("real_general_egress_reviews", "scope,generation,route,binding,approval_binding,deployment_binding,destination_binding,leaf_der_sha256,agent,request_sha256,body_sha256,preflight_binding,input_tokens,output_tokens,classification,wire_ceiling_bytes,deployment_reviewed_at,deployment_expires_at,reviewed_at,expires_at,consent_digest,active"),
     )
-    if len(rows) != 1 or type(rows[0][0]) is not int or not 1 <= rows[0][0] <= 10:
+    if len(rows) != 1 or type(rows[0][0]) is not int or not 1 <= rows[0][0] <= 11:
         raise ApprovalError("authority_unavailable")
     version = rows[0][0]
     # Versions 6, 8 and 10 introduce two tables; other upgrades add one.
-    required = (0, 1, 2, 3, 4, 6, 7, 9, 10, 12)[version-1]
+    required = (0, 1, 2, 3, 4, 6, 7, 9, 10, 12, 13)[version-1]
     for index, (name, columns) in enumerate(tables):
         marker = db.execute("SELECT type FROM sqlite_master WHERE name=?", (name,)).fetchall()
         if index < required:
