@@ -22,7 +22,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | H04.1 | Implemented (local fixture) | [Offline synthetic provider and shared adapter](../adr/ADR-041-offline-synthetic-model-provider.md) | Actual deterministic fixture, exact H03 route admission, bounded byte-unit requests/responses, durable conservative atomic reservations, no network/credential resolution; positive/negative tests and independent fixture counts. No deployed service; H04.1 exact hosted run 51727453539 passed all six required jobs. |
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Implemented (awaiting live validation) | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
-| H04.4 | In progress | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
+| H04.4 | Implemented (awaiting live validation) | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
 | H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
 Each increment gets targeted tests, full applicable regression review, ADR or
@@ -81,7 +81,7 @@ H04.3d1 implements the read-only Bifrost-specific image/runtime inventory
 and provenance/advisory procedure. H04.3d2 implements a separate Bifrost
 controlled workload/effect trial; actual Docker/vendor, broader egress and
 failed-upstream retry behavior remain queued independently of LiteLLM.
-All nine Bifrost implementation milestones are delivered. H04.4 is in progress:
+All nine Bifrost implementation milestones and all five H04.4 implementation milestones are delivered:
 opt-in commercial BYOK and DIY APIs, preserving offline default and
 independently scoped authority. Neither provider is live-qualified.
 
@@ -119,7 +119,7 @@ metering as a claim of real tokens or cost.
 | H04.4d2b2b3b | Implemented (2/2; controlled joined effects) | Fresh scoped commercial account review, verified destination and joined one-shot effects. |
 | H04.4d2b2b3b1 | Implemented (local review authority only) | [ADR-072](../adr/ADR-072-commercial-account-review-authority.md): explicit v9 immutable one-canary consent, upper account tariff, exact request/agent/credential-reference/peer/ceiling, atomic destination registration, expiry/revocation/unique consent and scoped observational planning. No reservation, credential or network. |
 | H04.4d2b2b3b2 | Implemented (controlled candidate) | [ADR-073](../adr/ADR-073-joined-commercial-canary-execution.md): explicit v10 immutable owner key slot, linked single debit/claim, native public peer and same-socket leaf, bounded request/response, retained/incident/settled outcomes and revalidated release. Actual loopback TLS substitution and independent effects; no public/vendor or account qualification. |
-| H04.4e | In progress (1/2) | General DIY prompt preflight and explicit data/egress consent; independent local and registered deployment/effect acceptance and operational documentation. |
+| H04.4e | Implemented (2/2; controlled acceptance) | General DIY prompt preflight and explicit data/egress consent; independent local and registered deployment/effect acceptance and operational documentation. |
 | H04.4e1 | Implemented (2/2; controlled candidate) | Offline native fit and explicit data-egress consent/authority, separate from closed canaries. |
 | H04.4e1a | Implemented (offline preflight-only) | [ADR-074](../adr/ADR-074-offline-native-diy-preflight.md): pinned artifact bytes and optional runtime, exact native template/ID self-check, bounded prompt/body/render and full output fit, private request-bound observation; no egress or ledger effects. Real native runtime acceptance pending. |
 | H04.4e1b | Implemented (2/2; controlled candidate) | Exact owner review authority then joined one-shot effects. |
@@ -127,7 +127,7 @@ metering as a claim of real tokens or cost.
 | H04.4e1b2 | Implemented (2/2; controlled candidate) | Separate protected scoped credential / one-shot debit from claim and same-connection execution. |
 | H04.4e1b2a | Implemented (local admission only) | [ADR-076](../adr/ADR-076-general-diy-sealed-admission.md): v12 sealed owner-bound POSIX key marker and exact independently recomputed preflight, current workload authority, atomic full-context one-shot debit and review/key link. No standalone key release, network or settlement. |
 | H04.4e1b2b | Implemented (controlled candidate) | [ADR-077](../adr/ADR-077-general-diy-joined-execution.md): explicit v12 general DIY joined execution, exact locally recomputed report, current authorization and sealed slot, immutable review/key-bound claim, same-socket CA/IP SAN/leaf and bounded wire, native ID/usage corroboration, historical settlement and release revalidation. Actual loopback TLS, no vendor/deployment qualification. |
-| H04.4e2 | Next | Independent controlled registered/local effects and operational/live acceptance procedure; actual provider, deployment, cost/credential/egress qualification when available and owner-approved. Record unavailable checks rather than claiming qualification. |
+| H04.4e2 | Implemented (controlled acceptance) | [ADR-078](../adr/ADR-078-real-upstream-controlled-acceptance.md): independent registered-owner-review controlled trial, actual loopback TLS effects, independent ledger and protected slot observations, both profiles, incident and retained history. [Operator procedure](h04-real-upstream-operator-acceptance.md); actual provider, account, runtime, credential/egress and private deployment qualification pending. H04.5 next. |
 
 Review whether any commercial adapters can establish a trustworthy upper bound
 before issuing requests; do not enable them if pricing, tokenization or usage
