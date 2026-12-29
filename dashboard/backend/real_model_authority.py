@@ -370,56 +370,137 @@ class RealApprovalStore:
                                   (account.binding,)).fetchone():
                         return ReservationResult("budget_denied")
                     commercial = (account.binding,key.binding)
-                if not _safe_plan(plan):
-                    raise ApprovalError("authority_unavailable")
-                route = next(r for r in intent.config.routes if r.route_id == plan.route_id)
-                limits = route.limits
-                # Each immutable row represents exactly one reserved request.
-                # No separate mutable counter to drift or reset. The route cap
-                # is at most 1000 rows per approved generation.
-                if version >= 4:
-                    # An incident freezes real inference for this scope, even
-                    # after rotation. There is deliberately no clear API.
-                    if _scope_incident(db, plan.scope_id):
-                        return ReservationResult("usage_incident")
-                    requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
-                        COALESCE(SUM(COALESCE(c.input_tokens,r.input_tokens)
-                                   +COALESCE(c.output_tokens,r.output_tokens)),0),
-                        COALESCE(SUM(COALESCE(c.cost_microusd,r.cost_microusd)),0),
-                        COALESCE(SUM(CASE WHEN r.binding<>? OR
-                            (c.state='retained' AND (c.input_tokens<>r.input_tokens OR
-                                c.output_tokens<>r.output_tokens OR c.cost_microusd<>r.cost_microusd))
-                            OR (c.state='settled' AND (c.input_tokens>r.input_tokens OR
-                                c.output_tokens>r.output_tokens OR c.cost_microusd>r.cost_microusd))
-                            THEN 1 ELSE 0 END),0)
-                        FROM real_reservations r LEFT JOIN real_reconciliations c USING(reservation_id)
-                        WHERE r.scope=? AND r.generation=? AND r.route=?""",
-                        (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
-                else:
-                    requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
-                        COALESCE(SUM(input_tokens+output_tokens),0),COALESCE(SUM(cost_microusd),0),
-                        COALESCE(SUM(CASE WHEN binding<>? THEN 1 ELSE 0 END),0)
-                        FROM real_reservations WHERE scope=? AND generation=? AND route=?""",
-                        (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
-                if foreign or any(type(n) is not int or n < 0 for n in (requests,tokens,cost)):
-                    raise ApprovalError("authority_unavailable")
-                if (requests + 1 > limits.max_requests
-                        or tokens + plan.total_tokens > limits.max_total_tokens
-                        or cost + plan.cost_microusd > limits.max_cost_cents * MICROUSD_PER_CENT):
-                    return ReservationResult("budget_denied")
-                reservation_id = secrets.token_hex(16)
-                db.execute("INSERT INTO real_reservations VALUES (?,?,?,?,?,?,?,?,?,?)",
-                           (reservation_id, plan.scope_id, plan.generation, plan.route_id,
-                            plan.approval_binding, plan.agent_id, plan.request_sha256,
-                            plan.input_tokens, plan.output_tokens, plan.cost_microusd))
-                if commercial is not None:
-                    db.execute("INSERT INTO real_commercial_reservation_reviews VALUES (?,?,?)",
-                               (reservation_id,*commercial))
-                committed = CommittedReservation(reservation_id, plan)
-            return ReservationResult("reserved", committed)
+                result = self._commit_owned_reservation(db,intent,plan,version,commercial=commercial)
+            return result
         except ApprovalError as exc:
             reason = str(exc)
             return ReservationResult("authority_unavailable" if reason == "authority_unavailable"
+                                     else "real_approval_denied")
+
+
+    @staticmethod
+    def _commit_owned_reservation(db, intent, plan, version, *, commercial=None, general=None):
+        """Shared atomic route caps, immutable debit and optional exact review link."""
+        if commercial is not None and general is not None:
+            raise ApprovalError("authority_unavailable")
+        if not _safe_plan(plan):
+            raise ApprovalError("authority_unavailable")
+        route = next(r for r in intent.config.routes if r.route_id == plan.route_id)
+        limits = route.limits
+        # Each immutable row represents exactly one reserved request.
+        # No separate mutable counter to drift or reset. The route cap
+        # is at most 1000 rows per approved generation.
+        if version >= 4:
+            # An incident freezes real inference for this scope, even
+            # after rotation. There is deliberately no clear API.
+            if _scope_incident(db, plan.scope_id):
+                return ReservationResult("usage_incident")
+            requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
+                COALESCE(SUM(COALESCE(c.input_tokens,r.input_tokens)
+                           +COALESCE(c.output_tokens,r.output_tokens)),0),
+                COALESCE(SUM(COALESCE(c.cost_microusd,r.cost_microusd)),0),
+                COALESCE(SUM(CASE WHEN r.binding<>? OR
+                    (c.state='retained' AND (c.input_tokens<>r.input_tokens OR
+                        c.output_tokens<>r.output_tokens OR c.cost_microusd<>r.cost_microusd))
+                    OR (c.state='settled' AND (c.input_tokens>r.input_tokens OR
+                        c.output_tokens>r.output_tokens OR c.cost_microusd>r.cost_microusd))
+                    THEN 1 ELSE 0 END),0)
+                FROM real_reservations r LEFT JOIN real_reconciliations c USING(reservation_id)
+                WHERE r.scope=? AND r.generation=? AND r.route=?""",
+                (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
+        else:
+            requests, tokens, cost, foreign = db.execute("""SELECT COUNT(*),
+                COALESCE(SUM(input_tokens+output_tokens),0),COALESCE(SUM(cost_microusd),0),
+                COALESCE(SUM(CASE WHEN binding<>? THEN 1 ELSE 0 END),0)
+                FROM real_reservations WHERE scope=? AND generation=? AND route=?""",
+                (plan.approval_binding, plan.scope_id, plan.generation, plan.route_id)).fetchone()
+        if foreign or any(type(n) is not int or n < 0 for n in (requests,tokens,cost)):
+            raise ApprovalError("authority_unavailable")
+        if (requests + 1 > limits.max_requests
+                or tokens + plan.total_tokens > limits.max_total_tokens
+                or cost + plan.cost_microusd > limits.max_cost_cents * MICROUSD_PER_CENT):
+            return ReservationResult("budget_denied")
+        reservation_id = secrets.token_hex(16)
+        db.execute("INSERT INTO real_reservations VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   (reservation_id, plan.scope_id, plan.generation, plan.route_id,
+                    plan.approval_binding, plan.agent_id, plan.request_sha256,
+                    plan.input_tokens, plan.output_tokens, plan.cost_microusd))
+        if commercial is not None:
+            db.execute("INSERT INTO real_commercial_reservation_reviews VALUES (?,?,?)",
+                       (reservation_id,*commercial))
+        if general is not None:
+            db.execute("INSERT INTO real_general_egress_reservation_reviews VALUES (?,?,?)",
+                       (reservation_id,*general))
+        return ReservationResult("reserved", CommittedReservation(reservation_id, plan))
+
+    def reserve_general(self, intent: RealApprovalIntent, raw: bytes, *, authorization: str | None,
+                        review_binding: str, tokenizer_json: bytes, tokenizer_config: bytes) -> ReservationResult:
+        """Explicit host-only v12 debit, never a network or credential grant.
+
+        Recompute native fit from pinned local artifact bytes before the write
+        transaction. Under the lock revalidate exact current review, admitted
+        identity/policy, immutable key marker, conservative full-context budget
+        and one-shot consent. No caller-supplied count, plan, or receipt.
+        """
+        from dashboard.backend import real_model_vllm as vllm, real_model_preflight as pf
+        from dashboard.backend.real_model_egress import _current_egress, _general_key, EgressReviewError
+        from dashboard.backend.real_model_protocol import prepare_request, ProtocolError
+        credential = _TOKEN.fullmatch(authorization) if type(authorization) is str and len(authorization) == 50 else None
+        if credential is None:
+            return ReservationResult("identity_or_scope_denied")
+        try:
+            request = parse_request(raw)
+        except FixtureError:
+            return ReservationResult("invalid_request")
+        try:
+            prepared = prepare_request(intent,raw)
+            if vllm.selected_profile(intent,request.route_id) != "vllm_general_preflight":
+                return ReservationResult("real_approval_denied")
+            result = pf.preflight(intent,raw,tokenizer_json=tokenizer_json,tokenizer_config=tokenizer_config)
+            report = result.report
+            if (result.outcome != "preflight_fit" or not pf._report_shape(report)
+                    or (report.approval_binding,report.route_id,report.request_sha256,report.body_sha256,
+                        report.max_output_tokens) != (intent.binding,request.route_id,prepared.request_sha256,
+                                                       prepared.body_sha256,request.max_output_tokens)):
+                return ReservationResult("metering_denied")
+        except (ProtocolError,vllm.VllmReviewError):
+            return ReservationResult("metering_denied")
+        try:
+            with self._store._transaction() as db:
+                version = _schema_version(db)
+                if version < 12:
+                    raise ApprovalError("authority_unavailable")
+                config = self._owned(db,intent)
+                agent, decision = _identity_policy(db,config,credential.group(1),request.route_id)
+                # Even with exact local fit, reserve the full reviewed hard
+                # context and requested output until deployed behavior is
+                # independently qualified; no optimistic local-token refund.
+                bound = TrustedInputBound(intent.binding,request.route_id,prepared.request_sha256,
+                                          vllm.GENERAL_METER_REVIEW,vllm.CONTEXT_TOKENS)
+                planned = plan_reservation(intent,raw,active_binding=intent.binding,
+                                           agent=agent,decision=decision,bound=bound)
+                if planned.reason != "reservation_planned":
+                    return ReservationResult(planned.reason)
+                if _scope_incident(db,config.scope_id):
+                    return ReservationResult("usage_incident")
+                plan = planned.plan
+                try:
+                    consent = _current_egress(db,intent,request.route_id,prepared=prepared,
+                                              agent_id=plan.agent_id,report=report)
+                    if (type(review_binding) is not str or consent.binding != review_binding
+                            or plan.output_tokens != consent.output_tokens or plan.cost_microusd != 0):
+                        return ReservationResult("real_approval_denied")
+                    key = _general_key(db,consent.binding)
+                except EgressReviewError:
+                    return ReservationResult("real_approval_denied")
+                if db.execute("SELECT 1 FROM real_general_egress_reservation_reviews WHERE review_binding=?",
+                              (consent.binding,)).fetchone():
+                    return ReservationResult("budget_denied")
+                result = self._commit_owned_reservation(db,intent,plan,version,
+                                                       general=(consent.binding,key.binding))
+            return result
+        except ApprovalError as exc:
+            return ReservationResult("authority_unavailable" if str(exc) == "authority_unavailable"
                                      else "real_approval_denied")
 
 
@@ -450,6 +531,10 @@ class RealApprovalStore:
         try:
             profile = _reviewed_profile(intent, plan.route_id)
         except ProtocolError:
+            return ReconciliationResult("reconciliation_denied")
+        # v12 general consent can debit but cannot execute or settle yet.
+        # Its full immutable reservation stays charged even after expiry.
+        if profile == "vllm_general_preflight":
             return ReconciliationResult("reconciliation_denied")
         if profile is not None and claim is None and usage is not None:
             return ReconciliationResult("reconciliation_denied")

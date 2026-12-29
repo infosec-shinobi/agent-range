@@ -13,7 +13,7 @@ import time
 from dashboard.backend import real_model_preflight as pf, real_model_vllm as vllm
 from dashboard.backend.model_approval import ApprovalError, _schema_version
 from dashboard.backend.model_provider import parse_request
-from dashboard.backend.real_model_authority import _scope_incident
+from dashboard.backend.real_model_authority import _scope_incident, _valid_reservation, _matches_reservation
 from dashboard.backend.real_model_contract import _validated_intent
 from dashboard.backend.real_model_deployment import _digest
 from dashboard.backend.real_model_destination import DestinationReview, _general_review_peer, _tls_context
@@ -263,6 +263,57 @@ def _current_egress(db, intent, route_id, *, prepared=None, agent_id=None, repor
 
 
 @dataclass(frozen=True)
+class _GeneralKeyBinding:
+    binding: str = field(repr=False)
+    root_digest: str = field(repr=False)
+    slot_digest: str = field(repr=False)
+
+
+def _general_key_binding(review_binding, root_digest, slot_digest):
+    raw = json.dumps((review_binding, root_digest, slot_digest),
+                     separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(b"agent-range-general-diy-key-binding-v1\0" + raw).hexdigest()
+
+
+def _general_key(db, review_binding):
+    """Read a sealed key marker, never the credential file or bytes."""
+    if _schema_version(db) < 12 or not _digest(review_binding):
+        raise EgressReviewError("egress_review_denied")
+    row = db.execute("SELECT binding,root_digest,slot_digest FROM real_general_egress_keys WHERE review_binding=?",
+                     (review_binding,)).fetchone()
+    if (row is None or not all(_digest(value) for value in row)
+            or row[0] != _general_key_binding(review_binding, row[1], row[2])):
+        raise EgressReviewError("egress_review_denied")
+    return _GeneralKeyBinding(*row)
+
+
+@dataclass(frozen=True)
+class _GeneralReservationReview:
+    review: _EgressBinding = field(repr=False)
+    key: _GeneralKeyBinding = field(repr=False)
+
+
+def _general_reservation_review(db, intent, reservation, prepared, report, destination):
+    """Read exact current consent/key/debit; does not claim or resolve a key."""
+    if not _valid_reservation(reservation) or not _matches_reservation(db,reservation):
+        raise EgressReviewError("egress_review_denied")
+    plan = reservation.plan
+    review = _current_egress(db, intent, plan.route_id, prepared=prepared,
+                             agent_id=plan.agent_id, report=report)
+    key = _general_key(db, review.binding)
+    if ((plan.scope_id,plan.generation,plan.approval_binding,plan.request_sha256) !=
+            (intent.config.scope_id,intent.config.generation,intent.binding,review.request_sha256)
+            or type(destination) is not DestinationReview or destination.binding != review.destination_binding
+            or plan.input_tokens != vllm.CONTEXT_TOKENS
+            or plan.output_tokens != review.output_tokens or plan.cost_microusd != 0
+            or db.execute("""SELECT review_binding,key_binding FROM real_general_egress_reservation_reviews
+                             WHERE reservation_id=?""", (reservation.reservation_id,)).fetchone()
+                              != (review.binding, key.binding)):
+        raise EgressReviewError("egress_review_denied")
+    return _GeneralReservationReview(review, key)
+
+
+@dataclass(frozen=True)
 class EgressObservation:
     outcome: str
 
@@ -284,7 +335,7 @@ class GeneralEgressStore:
     def upgrade(self):
         with self._authority._store._transaction() as db:
             version = _schema_version(db)
-            if version == 11:
+            if version >= 11:
                 return
             if version != 10:
                 raise ApprovalError("authority_unavailable")
@@ -307,6 +358,22 @@ class GeneralEgressStore:
                     AND expires_at<=deployment_expires_at AND expires_at-reviewed_at<=3600),
                 PRIMARY KEY(scope,generation,route)) STRICT""")
             db.execute("UPDATE version SET schema_version=11")
+
+    def upgrade_admission(self):
+        """Explicit v11 -> v12; no key, reservation or dispatch created."""
+        with self._authority._store._transaction() as db:
+            version = _schema_version(db)
+            if version >= 12:
+                return
+            if version != 11:
+                raise ApprovalError("authority_unavailable")
+            db.execute("""CREATE TABLE real_general_egress_keys (
+                review_binding TEXT NOT NULL PRIMARY KEY,binding TEXT NOT NULL UNIQUE,
+                root_digest TEXT NOT NULL,slot_digest TEXT NOT NULL) STRICT""")
+            db.execute("""CREATE TABLE real_general_egress_reservation_reviews (
+                reservation_id TEXT NOT NULL PRIMARY KEY,review_binding TEXT NOT NULL UNIQUE,
+                key_binding TEXT NOT NULL) STRICT""")
+            db.execute("UPDATE version SET schema_version=12")
 
     def register(self, intent, destination, raw, deployment, consent, *,
                  ca_pem, tokenizer_json, tokenizer_config):

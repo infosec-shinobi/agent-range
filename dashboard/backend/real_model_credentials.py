@@ -23,6 +23,8 @@ from dashboard.backend.real_model_contract import RealApprovalIntent, _validated
 MAX_BEARER_BYTES = 4096
 _COMMERCIAL_SLOT_PREFIX = b"AR-COMMERCIAL-V1\0"
 _COMMERCIAL_NONCE_BYTES = 32
+_GENERAL_SLOT_PREFIX = b"AR-GENERAL-DIY-V1\0"
+_GENERAL_NONCE_BYTES = 32
 _BEARER = re.compile(rb"[A-Za-z0-9._~+/-]+={0,2}", re.ASCII)
 _OUTCOMES = frozenset(("credential_resolved","credential_not_required","credential_unavailable",
                        "credential_denied","credential_already_claimed","authority_unavailable",
@@ -164,6 +166,27 @@ class RealCredentialStore:
         resolved = self._directory.resolve(strict=True)
         return hashlib.sha256(b"agent-range-commercial-root-v1\0" + os.fsencode(resolved)).hexdigest()
 
+    def _general_root_digest(self):
+        resolved = self._directory.resolve(strict=True)
+        return hashlib.sha256(b"agent-range-general-diy-root-v1\0" + os.fsencode(resolved)).hexdigest()
+
+    @staticmethod
+    def _publish_sealed(path, secret, prefix, nonce_bytes):
+        # Shared exclusive, fsynced POSIX publication. A later DB failure
+        # deliberately leaves an orphan rather than retrying/overwriting.
+        sealed = prefix + secrets.token_bytes(nonce_bytes) + secret
+        slot_digest = hashlib.sha256(sealed).hexdigest()
+        temporary = path.with_name(".pending-"+secrets.token_hex(16))
+        try:
+            _write(temporary,sealed)
+        except FileExistsError:
+            raise CredentialError("credential_unavailable") from None
+        try:
+            os.link(temporary,path,follow_symlinks=False)
+        finally:
+            temporary.unlink(missing_ok=True)
+        return slot_digest
+
     def provision_commercial(self, intent, route_id: str, secret: bytes, *, review_binding: str):
         """Explicit owner provisioning for the exact active v10 account review.
 
@@ -197,23 +220,52 @@ class RealCredentialStore:
                     raise CredentialError("credential_denied")
                 path = self._path(intent,route)
                 root_digest = self._commercial_root_digest()
-                sealed = _COMMERCIAL_SLOT_PREFIX + secrets.token_bytes(_COMMERCIAL_NONCE_BYTES) + secret
-                slot_digest = hashlib.sha256(sealed).hexdigest()
+                slot_digest = self._publish_sealed(path,secret,_COMMERCIAL_SLOT_PREFIX,_COMMERCIAL_NONCE_BYTES)
                 binding = _key_binding(account.binding,root_digest,slot_digest)
-                temporary = path.with_name(".pending-"+secrets.token_hex(16))
-                try:
-                    _write(temporary,sealed)
-                except FileExistsError:
-                    raise CredentialError("credential_unavailable") from None
-                try:
-                    os.link(temporary,path,follow_symlinks=False)
-                finally:
-                    temporary.unlink(missing_ok=True)
                 # Never publish a second key or renew the consent even if the
                 # original slot later disappears. The database holds no key bytes.
                 db.execute("INSERT INTO real_commercial_keys VALUES (?,?,?,?)",
                            (account.binding,binding,root_digest,slot_digest))
         except (CommercialReviewError, cohere.CohereReviewError):
+            raise CredentialError("credential_denied") from None
+        except (OSError,ProfileError,ApprovalError):
+            raise CredentialError("credential_unavailable") from None
+
+    def provision_general(self, intent, route_id: str, secret: bytes, *, review_binding: str):
+        """Trusted owner seals a scoped key against the exact v12 consent.
+
+        Only a marker is persisted in the shared authority. No ordinary
+        resolver, peer, inference path, or secret return is enabled.
+        """
+        from dashboard.backend import real_model_vllm as vllm
+        from dashboard.backend.real_model_egress import (
+            _current_egress, _general_key_binding, EgressReviewError,
+        )
+        route, review = _route_review(intent, route_id)
+        if (not _valid_bearer(secret) or type(review_binding) is not str
+                or review.authentication != "bearer"):
+            raise CredentialError("credential_denied")
+        try:
+            if vllm.selected_profile(intent,route_id) != "vllm_general_preflight":
+                raise CredentialError("credential_denied")
+            with self._authority._store._transaction() as db:
+                if _schema_version(db) < 12:
+                    raise CredentialError("credential_denied")
+                self._authority._owned(db,intent)
+                consent = _current_egress(db,intent,route_id)
+                if (consent.binding != review_binding
+                        or db.execute("SELECT 1 FROM real_general_egress_keys WHERE review_binding=?",
+                                      (consent.binding,)).fetchone()
+                        or db.execute("SELECT 1 FROM real_general_egress_reservation_reviews WHERE review_binding=?",
+                                      (consent.binding,)).fetchone()):
+                    raise CredentialError("credential_denied")
+                path = self._path(intent,route)
+                root_digest = self._general_root_digest()
+                slot_digest = self._publish_sealed(path,secret,_GENERAL_SLOT_PREFIX,_GENERAL_NONCE_BYTES)
+                binding = _general_key_binding(consent.binding,root_digest,slot_digest)
+                db.execute("INSERT INTO real_general_egress_keys VALUES (?,?,?,?)",
+                           (consent.binding,binding,root_digest,slot_digest))
+        except (EgressReviewError, vllm.VllmReviewError):
             raise CredentialError("credential_denied") from None
         except (OSError,ProfileError,ApprovalError):
             raise CredentialError("credential_unavailable") from None
