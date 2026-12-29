@@ -82,6 +82,31 @@ PRIVATE_METER_REVIEW = _digest("private-meter", (VLLM_METER_REVIEW,
 PRIVATE_PRICING_REVIEW = _digest("private-pricing", (VLLM_MODEL, PRIVATE_METER_REVIEW, (0, 0, 0, 1)))
 
 
+# General prompt preflight is a separate, deliberately non-executable
+# profile. Until explicit data-egress authority is joined, no reservation,
+# secret provisioning, peer registration, or dispatch is permitted.
+GENERAL_MAX_PROMPT_BYTES = 4096
+GENERAL_MAX_BODY_BYTES = 8192
+GENERAL_MAX_RENDERED_BYTES = 16384
+GENERAL_MAX_TOKENIZER_BYTES = 8 * 1024 * 1024
+GENERAL_MAX_CONFIG_BYTES = 65536
+GENERAL_RUNTIME = (("tokenizers", "0.22.1"), ("Jinja2", "3.1.6"))
+GENERAL_PREFLIGHT_RULE = (
+    "verified_local_tokenizer_json_and_config_bytes_only",
+    "pinned_native_chat_template_single_user_with_generation_prompt",
+    "encode_without_extra_special_tokens_no_padding_no_truncation",
+    "independent_hello_token_id_self_check",
+    "exact_framed_input_plus_full_requested_output_must_fit",
+    "no_data_egress_or_dispatch_authority",
+)
+GENERAL_METER_REVIEW = _digest("general-preflight-meter", (
+    VLLM_METER_REVIEW, PRIVATE_CONFIG_REVIEW, GENERAL_RUNTIME,
+    GENERAL_PREFLIGHT_RULE, GENERAL_MAX_PROMPT_BYTES, GENERAL_MAX_BODY_BYTES,
+    GENERAL_MAX_RENDERED_BYTES, GENERAL_MAX_TOKENIZER_BYTES, GENERAL_MAX_CONFIG_BYTES,
+    PRIVATE_CANARY_IDS))
+GENERAL_PRICING_REVIEW = _digest("general-preflight-pricing", (
+    VLLM_MODEL, GENERAL_METER_REVIEW, (0, 0, 0, 1)))
+
 
 class VllmReviewError(ValueError):
     """Fixed sanitized diagnostic, never contains raw peer data."""
@@ -97,19 +122,20 @@ def selected_profile(intent, route_id):
     claims = (review.meter_review_sha256, review.pricing_review_sha256)
     local = (VLLM_METER_REVIEW, VLLM_PRICING_REVIEW)
     private = (PRIVATE_METER_REVIEW, PRIVATE_PRICING_REVIEW)
-    if route.model != VLLM_MODEL and not (claims[0] in (local[0], private[0])
-                                           or claims[1] in (local[1], private[1])):
+    general = (GENERAL_METER_REVIEW, GENERAL_PRICING_REVIEW)
+    if route.model != VLLM_MODEL and not (claims[0] in (local[0], private[0], general[0])
+                                           or claims[1] in (local[1], private[1], general[1])):
         return None
     try:
         endpoint = urlsplit(route.endpoint)
         literal = ipaddress.ip_address(endpoint.hostname)
         eligible = (endpoint.scheme == "https" and endpoint.path == "/v1"
                     and "%" not in endpoint.hostname and str(literal) == endpoint.hostname
-                    and (literal.is_loopback or (claims == private and
+                    and (literal.is_loopback or (claims in (private, general) and
                          any(literal in n for n in _PRIVATE_NETWORKS))))
     except (ValueError, TypeError):
         eligible = False
-    if (route.model != VLLM_MODEL or claims not in (local, private)
+    if (route.model != VLLM_MODEL or claims not in (local, private, general)
             or route.upstream != "self_hosted" or not eligible
             or route.allow_real_calls is not True or not route.credential_ref
             or review.authentication != "bearer" or review.protocol != "openai_chat_completions_v1"
@@ -117,7 +143,7 @@ def selected_profile(intent, route_id):
             or route.limits.max_input_tokens != CONTEXT_TOKENS
             or not 1 <= route.limits.max_output_tokens <= MAX_GENERATED_TOKENS):
         raise VllmReviewError("protocol_meter_denied")
-    return "vllm_private" if claims == private else "vllm"
+    return "vllm_general_preflight" if claims == general else "vllm_private" if claims == private else "vllm"
 
 
 def selected(intent, route_id):
@@ -130,6 +156,20 @@ def private_candidate(intent, route_id):
     review = next((r for r in intent.reviews if r.route_id == route_id), None)
     return review is not None and (review.meter_review_sha256 == PRIVATE_METER_REVIEW
                                    or review.pricing_review_sha256 == PRIVATE_PRICING_REVIEW)
+
+
+
+def general_candidate(intent, route_id):
+    """Reserve even partial identifiers so no legacy effect path can downgrade."""
+    review = next((r for r in intent.reviews if r.route_id == route_id), None)
+    return review is not None and (review.meter_review_sha256 == GENERAL_METER_REVIEW
+                                   or review.pricing_review_sha256 == GENERAL_PRICING_REVIEW)
+
+
+def check_general_prompt(prompt, body):
+    if (type(prompt) is not str or not 1 <= len(prompt.encode("utf-8")) <= GENERAL_MAX_PROMPT_BYTES
+            or not 1 <= len(body) <= GENERAL_MAX_BODY_BYTES):
+        raise VllmReviewError("protocol_request_denied")
 
 
 def check_private_canary(prompt, output_tokens, body):

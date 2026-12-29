@@ -144,3 +144,6 @@ model/tariff/usage bounds; nothing here implies commercial consent.
 [ADR-071](ADR-071-commercial-cohere-native-planning.md) defines the separate
 closed native commercial planning candidate; the private deployment review
 confers no account-level spending or external consent.
+
+[ADR-074](ADR-074-offline-native-diy-preflight.md) adds a distinct offline
+native preflight-only profile; it does not expand the fixed-canary consent.

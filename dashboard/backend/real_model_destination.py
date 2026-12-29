@@ -118,6 +118,9 @@ def _peer(intent, review):
               or not _DIGEST.fullmatch(review.ca_sha256) or review.ca_sha256=="0"*64):
             raise ValueError
         from dashboard.backend import real_model_cohere as cohere
+        from dashboard.backend.real_model_vllm import general_candidate
+        if general_candidate(intent, route.route_id):
+            raise DestinationError("destination_denied")
         native = cohere.selected(intent, route.route_id)
         path = "/v2/chat" if native else parsed.path.rstrip("/")+"/chat/completions"
         return _Peer(str(address),host,parsed.port or (443 if parsed.scheme=="https" else 80),

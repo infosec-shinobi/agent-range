@@ -115,7 +115,7 @@ def reviewed_meter_report(intent, raw, prepared=None):
     if prepared is not None and prepared != canonical:
         raise ProtocolError("protocol_meter_denied")
     profile = _reviewed_profile(intent, canonical.route_id)
-    if profile is None:
+    if profile is None or profile == "vllm_general_preflight":
         raise ProtocolError("protocol_meter_denied")
     if profile == "reference":
         prompt = json.loads(canonical.body.decode("utf-8"))["messages"][0]["content"]

@@ -19,7 +19,7 @@ from dashboard.backend.real_model_credentials import RealCredentialStore, Creden
 from dashboard.backend.real_model_destination import DestinationError, _connect, _peer, _tls_context
 from dashboard.backend.real_model_http import ExchangeError, _frame, _remaining, _read_response
 from dashboard.backend.real_model_deployment import DeploymentError, _current_deployment
-from dashboard.backend.real_model_vllm import private_candidate, PRIVATE_MAX_WIRE_BYTES
+from dashboard.backend.real_model_vllm import private_candidate, general_candidate, PRIVATE_MAX_WIRE_BYTES
 from dashboard.backend import real_model_cohere as cohere
 from dashboard.backend.real_model_commercial import CommercialReviewError, _reservation_review
 from dashboard.backend.real_model_meter import (
@@ -213,6 +213,8 @@ class ControlledRealModelExecutor:
             return ExecutionResult("execution_denied")
         try:
             prepared=prepare_request(intent,raw)
+            if general_candidate(intent, prepared.route_id):
+                return ExecutionResult("execution_denied")
             bound=bind_meter(intent,raw,prepared,meter_report)
             profile=validate_execution_meter(intent,raw,prepared,meter_report)
             peer=_peer(intent,destination)

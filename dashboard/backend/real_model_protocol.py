@@ -102,6 +102,11 @@ def prepare_request(intent: RealApprovalIntent, raw: bytes) -> PreparedRequest:
             vllm.check_private_canary(request.prompt, request.max_output_tokens, body)
         except vllm.VllmReviewError:
             raise ProtocolError("protocol_request_denied") from None
+    if profile == "vllm_general_preflight":
+        try:
+            vllm.check_general_prompt(request.prompt, body)
+        except vllm.VllmReviewError:
+            raise ProtocolError("protocol_request_denied") from None
     if not 1 <= len(body) <= (cohere.MAX_BODY_BYTES if native else MAX_WIRE_REQUEST_BYTES):
         raise ProtocolError("protocol_request_denied")
     return PreparedRequest(intent.binding, route.route_id, hashlib.sha256(raw).hexdigest(),
@@ -118,6 +123,8 @@ def bind_meter(intent: RealApprovalIntent, raw: bytes, prepared: PreparedRequest
     """Accept only a host-reviewed meter bound to the actual canonical body."""
     _same_request(intent, raw, prepared)
     _, route, review = _parts(intent, raw)
+    if vllm.general_candidate(intent, route.route_id):
+        raise ProtocolError("protocol_meter_denied")
     if (type(report) is not MeterReport
             or (report.approval_binding, report.route_id, report.request_sha256,
                 report.body_sha256, report.meter_review_sha256)
@@ -178,6 +185,8 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
                          parse_constant=_reject_constant)
         uncertain = False
         profile = vllm.selected_profile(intent, route.route_id)
+        if profile == "vllm_general_preflight":
+            raise ProtocolError("protocol_response_denied")
         if profile is not None:
             if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
