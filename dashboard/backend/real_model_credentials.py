@@ -270,6 +270,22 @@ class RealCredentialStore:
         except (OSError,ProfileError,ApprovalError):
             raise CredentialError("credential_unavailable") from None
 
+    def _resolve_general_value(self, intent, route, joined):
+        """Private joined claim only; check the actual sealed root and bytes."""
+        try:
+            path = self._path(intent, route)
+            if self._general_root_digest() != joined.key.root_digest:
+                raise CredentialError("credential_unavailable")
+            prefix = len(_GENERAL_SLOT_PREFIX) + _GENERAL_NONCE_BYTES
+            sealed = _read(path, prefix + MAX_BEARER_BYTES)
+            if (not sealed.startswith(_GENERAL_SLOT_PREFIX)
+                    or hashlib.sha256(sealed).hexdigest() != joined.key.slot_digest
+                    or not _valid_bearer(sealed[prefix:])):
+                raise CredentialError("credential_unavailable")
+            return "resolved", b"Bearer " + sealed[prefix:]
+        except (OSError, ProfileError, CredentialError):
+            return "unavailable", None
+
     def _resolve_commercial_value(self,intent,route,commercial):
         """Private joined claim only; verify exact sealed slot and root."""
         try:

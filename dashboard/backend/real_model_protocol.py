@@ -172,6 +172,19 @@ def _matches(intent, request, route, review, prepared, reservation):
 def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedRequest,
                    reservation: CommittedReservation, response: bytes) -> ProtocolObservation:
     """Pure parsing; does not establish persisted authority or peer authenticity."""
+    return _parse_response(intent, raw, prepared, reservation, response)
+
+
+def _parse_general_response(intent, raw, prepared, reservation, response, report):
+    """Private general codec with the locally recomputed exact native IDs.
+
+    Only the joined executor may promote an observation into a trusted
+    usage receipt; the ordinary parser intentionally denies this profile.
+    """
+    return _parse_response(intent, raw, prepared, reservation, response, native_report=report)
+
+
+def _parse_response(intent, raw, prepared, reservation, response, *, native_report=None):
     try:
         _same_request(intent, raw, prepared)
         request, route, review = _parts(intent, raw)
@@ -185,12 +198,23 @@ def parse_response(intent: RealApprovalIntent, raw: bytes, prepared: PreparedReq
                          parse_constant=_reject_constant)
         uncertain = False
         profile = vllm.selected_profile(intent, route.route_id)
+        expected_ids = None
         if profile == "vllm_general_preflight":
+            from dashboard.backend.real_model_preflight import _report_shape
+            if (not _report_shape(native_report)
+                    or (native_report.approval_binding,native_report.route_id,
+                        native_report.request_sha256,native_report.body_sha256,native_report.max_output_tokens)
+                    != (prepared.approval_binding,prepared.route_id,prepared.request_sha256,
+                        prepared.body_sha256,request.max_output_tokens)):
+                raise ProtocolError("protocol_response_denied")
+            expected_ids = native_report.prompt_token_ids
+        elif native_report is not None:
             raise ProtocolError("protocol_response_denied")
         if profile is not None:
             if reservation.plan.input_tokens != vllm.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")
-            obj, uncertain = vllm.normalize_response(obj, private=profile == "vllm_private")
+            obj, uncertain = vllm.normalize_response(obj, private=profile == "vllm_private",
+                                                       expected_prompt_ids=expected_ids)
         if native:
             if profile is not None or reservation.plan.input_tokens != cohere.CONTEXT_TOKENS:
                 raise ProtocolError("protocol_response_denied")

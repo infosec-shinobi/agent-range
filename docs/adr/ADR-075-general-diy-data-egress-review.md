@@ -143,7 +143,7 @@ January–February 2027 review.
 
 ## Next
 
-H04.4e1b2 was split at the debit boundary: [ADR-076](ADR-076-general-diy-sealed-admission.md) implements e1b2a protected slot and one-shot debit without execution. e1b2b completes the joined claim and effects. Original combined scope: protect an immutable owner-provisioned scoped credential,
+H04.4e1b2 was split at the debit boundary: [ADR-076](ADR-076-general-diy-sealed-admission.md) implements e1b2a protected slot and one-shot debit without execution. [ADR-077](ADR-077-general-diy-joined-execution.md) implements e1b2b joined claim and controlled effects. Original combined scope: protect an immutable owner-provisioned scoped credential,
 join exact review and recomputed native fit to durable one-shot debit
 and claims, revalidate identity/policy/peer/leaf/consent and actual
 application wire on the same connection, compare native prompt IDs,

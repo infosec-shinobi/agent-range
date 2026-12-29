@@ -82,9 +82,9 @@ PRIVATE_METER_REVIEW = _digest("private-meter", (VLLM_METER_REVIEW,
 PRIVATE_PRICING_REVIEW = _digest("private-pricing", (VLLM_MODEL, PRIVATE_METER_REVIEW, (0, 0, 0, 1)))
 
 
-# General prompt preflight is a separate, deliberately non-executable
-# profile. Until explicit data-egress authority is joined, no reservation,
-# secret provisioning, peer registration, or dispatch is permitted.
+# General prompt preflight is a separate profile. Its observational
+# report does not itself authorize any effect; only the explicit v12
+# consent, debit, sealed key and joined claim can authorize execution.
 GENERAL_MAX_PROMPT_BYTES = 4096
 GENERAL_MAX_BODY_BYTES = 8192
 GENERAL_MAX_RENDERED_BYTES = 16384
@@ -217,7 +217,7 @@ def _ids(value, *, nonempty=False):
     return len(value)
 
 
-def normalize_response(obj, *, private=False):
+def normalize_response(obj, *, private=False, expected_prompt_ids=None):
     """Validate vLLM-specific fields, then project the strict shared envelope.
 
     Count token-ID array lengths independently of the usage fields. On a
@@ -270,7 +270,9 @@ def normalize_response(obj, *, private=False):
         raise VllmReviewError("protocol_response_denied")
     uncertain = ((i, o) != (counted_in, counted_out) or i + o > CONTEXT_TOKENS
                  or counted_in + counted_out > CONTEXT_TOKENS
-                 or (private and tuple(obj["prompt_token_ids"]) != PRIVATE_CANARY_IDS))
+                 or (private and tuple(obj["prompt_token_ids"]) != PRIVATE_CANARY_IDS)
+                 or (expected_prompt_ids is not None
+                     and tuple(obj["prompt_token_ids"]) != expected_prompt_ids))
     i, o = max(i, counted_in), max(o, counted_out)
     return ({"id": obj["id"], "object": obj["object"], "created": obj["created"],
              "model": obj["model"], "choices": [{"index": choice["index"],

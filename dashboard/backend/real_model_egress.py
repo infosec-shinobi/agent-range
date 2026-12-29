@@ -1,9 +1,9 @@
 """H04.4e1b1: host-only, exact general DIY data-egress review authority.
 
 An owner reviews actual deployment and request data out of band. This
-increment binds the review to recomputed, local native fit and registers
-the exact destination atomically. No key provisioning, budget debit,
-network connection, response release or qualification is enabled.
+module binds the review to recomputed, local native fit and registers
+the exact destination atomically. Also provides the v12 admission and
+private joined claim correlation. No standalone network or secret access.
 """
 from dataclasses import asdict, dataclass, field
 import hashlib
@@ -295,7 +295,8 @@ class _GeneralReservationReview:
 
 def _general_reservation_review(db, intent, reservation, prepared, report, destination):
     """Read exact current consent/key/debit; does not claim or resolve a key."""
-    if not _valid_reservation(reservation) or not _matches_reservation(db,reservation):
+    if (not pf._report_shape(report) or not _valid_reservation(reservation)
+            or not _matches_reservation(db,reservation)):
         raise EgressReviewError("egress_review_denied")
     plan = reservation.plan
     review = _current_egress(db, intent, plan.route_id, prepared=prepared,
@@ -311,6 +312,47 @@ def _general_reservation_review(db, intent, reservation, prepared, report, desti
                               != (review.binding, key.binding)):
         raise EgressReviewError("egress_review_denied")
     return _GeneralReservationReview(review, key)
+
+
+def _historical_general_reservation_review(db, item):
+    """Read exact historical consent/debit/key even after revocation or expiry."""
+    if _schema_version(db) < 12 or not _valid_reservation(item) or not _matches_reservation(db, item):
+        raise EgressReviewError("egress_review_denied")
+    plan = item.plan
+    row = _row(db, (plan.scope_id, plan.generation, plan.route_id))
+    if (row is None or (row.approval_binding,row.agent,row.request_sha256,row.output_tokens)
+            != (plan.approval_binding,plan.agent_id,plan.request_sha256,plan.output_tokens)
+            or plan.input_tokens != vllm.CONTEXT_TOKENS or plan.cost_microusd != 0
+            or not all(_digest(v) for v in (row.binding,row.deployment_binding,
+                        row.destination_binding,row.leaf_der_sha256,row.body_sha256,
+                        row.preflight_binding,row.consent_digest))
+            or not _classification(row.classification)
+            or type(row.input_tokens) is not int or not 1 <= row.input_tokens < vllm.CONTEXT_TOKENS
+            or row.input_tokens + row.output_tokens > vllm.CONTEXT_TOKENS
+            or type(row.wire_ceiling_bytes) is not int
+            or not 1 <= row.wire_ceiling_bytes <= vllm.GENERAL_MAX_WIRE_BYTES
+            or row.active not in (0,1)):
+        raise EgressReviewError("egress_review_denied")
+    key = _general_key(db, row.binding)
+    if db.execute("""SELECT review_binding,key_binding FROM real_general_egress_reservation_reviews
+                      WHERE reservation_id=?""", (item.reservation_id,)).fetchone() != (row.binding,key.binding):
+        raise EgressReviewError("egress_review_denied")
+    return _GeneralReservationReview(row, key)
+
+
+def _general_claim_digest(claim, item, joined):
+    """Commit the exact immutable consent fields and key to the ephemeral claim.
+
+    Revocation changes only the active flag; authorized historical settlement
+    remains possible. No schema change, raw claim, prompt or key is persisted.
+    """
+    if type(claim) is not str or len(claim) != 64 or any(c not in "0123456789abcdef" for c in claim):
+        raise EgressReviewError("egress_review_denied")
+    review = asdict(joined.review)
+    del review["active"]
+    payload = json.dumps((claim,item.reservation_id,review,asdict(joined.key)),
+                         sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii")
+    return hashlib.sha256(b"agent-range-general-diy-claim-v1\0" + payload).hexdigest()
 
 
 @dataclass(frozen=True)

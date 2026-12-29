@@ -127,5 +127,4 @@ acceptance; H04.5 cross-provider qualification, H05 management.
 
 [ADR-075](ADR-075-general-diy-data-egress-review.md) implements b1 owner
 review authority with a separate atomic destination registration. Ordinary
-preflight-only use and standalone effect paths remain denied; b2 owns
-the joined execution path.
+preflight-only use and standalone effect paths remain denied; [ADR-076](ADR-076-general-diy-sealed-admission.md) and [ADR-077](ADR-077-general-diy-joined-execution.md) implement the separate explicit v12 admission and joined execution path.

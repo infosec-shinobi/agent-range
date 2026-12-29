@@ -532,9 +532,9 @@ class RealApprovalStore:
             profile = _reviewed_profile(intent, plan.route_id)
         except ProtocolError:
             return ReconciliationResult("reconciliation_denied")
-        # v12 general consent can debit but cannot execute or settle yet.
-        # Its full immutable reservation stays charged even after expiry.
-        if profile == "vllm_general_preflight":
+        # The general v12 profile never accepts independent receipts or
+        # generic retained-state updates: only the exact joined claim.
+        if profile == "vllm_general_preflight" and claim is None:
             return ReconciliationResult("reconciliation_denied")
         if profile is not None and claim is None and usage is not None:
             return ReconciliationResult("reconciliation_denied")
@@ -567,9 +567,34 @@ class RealApprovalStore:
                 joined = (db.execute("SELECT claim_sha256,state FROM real_dispatch_attempts WHERE reservation_id=?",
                                      (reservation.reservation_id,)).fetchone() if version >= 7 else None)
                 if joined is not None:
-                    if (type(claim) is not str or hashlib.sha256(claim.encode("utf-8")).hexdigest()!=joined[0]
-                            or joined[1] not in ("claimed","sent")
+                    if (type(claim) is not str or joined[1] not in ("claimed","sent")
                             or (usage is not None and joined[1]!="sent")):
+                        return ReconciliationResult("reconciliation_denied")
+                    if profile == "vllm_general_preflight":
+                        from dashboard.backend.real_model_egress import (
+                            _historical_general_reservation_review, _general_claim_digest, EgressReviewError,
+                        )
+                        try:
+                            general = _historical_general_reservation_review(db,reservation)
+                            claim_digest = _general_claim_digest(claim,reservation,general)
+                        except EgressReviewError:
+                            return ReconciliationResult("reconciliation_denied")
+                        dispatch = db.execute("""SELECT destination_binding,body_sha256
+                            FROM real_dispatch_attempts WHERE reservation_id=?""",
+                            (reservation.reservation_id,)).fetchone()
+                        peer = db.execute("SELECT binding FROM real_peer_attempts WHERE reservation_id=?",
+                                          (reservation.reservation_id,)).fetchone()
+                        credential = db.execute("SELECT state FROM real_credential_claims WHERE reservation_id=?",
+                                                (reservation.reservation_id,)).fetchone()
+                        if (dispatch != (general.review.destination_binding,general.review.body_sha256)
+                                or peer != (general.review.destination_binding,)
+                                or credential not in (("resolved",),("unavailable",))
+                                or (usage is not None and (credential != ("resolved",)
+                                    or (not over and usage.input_tokens != general.review.input_tokens)))):
+                            return ReconciliationResult("reconciliation_denied")
+                    else:
+                        claim_digest = hashlib.sha256(claim.encode("utf-8")).hexdigest()
+                    if claim_digest != joined[0]:
                         return ReconciliationResult("reconciliation_denied")
                 elif claim is not None:
                     return ReconciliationResult("reconciliation_denied")

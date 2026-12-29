@@ -80,7 +80,7 @@ January–February 2027 review.
 
 ## Next
 
-H04.4e1b2b: revalidate current authorization, exact native report,
+[ADR-077](ADR-077-general-diy-joined-execution.md) implements H04.4e1b2b joined controlled effects. Original next scope: revalidate current authorization, exact native report,
 root/slot bytes, binding and consent at a durable one-shot claim; verify
 CA, SAN and exact certificate leaf on the same socket, cap total
 application wire before send, independently reconcile native IDs and
