@@ -13,6 +13,7 @@ from dashboard.backend.model_runtime import workload_probe
 from dashboard.backend.test_bifrost_model_http import BifrostGatewayFixture, KEY, UPSTREAM_KEY
 from dashboard.backend.test_model_gateway_contract import config, GEN
 from dashboard.backend.test_model_http_ingress import running
+from tools import model_security_comparison as comparison
 from tools import manage_model_deployment as d
 from tools import run_bifrost_workload_acceptance as a
 from tools import run_model_workload_acceptance as lite
@@ -93,6 +94,31 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(report["observations"]["gateway_outage"]["upstream_attempts"],1)
         self.assertEqual(report["observations"]["gateway_recovery"]["upstream_dispatches"],2)
         self.assertEqual(report["observations"]["budget_exhausted"]["reserved_requests"],3)
+        # The controlled HTTP/ledger trial provides cumulative independent
+        # observations. Compare per-operation deltas, never provider totals.
+        profile = comparison.Profile.BIFROST
+        mapping = (("bad_credential_denied", "identity_denied"),
+                   ("draft_denied", "identity_denied"),
+                   ("policy_denied", "policy_denied"),
+                   ("authorized_inference", "authorized"),
+                   ("policy_removed_denied", "policy_denied"),
+                   ("gateway_outage", "outage"),
+                   ("gateway_recovery", "recovery"),
+                   ("budget_exhausted", "budget_denied"),
+                   ("retired_denied", "identity_denied"))
+        outcomes = {"synthetic_response": "released", "identity_or_scope_denied": "denied",
+                    "route_denied": "denied", "gateway_failed": "withheld", "budget_denied": "denied"}
+        previous = (0, 0)  # independently verified pristine trial
+        for step, case in mapping:
+            self.assertEqual(report["checks"][step], "pass")
+            row = report["observations"][step]
+            outcome = outcomes[row["outcome"]]
+            current = (row["reserved_requests"], row["upstream_dispatches"])
+            observed = comparison.EffectObservation(profile, case, outcome,
+                current[0]-previous[0], current[1]-previous[1], "upstream_successful_dispatch_counter")
+            self.assertEqual(comparison.evaluate(profile, case, observed)["status"], "controlled_match")
+            previous = current
+
         self.assertEqual(self.gateway.calls,3)
         self.assertNotIn("Bearer",json.dumps(report))
         self.assertFalse(self.trial()["passed"])

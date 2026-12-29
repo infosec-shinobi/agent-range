@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from dashboard.backend.model_profile import ProfileError
+from tools import model_security_comparison as comparison
 from tools import run_real_model_acceptance as a
 from tools import real_model_acceptance_fixture as f
 
@@ -68,6 +69,18 @@ class ControlledAcceptanceTests(unittest.TestCase):
             self.assertEqual(row["checks"],{name:"passed" for name in a.SCENARIOS})
             self.assertEqual(row["incident_after_rotation"],"passed")
             obs=row["observations"]
+            contract_profile = (comparison.Profile.COMMERCIAL if profile == "commercial_controlled_account"
+                                else comparison.Profile.DIY)
+            outcomes = {"response_released": "released", "usage_retained": "withheld",
+                        "credential_unavailable": "withheld"}
+            for step, case in (("authorized", "authorized"), ("outage", "outage"),
+                               ("fresh_recovery", "recovery"), ("wrong_leaf", "wrong_peer"),
+                               ("missing_key", "credential_unavailable")):
+                observed = obs[step]  # each case owns an independent pristine generation
+                evidence = comparison.EffectObservation(contract_profile, case, outcomes[observed["execution_outcome"]],
+                    observed["reserved_requests"], observed["application_requests"], "peer_application_request_counter")
+                self.assertEqual(comparison.evaluate(contract_profile, case, evidence)["status"], "controlled_match")
+
             self.assertEqual(obs["authorized"]["application_requests"],1)
             self.assertEqual(obs["authorized"]["cross_scope_bearer_denied"],"observed")
             self.assertEqual(obs["authorized"]["policy_denial"],"observed")

@@ -23,7 +23,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Implemented (awaiting live validation) | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Implemented (awaiting live validation) | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
-| H04.5 | Open | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
+| H04.5 | In progress (1/6 implementation increments; live validation pending) | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
 Each increment gets targeted tests, full applicable regression review, ADR or
 contract refinement as warranted, recorded validation limitations and an atomic
@@ -135,3 +135,30 @@ semantics are insufficient. Host-loopback DIY is not a container-host
 reachability guarantee. H04.5 owns cross-provider qualification; H05 owns
 configuration UI, apply/revision management and management API. Never turn H04.4
 into a dashboard credential upload or unchecked arbitrary URL proxy.
+
+## H04.5 — Cross-provider validation staged delivery
+
+The six increments below retain H04 as the formal work package. Compare
+equivalent security outcomes across independently exercised implementations,
+not identical vendor capabilities. Include the disabled default and offline
+reference separately from the two gateway candidates and both real-upstream
+profiles. Shared assertions compare scoped per-operation effects, not raw
+provider response schemas, different metering units, or readiness as proof
+of security effectiveness. Actual Docker/vendor and owner-approved upstream
+qualification remain independent of controlled implementation.
+
+| ID | Status | Scope |
+| --- | --- | --- |
+| H04.5a | Implemented (contract only) | [ADR-079](../adr/ADR-079-cross-provider-security-comparison-contract.md): closed six-profile capability/gap matrix and versioned controlled effect comparison; strict profile/case/source binding, unknown vs zero, no inherited qualification. Exercise existing independent controlled reports without changing runtime. |
+| H04.5b | Open | Shared identity/lifecycle and policy denial, exact scope/generation/route/provider isolation, cross-profile rotation and retained authority. Verify no direct bypass and no effects for denied calls; preserve historical rows. |
+| H04.5c | Open | Concurrent/reopened budget windows, upper bounds, separate byte/token/cost meters, independent effects; distinguish failed admissions, retained reservations, settlement and incident holds. |
+| H04.5d | Open | Controlled outage/recovery and transport rejection, no implicit retries/fallback, independent attempt and application counts, explicit fresh real-provider review vs same-generation gateway recovery. |
+| H04.5e | Open | Scoped credential protection, revocation and evidence sanitization, provider-specific admin/native boundary and direct/egress gaps; no raw material or unjustified Windows ACL claims. |
+| H04.5f | Open | Comparative regression/reporting, reconciliation of independent coverage, provenance and actual qualification backlog. No unmeasured inferred passes or aggregate readiness/health score. |
+
+H04.5a is not an execution or qualification feature. Its typed comparison
+contract requires trustworthy independently collected observations; controlled
+matches in a single case do not establish control effectiveness. H04.5b–f
+must prove provenance/continuity, scope isolation and retained authority in
+the trusted harnesses. H05 follows implementation of H04.5; do not obscure
+the outstanding actual runtime gates when starting management work.
