@@ -86,7 +86,7 @@ class CrossRealProfileRetentionTests(unittest.TestCase):
                 self.assertIsNone(authority.reserve(initial, fresh, raw, bearer, review).reservation)
                 denied = authority.snapshot(initial, fresh)
                 self.assertTrue(a._nothing(denied))
-                self.assertEqual((denied["reviews"], denied["destinations"], denied["key_markers"]), (0, 0))
+                self.assertEqual((denied["reviews"], denied["destinations"], denied["key_markers"]), (0, 0, 0))
                 self.assertEqual(runner.invoke(payload(), authorization="Bearer " + token).outcome,
                                  "generation_denied")
                 self.assertEqual(runner.request_count("chat"), 1)

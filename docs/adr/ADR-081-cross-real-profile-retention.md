@@ -1,6 +1,6 @@
 # ADR-081 — Controlled cross-real-profile retention
 
-- Status: Test-only candidate authored; acceptance pending
+- Status: Controlled implementation validated locally; live qualification pending
 - Date: 2026-12-29
 - Extends ADR-078, ADR-079 and ADR-080.
 
@@ -28,8 +28,7 @@ and cross-generation owner-review/claim misuse, not merely settled replay.
 
 Prior exact hosted H04.5b1 run 52569457660 passed all six required jobs.
 The executor failed to start for this authoring session, so local tests and
-workspace validation are unavailable. The candidate remains awaiting
-hosted acceptance. Run from repository root:
+workspace validation are unavailable. The authored candidate failed hosted Linux 3.13 and 3.14 (run 52643192918): both cases compared a three-counter observation with a two-item expected tuple. Corrected to (0, 0, 0), with no runtime change; both directions passed locally alongside ADR-082. Corrected hosted acceptance awaits CI. Run from repository root:
 
 ```sh
 python -m unittest tools.test_cross_real_profile_retention -v
@@ -38,6 +37,4 @@ python -m tools.validate_workspace
 
 Expected: both directional controlled cases pass, no unexpected connections,
 no historical drift, both fresh owner-review attempts denied, and no
-additional real debit or dispatch; all aggregate gates pass. Record actual
-results before marking H04.5b2a validated. Existing 1,148 passing local
-baseline is unchanged as a reported result, not a new test count.
+additional real debit or dispatch; all aggregate gates pass. The four ADR-081/082 targeted tests passed locally on Python 3.13.5. See ADR-082 for the aggregate candidate result.
