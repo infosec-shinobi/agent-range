@@ -32,11 +32,14 @@ PROVIDERS = {
 
 
 class Slot:
-    def __init__(self, case, provider, scope, generation, *, previous=None):
+    def __init__(self, case, provider, scope, generation, *, previous=None, limits=None):
         self.case = case
         self.provider = provider
         store_type, ingress_type, key, self.profile = PROVIDERS[provider]
-        self.cfg = parse(config(provider) | {"scope_id": scope, "generation": generation})
+        raw = config(provider) | {"scope_id": scope, "generation": generation}
+        if limits is not None:
+            raw["routes"][0]["limits"].update(limits)
+        self.cfg = parse(raw)
         self.store = store_type(case.directory)
         self.store.approve(self.cfg, previous=previous)
         self.auth = "Bearer " + self.store.issue(self.cfg, "agent-one")
