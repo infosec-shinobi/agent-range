@@ -49,7 +49,7 @@ remains in the operator backlog.
 - Exact previous H04.5c2 hosted run 52673861605: five required jobs passed;
   PS5.1 tools containment HTTP WinError 10053 (one error); backend passed.
   Retain required gates and historical Windows investigation, keep macOS
-  advisory unscheduled. New exact hosted CI pending.
+  advisory unscheduled. Exact H04.5d1 hosted run 52677244663 at e096283 passed all six required jobs. Both Windows tools 352 run/64 skips and backend 732 run/116 skips, zero failures/errors; prior containment/context/MCP/approval/retirement fixtures passed. Historical intermittent investigation remains open.
 
 H04.5d1 controlled implementation complete; H04.5d 1/2 and H04.5 3/6.
 Next H04.5d2 real-upstream refusal and explicit fresh recovery.
