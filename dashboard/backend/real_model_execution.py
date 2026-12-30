@@ -214,11 +214,15 @@ class ControlledRealModelExecutor:
                     or db.execute("SELECT state FROM real_credential_claims WHERE reservation_id=?",
                                   (item.reservation_id,)).fetchone() != (credential_state,)):
                 raise _Denied("execution_denied")
-            if general is not None:
-                # Check actual sealed bytes again before any application
-                # write. File deletion alone cannot undo a prior send.
+            if commercial is not None or general is not None:
+                # Revalidate both sealed credential profiles at the same
+                # pre-send boundary. File deletion alone cannot undo a prior
+                # send; explicit review revocation remains authoritative.
                 route, _ = _route_review(intent,prepared.route_id)
-                if self._credentials._resolve_general_value(intent,route,general) != (credential_state,value):
+                current = (self._credentials._resolve_general_value(intent,route,general)
+                           if general is not None else
+                           self._credentials._resolve_commercial_value(intent,route,commercial))
+                if current != (credential_state,value):
                     raise _Denied("execution_denied")
             _remaining(connection,deadline)
             connection.sendall(wire)

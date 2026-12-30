@@ -140,3 +140,16 @@ H04.5 cross-provider acceptance and H05 management are subsequent.
 Never infer live qualification from fixture success or authorize paid
 network traffic without explicit owner-provided account, key, upper tariff,
 cost/data/destination consent and fresh review.
+
+## H04.5e1 credential parity follow-up (ADR-087)
+
+[ADR-087](ADR-087-cross-real-credential-boundary.md) reproduced a local
+pre-send gap: a commercial sealed slot deleted after claim but before
+application send previously allowed the originally claimed bytes to be
+sent. The joined commercial path now independently rereads the precise
+sealed slot/root and compares it to the claimed bytes at the same
+pre-send write-locked boundary as general DIY. Deletion or mismatch denies
+application send and retains the original charge/claim. This is not
+remote account revocation, filesystem atomicity against a trusted same-UID
+owner, encryption, or a way to undo a prior send. Explicit review/approval
+revocation remains authoritative.

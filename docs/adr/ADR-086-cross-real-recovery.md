@@ -52,7 +52,7 @@ Actual operator-approved qualification remains in the backlog.
 - Exact H04.5d1 hosted run 52677244663 passed all six required jobs;
   both Windows shells passed previously intermittent cases. Preserve
   root-cause follow-ups and nonblocking macOS advisory policy.
-  New exact hosted CI pending.
+  Exact H04.5d2 hosted run 52679813347 at 92a62b7 passed all six required jobs. Both Windows tools 354 run/66 skips and backend 732 run/116 skips, zero errors/failures; earlier containment/context/MCP/approval/retirement cases passed. Historical intermittent root cause remains open.
 
 H04.5d controlled implementation complete (2/2); H04.5 4/6.
 Next H04.5e credential protection, revocation and evidence sanitization.
