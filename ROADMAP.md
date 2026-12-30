@@ -4,7 +4,7 @@
 
 **Awaiting Docker validation · [I05 — Free Lab experiment container](docs/validation-todo.md#i05--free-lab-experiment-container), [D01 — SPIRE bootstrap](docs/validation-todo.md#d01--spire-bootstrap), and [D04 — OpenBao lab](docs/validation-todo.md#d04--openbao-policy-and-revocation).**
 
-**Next build · [H04.5b2 — Real-upstream cross-profile authorization and retained authority](docs/architecture/h04-model-gateway-delivery.md#h045--cross-provider-validation-staged-delivery).** [ADR-080](docs/adr/ADR-080-cross-gateway-authority-isolation.md): H04.5b1 delivers bidirectional controlled LiteLLM/Bifrost HTTP scope and rotation trials with read-only authority and effect observations; H04.5b 1/2 implemented. H04.5 remains 1/6 complete. Exact H04.5a hosted [run 52551114428](https://github.com/infosec-shinobi/agent-range/actions/runs/52551114428) passed all six required jobs. Historical Windows fixture issues remain open; macOS advisory unscheduled. Actual vendor/runtime qualification pending. Local H04.5b1: 1148 passing, nine skipped, all eight non-Docker gates passed.
+**Next build · [H04.5b2 — Real-upstream cross-profile authorization and retained authority](docs/architecture/h04-model-gateway-delivery.md#h045--cross-provider-validation-staged-delivery).** H04.5b2a controlled cross-real-profile and synthetic-bridge retention tests authored ([ADR-081](docs/adr/ADR-081-cross-real-profile-retention.md)); awaiting hosted acceptance. Prior H04.5b1 exact hosted run 52569457660 passed all six required jobs. Local executor unavailable for b2a; do not claim a new regression baseline. After validation, H04.5b2b stale active credentials and owner-review/claim isolation. H04.5b remains 1/2 implemented.
 
 <!-- roadmap-snapshot:start -->
 **47 of 79 work packages complete (59%).**
@@ -29,7 +29,7 @@
 
 **H04.4 real upstream implementation milestones:** 5/5 implemented (🟩 🟩 🟩 🟩 🟩); H04.4b: 3/3 implemented; H04.4c: 2/2 implemented; H04.4d: 2/2 implemented (🟩 🟩); H04.4d2: 2/2 implemented (🟩 🟩); H04.4d2b: 2/2 implemented (🟩 🟩); H04.4d2b2: 2/2 implemented (🟩 🟩); H04.4d2b2b: 3/3 implemented (🟩 🟩 🟩); H04.4d2b2b3: 2/2 implemented (🟩 🟩); H04.4d2b2b3b: 2/2 implemented (🟩 🟩); H04.4e: 2/2 implemented (🟩 🟩), e1: 2/2 implemented (🟩 🟩), e1b: 2/2 implemented (🟩 🟩), e1b2: 2/2 implemented (🟩 🟩), e2 implemented; H04.4 implementation complete, live qualification pending.
 
-**H04.5 cross-provider implementation milestones:** 1/6 implemented (🟩 🟦 ⬜ ⬜ ⬜ ⬜); H04.5b 1/2 implemented (🟩 ⬜), controlled gateway trials delivered; real-upstream cross-profile trials and actual runtime qualification pending.
+**H04.5 cross-provider implementation milestones:** 1/6 implemented (🟩 🟦 ⬜ ⬜ ⬜ ⬜); H04.5b 1/2 implemented (🟩 ⬜), controlled gateway trials delivered; real-upstream cross-profile trials authored in part and awaiting validation; actual runtime qualification pending.
 
 The squares follow the work-package order in each track. Completion counts give each package equal weight.
 
