@@ -50,7 +50,7 @@ qualification. POSIX/OpenSSL-only positive tests explicitly skip elsewhere.
 - Linux x86-64 Python 3.13.5, Node 24.24.0/npm 11.21.3, pinned candidate based on 5150ac7: 1158/1167 regressions (350 tools, 732 backend, 85 frontend; nine skips, zero failures/errors), all eight automated non-Docker workspace gates passed in one run including packaged ASGI smoke. Three repeat runs (nine additional focused executions) passed. Existing Vite chunk-size and Starlette TestClient warnings remain.
 - Exact H04.5c1 hosted run 52667156839 passed all six required jobs;
   Windows historical transient investigations remain open. macOS advisory
-  unscheduled. New exact hosted validation pending.
+  unscheduled. Exact H04.5c2 hosted run 52673861605 at 0b4f300 passed five required jobs (Linux 3.13/3.14, PS7, isolated API and audit). PS5.1 tools 350 run/64 skips, one containment lifecycle fixture HTTP abort WinError 10053 at line 68; backend 732 run/116 skips passed. No gate waiver or assumed common root cause.
 
 H04.5c is complete as controlled implementation (2/2). H04.5 3/6.
 Next H04.5d independently compares outage/recovery and transport rejection.
