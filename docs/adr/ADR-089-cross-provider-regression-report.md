@@ -58,3 +58,10 @@ No schema/storage/authority change or new runtime opt-in. See the
 H04.5 implementation 6/6; parent H04 implementation delivered, awaiting actual
 qualification. Proceed to H05 configuration/management without closing
 H02 or outstanding runtime acceptance.
+
+Exact H04.5f hosted run 52814745928 at 1ad9907 passed all six required jobs;
+both Windows tools 371 run/74 skips, backend 732 run/116 skips, zero
+failures/errors. Context untrusted-body, approval invalid-payload, containment lifecycle and
+retirement audit-loss cases passed both; historical fixture
+root causes remain open, macOS advisory unscheduled. H05a1 follows in
+[ADR-090](ADR-090-scoped-model-management-intent.md).

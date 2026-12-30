@@ -73,3 +73,8 @@ or score. H04.5f owns coverage reconciliation and reporting.
 H04.5e 2/2, H04.5 5/6 controlled implementation; H04.5f next.
 
 Exact H04.5e2 hosted run 52780697079 passed all six required jobs; both Windows tools 363 run/74 skips and backend 732 run/116 skips, zero failures/errors; MCP/context/approval/retirement/containment groups each shell 75 passed/two skipped, no root-cause claim or required-gate waiver; macOS advisory unscheduled. [ADR-089](ADR-089-cross-provider-regression-report.md) delivers H04.5f.
+
+H05a1 [ADR-090](ADR-090-scoped-model-management-intent.md) leaves this
+limitation unchanged. The [H05a3 plan](../architecture/h05-model-gateway-management.md)
+requires explicit integrity design, fresh sealed staging and compatibility
+review before managed apply/restart; no silent sealing of legacy bundles.
