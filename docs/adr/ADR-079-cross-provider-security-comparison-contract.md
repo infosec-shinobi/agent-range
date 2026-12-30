@@ -80,3 +80,8 @@ H04.5b is next; H04.5a does not close H04, qualify a gateway, approve
 credentials or enable model use. H05 configuration and management remains
 separate. The baseline still requires no LLM. See the
 [validation backlog](../validation-todo.md#h03h05--i08--optional-live-model-provider-acceptance).
+
+H04.5e2 ([ADR-088](ADR-088-cross-gateway-credential-and-portable-evidence.md))
+adds explicit candidate service/admin/owner integrity gaps and controlled
+portable projection regressions; private scope-bound diagnostics are not
+portable reports. No actual qualification or authority semantics change.

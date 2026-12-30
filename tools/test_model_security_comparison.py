@@ -118,7 +118,7 @@ class ComparisonTests(unittest.TestCase):
             foreign = TrustedAgent("other", GEN, "agent-one", True)
             decision = RoutePolicyDecision("lab-one", GEN, "agent-one", "chat", True)
             denied = RoutePolicyDecision("lab-one", GEN, "agent-one", "chat", False)
-            raw = b'{"route_id":"chat","prompt":"hello","max_output_tokens":10}'
+            raw = b'{"route_id":"chat","prompt":"private-offline-prompt","max_output_tokens":10}'
             profile = c.Profile.OFFLINE
 
             def sample():
@@ -136,4 +136,40 @@ class ComparisonTests(unittest.TestCase):
                             "route_denied": "denied"}
                 evidence = c.EffectObservation(profile, case, outcomes[response.outcome],
                     after[0]-before[0], after[1]-before[1], "fixture_dispatch_counter")
-                self.assertEqual(c.evaluate(profile, case, evidence)["status"], "controlled_match")
+                report = c.evaluate(profile, case, evidence)
+                self.assertEqual(report["status"], "controlled_match")
+                encoded = json.dumps(report)
+                for value in (cfg.scope_id, cfg.generation, "agent-one", "private-offline-prompt", str(path)):
+                    self.assertFalse(value in encoded)
+                if response.response is not None:
+                    self.assertFalse(response.response.text in encoded)
+
+    def test_portable_projection_closed_for_every_profile(self):
+        from dataclasses import replace
+        import secrets
+
+        private = "private-" + secrets.token_hex(16)
+        for profile in c.Profile:
+            source = c.catalog()["profiles"][profile.value]["effect_source"]
+            sample = c.CounterSample(profile, private, secrets.token_hex(16), "private-route",
+                                     secrets.token_hex(16), secrets.token_hex(16), source, 0, 0)
+            after = replace(sample, debits=1, effects=1)
+            report = c.compare_samples(profile, "authorized", "released", sample, after)
+            public = {"schema_version", "profile", "scenario", "effect_source", "meter", "qualification", "status"}
+            if profile is c.Profile.DISABLED:
+                self.assertEqual(report["status"], "invalid_observation")
+                self.assertEqual(c.evaluate(profile, "authorized", None)["status"], "not_applicable")
+            else:
+                self.assertEqual(report["status"], "controlled_match")
+                public.add("observed")
+                self.assertEqual(report["observed"], {"outcome": "released", "debit_delta": 1, "effect_delta": 1})
+            self.assertEqual(set(report), public)
+            for value in (sample.scope, sample.generation, sample.route, sample.epoch, sample.authority_epoch):
+                self.assertFalse(value in json.dumps(report))
+            for malformed in (replace(after, effect_source=private), replace(after, scope=private + "/key"),
+                              replace(after, debits=private), replace(after, generation=private)):
+                rejected = c.compare_samples(profile, "authorized", private, sample, malformed)
+                self.assertEqual(rejected["status"], "invalid_observation")
+                self.assertFalse(private in json.dumps(rejected))
+                self.assertNotIn("observed", rejected)
+            self.assertEqual(report["qualification"], "not_assessed")

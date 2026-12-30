@@ -31,8 +31,10 @@ KEY = b"sk-bf-" + b"a" * 48
 class BifrostGatewayFixture:
     """Independent protocol stand-in translating a fixed provider-qualified name."""
 
-    def __init__(self, port):
+    def __init__(self, port, *, gateway_key=KEY, upstream_key=UPSTREAM_KEY):
         self.port = port
+        self.gateway_key = gateway_key
+        self.upstream_key = upstream_key
         self.calls = 0
         self.health_calls = 0
         self.mode = "normal"
@@ -79,7 +81,7 @@ class BifrostGatewayFixture:
             return
         self.calls += 1
         if (path != b"/v1/chat/completions" or scope["method"] != "POST"
-                or auth != [b"Bearer " + KEY] or scope["query_string"]):
+                or auth != [b"Bearer " + self.gateway_key] or scope["query_string"]):
             await self.reply(send, 401, b"{}")
             return
         raw = bytearray()
@@ -109,7 +111,7 @@ class BifrostGatewayFixture:
         request["model"] = "fixture-chat"
         async with httpx.AsyncClient(trust_env=False, follow_redirects=False, timeout=2) as upstream:
             response = await upstream.post(f"http://127.0.0.1:{self.port}/v1/chat/completions",
-                json=request, headers={"authorization": b"Bearer " + UPSTREAM_KEY})
+                json=request, headers={"authorization": b"Bearer " + self.upstream_key})
         result = response.json()
         if self.mode == "wrong_model":
             result["model"] = "openai/fixture-chat"

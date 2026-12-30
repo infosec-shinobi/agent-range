@@ -55,8 +55,26 @@ class InputTests(unittest.TestCase):
                      "controlled private POSIX files and OpenSSL required")
 class ControlledAcceptanceTests(unittest.TestCase):
     def test_actual_both_profiles_and_independent_effects(self):
-        report=a.run_controlled()
+        private = []
+        provision, activate = a._Authority.provision, a._Authority.activate
+
+        def capture_provision(authority, profile, intent, review, key):
+            path = provision(authority, profile, intent, review, key)
+            private.extend((key.decode("ascii"), review.binding, str(path),
+                            intent.config.scope_id, intent.config.generation))
+            return path
+
+        def capture_activate(authority, intent, previous=None):
+            bearer = activate(authority, intent, previous=previous)
+            private.append(bearer)
+            return bearer
+
+        with patch.object(a._Authority, "provision", capture_provision), patch.object(a._Authority, "activate", capture_activate):
+            report=a.run_controlled()
         self.assertTrue(report["passed"],report)
+        self.assertTrue(private)
+        for value in private:
+            self.assertFalse(value in json.dumps(report), "private real acceptance material reflected")
         self.assertEqual(report["qualification"],"not_assessed")
         self.assertEqual(report["availability"],"controlled_fixture")
         self.assertEqual(report["cross_profile_retention"],"passed")

@@ -52,8 +52,10 @@ def running(app):
 
 
 class GatewayFixture:
-    def __init__(self, cfg):
-        self.upstream = SyntheticUpstream(cfg, UPSTREAM_KEY)
+    def __init__(self, cfg, *, gateway_key=KEY, upstream_key=UPSTREAM_KEY):
+        self.gateway_key = gateway_key
+        self.upstream_key = upstream_key
+        self.upstream = SyntheticUpstream(cfg, upstream_key)
         self.calls = []
         self.mode = "normal"
 
@@ -63,13 +65,13 @@ class GatewayFixture:
             return
         headers = scope["headers"]
         self.calls.append((scope["raw_path"], [v for k, v in headers if k == b"authorization"]))
-        if self.calls[-1] != (b"/v1/chat/completions", [b"Bearer " + KEY]):
+        if self.calls[-1] != (b"/v1/chat/completions", [b"Bearer " + self.gateway_key]):
             await send({"type": "http.response.start", "status": 401, "headers": []})
             await send({"type": "http.response.body", "body": b""})
             return
         mode = self.mode
         if mode == "normal" or mode in ("usage", "content"):
-            scope = dict(scope, headers=[(k, b"Bearer " + UPSTREAM_KEY if k == b"authorization" else v)
+            scope = dict(scope, headers=[(k, b"Bearer " + self.upstream_key if k == b"authorization" else v)
                                          for k, v in headers])
             async def modify(event):
                 if mode != "normal" and event["type"] == "http.response.start":

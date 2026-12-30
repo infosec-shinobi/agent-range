@@ -54,7 +54,7 @@ qualification remains in the backlog.
 - Linux x86-64 Python 3.13.5, Node 24.24.0/npm 11.21.3, pinned candidate based on 92a62b7, validated 2026-12-30: 1167/1176 regressions (359 tools, 732 backend, 85 frontend; nine skips, zero failures/errors), all eight automated non-Docker workspace gates passed in one run including packaged ASGI smoke. Three repeat runs (15 additional focused executions) passed in the restored environment. Existing Vite chunk-size and Starlette TestClient warnings remain.
 - Exact prior H04.5d2 hosted run 52679813347 passed all six required jobs.
   Both Windows shells passed prior intermittent cases; keep investigations
-  open and macOS advisory unscheduled. New exact hosted CI pending.
+  open and macOS advisory unscheduled. Exact H04.5e1 hosted run 52760954605 passed all six required jobs; both Windows tools 359 run/71 skips, backend 732 run/116 skips, zero failures/errors. Context and retirement cases passed; historical Windows MCP/context/approval/retirement/containment investigations remain open, macOS advisory unscheduled.
 
 H04.5e 1/2, H04.5 4/6 controlled implementation. Next e2 gateway
 credential/admin boundaries and portable evidence sanitization.
