@@ -41,7 +41,7 @@ same owned ledger, not process/power-loss qualification or tamper recovery.
 - Prior exact hosted run 52661756461: both Linux versions, isolated API
   and audit passed; PS5.1 multi-lab history setup and PS7 context HTTP
   abort failed. Preserve required gates and Windows investigation.
-  macOS advisory remains unscheduled; corrected candidate CI pending.
+  macOS advisory remains unscheduled. Exact H04.5c1 hosted run 52667156839 at 5150ac7 passed all six required jobs, including both Windows shells. Both Windows logs show 347 tools (61 skips), 732 backend (116 skips); previously intermittent MCP/context/approval/retirement and multi-lab history fixtures passed. Reproduction and root cause remain open.
 
 H04.5c1 is controlled implementation only. Real provider/account and
 native metering, Docker gateways, private-host egress and Windows actual
