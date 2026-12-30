@@ -23,7 +23,7 @@ implemented; subsequent hosted baseline includes its regression suite, while act
 | H04.2 | Implemented (awaiting live validation) | LiteLLM pinned optional profile and security assertions ([staged delivery below](#h042--litellm-staged-delivery)) | Confirm actual pinned version/config, synthetic upstream only; independently prove readiness, identity/policy denials, authorized routing, request/token budget enforcement, no bypass, sanitized telemetry, outage/recovery and cleanup. |
 | H04.3 | Implemented (awaiting live validation) | Bifrost pinned optional profile and equivalent assertions ([staged delivery](#h043--bifrost-staged-delivery)) | Repeat same scoped assertion contract without assuming LiteLLM endpoint semantics; document observed differences, no synthetic-to-real fallback. |
 | H04.4 | Implemented (awaiting live validation) | Commercial BYOK and DIY/self-hosted upstreams | Implement opt-in route consent, scoped server-side reference resolution, atomic budget reservations and reconciliation, TLS/destination restrictions, deadlines and sanitized results. Test with controlled local upstreams; actual commercial calls only with owner's scoped key, explicit cost approval and reviewed provider config. |
-| H04.5 | In progress (5/6 implementation increments; live validation pending) | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
+| H04.5 | Implemented (6/6; live validation pending) | Cross-provider security, failure-mode and isolation validation | Same scenario/evidence definitions against both pinned providers, independent actual effects, denial/outage/recovery, route and project separation, restart/concurrent budget checks, zero unintended outbound requests, evidence redaction and scoped cleanup; track unexecuted real-provider and Docker acceptance. |
 
 Each increment gets targeted tests, full applicable regression review, ADR or
 contract refinement as warranted, recorded validation limitations and an atomic
@@ -164,7 +164,7 @@ qualification remain independent of controlled implementation.
 | H04.5e | Implemented (2/2; controlled only) | Scoped credential protection, revocation and evidence sanitization, provider-specific admin/native boundary and direct/egress gaps; no raw material or unjustified Windows ACL claims. |
 | H04.5e1 | Implemented (controlled) | [ADR-087](../adr/ADR-087-cross-real-credential-boundary.md): cross/same-profile substitution of sealed sibling slots, exact review and scope binding, continuous pre-send sealed credential check (commercial gap fixed), revocation, retained charge, neighbor isolation and replay denial. |
 | H04.5e2 | Implemented (controlled) | [ADR-088](../adr/ADR-088-cross-gateway-credential-and-portable-evidence.md): staged cross/same-provider role checks, independent direct/authorized effects, master vs virtual/admin candidate gaps, trusted owner coherent key substitution limitation, six-profile closed portable projection and actual report sanitization; native/egress/ACL remain unqualified. |
-| H04.5f | Next | Comparative regression/reporting, reconciliation of independent coverage, provenance and actual qualification backlog. No unmeasured inferred passes or aggregate readiness/health score. |
+| H04.5f | Implemented (controlled) | [ADR-089](../adr/ADR-089-cross-provider-regression-report.md): [explicit controlled comparative report](h04-cross-provider-regression-report.md), fixed named regression witnesses, profile-specific capability/applicability, limited local revision provenance and non-inherited live qualification backlog. No unmeasured inferred passes or aggregate readiness/health score. |
 
 H04.5a is not an execution or qualification feature. Its typed comparison
 contract requires trustworthy independently collected observations; controlled
@@ -172,3 +172,6 @@ matches in a single case do not establish control effectiveness. H04.5b–f
 must prove provenance/continuity, scope isolation and retained authority in
 the trusted harnesses. H05 follows implementation of H04.5; do not obscure
 the outstanding actual runtime gates when starting management work.
+
+H04 implementation is delivered (H04.5 6/6); formal H04 remains awaiting
+actual validation. H05 may proceed independently with no new default enabled.

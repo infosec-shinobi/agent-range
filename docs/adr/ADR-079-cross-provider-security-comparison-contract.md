@@ -85,3 +85,7 @@ H04.5e2 ([ADR-088](ADR-088-cross-gateway-credential-and-portable-evidence.md))
 adds explicit candidate service/admin/owner integrity gaps and controlled
 portable projection regressions; private scope-bound diagnostics are not
 portable reports. No actual qualification or authority semantics change.
+
+H04.5f ([ADR-089](ADR-089-cross-provider-regression-report.md)) reconciles the
+fixed named controlled regression witnesses without changing the original
+case evaluator or inheriting qualification.
