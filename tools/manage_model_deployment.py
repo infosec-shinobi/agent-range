@@ -130,12 +130,8 @@ def _mounts(root, scope, gen, service):
 
 
 @contextmanager
-def _profile_review(root, scope, generation, provider="litellm", *, check_seal=False):
-    """Keep exact role bytes, scope binding and current approval in one transaction.
-
-    Legacy H04 calls deliberately retain consistency-only semantics. H05 always
-    requests seal review and holds this context across the canonical record check.
-    """
+def _profile_authority(root, scope, generation, provider="litellm"):
+    """Resolve the exact protected synthetic profile inside its authority lock."""
     _scope(scope,generation)
     root = Path(root).absolute()
     if (root.resolve(strict=True) != root or root.is_relative_to(ROOT)
@@ -149,6 +145,18 @@ def _profile_review(root, scope, generation, provider="litellm", *, check_seal=F
         checked_scope, binding = profile._check_locked(db)
         if checked_scope != scope:
             _fail("profile_binding_denied")
+        yield root, binding, profile, store, db, alias_pattern
+
+
+@contextmanager
+def _profile_review(root, scope, generation, provider="litellm", *, check_seal=False):
+    """Keep exact role bytes, scope binding and current approval in one transaction.
+
+    Legacy H04 calls deliberately retain consistency-only semantics. H05 always
+    requests seal review and holds this context across the canonical record check.
+    """
+    with _profile_authority(root, scope, generation, provider) as (
+            root, binding, profile, store, db, alias_pattern):
         if check_seal:
             config, sealed = profile._load_for_review(db, scope, generation, binding)
         else:

@@ -81,3 +81,5 @@ closed redaction, resource identity and no mutations. Actual native Docker
 inventory, race behavior against independently changed Docker resources,
 Windows ACL and live readiness/qualification remain open. No additional
 Docker permission is granted to the dashboard. Managed apply remains blocked.
+
+H05b2 now composes this boundary in [ADR-096](ADR-096-joined-model-management-state.md); the joined report is not a lifecycle permit.

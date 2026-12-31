@@ -41,12 +41,16 @@ class RegisteredIdentity:
     daemon: str
     project: str
 
-    @classmethod
-    def from_row(cls, registry, row):
+    @staticmethod
+    def registry_provenance(registry):
         def identity(path):
             item = _identity(path)
             return item["path"], item["device"], item["inode"]
-        return cls(identity(registry.path), identity(registry.db), row["scope"],
+        return identity(registry.path), identity(registry.db)
+
+    @classmethod
+    def from_row(cls, registry, row):
+        return cls(*cls.registry_provenance(registry), row["scope"],
                    row["provider"], row["generation"], row["lease"], row["root"],
                    row["binding"], row["daemon"], row["project"])
 
@@ -64,6 +68,7 @@ class DeploymentSnapshot:
     networks: tuple[str, ...] = ()
     container_ids: tuple[tuple[str, str], ...] = ()
     network_ids: tuple[tuple[str, str], ...] = ()
+    registry_provenance: tuple | None = None
 
     def summary(self, *, monotonic=time.monotonic):
         """Same capture never becomes fresh again on reread or wall-clock rollback."""
@@ -149,10 +154,12 @@ def capture(registry_root: Path, *, scope: str, engine_factory=None,
     offline_selection(scope)  # validate independent scope, not a request body
     tick, checked = monotonic(), wall()
 
+    provenance = None
+
     def record(registration, identity=None, result="unavailable", services=(), networks=(),
                container_ids=(), network_ids=()):
         return DeploymentSnapshot(scope, registration, identity, result, checked, tick,
-                                  services, networks, container_ids, network_ids)
+                                  services, networks, container_ids, network_ids, provenance)
 
     try:
         d._posix()
@@ -160,6 +167,7 @@ def capture(registry_root: Path, *, scope: str, engine_factory=None,
         with registry.locked() as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("BEGIN")
+            provenance = RegisteredIdentity.registry_provenance(registry)
             try:
                 row = registry._row(db, scope)
             except d.DeploymentError as error:

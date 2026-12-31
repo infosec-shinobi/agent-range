@@ -80,3 +80,5 @@ H05b1 [ADR-095](ADR-095-independent-gateway-deployment-inventory.md) adds a
 separate read-only registered-resource capture independent of desired state and
 approval; it is not a canonical verification result. H05b2 must compare current
 private provenance before joining; no lifecycle authorization.
+
+H05b2 now composes this boundary in [ADR-096](ADR-096-joined-model-management-state.md); the joined report is not a lifecycle permit.

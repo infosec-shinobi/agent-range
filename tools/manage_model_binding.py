@@ -60,6 +60,27 @@ def _disjoint(*paths):
                 _deny()
 
 
+def _canonical_record(registry, store, root, scope, row, store_binding, authority_binding):
+    """Exact private enrollment bytes shared by verification and read-only view."""
+    record = {
+        "schema_version": 1, "scope": scope,
+        "owner_uid": os.getuid(),
+        "registry": _identity(registry.path),
+        "registry_db": _identity(registry.db),
+        "selection": _identity(store._root),
+        "selection_binding": store_binding,
+        "authority_root": _identity(root),
+        "authority_db": _identity(root/"authority"/"model-approvals.sqlite"),
+        "authority_binding": authority_binding,
+        "daemon_binding": row["daemon"],
+        "project": row["project"],
+    }
+    raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if len(raw) > _MAX_BINDING:
+        _deny()
+    return raw
+
+
 def review(registry_root: Path, selection_root: Path, *, scope: str,
            enroll: bool = False, expected_revision: int | None = None) -> RegisteredSelection:
     """Explicit one-time enrollment or read-only current registered join.
@@ -103,22 +124,8 @@ def review(registry_root: Path, selection_root: Path, *, scope: str,
                                      check_seal=True) as (verified_root, authority_binding, sealed):
                     if verified_root != root or authority_binding != row["binding"]:
                         _deny()
-                    record = {
-                        "schema_version": 1, "scope": scope,
-                        "owner_uid": os.getuid(),
-                        "registry": _identity(registry.path),
-                        "registry_db": _identity(registry.db),
-                        "selection": _identity(store._root),
-                        "selection_binding": store_binding,
-                        "authority_root": _identity(root),
-                        "authority_db": _identity(root/"authority"/"model-approvals.sqlite"),
-                        "authority_binding": authority_binding,
-                        "daemon_binding": row["daemon"],
-                        "project": row["project"],
-                    }
-                    raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
-                    if len(raw) > _MAX_BINDING:
-                        _deny()
+                    raw = _canonical_record(registry, store, root, scope, row,
+                                            store_binding, authority_binding)
                     path = registry.path / f"management-{scope}.json"
                     if enroll:
                         # Exclusive file; no overwrite/adopt/recovery if interrupted.
