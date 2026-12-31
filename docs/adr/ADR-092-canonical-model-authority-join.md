@@ -74,3 +74,8 @@ Windows lanes tools 372 run/75 skips and backend 752 run/127 skips, zero
 failures/errors. Retirement adapter and unsupported-platform denial passed
 both; no historical root-cause claim or gate waiver. New exact hosted CI
 pending, macOS advisory unscheduled. H05a3b next.
+
+
+H05a3b [ADR-093](ADR-093-generation-bound-gateway-bundle-seals.md) implements
+explicit fresh sealed staging. The canonical join still reports blocked_unsealed
+until H05a3c integrates current registered-generation seal verification.

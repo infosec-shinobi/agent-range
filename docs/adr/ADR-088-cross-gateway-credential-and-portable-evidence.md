@@ -84,3 +84,9 @@ canonical registered authority join but explicitly retains blocked_unsealed.
 A controlled test reproduces coordinated key-copy replacement passing legacy
 role checks; no managed eligibility. H05a3b/c own fresh sealed staging and
 managed verification before apply/restart.
+
+
+H05a3b [ADR-093](ADR-093-generation-bound-gateway-bundle-seals.md) adds explicit
+fresh sealed staging and standalone exact-byte verification for both candidates.
+Paired key replacement is denied by the sealed check; legacy H04 consistency
+remains unchanged. Managed lifecycle verification/rotation acceptance is H05a3c.

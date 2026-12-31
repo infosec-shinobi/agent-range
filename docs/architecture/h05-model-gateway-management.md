@@ -13,7 +13,7 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | --- | --- | --- |
 | H05a1 | Implemented (pure contract) | [ADR-090](../adr/ADR-090-scoped-model-management-intent.md): scope-bound closed selection, explicit synthetic opt-in, revision precondition, no effects; reject foreign scopes and arbitrary fields. |
 | H05a2 | Implemented (local POSIX owner store) | [ADR-091](../adr/ADR-091-protected-model-selection-store.md): protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
-| H05a3 | In progress (1/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
+| H05a3 | In progress (2/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
 | H05b1 | Planned | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
 | H05b2 | Planned | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
 | H05c1 | Planned | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
@@ -109,8 +109,8 @@ further if necessary after inspecting those enforcement boundaries.
 | H05a3 subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05a3a | Implemented | [ADR-092](../adr/ADR-092-canonical-model-authority-join.md): explicit canonical enrollment in protected registry directory and read-only registered candidate join; always blocked for managed apply. |
-| H05a3b | Next | Versioned private role-byte commitments tied to exact authority/generation during fresh staging; no legacy adoption. Review compatibility and failure recovery before implementation. |
-| H05a3c | Planned | Revalidation and stale/mismatched/unsealed/rotation/retained history acceptance before managed use. |
+| H05a3b | Implemented | [ADR-093](../adr/ADR-093-generation-bound-gateway-bundle-seals.md): explicit private authority-side versioned commitment, reserved fresh generation, exact role-byte verification; no legacy adoption. |
+| H05a3c | Next | Revalidation and stale/mismatched/unsealed/rotation/retained history acceptance before managed use. |
 
 ### H05a3a terminal workflow
 
@@ -127,3 +127,22 @@ H04/H05 tools. Enroll is exclusive, inspect is read-only; do not delete or
 recreate a binding as recovery. The join is observation of local registered
 metadata and staged approval, never a deployment permit. No raw binding
 material is exposed; managed apply remains blocked until H05a3b/c.
+
+
+### H05a3b terminal workflow
+
+Explicitly choose a fresh, owner-reviewed synthetic configuration with a newly
+generated generation ID. Use the existing dedicated private H04 profile root:
+
+```bash
+python -m tools.manage_model_profile --root /private/profile --provider litellm stage-sealed /private/fresh-config.json
+python -m tools.manage_model_profile --root /private/profile --provider litellm verify-sealed lab-one YOUR_NEW_GENERATION
+```
+
+Select `bifrost` explicitly for its own reviewed synthetic configuration.
+Sealed staging never approves or starts anything; verification checks private
+role bytes only. Existing legacy stage/verify is not sealed. Failed or partial
+reserved generation cannot be reused even if its files are removed; choose a
+fresh generation and preserve the authority. H05a3c must independently join and
+revalidate sealed/current/registered state before any future managed effect.
+See ADR-093 for the optional table, crash boundaries and limitations.

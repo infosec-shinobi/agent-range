@@ -4,6 +4,7 @@ One authority per private root, immutable per-scope/generation staging.
 Only explicitly selected role directories are intended for later mounts.
 """
 from dataclasses import asdict
+import hashlib
 import hmac
 import json
 import os
@@ -27,6 +28,29 @@ _GENERATION = re.compile(r"[0-9a-f]{32}", re.ASCII)
 _GATEWAY = re.compile(rb"sk-[A-Za-z0-9_-]{43}")
 _UPSTREAM = re.compile(rb"[A-Za-z0-9_-]{43}")
 _COMPLETE = b"profile-staged-v1\n"
+_SEAL_VERSION = 1
+_SEAL_TABLE = "profile_bundle_seals"
+
+
+def _seal_table(db):
+    marker = db.execute("SELECT type FROM sqlite_master WHERE name=?", (_SEAL_TABLE,)).fetchall()
+    if marker not in ([], [("table",)]):
+        raise ProfileError("profile_seal_denied")
+    return bool(marker)
+
+
+def _seal_digest(binding, provider, scope, generation, material):
+    # Domain and length framing prevent cross-role, provider or generation reuse.
+    digest = hashlib.sha256()
+    def add(value):
+        digest.update(len(value).to_bytes(8, "big"))
+        digest.update(value)
+    for value in ("agent-range/profile-bundle-seal/v1", binding, provider, scope, generation):
+        add(value.encode("ascii"))
+    for name, raw in sorted(material.items()):
+        add(name.encode("ascii"))
+        add(raw)
+    return digest.hexdigest()
 
 
 class ProfileError(ValueError):
@@ -106,6 +130,7 @@ class ModelProfile:
     _gateway_pattern = _GATEWAY
     _gateway_size = 46
     _store = ApprovalStore
+    _seal_provider = "litellm"
 
     @staticmethod
     def _new_gateway_key():
@@ -173,44 +198,133 @@ class ModelProfile:
             raise ProfileError("profile_config_denied")
         return self._bundles / scope / generation
 
+    def _fresh_generation(self, db, config):
+        if (db.execute("SELECT 1 FROM approvals WHERE scope=? AND generation=?",
+                       (config.scope_id, config.generation)).fetchone()
+                or (_seal_table(db) and db.execute(
+                    "SELECT 1 FROM profile_bundle_seals WHERE scope=? AND generation=?",
+                    (config.scope_id, config.generation)).fetchone())):
+            raise ProfileError("generation_conflict")
+
+    def _material(self, config):
+        gateway = self._new_gateway_key()
+        upstream = secrets.token_urlsafe(32).encode("ascii")
+        return {
+            "ingress/route.json": _canonical(config),
+            "upstream/route.json": _canonical(config),
+            "gateway/model.json": self._model_payload(config),
+            "ingress/gateway.key": gateway,
+            "gateway/gateway.key": gateway,
+            "gateway/upstream.key": upstream,
+            "upstream/upstream.key": upstream,
+        }
+
+    def _write_material(self, bundle, material):
+        try:
+            _mkdir(bundle.parent)
+        except FileExistsError:
+            _directory(bundle.parent)
+        # A partial or complete generation is never overwritten or resumed.
+        _mkdir(bundle)
+        for role in _ROLES:
+            _mkdir(bundle / role)
+        for name, raw in material.items():
+            _write(bundle / name, raw)
+
     def stage(self, raw: bytes) -> GatewayConfig:
-        """Stage only; no identity, route grant, approval or dispatch."""
+        """Legacy H04 stage only; no identity, route grant, approval or dispatch."""
         _platform()
         config = self._parse_config(raw)
         try:
             if self._check() != config.scope_id:
                 raise ProfileError("profile_config_denied")
-            # Retained ledger history also prevents re-staging an approved
-            # generation if its role directory was removed. Serialize with CAS.
             with ApprovalStore(self._authority)._transaction() as db:
-                if db.execute("SELECT 1 FROM approvals WHERE scope=? AND generation=?",
-                              (config.scope_id, config.generation)).fetchone():
-                    raise ProfileError("generation_conflict")
+                self._fresh_generation(db, config)
                 bundle = self._path(config.scope_id, config.generation)
-                try:
-                    _mkdir(bundle.parent)
-                except FileExistsError:
-                    _directory(bundle.parent)
-                # A partial or complete generation is never overwritten or resumed.
-                _mkdir(bundle)
-                for role in _ROLES:
-                    _mkdir(bundle / role)
-                gateway = self._new_gateway_key()
-                upstream = secrets.token_urlsafe(32).encode("ascii")
-                for role in ("ingress", "upstream"):
-                    _write(bundle / role / "route.json", _canonical(config))
-                _write(bundle / "gateway" / "model.json", self._model_payload(config))
-                for role in ("ingress", "gateway"):
-                    _write(bundle / role / "gateway.key", gateway)
-                for role in ("gateway", "upstream"):
-                    _write(bundle / role / "upstream.key", upstream)
-                # Publish last; partial state remains unusable even after process exit.
+                self._write_material(bundle, self._material(config))
                 _write(bundle / "complete", _COMPLETE)
                 return self._load(config.scope_id, config.generation)
         except (OSError, ApprovalError):
             raise ProfileError("profile_storage_denied") from None
 
-    def _load(self, scope, generation):
+    def _seal_binding(self, db, scope):
+        rows = db.execute("SELECT scope,binding FROM profile_scope").fetchall()
+        if (len(rows) != 1 or rows[0][0] != scope or type(rows[0][1]) is not str
+                or not _GENERATION.fullmatch(rows[0][1])):
+            raise ProfileError("profile_seal_denied")
+        return rows[0][1]
+
+    def stage_sealed(self, raw: bytes) -> GatewayConfig:
+        """Explicit fresh staging; reserve before bytes, never adopt existing material."""
+        _platform()
+        config = self._parse_config(raw)
+        scope, generation = config.scope_id, config.generation
+        try:
+            if self._check() != scope:
+                raise ProfileError("profile_config_denied")
+            bundle = self._path(scope, generation)
+            store = ApprovalStore(self._authority)
+            with store._transaction() as db:
+                self._fresh_generation(db, config)
+                try:
+                    bundle.lstat()
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise ProfileError("generation_conflict")
+                binding = self._seal_binding(db, scope)
+                if not _seal_table(db):
+                    # Optional profile-specific extension; existing approval
+                    # versions and unrelated real-profile migrations stay intact.
+                    db.execute("""CREATE TABLE profile_bundle_seals (
+                        scope TEXT NOT NULL, generation TEXT NOT NULL,
+                        version INTEGER NOT NULL, binding TEXT NOT NULL,
+                        provider TEXT NOT NULL, commitment TEXT,
+                        PRIMARY KEY(scope,generation))""")
+                db.execute("INSERT INTO profile_bundle_seals VALUES (?,?,?,?,?,NULL)",
+                           (scope, generation, _SEAL_VERSION, binding, self._seal_provider))
+            # Committed tombstone survives interruption and removal of partial files.
+            material = self._material(config)
+            self._write_material(bundle, material)
+            commitment = _seal_digest(binding, self._seal_provider, scope, generation, material)
+            with store._transaction() as db:
+                if (self._seal_binding(db, scope) != binding or not _seal_table(db)
+                        or db.execute("SELECT version,binding,provider,commitment FROM profile_bundle_seals "
+                                      "WHERE scope=? AND generation=?", (scope, generation)).fetchall()
+                        != [(_SEAL_VERSION, binding, self._seal_provider, None)]):
+                    raise ProfileError("profile_seal_denied")
+                db.execute("UPDATE profile_bundle_seals SET commitment=? WHERE scope=? AND generation=?",
+                           (commitment, scope, generation))
+            # Never publish even a legacy-readable completion marker before commit.
+            _write(bundle / "complete", _COMPLETE)
+            return self.load_sealed(scope, generation)
+        except (OSError, ApprovalError):
+            raise ProfileError("profile_storage_denied") from None
+
+    def load_sealed(self, scope, generation) -> GatewayConfig:
+        """Check exact bytes against a private committed seal; not approval or eligibility."""
+        try:
+            if self._check() != scope:
+                raise ProfileError("profile_config_denied")
+            with ApprovalStore(self._authority)._transaction() as db:
+                binding = self._seal_binding(db, scope)
+                if not _seal_table(db):
+                    raise ProfileError("profile_seal_denied")
+                rows = db.execute("SELECT version,binding,provider,commitment FROM profile_bundle_seals "
+                                  "WHERE scope=? AND generation=?", (scope, generation)).fetchall()
+                if (len(rows) != 1 or rows[0][:3] != (_SEAL_VERSION, binding, self._seal_provider)
+                        or type(rows[0][3]) is not str or not re.fullmatch(r"[0-9a-f]{64}", rows[0][3])):
+                    raise ProfileError("profile_seal_denied")
+                material = {}
+                config = self._load(scope, generation, material=material)
+                if not hmac.compare_digest(rows[0][3], _seal_digest(
+                        binding, self._seal_provider, scope, generation, material)):
+                    raise ProfileError("profile_seal_denied")
+                return config
+        except (OSError, ApprovalError):
+            raise ProfileError("profile_storage_denied") from None
+
+    def _load(self, scope, generation, *, material=None):
         bundle = self._path(scope, generation)
         _directory(bundle.parent)
         _directory(bundle)
@@ -223,19 +337,25 @@ class ModelProfile:
             _directory(directory)
             if set(p.name for p in directory.iterdir()) != names:
                 raise ProfileError("profile_storage_denied")
-        raw = _read(bundle / "ingress" / "route.json", MAX_CONFIG_BYTES)
+        def read(role, name, maximum):
+            raw = _read(bundle / role / name, maximum)
+            if material is not None:
+                material[f"{role}/{name}"] = raw
+            return raw
+
+        raw = read("ingress", "route.json", MAX_CONFIG_BYTES)
         config = self._parse_config(raw)
         if (scope, generation) != (config.scope_id, config.generation):
             raise ProfileError("profile_config_denied")
         if (raw != _canonical(config)
-                or _read(bundle / "upstream" / "route.json", MAX_CONFIG_BYTES) != raw
-                or _read(bundle / "gateway" / "model.json", MAX_CONFIG_BYTES) != self._model_payload(config)):
+                or read("upstream", "route.json", MAX_CONFIG_BYTES) != raw
+                or read("gateway", "model.json", MAX_CONFIG_BYTES) != self._model_payload(config)):
             raise ProfileError("profile_config_denied")
-        gateway = _read(bundle / "ingress" / "gateway.key", self._gateway_size)
-        upstream = _read(bundle / "upstream" / "upstream.key", 43)
+        gateway = read("ingress", "gateway.key", self._gateway_size)
+        upstream = read("upstream", "upstream.key", 43)
         if (not self._gateway_pattern.fullmatch(gateway) or not _UPSTREAM.fullmatch(upstream)
-                or not hmac.compare_digest(gateway, _read(bundle / "gateway" / "gateway.key", self._gateway_size))
-                or not hmac.compare_digest(upstream, _read(bundle / "gateway" / "upstream.key", 43))
+                or not hmac.compare_digest(gateway, read("gateway", "gateway.key", self._gateway_size))
+                or not hmac.compare_digest(upstream, read("gateway", "upstream.key", 43))
                 or hmac.compare_digest(self._gateway_material(gateway), upstream)):
             raise ProfileError("profile_credential_denied")
         return config

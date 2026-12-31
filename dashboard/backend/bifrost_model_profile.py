@@ -34,6 +34,7 @@ class BifrostModelProfile(ModelProfile):
     _gateway_pattern = _BIFROST_KEY
     _gateway_size = 54
     _store = BifrostApprovalStore
+    _seal_provider = "bifrost"
 
     @staticmethod
     def _new_gateway_key():
