@@ -74,3 +74,9 @@ complete; H05b1 independent deployment/inventory projection next.
 Six new focused joined verification tests; 67 combined profile, seal,
 management and H04 deployment regressions passed on Linux Python 3.13.5.
 Full workspace and hosted CI recorded in session log and validation backlog.
+
+
+H05b1 [ADR-095](ADR-095-independent-gateway-deployment-inventory.md) adds a
+separate read-only registered-resource capture independent of desired state and
+approval; it is not a canonical verification result. H05b2 must compare current
+private provenance before joining; no lifecycle authorization.

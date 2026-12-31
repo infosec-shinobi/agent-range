@@ -14,8 +14,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05a1 | Implemented (pure contract) | [ADR-090](../adr/ADR-090-scoped-model-management-intent.md): scope-bound closed selection, explicit synthetic opt-in, revision precondition, no effects; reject foreign scopes and arbitrary fields. |
 | H05a2 | Implemented (local POSIX owner store) | [ADR-091](../adr/ADR-091-protected-model-selection-store.md): protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
 | H05a3 | Implemented (3/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
-| H05b1 | Next | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
-| H05b2 | Planned | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
+| H05b1 | Implemented | [ADR-095](../adr/ADR-095-independent-gateway-deployment-inventory.md): read-only exact registered generation, lease/provider/daemon and project inventory; missing, partial, stale, conflict, unregistered and unavailable states; closed output, no private identity disclosure. |
+| H05b2 | Next | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
 | H05c1 | Planned | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
 | H05c2 | Planned | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
 | H05c3 | Planned | Explicit restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
@@ -168,3 +168,25 @@ qualification. A prior success is not a reusable apply/restart/rollback permit.
 For rotation use a fresh reviewed sealed generation and existing explicit H04
 owner workflow without replacing the authority or resetting any ledger. H05b
 adds independent desired/registered/observed deployment state next.
+
+
+### H05b1 terminal workflow
+
+Read the independently selected registered deployment without reading desired
+state or the approval/role database:
+
+```bash
+python -m tools.observe_model_deployment --registry /private/registry --scope lab-one
+```
+
+The default registry is the existing H04 owner-home registry if omitted.
+An unregistered scope does not instantiate Docker. Registered scopes query the
+exact daemon/project and fixed ownership/boundary checks only. The closed
+version-1 result reports registry metadata, reservation (not applied or running),
+fixed service deployment states, Docker HEALTHCHECK metadata and fixed network
+presence. Unknown, partial, empty, conflict, unavailable and stale stay
+distinct. Capture is in-process only, with a 30-second monotonic freshness
+ceiling from query start; raw identities remain private. H05b2 must separately
+resolve the desired/canonical join and compare current private provenance;
+H05e supplies independently sampled native readiness. A successful inventory
+is not management permission or runtime qualification.
