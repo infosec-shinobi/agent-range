@@ -100,3 +100,5 @@ preview; coordinated credential-copy substitution still denies. No runtime
 network isolation, native revocation or execution permission is inferred.
 
 H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit v2 journal upgrade and exact fresh private reviewed witness. This is not confirmation or runtime authorization; H05c1b2b and H05c2 remain separate.
+
+H05c1b2b [ADR-100](ADR-100-explicit-owner-operation-confirmation.md) adds the explicit v3 phase upgrade and fresh exact one-shot owner confirmation. Confirmed records remain non-effecting; H05c2 must revalidate independently at effect entry.

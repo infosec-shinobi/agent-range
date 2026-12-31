@@ -87,3 +87,5 @@ malformed/missing/orphan witness denial; unsealed/mismatched revision;
 explicit CLI; corrupt v1 migration denial; concurrent review one winner;
 capacity reserves abandonment. Protected local SQLite/profile files and
 controlled daemon inventory, not actual runtime qualification.
+
+H05c1b2b [ADR-100](ADR-100-explicit-owner-operation-confirmation.md) adds the explicit v3 phase upgrade and fresh exact one-shot owner confirmation. Confirmed records remain non-effecting; H05c2 must revalidate independently at effect entry.

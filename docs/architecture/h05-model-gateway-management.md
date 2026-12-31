@@ -17,8 +17,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05b1 | Implemented | [ADR-095](../adr/ADR-095-independent-gateway-deployment-inventory.md): read-only exact registered generation, lease/provider/daemon and project inventory; missing, partial, stale, conflict, unregistered and unavailable states; closed output, no private identity disclosure. |
 | H05b2 | Implemented | [ADR-096](../adr/ADR-096-joined-model-management-state.md): joined desired, canonical registration, approval/seal and independently observed state; private exact provenance and revision/generation drift, disabled intent vs running deployment, stale and neighbor isolation; applied history not yet recorded. |
 | H05c1a | Implemented | [ADR-097](../adr/ADR-097-owner-lifecycle-preview.md): fixed owner review, revision CAS and exact private registration/selection/inventory/approval/seal recheck; first apply or same-generation restart preview only. Disabled intent and unrecorded rollback deny. No execution permit. |
-| H05c1b | In progress (1/2; subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
-| H05c2 | Planned | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
+| H05c1b | Implemented (2/2; subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
+| H05c2 | Next (0/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
 | H05c3 | Planned | Explicit restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
 | H05d1 | Planned | Scoped local read-only dashboard view with separate desired/applied/observed/qualification labels and capability gaps; local origin checks, closed responses and no private payloads. |
 | H05d2 | Planned | Typed selection/preview and explicit owner confirmation; dashboard cannot access Docker socket, native management endpoints, raw keys or agent routes; preserve C07 boundaries and existing application settings. |
@@ -234,7 +234,7 @@ revalidate before any effect, not trust a preview.
 | --- | --- | --- |
 | H05c1b1 | Implemented | [ADR-098](../adr/ADR-098-protected-model-operation-journal.md): fixed registry-bound private companion journal, explicit initialization, draft_not_reviewed/abandoned, host-generated operation ID, bounded retained history and scoped CAS. No applied claim or launch permit; no automatic migration/repair or pruning. |
 | H05c1b2a | Implemented | [ADR-099](../adr/ADR-099-exact-private-operation-review.md): explicit v1-to-v2 migration, fresh exact private preview witness, reviewed_not_confirmed event under existing locks and scoped CAS; no effect, no confirmation. |
-| H05c1b2b | Next | Separate owner confirmation by opaque operation ID and scoped revision; freshly re-resolve canonical selection, registry/daemon/generation/lease, verified seal and exact resources and compare the retained witness; deny stale/substituted/replayed/foreign plans. No effects. |
+| H05c1b2b | Implemented | [ADR-100](../adr/ADR-100-explicit-owner-operation-confirmation.md): explicit v2-to-v3 phase upgrade, one-shot separate owner confirmation by opaque operation ID and desired/scoped CAS, fresh exact private witness equality; confirmed_not_executed and retained abandonment. No effects. |
 
 Use one registry/operation lock ordering and an independently protected
 companion ledger outside H04 mounted authority/role directories. Preserve
@@ -279,3 +279,26 @@ and resource witness stay private; the v2 reviewed_not_confirmed event
 and witness are atomic, retained after abandonment and non-authorizing.
 No operation ID or public summary can grant a launch permit. Confirmation
 is a separate H05c1b2b command; effect-boundary revalidation remains H05c2.
+
+
+### H05c1b2b separate confirmation
+
+Use the explicit `upgrade-confirmation` then `confirm` terminal workflow in
+[ADR-100](../adr/ADR-100-explicit-owner-operation-confirmation.md). V3 preserves
+all v2 review events and witnesses; confirmation requires the current desired
+and journal revisions and opaque ID, freshly re-resolves the exact plan,
+then joins the original private witness and current scoped CAS under the
+existing owner locks. The confirmed_not_executed event remains non-effecting
+and can be abandoned before effects. A confirmation never proves readiness,
+applied state or provider qualification.
+
+### H05c2 effect-boundary implementation ordering
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c2a | Next | Define and implement the trusted effect-entry coordinator/claim and interruption contract; exact fresh private confirmed witness, one-shot CAS, explicit phase/schema upgrade and bounded retained uncertainty; no standalone runtime mutation or automatic replay. Reconcile registry lock ownership with H04 operations rather than reacquire the lock. |
+| H05c2b | Planned | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
+| H05c2c | Planned | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
+
+No effect is enabled before the coordinator, exact entry revalidation and
+interruption semantics are established. Runtime qualification remains separate.

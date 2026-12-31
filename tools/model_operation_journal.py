@@ -1,13 +1,14 @@
-"""H05c1b2a: protected companion journal and exact review, no lifecycle authorization.
+"""H05c1b2b: protected review and explicit confirmation, no lifecycle effects.
 
 The trusted local host chooses an existing H04 registry and registered scope.
-Drafts are unreviewed bookkeeping only; reviewed records bind fresh private context. No preview import, confirmation,
-execution, approval, lease, desired configuration or budget modification.
+Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
+No preview import, execution, approval, lease, desired or budget modification.
 """
 import argparse
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass, replace
 import hashlib
+import hmac
 import math
 import re
 import json
@@ -236,9 +237,9 @@ class OperationJournal:
                 db.execute("BEGIN")
             version = db.execute("PRAGMA user_version").fetchone()[0]
             schema = [("table", "journal_state", _META), ("table", "operation_events", _EVENTS)]
-            if version == 2:
+            if version in (2, 3):
                 schema.append(("table", "operation_witnesses", _WITNESSES))
-            if (version not in (1, 2) or
+            if (version not in (1, 2, 3) or
                     db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY name").fetchall() != schema):
                 _deny()
             events, active = self._history(db, binding, version)
@@ -274,10 +275,19 @@ class OperationJournal:
                     or not _integer(event.desired_revision, MAX_REVISION)
                     or type(event.recorded_ns) is not int or event.recorded_ns <= 0):
                 _deny()
-            if event.phase == "draft_not_reviewed" or (version == 2 and event.phase == "reviewed_not_confirmed"):
+            if event.phase == "draft_not_reviewed" or (version in (2, 3) and event.phase == "reviewed_not_confirmed"):
                 if event.operation_id in seen or event.scope in active:
                     _deny()
                 seen[event.operation_id] = event
+                active[event.scope] = event
+            elif version == 3 and event.phase == "confirmed_not_executed":
+                reviewed = active.get(event.scope)
+                if (reviewed is None or reviewed.phase != "reviewed_not_confirmed"
+                        or event != replace(reviewed, seq=event.seq,
+                                            scope_revision=event.scope_revision,
+                                            phase="confirmed_not_executed",
+                                            recorded_ns=event.recorded_ns)):
+                    _deny()
                 active[event.scope] = event
             elif event.phase == "abandoned":
                 draft = active.get(event.scope)
@@ -289,7 +299,7 @@ class OperationJournal:
                 _deny()
             scopes[event.scope] = (event.scope_revision, event.authority_binding, event.authority_root)
             events.append(event)
-        if version == 2:
+        if version in (2, 3):
             witnesses = db.execute("SELECT review_seq,commitment FROM operation_witnesses "
                                    "ORDER BY review_seq LIMIT ?", (MAX_EVENTS+1,)).fetchall()
             expected = [event.seq for event in events if event.phase == "reviewed_not_confirmed"]
@@ -297,7 +307,7 @@ class OperationJournal:
                     any(type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value)
                         for _, value in witnesses)):
                 _deny()
-        # Every unresolved draft reserves room for terminal abandonment.
+        # Every unresolved operation reserves room for terminal abandonment.
         if len(events)+len(active) > MAX_EVENTS:
             _deny()
         return tuple(events), active
@@ -348,6 +358,73 @@ class OperationJournal:
             db.execute(_WITNESSES)
             db.execute("PRAGMA user_version=2")
 
+    def upgrade_confirmation(self, scope):
+        """Explicit v2-to-v3 phase-contract upgrade; no event or witness changes."""
+        with self._transaction(scope, write=True) as (db, _, _, _, snapshot):
+            if snapshot.version != 2:
+                _deny("journal_confirmation_upgrade_denied")
+            db.execute("PRAGMA user_version=3")
+
+    def _confirmation_target(self, db, events, active, snapshot, scope, *,
+                             operation_id, desired_revision, expected_revision):
+        if snapshot.version != 3:
+            _deny("journal_confirmation_upgrade_required")
+        if snapshot.revision != expected_revision:
+            _deny("journal_revision_conflict")
+        reviewed = active.get(scope)
+        if reviewed is None or reviewed.operation_id != operation_id:
+            _deny("operation_not_pending")
+        if reviewed.phase != "reviewed_not_confirmed":
+            _deny("operation_not_reviewed")
+        if reviewed.desired_revision != desired_revision:
+            _deny("selection_revision_conflict")
+        # Preserve room for abandonment of every still-pending operation.
+        if len(events)+len(active)+1 > MAX_EVENTS:
+            _deny("operation_history_limit")
+        binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
+        witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
+                             (reviewed.seq,)).fetchone()[0]
+        return reviewed, binding, witness, self._marker_bytes(binding)
+
+    def confirm(self, scope, selection_root, *, operation_id, desired_revision,
+                expected_revision, engine_factory=None, monotonic=time.monotonic):
+        """Explicit confirmation of one reviewed operation, never a launch permit."""
+        if (not _identifier(operation_id) or not _integer(desired_revision, MAX_REVISION)
+                or not _integer(expected_revision, MAX_EVENTS)):
+            _deny("invalid_journal_request")
+        request = {"operation_id": operation_id, "desired_revision": desired_revision,
+                   "expected_revision": expected_revision}
+        try:
+            # Read-only precheck avoids daemon access for foreign, stale, legacy
+            # or replayed requests. Release the registry lock before fresh preview
+            # then rejoin the exact same pending record and private storage.
+            with self._transaction(scope) as (db, _, events, active, snapshot):
+                before = self._confirmation_target(db, events, active, snapshot, scope, **request)
+            reviewed, binding, witness, _ = before
+            with _reviewed_preview(self.registry.path, selection_root, scope=scope,
+                                   action=reviewed.action, expected_revision=desired_revision,
+                                   engine_factory=engine_factory, monotonic=monotonic) as (plan, reg):
+                with self._locked_transaction(reg, scope, write=True) as (db, _, events, active, snapshot):
+                    current = self._confirmation_target(db, events, active, snapshot, scope, **request)
+                    if current != before:
+                        _deny("operation_review_changed")
+                    if (reviewed.gateway != plan.provider or
+                            not hmac.compare_digest(witness, _commitment(binding, operation_id, plan))):
+                        _deny("operation_review_changed")
+                    event = replace(reviewed, seq=len(events)+1, scope_revision=snapshot.revision+1,
+                                    phase="confirmed_not_executed", recorded_ns=time.time_ns())
+                    self._append(db, event)
+                    elapsed = monotonic() - plan.captured_tick
+                    if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
+                        _deny("inventory_stale")
+                    return event
+        except JournalDenied:
+            raise
+        except PlanDenied as error:
+            _deny(str(error))
+        except _READ_FAILURES:
+            _deny()
+
     def review(self, scope, selection_root, *, action, desired_revision, expected_revision,
                engine_factory=None, monotonic=time.monotonic):
         """Fresh owner review; no caller-provided plan, authorization or effects."""
@@ -360,7 +437,7 @@ class OperationJournal:
                                    expected_revision=desired_revision, engine_factory=engine_factory,
                                    monotonic=monotonic) as (plan, reg):
                 with self._locked_transaction(reg, scope, write=True) as (db, row, events, active, snapshot):
-                    if snapshot.version != 2:
+                    if snapshot.version not in (2, 3):
                         _deny("journal_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
@@ -390,7 +467,7 @@ class OperationJournal:
             _deny()
 
     def abandon(self, scope, *, operation_id, expected_revision):
-        """Explicit abandonment of a pending draft or review; no resource cleanup."""
+        """Explicit abandonment of any pending operation before effects; no resource cleanup."""
         if not _identifier(operation_id) or not _integer(expected_revision, MAX_EVENTS):
             _deny("invalid_journal_request")
         with self._transaction(scope, write=True) as (db, _, events, active, snapshot):
@@ -418,6 +495,14 @@ def main(argv=None):
     review.add_argument("--action", dest="lifecycle_action", choices=("apply", "restart"), required=True)
     review.add_argument("--desired-revision", type=int, required=True)
     review.add_argument("--expected-revision", type=int, required=True)
+    upgrade_confirmation = sub.add_parser("upgrade-confirmation")
+    upgrade_confirmation.add_argument("scope")
+    confirm = sub.add_parser("confirm")
+    confirm.add_argument("scope")
+    confirm.add_argument("operation_id")
+    confirm.add_argument("--selection", type=Path, required=True)
+    confirm.add_argument("--desired-revision", type=int, required=True)
+    confirm.add_argument("--expected-revision", type=int, required=True)
     history = sub.add_parser("history")
     history.add_argument("scope")
     abandon = sub.add_parser("abandon")
@@ -432,6 +517,13 @@ def main(argv=None):
         elif args.action == "upgrade":
             OperationJournal(args.registry).upgrade(args.scope)
             result = {"status": "upgraded", "schema_version": 2, "execution": "blocked"}
+        elif args.action == "upgrade-confirmation":
+            OperationJournal(args.registry).upgrade_confirmation(args.scope)
+            result = {"status": "upgraded", "schema_version": 3, "execution": "blocked"}
+        elif args.action == "confirm":
+            result = OperationJournal(args.registry).confirm(
+                args.scope, args.selection, operation_id=args.operation_id,
+                desired_revision=args.desired_revision, expected_revision=args.expected_revision).summary()
         elif args.action == "review":
             result = OperationJournal(args.registry).review(
                 args.scope, args.selection, action=args.lifecycle_action,
