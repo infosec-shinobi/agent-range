@@ -1,0 +1,347 @@
+"""H05c1b1: protected companion journal, no lifecycle authorization.
+
+The trusted local host chooses an existing H04 registry and registered scope.
+Drafts are unreviewed bookkeeping only. No preview import, confirmation,
+execution, approval, lease, desired configuration or budget modification.
+"""
+import argparse
+from contextlib import closing, contextmanager
+from dataclasses import dataclass, replace
+import json
+import os
+from pathlib import Path
+import secrets
+import sqlite3
+import time
+
+from dashboard.backend.model_approval import _file
+from dashboard.backend.model_management_contract import MAX_REVISION, offline_selection
+from dashboard.backend.model_management_store import _owner
+from dashboard.backend.model_profile import _directory, _mkdir, _read, _write
+from tools import manage_model_deployment as d
+from tools.manage_model_binding import _disjoint, _identity
+from tools.observe_model_deployment import _READ_FAILURES
+
+MAX_EVENTS = 4096
+MAX_DB_BYTES = 32 * 1024 * 1024
+MAX_ROOT_BYTES = 2048
+MAX_MARKER = 32768
+_META = """CREATE TABLE journal_state (
+    id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT NOT NULL,
+    head INTEGER NOT NULL CHECK(head>=0))"""
+_EVENTS = """CREATE TABLE operation_events (
+    seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, scope_revision INTEGER NOT NULL,
+    authority_binding TEXT NOT NULL, authority_root TEXT NOT NULL,
+    operation_id TEXT NOT NULL, action TEXT NOT NULL, gateway TEXT NOT NULL,
+    desired_revision INTEGER NOT NULL, phase TEXT NOT NULL, recorded_ns INTEGER NOT NULL)"""
+
+
+class JournalDenied(ValueError):
+    """Fixed errors only, never reflect raw input, paths or SQLite diagnostics."""
+
+
+def _deny(reason="operation_journal_unavailable"):
+    raise JournalDenied(reason)
+
+
+def _integer(value, maximum):
+    return type(value) is int and 0 <= value <= maximum
+
+
+def _identifier(value):
+    return type(value) is str and d._GEN.fullmatch(value) and value != "0"*32
+
+
+def _platform():
+    d._posix()
+    _owner()
+
+
+@dataclass(frozen=True, repr=False)
+class OperationEvent:
+    seq: int
+    scope: str
+    scope_revision: int
+    authority_binding: str
+    authority_root: str
+    operation_id: str
+    action: str
+    gateway: str
+    desired_revision: int
+    phase: str
+    recorded_ns: int
+
+    def summary(self):
+        return {"operation_id": self.operation_id, "action": self.action,
+                "gateway": self.gateway, "desired_revision": self.desired_revision,
+                "phase": self.phase, "journal_revision": self.scope_revision,
+                "execution": "blocked"}
+
+
+@dataclass(frozen=True, repr=False)
+class JournalSnapshot:
+    events: tuple[OperationEvent, ...]
+
+    @property
+    def revision(self):
+        return len(self.events)
+
+    def summary(self):
+        return {"schema_version": 1, "state_kind": "model_operation_journal",
+                "journal_revision": self.revision,
+                "events": [event.summary() for event in self.events],
+                "applied_revision": None, "execution": "blocked",
+                "runtime_qualification": "not_assessed"}
+
+
+class OperationJournal:
+    """Fixed registry child, serialized by the existing registry lock.
+
+    No alternate journal path, automatic initialization, recovery, migration,
+    pruning or operation replay. The owner controls their own files; coherent
+    trusted-owner rewrites and backups are not cryptographically prevented.
+    """
+
+    def __init__(self, registry_root):
+        self.registry = d.Registry(registry_root)
+        self.root = self.registry.path/"management-operations"
+        self.path = self.root/"operations.sqlite"
+        self.marker = self.root/"journal.json"
+
+    def _marker_bytes(self, binding):
+        encoded = json.dumps({
+            "schema_version": 1, "owner_uid": _owner(), "binding": binding,
+            "registry": _identity(self.registry.path),
+            "registry_db": _identity(self.registry.db),
+            "registry_lock": _identity(self.registry.path/"lock"),
+            "journal": _identity(self.root), "journal_db": _identity(self.path),
+        }, sort_keys=True, separators=(",", ":")).encode("ascii")
+        if len(encoded) > MAX_MARKER:
+            _deny()
+        return encoded
+
+    def _check_registry_roots(self, db):
+        # The companion must never enter an H04 profile/authority/role mount.
+        # Recheck all currently registered roots including absent historic ones.
+        for scope, in db.execute("SELECT scope FROM deployments"):
+            row = self.registry._row(db, scope)
+            root = row["root"]
+            if (not _identifier(row["binding"]) or type(root) is not str
+                    or not 1 <= len(root.encode("utf-8")) <= MAX_ROOT_BYTES):
+                _deny()
+            _disjoint(self.registry.path, Path(root).resolve(strict=False))
+
+    @classmethod
+    def initialize(cls, registry_root):
+        try:
+            _platform()
+            journal = cls(registry_root)
+            with journal.registry.locked() as reg:
+                reg.execute("PRAGMA query_only=ON")
+                reg.execute("BEGIN")
+                journal._check_registry_roots(reg)
+                _mkdir(journal.root)
+                _write(journal.path, b"")
+                binding = secrets.token_hex(16)
+                if not _identifier(binding):
+                    _deny()
+                with closing(sqlite3.connect(journal.path, timeout=.5)) as db, db:
+                    db.execute("PRAGMA synchronous=FULL")
+                    db.execute("BEGIN IMMEDIATE")
+                    db.execute(_META)
+                    db.execute(_EVENTS)
+                    db.execute("PRAGMA user_version=1")
+                    db.execute("INSERT INTO journal_state VALUES(1,?,0)", (binding,))
+                # Exclusive completion marker; interrupted initialization
+                # stays unavailable and is never implicitly repaired.
+                _write(journal.marker, journal._marker_bytes(binding))
+            return journal
+        except JournalDenied:
+            raise
+        except _READ_FAILURES:
+            _deny()
+
+    def _check_paths(self):
+        _directory(self.root)
+        _file(self.path)
+        for suffix in ("-journal", "-wal", "-shm"):
+            sidecar = self.path.with_name(self.path.name+suffix)
+            _file(sidecar, missing=True)
+            if suffix != "-journal" and sidecar.exists():
+                _deny()
+        if self.path.stat().st_size > MAX_DB_BYTES:
+            _deny()
+        raw = _read(self.marker, MAX_MARKER)
+        binding = json.loads(raw)["binding"]
+        if not _identifier(binding) or raw != self._marker_bytes(binding):
+            _deny()
+        return binding
+
+    @contextmanager
+    def _transaction(self, scope, *, write=False):
+        try:
+            offline_selection(scope)
+            _platform()
+            with self.registry.locked() as reg:
+                reg.execute("PRAGMA query_only=ON")
+                reg.execute("BEGIN")
+                self._check_registry_roots(reg)
+                row = self.registry._row(reg, scope)
+                binding = self._check_paths()
+                with closing(sqlite3.connect(self.path.as_uri()+"?mode="+("rw" if write else "ro"),
+                                             uri=True, timeout=.5)) as db, db:
+                    db.execute("PRAGMA trusted_schema=OFF")
+                    if db.execute("PRAGMA journal_mode").fetchone() != ("delete",):
+                        _deny()
+                    if write:
+                        db.execute("PRAGMA synchronous=FULL")
+                        db.execute("BEGIN IMMEDIATE")
+                    else:
+                        db.execute("PRAGMA query_only=ON")
+                        db.execute("BEGIN")
+                    if (db.execute("PRAGMA user_version").fetchone() != (1,)
+                            or db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY name").fetchall()
+                            != [("table", "journal_state", _META), ("table", "operation_events", _EVENTS)]):
+                        _deny()
+                    events, active = self._history(db, binding)
+                    scoped = tuple(event for event in events if event.scope == scope)
+                    if any((event.authority_binding, event.authority_root) != (row["binding"], row["root"])
+                           for event in scoped):
+                        _deny()
+                    yield db, row, events, active, JournalSnapshot(scoped)
+        except JournalDenied:
+            raise
+        except _READ_FAILURES:
+            _deny()
+
+    def _history(self, db, binding):
+        meta = db.execute("SELECT id,binding,head FROM journal_state LIMIT 2").fetchall()
+        if (len(meta) != 1 or meta[0][:2] != (1, binding)
+                or not _integer(meta[0][2], MAX_EVENTS)):
+            _deny()
+        rows = db.execute("SELECT * FROM operation_events ORDER BY seq LIMIT ?", (MAX_EVENTS+1,)).fetchall()
+        if len(rows) != meta[0][2]:
+            _deny()
+        events, seen, active, scopes = [], {}, {}, {}
+        for index, row in enumerate(rows, 1):
+            event = OperationEvent(*row)
+            offline_selection(event.scope)
+            previous = scopes.get(event.scope, (0, event.authority_binding, event.authority_root))
+            if (not _integer(event.seq, MAX_EVENTS) or event.seq != index
+                    or not _integer(event.scope_revision, MAX_EVENTS)
+                    or event.scope_revision != previous[0]+1
+                    or not _identifier(event.authority_binding)
+                    or (event.authority_binding, event.authority_root) != previous[1:]
+                    or type(event.authority_root) is not str or not 1 <= len(event.authority_root.encode("utf-8")) <= MAX_ROOT_BYTES
+                    or not Path(event.authority_root).is_absolute()
+                    or not _identifier(event.operation_id)
+                    or event.action not in ("apply", "restart")
+                    or event.gateway not in ("litellm", "bifrost")
+                    or not _integer(event.desired_revision, MAX_REVISION)
+                    or type(event.recorded_ns) is not int or event.recorded_ns <= 0):
+                _deny()
+            if event.phase == "draft_not_reviewed":
+                if event.operation_id in seen or event.scope in active:
+                    _deny()
+                seen[event.operation_id] = event
+                active[event.scope] = event
+            elif event.phase == "abandoned":
+                draft = active.get(event.scope)
+                if draft is None or event != replace(draft, seq=event.seq,
+                        scope_revision=event.scope_revision, phase="abandoned", recorded_ns=event.recorded_ns):
+                    _deny()
+                del active[event.scope]
+            else:
+                _deny()
+            scopes[event.scope] = (event.scope_revision, event.authority_binding, event.authority_root)
+            events.append(event)
+        # Every unresolved draft reserves room for terminal abandonment.
+        if len(events)+len(active) > MAX_EVENTS:
+            _deny()
+        return tuple(events), active
+
+    def history(self, scope):
+        with self._transaction(scope) as (_, _, _, _, snapshot):
+            return snapshot
+
+    @staticmethod
+    def _append(db, event):
+        if type(event.recorded_ns) is not int or event.recorded_ns <= 0:
+            _deny()
+        db.execute("INSERT INTO operation_events VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
+            event.seq, event.scope, event.scope_revision, event.authority_binding,
+            event.authority_root, event.operation_id, event.action, event.gateway,
+            event.desired_revision, event.phase, event.recorded_ns))
+        if db.execute("UPDATE journal_state SET head=? WHERE id=1 AND head=?",
+                      (event.seq, event.seq-1)).rowcount != 1:
+            _deny()
+
+    def record_draft(self, scope, *, action, desired_revision, expected_revision):
+        """Trusted internal bookkeeping, not proof of current intent or review."""
+        if (type(action) is not str or action not in ("apply", "restart")
+                or not _integer(desired_revision, MAX_REVISION)
+                or not _integer(expected_revision, MAX_EVENTS)):
+            _deny("invalid_journal_request")
+        with self._transaction(scope, write=True) as (db, row, events, active, snapshot):
+            if snapshot.revision != expected_revision:
+                _deny("journal_revision_conflict")
+            if scope in active:
+                _deny("operation_pending")
+            if len(events)+len(active)+2 > MAX_EVENTS:
+                _deny("operation_history_limit")
+            operation_id = secrets.token_hex(16)
+            if not _identifier(operation_id) or any(e.operation_id == operation_id for e in events):
+                _deny()
+            event = OperationEvent(len(events)+1, scope, snapshot.revision+1, row["binding"],
+                                   row["root"], operation_id, action, row["provider"],
+                                   desired_revision, "draft_not_reviewed", time.time_ns())
+            self._append(db, event)
+            return event
+
+    def abandon(self, scope, *, operation_id, expected_revision):
+        """Explicit abandonment of an unreviewed draft only; no resource cleanup."""
+        if not _identifier(operation_id) or not _integer(expected_revision, MAX_EVENTS):
+            _deny("invalid_journal_request")
+        with self._transaction(scope, write=True) as (db, _, events, active, snapshot):
+            if snapshot.revision != expected_revision:
+                _deny("journal_revision_conflict")
+            draft = active.get(scope)
+            if draft is None or draft.operation_id != operation_id:
+                _deny("operation_not_pending")
+            event = replace(draft, seq=len(events)+1, scope_revision=snapshot.revision+1,
+                            phase="abandoned", recorded_ns=time.time_ns())
+            self._append(db, event)
+            return event
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", type=Path, required=True)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("init")
+    history = sub.add_parser("history")
+    history.add_argument("scope")
+    abandon = sub.add_parser("abandon")
+    abandon.add_argument("scope")
+    abandon.add_argument("operation_id")
+    abandon.add_argument("--expected-revision", type=int, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "init":
+            OperationJournal.initialize(args.registry)
+            result = {"status": "initialized", "execution": "blocked"}
+        elif args.action == "history":
+            result = OperationJournal(args.registry).history(args.scope).summary()
+        else:
+            result = OperationJournal(args.registry).abandon(
+                args.scope, operation_id=args.operation_id,
+                expected_revision=args.expected_revision).summary()
+        print(json.dumps(result))
+        return 0
+    except JournalDenied as error:
+        print(json.dumps({"status": "denied", "reason": str(error), "execution": "blocked"}))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

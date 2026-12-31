@@ -77,3 +77,5 @@ provider, paid inference, deployment effect or runtime qualification.
 Separate-process CLI smoke on a fresh offline scope: apply/restart returned
 selection_disabled, rollback returned rollback_history_unavailable, all with
 exit status one and blocked execution; no operation file or Docker query.
+
+H05c1b1 [ADR-098](ADR-098-protected-model-operation-journal.md) adds protected unreviewed draft/abandonment history. No preview import, confirmation or effect. H05c1b2 joins a fresh exact preview to the operation record.
