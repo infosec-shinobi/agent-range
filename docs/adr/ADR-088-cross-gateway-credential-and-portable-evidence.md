@@ -78,3 +78,9 @@ H05a1 [ADR-090](ADR-090-scoped-model-management-intent.md) leaves this
 limitation unchanged. The [H05a3 plan](../architecture/h05-model-gateway-management.md)
 requires explicit integrity design, fresh sealed staging and compatibility
 review before managed apply/restart; no silent sealing of legacy bundles.
+
+H05a3a [ADR-092](ADR-092-canonical-model-authority-join.md) implements the
+canonical registered authority join but explicitly retains blocked_unsealed.
+A controlled test reproduces coordinated key-copy replacement passing legacy
+role checks; no managed eligibility. H05a3b/c own fresh sealed staging and
+managed verification before apply/restart.

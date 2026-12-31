@@ -13,7 +13,7 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | --- | --- | --- |
 | H05a1 | Implemented (pure contract) | [ADR-090](../adr/ADR-090-scoped-model-management-intent.md): scope-bound closed selection, explicit synthetic opt-in, revision precondition, no effects; reject foreign scopes and arbitrary fields. |
 | H05a2 | Implemented (local POSIX owner store) | [ADR-091](../adr/ADR-091-protected-model-selection-store.md): protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
-| H05a3 | Next | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
+| H05a3 | In progress (1/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
 | H05b1 | Planned | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
 | H05b2 | Planned | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
 | H05c1 | Planned | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
@@ -105,3 +105,25 @@ revoked or stale generation denial, preserving existing ledgers and leases.
 Do not introduce real upstream routing, auto-migrate existing key copies,
 or substitute desired revision for approval generation. Subdivide H05a3
 further if necessary after inspecting those enforcement boundaries.
+
+| H05a3 subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05a3a | Implemented | [ADR-092](../adr/ADR-092-canonical-model-authority-join.md): explicit canonical enrollment in protected registry directory and read-only registered candidate join; always blocked for managed apply. |
+| H05a3b | Next | Versioned private role-byte commitments tied to exact authority/generation during fresh staging; no legacy adoption. Review compatibility and failure recovery before implementation. |
+| H05a3c | Planned | Revalidation and stale/mismatched/unsealed/rotation/retained history acceptance before managed use. |
+
+### H05a3a terminal workflow
+
+Only after trusted H04 registration, current synthetic approval and matching
+H05 desired selection (no reserved lease for enrollment):
+
+```bash
+python -m tools.manage_model_binding --registry /private/registry --selection /private/intent --scope lab-one enroll
+python -m tools.manage_model_binding --registry /private/registry --selection /private/intent --scope lab-one inspect
+```
+
+Use actual dedicated owner-selected roots already initialized by existing
+H04/H05 tools. Enroll is exclusive, inspect is read-only; do not delete or
+recreate a binding as recovery. The join is observation of local registered
+metadata and staged approval, never a deployment permit. No raw binding
+material is exposed; managed apply remains blocked until H05a3b/c.

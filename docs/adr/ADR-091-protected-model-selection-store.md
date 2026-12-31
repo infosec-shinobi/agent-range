@@ -63,3 +63,9 @@ Exact preceding H05a1 CI 52856956275 passed five of six required jobs; PS5.1
 retirement adapter failure remains open, PS7 equivalent passed. No required
 gate waiver. New exact hosted CI and Windows ACL/live qualification pending;
 macOS advisory unscheduled. H05a3 next.
+
+Exact H05a2 hosted run 52872198866 at 2a2e3fc passed all six required jobs.
+Both Windows lanes ran 372 tools (75 skips) and 752 backend (127 skips),
+zero failures/errors; retirement adapter and unsupported-platform denial
+passed both. No historical intermittent root-cause claim or gate waiver;
+macOS advisory unscheduled. H05a3a follows in [ADR-092](ADR-092-canonical-model-authority-join.md).
