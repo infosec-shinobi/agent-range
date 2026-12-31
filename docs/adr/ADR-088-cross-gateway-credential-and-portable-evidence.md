@@ -93,3 +93,8 @@ remains unchanged. Managed lifecycle verification/rotation acceptance is H05a3c.
 
 
 H05a3c [ADR-094](ADR-094-joined-sealed-gateway-verification.md) integrates the sealed check into the canonical current registered candidate join with strict expected revision, controlled cross-provider rotation and retained charges. Legacy unsealed observation is blocked; explicit verification denies. Managed effects and actual runtime qualification remain separate.
+
+H05c1a [ADR-097](ADR-097-owner-lifecycle-preview.md) requires strict canonical
+current approved seal and exact scoped inventory for a read-only lifecycle
+preview; coordinated credential-copy substitution still denies. No runtime
+network isolation, native revocation or execution permission is inferred.

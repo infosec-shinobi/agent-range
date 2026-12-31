@@ -82,3 +82,8 @@ approval; it is not a canonical verification result. H05b2 must compare current
 private provenance before joining; no lifecycle authorization.
 
 H05b2 now composes this boundary in [ADR-096](ADR-096-joined-model-management-state.md); the joined report is not a lifecycle permit.
+
+H05c1a [ADR-097](ADR-097-owner-lifecycle-preview.md) separately revalidates
+this strict profile/approval boundary and current immutable review inputs
+alongside the trusted daemon inventory before presenting a non-authorizing
+preview. Durable confirmation and effect-boundary revalidation remain open.

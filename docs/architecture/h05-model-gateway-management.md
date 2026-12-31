@@ -16,7 +16,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05a3 | Implemented (3/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
 | H05b1 | Implemented | [ADR-095](../adr/ADR-095-independent-gateway-deployment-inventory.md): read-only exact registered generation, lease/provider/daemon and project inventory; missing, partial, stale, conflict, unregistered and unavailable states; closed output, no private identity disclosure. |
 | H05b2 | Implemented | [ADR-096](../adr/ADR-096-joined-model-management-state.md): joined desired, canonical registration, approval/seal and independently observed state; private exact provenance and revision/generation drift, disabled intent vs running deployment, stale and neighbor isolation; applied history not yet recorded. |
-| H05c1 | Next | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
+| H05c1a | Implemented | [ADR-097](../adr/ADR-097-owner-lifecycle-preview.md): fixed owner review, revision CAS and exact private registration/selection/inventory/approval/seal recheck; first apply or same-generation restart preview only. Disabled intent and unrecorded rollback deny. No execution permit. |
+| H05c1b | Next (subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
 | H05c2 | Planned | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
 | H05c3 | Planned | Explicit restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
 | H05d1 | Planned | Scoped local read-only dashboard view with separate desired/applied/observed/qualification labels and capability gaps; local origin checks, closed responses and no private payloads. |
@@ -206,3 +207,38 @@ be conflated with convergence. Provider match does not establish an applied
 configuration; applied revision remains null/not_recorded until H05c. No lifecycle
 effects, persisted observations, dashboard privileges, native readiness or
 actual runtime qualification are implied. See ADR-096.
+
+### H05c1a terminal workflow
+
+Review the fixed current registered generation, without applying it:
+
+```bash
+python -m tools.plan_model_lifecycle --registry /private/registry --selection /private/desired --scope lab-one --expected-revision 1 apply
+python -m tools.plan_model_lifecycle --registry /private/registry --selection /private/desired --scope lab-one --expected-revision 1 restart
+```
+
+Choose the actual current intended revision, not a prior report. Apply requires
+an unreserved registered generation and verified empty namespace including H04
+network preflight and an available daemon slot. Restart requires reserved complete exact owned resources and
+running/stopped metadata; may recreate resources with downtime. Both require
+canonical opt-in and current approved seal. Disabled intent does not grant stop
+permission; existing explicit H04 cleanup remains separate. Rollback is denied
+until applied history exists. The output is reviewable_not_authorized only;
+no operation ID, applied revision, transferable token, actual effect or runtime
+qualification. H05c1b introduces durable explicit confirmation; H05c2 must
+revalidate before any effect, not trust a preview.
+
+#### H05c1b implementation ordering
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c1b1 | Next | Protected registry-bound companion operation journal with explicit initialization, fixed closed phase transitions, fresh host-generated operation identity, bounded retained history and serialized CAS. No applied claim or launch permit; no automatic migration/repair or pruning. |
+| H05c1b2 | Planned | Join the exact private current preview to the record and explicit separate owner confirmation; bind canonical selection, registry/daemon/generation/lease, verified seal and exact resources, re-resolve on confirmation, deny stale/substituted/replayed/foreign plans and retain interrupted records. No effects. |
+
+Use one registry/operation lock ordering and an independently protected
+companion ledger outside H04 mounted authority/role directories. Preserve
+existing v1/v2 H04 registry and H05 desired schema. Review exact seal binding
+and resource provenance, storage identity, concurrent confirmation and
+crash boundaries before allowing execution. Expose only allowlisted operation
+state and opaque operation ID, never raw private witnesses or credential
+commitments. H05c2 supplies effect-boundary revalidation and applied history.

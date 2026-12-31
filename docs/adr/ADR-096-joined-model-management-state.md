@@ -63,3 +63,5 @@ provider, engine, paid inference or dashboard lifecycle access.
 A separate-process terminal smoke check returned revision zero/no model,
 unregistered and applied not_recorded for a fresh scope; invalid scope returned
 only the fixed denial and exit status one.
+
+H05c1a adds [ADR-097](ADR-097-owner-lifecycle-preview.md), a strict fresh owner review; the H05b report remains non-authorizing and cannot be imported as a preview.
