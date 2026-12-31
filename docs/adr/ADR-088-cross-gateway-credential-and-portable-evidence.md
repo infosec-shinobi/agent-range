@@ -102,3 +102,5 @@ network isolation, native revocation or execution permission is inferred.
 H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit v2 journal upgrade and exact fresh private reviewed witness. This is not confirmation or runtime authorization; H05c1b2b and H05c2 remain separate.
 
 H05c1b2b [ADR-100](ADR-100-explicit-owner-operation-confirmation.md) adds the explicit v3 phase upgrade and fresh exact one-shot owner confirmation. Confirmed records remain non-effecting; H05c2 must revalidate independently at effect entry.
+
+H05c2a [ADR-101](ADR-101-private-effect-entry-and-uncertain-claim.md) adds the explicit v4 phase upgrade and a private lock-held fresh witness/uncertain claim context, without effects. H05c2b owns shared H04 mutation and H05c2c independent reconciliation.

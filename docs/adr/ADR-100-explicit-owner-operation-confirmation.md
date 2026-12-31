@@ -101,3 +101,5 @@ between precheck and fresh preview, capacity, corrupt transition/downgrade,
 CLI and fresh v3 review, coordinated role key tampering. Local protected
 files and SQLite with controlled daemon inventory; no actual runtime
 qualification.
+
+H05c2a [ADR-101](ADR-101-private-effect-entry-and-uncertain-claim.md) adds the explicit v4 phase upgrade and a private lock-held fresh witness/uncertain claim context, without effects. H05c2b owns shared H04 mutation and H05c2c independent reconciliation.

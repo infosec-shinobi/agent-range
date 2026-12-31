@@ -18,7 +18,7 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05b2 | Implemented | [ADR-096](../adr/ADR-096-joined-model-management-state.md): joined desired, canonical registration, approval/seal and independently observed state; private exact provenance and revision/generation drift, disabled intent vs running deployment, stale and neighbor isolation; applied history not yet recorded. |
 | H05c1a | Implemented | [ADR-097](../adr/ADR-097-owner-lifecycle-preview.md): fixed owner review, revision CAS and exact private registration/selection/inventory/approval/seal recheck; first apply or same-generation restart preview only. Disabled intent and unrecorded rollback deny. No execution permit. |
 | H05c1b | Implemented (2/2; subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
-| H05c2 | Next (0/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
+| H05c2 | In progress (1/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
 | H05c3 | Planned | Explicit restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
 | H05d1 | Planned | Scoped local read-only dashboard view with separate desired/applied/observed/qualification labels and capability gaps; local origin checks, closed responses and no private payloads. |
 | H05d2 | Planned | Typed selection/preview and explicit owner confirmation; dashboard cannot access Docker socket, native management endpoints, raw keys or agent routes; preserve C07 boundaries and existing application settings. |
@@ -296,9 +296,27 @@ applied state or provider qualification.
 
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
-| H05c2a | Next | Define and implement the trusted effect-entry coordinator/claim and interruption contract; exact fresh private confirmed witness, one-shot CAS, explicit phase/schema upgrade and bounded retained uncertainty; no standalone runtime mutation or automatic replay. Reconcile registry lock ownership with H04 operations rather than reacquire the lock. |
-| H05c2b | Planned | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
+| H05c2a | Implemented | [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md): explicit v4 phase upgrade, private lock-held fresh witness/claim context, exact engine/registry connection, retained effect_claimed_uncertain with registry-wide managed effect exclusion, no standalone claim or mutation. |
+| H05c2b | Next (0/2; subdivided below) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
 | H05c2c | Planned | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
 
 No effect is enabled before the coordinator, exact entry revalidation and
 interruption semantics are established. Runtime qualification remains separate.
+
+
+### H05c2a private claim and H05c2b ordering
+
+The private coordinator in [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md)
+commits a one-shot uncertain claim before internal handoff, retaining the
+actual read-only registry connection, engine and desired/approval contexts.
+No public claim or execution command; no automatic retry, abandonment or
+cleanup of claimed operations. Registry-wide managed effect exclusion holds
+until reconciliation. Direct H04 operator commands remain separate.
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c2b1 | Next | Refactor the existing H04 first-apply path into a shared lock-held internal operation, preserve legacy direct behavior, bind exact preflight/lease/manifest and approval handling without reacquiring locks; controlled tests, no public managed execute command yet. |
+| H05c2b2 | Planned | Join explicit managed apply to the durable claim and shared H04 effect path, freshly check exact ownership and approval at effect boundaries; capture conservative interruption, no automatic replay or inferred applied state. |
+
+H05c2c retains independent reconciliation and applied history. H05c3
+owns same-generation restart and rollback orchestration.
