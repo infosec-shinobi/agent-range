@@ -12,8 +12,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | Increment | Status | Scope and acceptance |
 | --- | --- | --- |
 | H05a1 | Implemented (pure contract) | [ADR-090](../adr/ADR-090-scoped-model-management-intent.md): scope-bound closed selection, explicit synthetic opt-in, revision precondition, no effects; reject foreign scopes and arbitrary fields. |
-| H05a2 | Next | Protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
-| H05a3 | Planned | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
+| H05a2 | Implemented (local POSIX owner store) | [ADR-091](../adr/ADR-091-protected-model-selection-store.md): protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
+| H05a3 | Next | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
 | H05b1 | Planned | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
 | H05b2 | Planned | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
 | H05c1 | Planned | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
@@ -69,3 +69,39 @@ route, approval generation, credential, file, command or observation fields.
 The pure default and sanitized selection summary describe desired intent only.
 There is no API, persistence, authentication, CAS execution, launch or
 observation in H05a1; subsequent increments must enforce them explicitly.
+
+## H05a2 terminal owner workflow
+
+Use a dedicated new private root outside existing H04/agent/container storage.
+The scope is selected independently by the trusted local owner, not parsed
+from the submitted edit. On POSIX, the owner can exercise the fixed CLI:
+
+```bash
+python -m tools.manage_model_selection --root /private/new-intent --scope lab-one init
+python -m tools.manage_model_selection --root /private/new-intent --scope lab-one show
+printf '%s' '{"schema_version":1,"scope_id":"lab-one","expected_revision":0,"gateway":"litellm","upstream":"synthetic","opt_in":true}' | python -m tools.manage_model_selection --root /private/new-intent --scope lab-one edit
+python -m tools.manage_model_selection --root /private/new-intent --scope lab-one history
+```
+
+Replace the example root with a fresh dedicated directory under an existing
+trusted parent. No service starts. Edit requires the exact current revision;
+a matching no-op leaves history unchanged. Missing/corrupt state is not an
+offline default. See ADR-091 for owner trust, history cap, restoration and
+Windows limitations. H05a3 must independently bind the canonical owner store identity and reviewed
+staged authority (scope label alone is not globally unique), and seal gateway
+material before managed deployment.
+
+### H05a3 implementation ordering (next design checkpoint)
+
+Review exact H04 root binding, current approval generation and registered
+deployment identity before selecting any enforcement change. Start with a
+read-only private join of independently resolved desired scope/store identity
+and revision to the trusted H04 authority and staged synthetic provider;
+an unresolved or mismatched join must not become an eligible plan. Next
+review versioned private role-byte commitments, authority-side generation
+binding, fresh exclusive staging and verification before managed use.
+Finally prove legacy unsealed, restored/foreign/mixed role material and
+revoked or stale generation denial, preserving existing ledgers and leases.
+Do not introduce real upstream routing, auto-migrate existing key copies,
+or substitute desired revision for approval generation. Subdivide H05a3
+further if necessary after inspecting those enforcement boundaries.

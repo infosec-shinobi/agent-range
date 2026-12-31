@@ -45,3 +45,12 @@ shells ran 371 tools (74 skips) and 732 backend (116 skips), zero
 failures/errors; historical fixture causes remain open. macOS advisory
 unscheduled. New exact hosted CI and local 3.14/Windows/macOS qualification
 remain pending. H05a2 next.
+
+Exact H05a1 hosted run 52856956275 at f01928d: five of six required jobs
+passed, including Linux 3.13/3.14, PS7, isolated API and audit. PS5.1 tools
+371 run/74 skips passed; backend 740 run/116 skips, one failure in
+`test_retirement_adapter.RetirementAdapterTests.test_real_retirement_run_and_switch_to_containment`
+(line 72, latest status error/exit 2 instead of pass). All eight H05a1 cases
+passed in that lane. PS7 tools 371/74 skips and backend 740/116 skips
+passed; the retirement adapter case passed there. Root cause unverified; no gate waiver. H05a2 follows in
+[ADR-091](ADR-091-protected-model-selection-store.md).
