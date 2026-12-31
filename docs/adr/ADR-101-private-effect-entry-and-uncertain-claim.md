@@ -59,8 +59,10 @@ implemented. Existing summaries expose only the allowlisted phase and
 execution blocked; applied revision null and runtime qualification not
 assessed. No secret or raw witness is emitted.
 
-H05c2b must refactor the existing pinned H04 start path to operate under the
-same lock/engine rather than call the public self-locking Registry.start.
+H05c2b1a [ADR-102](ADR-102-shared-lock-held-h04-start.md) now extracts the
+private H04 start path using the same active registry lock and connection.
+H05c2b1b must join this path to the held sealed witness rather than call
+the public self-locking Registry.start.
 Its registry write transaction must be explicitly transitioned from the
 read-only preview connection only inside the trusted coordinator, not by
 releasing the lock or opening a competing acquisition. Preserve the held

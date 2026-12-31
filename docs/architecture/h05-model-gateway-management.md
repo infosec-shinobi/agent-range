@@ -297,7 +297,7 @@ applied state or provider qualification.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c2a | Implemented | [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md): explicit v4 phase upgrade, private lock-held fresh witness/claim context, exact engine/registry connection, retained effect_claimed_uncertain with registry-wide managed effect exclusion, no standalone claim or mutation. |
-| H05c2b | Next (0/2; subdivided below) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
+| H05c2b | In progress (0/2; subdivided below) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
 | H05c2c | Planned | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
 
 No effect is enabled before the coordinator, exact entry revalidation and
@@ -315,7 +315,9 @@ until reconciliation. Direct H04 operator commands remain separate.
 
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
-| H05c2b1 | Next | Refactor the existing H04 first-apply path into a shared lock-held internal operation, preserve legacy direct behavior, bind exact preflight/lease/manifest and approval handling without reacquiring locks; controlled tests, no public managed execute command yet. |
+| H05c2b1 | In progress | Shared lock-held H04 first-apply path and sealed approval handling. |
+| H05c2b1a | Implemented | [ADR-102](../adr/ADR-102-shared-lock-held-h04-start.md): shared private H04 start, active registry connection and lock/DB identity, exact preflight row and lease CAS, retained manifest and inventory checks, legacy CLI compatibility; no H05 claim consumption. |
+| H05c2b1b | Next | Revalidate the exact sealed profile and desired/approval witness under the coordinator’s existing held contexts; explicitly authorize transition of that same registry connection from query-only preview to write without reacquiring approval writer lock. Controlled internal join; no public managed execute command yet. |
 | H05c2b2 | Planned | Join explicit managed apply to the durable claim and shared H04 effect path, freshly check exact ownership and approval at effect boundaries; capture conservative interruption, no automatic replay or inferred applied state. |
 
 H05c2c retains independent reconciliation and applied history. H05c3

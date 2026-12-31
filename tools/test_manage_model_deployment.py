@@ -152,6 +152,84 @@ class DeploymentTests(unittest.TestCase):
         with closing(sqlite3.connect(self.root/"authority/model-approvals.sqlite")) as db:
             self.assertEqual(db.execute("SELECT requests,tokens FROM usage").fetchall(),[(1,15)])
 
+    def test_shared_start_uses_held_connection_and_retains_lock(self):
+        run=self.engine._run
+        def assert_locked(*args,**kwargs):
+            if args[0]=="compose":
+                with self.assertRaisesRegex(d.DeploymentError,"deployment_busy"):
+                    with self.registry.locked():
+                        self.fail("registry lock released")
+            return run(*args,**kwargs)
+        with self.registry.locked() as db, patch.object(self.engine,"_run",side_effect=assert_locked):
+            result=d.Registry(self.registry.path)._start_locked(db,self.engine,"lab-one",GEN)
+            self.assertTrue(self.registry._row(db,"lab-one")["lease"])
+            self.assertEqual(result["control_effectiveness"],"not_assessed")
+        self.assertEqual(len(self.engine.mutations()),1)
+
+    def test_shared_start_denies_raw_stale_and_foreign_connections(self):
+        with closing(sqlite3.connect(self.registry.db)) as raw:
+            with self.assertRaisesRegex(d.DeploymentError,"deployment_lock_required"):
+                self.registry._start_locked(raw,self.engine,"lab-one",GEN)
+        other=d.Registry(self.tmp/"other-registry")
+        other.initialize()
+        with other.locked() as db:
+            with self.assertRaisesRegex(d.DeploymentError,"deployment_lock_changed"):
+                self.registry._start_locked(db,self.engine,"lab-one",GEN)
+        with self.registry.locked() as db:
+            pass
+        with self.assertRaisesRegex(d.DeploymentError,"deployment_lock_required"):
+            self.registry._start_locked(db,self.engine,"lab-one",GEN)
+        self.assertFalse(self.engine.mutations())
+
+    def test_shared_start_denies_read_only_or_open_transaction(self):
+        with self.registry.locked() as db:
+            db.execute("PRAGMA query_only=ON")
+            with self.assertRaisesRegex(d.DeploymentError,"deployment_write_context_required"):
+                self.registry._start_locked(db,self.engine,"lab-one",GEN)
+            db.execute("PRAGMA query_only=OFF")
+            db.execute("BEGIN")
+            with self.assertRaisesRegex(d.DeploymentError,"deployment_write_context_required"):
+                self.registry._start_locked(db,self.engine,"lab-one",GEN)
+            db.rollback()
+            self.assertIsNone(self.registry._row(db,"lab-one")["lease"])
+        self.assertFalse(self.engine.mutations())
+
+    def test_lock_replacement_during_compose_config_retains_lease(self):
+        lock=self.registry.path/"lock"
+        backup=self.registry.path/"old-lock"
+        run=self.engine._run
+        def replace_lock(*args,**kwargs):
+            result=run(*args,**kwargs)
+            if args[0]=="compose" and "config" in args:
+                lock.rename(backup)
+                d._write(lock,b"replacement")
+            return result
+        try:
+            with patch.object(self.engine,"_run",side_effect=replace_lock):
+                with self.assertRaisesRegex(d.DeploymentError,"deployment_lock_changed"):
+                    self.start()
+        finally:
+            if backup.exists():
+                backup.replace(lock)
+        with self.registry.locked() as db:
+            self.assertTrue(self.registry._row(db,"lab-one")["lease"])
+        self.assertFalse(self.engine.mutations())
+
+    def test_registry_row_drift_during_config_denies_up(self):
+        run=self.engine._run
+        def change_row(*args,**kwargs):
+            result=run(*args,**kwargs)
+            if args[0]=="compose" and "config" in args:
+                with closing(sqlite3.connect(self.registry.db)) as writer,writer:
+                    writer.execute("UPDATE deployments SET generation=?",("b"*32,))
+            return result
+        with patch.object(self.engine,"_run",side_effect=change_row):
+            with self.assertRaisesRegex(d.DeploymentError,"deployment_preflight_changed"):
+                self.start()
+        with self.registry.locked() as db:
+            self.assertTrue(self.registry._row(db,"lab-one")["lease"])
+        self.assertFalse(self.engine.mutations())
+
     def test_scope_root_unique_and_registry_not_reinitialized(self):
         another=self.tmp/"other"
         p=ModelProfile.initialize(another,"lab-one")

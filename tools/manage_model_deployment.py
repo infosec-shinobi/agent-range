@@ -405,6 +405,8 @@ def _observation(row,containers,observed_at):
 
 class Registry:
     """Fixed per-account registry. No automatic reinitialization, no release API."""
+    _active_locks = {}
+
     def __init__(self,directory):
         self.path=Path(directory).absolute()
         self.db=self.path/"deployments.sqlite"
@@ -423,24 +425,53 @@ class Registry:
               provider TEXT NOT NULL DEFAULT 'litellm' CHECK(provider IN ('litellm','bifrost')));
             CREATE UNIQUE INDEX live_slot ON deployments(daemon) WHERE lease IS NOT NULL;""")
 
-    @contextmanager
-    def locked(self):
-        _posix()
-        import fcntl
+    def _lock_identity(self):
+        """Verify private registry paths and snapshot their filesystem identity."""
         _directory(self.path)
         _file(self.path/"lock")
         _file(self.db)
         for suffix in ("-journal","-wal","-shm"):
             _file(self.db.with_name(self.db.name+suffix),missing=True)
+        return (self.path, *( (info.st_dev,info.st_ino) for info in
+                (self.path.lstat(),(self.path/"lock").lstat(),self.db.lstat()) ))
+
+    def _require_locked(self,db):
+        """Only the live connection from a held registry lock may enter effects."""
+        active=self._active_locks.get(db)
+        if active is None:
+            _fail("deployment_lock_required")
+        identity,lock=active
+        if lock.closed or identity!=self._lock_identity():
+            _fail("deployment_lock_changed")
+        info=os.fstat(lock.fileno())
+        if (info.st_dev,info.st_ino)!=identity[2]:
+            _fail("deployment_lock_changed")
+        if db.in_transaction or db.execute("PRAGMA query_only").fetchone()[0]!=0:
+            _fail("deployment_write_context_required")
+
+    @contextmanager
+    def locked(self):
+        _posix()
+        import fcntl
+        identity=self._lock_identity()
         with (self.path/"lock").open("rb") as lock:
             try:
                 fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:
                 _fail("deployment_busy")
+            info=os.fstat(lock.fileno())
+            if (info.st_dev,info.st_ino)!=identity[2] or identity!=self._lock_identity():
+                _fail("deployment_lock_changed")
             with closing(sqlite3.connect(self.db.as_uri()+"?mode=rw",uri=True,timeout=.5)) as db:
+                if identity!=self._lock_identity():
+                    _fail("deployment_lock_changed")
                 db.row_factory=sqlite3.Row
                 self._version(db)
-                yield db
+                self._active_locks[db]=(identity,lock)
+                try:
+                    yield db
+                finally:
+                    del self._active_locks[db]
 
     @staticmethod
     def _version(db):
@@ -508,50 +539,71 @@ class Registry:
         _scope(scope,generation)
         _provider(provider)
         with self.locked() as db:
-            version = self._version(db)
-            if version == 1 and provider != "litellm":
-                _fail("registry_upgrade_required")
-            row=self._row(db,scope)
-            if row["daemon"]!=_daemon(engine):
-                _fail("daemon_conflict")
-            if row["lease"]:
-                _fail("deployment_already_reserved")
-            if row["provider"] != provider and row["generation"] == generation:
-                _fail("deployment_provider_denied")
-            root,binding=_profile(row["root"],scope,generation,provider)
-            if binding!=row["binding"]:
-                _fail("profile_binding_denied")
-            _inventory(engine,row,preflight=True)
-            row.update(generation=generation,lease=secrets.token_hex(16),provider=provider)
-            encoded=_render(row)
-            try:
-                with db:
-                    if version == 1:
-                        db.execute("UPDATE deployments SET generation=?,lease=? WHERE scope=?",
-                                   (generation,row["lease"],scope))
-                    else:
-                        db.execute("UPDATE deployments SET generation=?,lease=?,provider=? WHERE scope=?",
-                                   (generation,row["lease"],provider,scope))
-            except sqlite3.IntegrityError:
-                _fail("deployment_slot_reserved")
-            # Durable lease before any Docker mutation. Failures never clear it.
-            manifest=self.path/f'compose-{row["lease"]}.json'
-            _write(manifest,encoded)
-            args=("compose","--project-name",row["project"],"--project-directory",str(self.path),
-                  "--file",str(manifest),"--profile",_candidate(provider)[2])
-            engine.check_identity()
-            engine._run(*args,"config","--quiet",capture=False,timeout=30)
-            engine.check_identity()
-            _inventory(engine,row,preflight=True)
-            if _render(row)!=_read(manifest,65536) or _profile(root,scope,generation,provider)[1]!=binding:
-                _fail("deployment_preflight_changed")
-            engine.check_identity()
-            engine._run(*args,"up","--detach","--build","--no-recreate",capture=False,timeout=600)
-            observed_at=datetime.now(timezone.utc)
-            containers,nets=_inventory(engine,row)
-            if set(containers)!=set(SERVICES) or set(nets)!=set(NETS):
-                _fail("deployment_incomplete")
-            return _observation(row,containers,observed_at)
+            return self._start_locked(db,engine,scope,generation,provider=provider)
+
+    def _start_locked(self,db,engine,scope,generation,*,provider="litellm"):
+        """Shared internal H04 first-apply path; not a managed authorization entry."""
+        self._require_locked(db)
+        _scope(scope,generation)
+        _provider(provider)
+        version = self._version(db)
+        if version == 1 and provider != "litellm":
+            _fail("registry_upgrade_required")
+        previous=self._row(db,scope)
+        if previous["daemon"]!=_daemon(engine):
+            _fail("daemon_conflict")
+        if previous["lease"]:
+            _fail("deployment_already_reserved")
+        if previous["provider"] != provider and previous["generation"] == generation:
+            _fail("deployment_provider_denied")
+        root,binding=_profile(previous["root"],scope,generation,provider)
+        if binding!=previous["binding"]:
+            _fail("profile_binding_denied")
+        _inventory(engine,previous,preflight=True)
+        row=dict(previous,generation=generation,lease=secrets.token_hex(16),provider=provider)
+        encoded=_render(row)
+        self._require_locked(db)
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            with db:
+                if self._version(db)!=version or self._row(db,scope)!=previous:
+                    _fail("deployment_preflight_changed")
+                if version == 1:
+                    cursor=db.execute("UPDATE deployments SET generation=?,lease=? WHERE scope=? AND lease IS NULL",
+                                      (generation,row["lease"],scope))
+                else:
+                    cursor=db.execute("UPDATE deployments SET generation=?,lease=?,provider=? WHERE scope=? AND lease IS NULL",
+                                      (generation,row["lease"],provider,scope))
+                if cursor.rowcount!=1:
+                    _fail("deployment_preflight_changed")
+        except sqlite3.IntegrityError:
+            _fail("deployment_slot_reserved")
+        # Durable lease before any Docker mutation. Failures never clear it.
+        self._require_locked(db)
+        manifest=self.path/f'compose-{row["lease"]}.json'
+        _write(manifest,encoded)
+        args=("compose","--project-name",row["project"],"--project-directory",str(self.path),
+              "--file",str(manifest),"--profile",_candidate(provider)[2])
+        engine.check_identity()
+        engine._run(*args,"config","--quiet",capture=False,timeout=30)
+        engine.check_identity()
+        _inventory(engine,row,preflight=True)
+        self._require_locked(db)
+        if (self._version(db)!=version or self._row(db,scope)!=row
+                or _render(row)!=_read(manifest,65536)
+                or _profile(root,scope,generation,provider)[1]!=binding):
+            _fail("deployment_preflight_changed")
+        self._require_locked(db)
+        engine.check_identity()
+        engine._run(*args,"up","--detach","--build","--no-recreate",capture=False,timeout=600)
+        observed_at=datetime.now(timezone.utc)
+        containers,nets=_inventory(engine,row)
+        self._require_locked(db)
+        if self._row(db,scope)!=row:
+            _fail("deployment_preflight_changed")
+        if set(containers)!=set(SERVICES) or set(nets)!=set(NETS):
+            _fail("deployment_incomplete")
+        return _observation(row,containers,observed_at)
 
     def status(self,engine,scope,generation,*,provider="litellm"):
         _scope(scope,generation)

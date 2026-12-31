@@ -103,4 +103,4 @@ H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit 
 
 H05c1b2b [ADR-100](ADR-100-explicit-owner-operation-confirmation.md) adds the explicit v3 phase upgrade and fresh exact one-shot owner confirmation. Confirmed records remain non-effecting; H05c2 must revalidate independently at effect entry.
 
-H05c2a [ADR-101](ADR-101-private-effect-entry-and-uncertain-claim.md) adds the explicit v4 phase upgrade and a private lock-held fresh witness/uncertain claim context, without effects. H05c2b owns shared H04 mutation and H05c2c independent reconciliation.
+H05c2a [ADR-101](ADR-101-private-effect-entry-and-uncertain-claim.md) adds the explicit v4 phase upgrade and a private lock-held fresh witness/uncertain claim context, without effects. H05c2b1a [ADR-102](ADR-102-shared-lock-held-h04-start.md) extracts the shared lock-held H04 start with exact registry identity and lease checks; it preserves legacy profile validation and does not claim sealed integrity. H05c2b1b owns held sealed revalidation and the explicit write transition, H05c2b2 managed apply and H05c2c independent reconciliation.
