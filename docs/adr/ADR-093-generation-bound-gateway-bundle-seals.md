@@ -68,3 +68,6 @@ new keys, tombstone across interruption/reopen, failed marker publication,
 invalid/missing commitment and fixed CLI output. Combined profile and binding
 regressions exercised; workspace and hosted results recorded in the session log
 and validation backlog.
+
+
+H05a3c [ADR-094](ADR-094-joined-sealed-gateway-verification.md) joins exact sealed material with canonical enrollment, current H04 approval/registration and desired revision under existing locks, proves both cross-provider rotation directions and retained admission debits. No managed lifecycle effects until H05c.

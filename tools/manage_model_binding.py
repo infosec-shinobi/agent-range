@@ -1,6 +1,6 @@
-"""H05a3a: trusted local canonical selection/registered authority join.
+"""H05a3: trusted local canonical selection/registered sealed authority join.
 
-No Docker client, approval mutation, real route, deployment or key sealing.
+No Docker client, approval mutation, real route, deployment or key disclosure.
 The fixed local H04 registry is resolved by the trusted terminal caller.
 """
 import argparse
@@ -10,10 +10,10 @@ import os
 from pathlib import Path
 import sqlite3
 
-from dashboard.backend.model_management_contract import offline_selection
+from dashboard.backend.model_management_contract import MAX_REVISION, offline_selection
 from dashboard.backend.model_management_store import OwnerSelectionStore
 from dashboard.backend.model_profile import _read, _write
-from tools.manage_model_deployment import Registry, _posix, _profile
+from tools.manage_model_deployment import Registry, _posix, _profile_review
 
 _MAX_BINDING = 4096
 
@@ -27,13 +27,15 @@ class RegisteredSelection:
     revision: int
     gateway: str
     lease_reserved: bool
+    sealed: bool
 
     def summary(self):
         return {
-            "schema_version": 1, "revision": self.revision, "gateway": self.gateway,
+            "schema_version": 2, "revision": self.revision, "gateway": self.gateway,
             "state_kind": "registered_candidate_join",
             "lease": "reserved" if self.lease_reserved else "unreserved",
-            "managed_apply": "blocked_unsealed",
+            "bundle_integrity": "verified" if self.sealed else "unsealed",
+            "managed_apply": "blocked_lifecycle" if self.sealed else "blocked_unsealed",
             "runtime_qualification": "not_assessed",
         }
 
@@ -59,7 +61,7 @@ def _disjoint(*paths):
 
 
 def review(registry_root: Path, selection_root: Path, *, scope: str,
-           enroll: bool = False) -> RegisteredSelection:
+           enroll: bool = False, expected_revision: int | None = None) -> RegisteredSelection:
     """Explicit one-time enrollment or read-only current registered join.
 
     Enrollment binds the canonical store, registry and H04 authority root,
@@ -67,7 +69,8 @@ def review(registry_root: Path, selection_root: Path, *, scope: str,
     inspection rechecks exact current registered provider/generation and
     desired revision; the result is not a transferable approval or plan.
     """
-    if type(enroll) is not bool:
+    if (type(enroll) is not bool or (expected_revision is not None and
+            (enroll or type(expected_revision) is not int or not 0 <= expected_revision <= MAX_REVISION))):
         _deny()
     try:
         _posix()
@@ -86,6 +89,8 @@ def review(registry_root: Path, selection_root: Path, *, scope: str,
                 snap = history[-1]
                 store_binding = desired_db.execute(
                     "SELECT binding FROM owner_state WHERE id=1").fetchone()[0]
+                if expected_revision is not None and snap.revision != expected_revision:
+                    _deny("selection_revision_conflict")
                 if snap.desired.gateway == "none":
                     _deny("selection_disabled")
                 if snap.desired.gateway != row["provider"]:
@@ -94,34 +99,36 @@ def review(registry_root: Path, selection_root: Path, *, scope: str,
                     _deny("management_enrollment_lease_reserved")
                 # Existing H04 checks include exact scope/generation, provider,
                 # staged role layout, current approved config and root binding.
-                verified_root, authority_binding = _profile(
-                    root, scope, row["generation"], row["provider"])
-                if verified_root != root or authority_binding != row["binding"]:
-                    _deny()
-                record = {
-                    "schema_version": 1, "scope": scope,
-                    "owner_uid": os.getuid(),
-                    "registry": _identity(registry.path),
-                    "registry_db": _identity(registry.db),
-                    "selection": _identity(store._root),
-                    "selection_binding": store_binding,
-                    "authority_root": _identity(root),
-                    "authority_db": _identity(root/"authority"/"model-approvals.sqlite"),
-                    "authority_binding": authority_binding,
-                    "daemon_binding": row["daemon"],
-                    "project": row["project"],
-                }
-                raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
-                if len(raw) > _MAX_BINDING:
-                    _deny()
-                path = registry.path / f"management-{scope}.json"
-                if enroll:
-                    # Exclusive file; no overwrite/adopt/recovery if interrupted.
-                    _write(path, raw)
-                if _read(path, _MAX_BINDING) != raw:
-                    _deny()
-                return RegisteredSelection(snap.revision, snap.desired.gateway,
-                                           row["lease"] is not None)
+                with _profile_review(root, scope, row["generation"], row["provider"],
+                                     check_seal=True) as (verified_root, authority_binding, sealed):
+                    if verified_root != root or authority_binding != row["binding"]:
+                        _deny()
+                    record = {
+                        "schema_version": 1, "scope": scope,
+                        "owner_uid": os.getuid(),
+                        "registry": _identity(registry.path),
+                        "registry_db": _identity(registry.db),
+                        "selection": _identity(store._root),
+                        "selection_binding": store_binding,
+                        "authority_root": _identity(root),
+                        "authority_db": _identity(root/"authority"/"model-approvals.sqlite"),
+                        "authority_binding": authority_binding,
+                        "daemon_binding": row["daemon"],
+                        "project": row["project"],
+                    }
+                    raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                    if len(raw) > _MAX_BINDING:
+                        _deny()
+                    path = registry.path / f"management-{scope}.json"
+                    if enroll:
+                        # Exclusive file; no overwrite/adopt/recovery if interrupted.
+                        _write(path, raw)
+                    if _read(path, _MAX_BINDING) != raw:
+                        _deny()
+                    if expected_revision is not None and not sealed:
+                        _deny("bundle_unsealed")
+                    return RegisteredSelection(snap.revision, snap.desired.gateway,
+                                               row["lease"] is not None, sealed)
     except ManagementBindingError:
         raise
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, AttributeError,
@@ -135,11 +142,14 @@ def main(argv=None):
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--selection", type=Path, required=True)
     parser.add_argument("--scope", required=True)
-    parser.add_argument("action", choices=("enroll", "inspect"))
+    parser.add_argument("action", choices=("enroll", "inspect", "verify"))
+    parser.add_argument("--expected-revision", type=int)
     args = parser.parse_args(argv)
     try:
+        if (args.action == "verify") != (args.expected_revision is not None):
+            _deny("verification_revision_required")
         result = review(args.registry, args.selection, scope=args.scope,
-                        enroll=args.action == "enroll")
+                        enroll=args.action == "enroll", expected_revision=args.expected_revision)
         print(json.dumps({"status": "ok", "selection": result.summary()}))
         return 0
     except ManagementBindingError as error:

@@ -129,8 +129,13 @@ def _mounts(root, scope, gen, service):
     return mounts
 
 
-def _profile(root, scope, generation, provider="litellm"):
-    """Revalidate staged material and the exact current approval; no reservation."""
+@contextmanager
+def _profile_review(root, scope, generation, provider="litellm", *, check_seal=False):
+    """Keep exact role bytes, scope binding and current approval in one transaction.
+
+    Legacy H04 calls deliberately retain consistency-only semantics. H05 always
+    requests seal review and holds this context across the canonical record check.
+    """
     _scope(scope,generation)
     root = Path(root).absolute()
     if (root.resolve(strict=True) != root or root.is_relative_to(ROOT)
@@ -140,31 +145,40 @@ def _profile(root, scope, generation, provider="litellm"):
         profile, store, alias_pattern = BifrostModelProfile(root), BifrostApprovalStore, _ALIAS
     else:
         profile, store, alias_pattern = ModelProfile(root), ApprovalStore, _MODEL
-    config = profile.load(scope,generation)
-    if not alias_pattern.fullmatch(config.routes[0].model):
-        _fail("runtime_model_denied")
     with store(root/"authority")._transaction() as db:
-        store._owned(db,config)
-        binding = db.execute("SELECT binding FROM profile_scope WHERE scope=?", (scope,)).fetchone()
-    if not binding or not _GEN.fullmatch(binding[0]):
-        _fail("profile_binding_denied")
-    # Matching non-root host IDs are a precondition, not proof of daemon mapping.
-    for service in SERVICES:
-        for source,_ in _mounts(root,scope,generation,service).values():
-            directory=Path(source)
-            _directory(directory)
-            entries=list(directory.iterdir())
-            if directory==root/"authority" and not {p.name for p in entries} <= {
-                    "model-approvals.sqlite","model-approvals.sqlite-journal",
-                    "model-approvals.sqlite-wal","model-approvals.sqlite-shm"}:
-                _fail("runtime_authority_mount_denied")
-            for path in entries:
-                _file(path)
-            for path in (directory,*entries):
-                info=path.lstat()
-                if info.st_uid != os.getuid() or info.st_gid != os.getgid():
-                    _fail("runtime_owner_denied")
-    return root,binding[0]
+        checked_scope, binding = profile._check_locked(db)
+        if checked_scope != scope:
+            _fail("profile_binding_denied")
+        if check_seal:
+            config, sealed = profile._load_for_review(db, scope, generation, binding)
+        else:
+            config, sealed = profile._load(scope, generation), False
+        if not alias_pattern.fullmatch(config.routes[0].model):
+            _fail("runtime_model_denied")
+        store._owned(db, config)
+        # Matching non-root host IDs are a precondition, not proof of daemon mapping.
+        for service in SERVICES:
+            for source,_ in _mounts(root,scope,generation,service).values():
+                directory=Path(source)
+                _directory(directory)
+                entries=list(directory.iterdir())
+                if directory==root/"authority" and not {p.name for p in entries} <= {
+                        "model-approvals.sqlite","model-approvals.sqlite-journal",
+                        "model-approvals.sqlite-wal","model-approvals.sqlite-shm"}:
+                    _fail("runtime_authority_mount_denied")
+                for path in entries:
+                    _file(path)
+                for path in (directory,*entries):
+                    info=path.lstat()
+                    if info.st_uid != os.getuid() or info.st_gid != os.getgid():
+                        _fail("runtime_owner_denied")
+        yield root, binding, sealed
+
+
+def _profile(root, scope, generation, provider="litellm"):
+    """Legacy H04 revalidation; no reservation or sealed management assertion."""
+    with _profile_review(root, scope, generation, provider) as (root, binding, _):
+        return root, binding
 
 
 def _render(row):

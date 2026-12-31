@@ -79,3 +79,6 @@ pending, macOS advisory unscheduled. H05a3b next.
 H05a3b [ADR-093](ADR-093-generation-bound-gateway-bundle-seals.md) implements
 explicit fresh sealed staging. The canonical join still reports blocked_unsealed
 until H05a3c integrates current registered-generation seal verification.
+
+
+H05a3c [ADR-094](ADR-094-joined-sealed-gateway-verification.md) advances the local closed join summary to version 2, verifies seal and approval inside the authority transaction through canonical record checking, and adds strict expected-revision verification. Sealed matches report blocked_lifecycle, never permission to apply.

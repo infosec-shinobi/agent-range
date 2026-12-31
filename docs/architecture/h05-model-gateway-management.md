@@ -13,8 +13,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | --- | --- | --- |
 | H05a1 | Implemented (pure contract) | [ADR-090](../adr/ADR-090-scoped-model-management-intent.md): scope-bound closed selection, explicit synthetic opt-in, revision precondition, no effects; reject foreign scopes and arbitrary fields. |
 | H05a2 | Implemented (local POSIX owner store) | [ADR-091](../adr/ADR-091-protected-model-selection-store.md): protected local owner intent store; explicitly authorized scope resolution, independent revision CAS, durable audit, read-only default; corruption, collision, restart and concurrent edit tests. No H04 ledger or registry mutation. |
-| H05a3 | In progress (2/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
-| H05b1 | Planned | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
+| H05a3 | Implemented (3/3) | Bind reviewed staged H03/H04 route configuration and precise capability eligibility to desired revision and trusted authority/root identity; separate host-only real profile review, no gateway routing of real upstreams or browser secrets. Decide explicit sealed gateway bundle migration/rotation before any automated apply. |
+| H05b1 | Next | Read-only projection of exact registered deployment generation, lease, provider and independent inventory; no path/daemon/credential disclosure; missing, stale, conflicting, unregistered and unavailable states. |
 | H05b2 | Planned | Compose desired, applied and observed state without conflation; revision/generation drift, disabled intent vs running deployment, stale health and neighbor isolation tests. |
 | H05c1 | Planned | Fixed, reviewable, owner-authorized plan and CAS-bound apply/restart/rollback preview; no arbitrary commands, hosts or resources; record phase and operation identifier before effects. |
 | H05c2 | Planned | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
@@ -52,7 +52,8 @@ but must not bypass one-shot review/admission or imply gateway compatibility.
   silently blessed from current bytes; require explicit fresh owner staging
   and rotation for managed use. Do not expose hashes of key material or
   claim resistance to a trusted owner who can rewrite the authority itself.
-  Until implemented and reviewed, H05 automated lifecycle remains blocked.
+  H05a implements joined seal verification; H05 automated lifecycle remains
+  blocked until explicitly implemented and validated in H05c.
 - Windows can exercise pure selection logic; H04 protected POSIX staging and
   Windows ACL qualification are separate. macOS advisory remains nonblocking.
 - Portable evidence remains the H04.5 closed projection, not management
@@ -110,7 +111,7 @@ further if necessary after inspecting those enforcement boundaries.
 | --- | --- | --- |
 | H05a3a | Implemented | [ADR-092](../adr/ADR-092-canonical-model-authority-join.md): explicit canonical enrollment in protected registry directory and read-only registered candidate join; always blocked for managed apply. |
 | H05a3b | Implemented | [ADR-093](../adr/ADR-093-generation-bound-gateway-bundle-seals.md): explicit private authority-side versioned commitment, reserved fresh generation, exact role-byte verification; no legacy adoption. |
-| H05a3c | Next | Revalidation and stale/mismatched/unsealed/rotation/retained history acceptance before managed use. |
+| H05a3c | Implemented | [ADR-094](../adr/ADR-094-joined-sealed-gateway-verification.md): canonical joined seal/current approval and desired revision check, cross-provider retained-history rotation, no lifecycle authorization. |
 
 ### H05a3a terminal workflow
 
@@ -126,7 +127,7 @@ Use actual dedicated owner-selected roots already initialized by existing
 H04/H05 tools. Enroll is exclusive, inspect is read-only; do not delete or
 recreate a binding as recovery. The join is observation of local registered
 metadata and staged approval, never a deployment permit. No raw binding
-material is exposed; managed apply remains blocked until H05a3b/c.
+material is exposed; managed apply remains blocked until H05c.
 
 
 ### H05a3b terminal workflow
@@ -143,6 +144,27 @@ Select `bifrost` explicitly for its own reviewed synthetic configuration.
 Sealed staging never approves or starts anything; verification checks private
 role bytes only. Existing legacy stage/verify is not sealed. Failed or partial
 reserved generation cannot be reused even if its files are removed; choose a
-fresh generation and preserve the authority. H05a3c must independently join and
-revalidate sealed/current/registered state before any future managed effect.
+fresh generation and preserve the authority. H05a3c joins and revalidates sealed/current/registered state; H05c must
+repeat these checks under appropriate locks before any effect.
 See ADR-093 for the optional table, crash boundaries and limitations.
+
+
+### H05a3c terminal workflow
+
+After explicit enrollment, inspect the canonical current candidate. The version-2
+summary distinguishes verified/unsealed bundle integrity and blocked_lifecycle/
+blocked_unsealed managed apply. To require a seal and a specific current desired
+revision (example revision 1):
+
+```bash
+python -m tools.manage_model_binding --registry /private/registry --selection /private/intent --scope lab-one verify --expected-revision 1
+```
+
+This reads exact registered/provider/current approved material, desired revision,
+canonical owner identity and seal under existing locks. An absent seal is only
+an unsealed observation and strict verification denies; an invalid present seal
+denies even inspection. No operation authorization, launch, observed runtime or
+qualification. A prior success is not a reusable apply/restart/rollback permit.
+For rotation use a fresh reviewed sealed generation and existing explicit H04
+owner workflow without replacing the authority or resetting any ledger. H05b
+adds independent desired/registered/observed deployment state next.

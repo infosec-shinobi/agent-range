@@ -90,3 +90,6 @@ H05a3b [ADR-093](ADR-093-generation-bound-gateway-bundle-seals.md) adds explicit
 fresh sealed staging and standalone exact-byte verification for both candidates.
 Paired key replacement is denied by the sealed check; legacy H04 consistency
 remains unchanged. Managed lifecycle verification/rotation acceptance is H05a3c.
+
+
+H05a3c [ADR-094](ADR-094-joined-sealed-gateway-verification.md) integrates the sealed check into the canonical current registered candidate join with strict expected revision, controlled cross-provider rotation and retained charges. Legacy unsealed observation is blocked; explicit verification denies. Managed effects and actual runtime qualification remain separate.

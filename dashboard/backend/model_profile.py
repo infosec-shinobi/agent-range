@@ -169,6 +169,12 @@ class ModelProfile:
 
     def _check(self):
         _platform()
+        with ApprovalStore(self._authority)._transaction() as db:
+            return self._check_locked(db)[0]
+
+    def _check_locked(self, db):
+        """Validate scope and authority root within the caller's transaction."""
+        _platform()
         _directory(self._root)
         _directory(self._authority)
         _directory(self._bundles)
@@ -183,13 +189,12 @@ class ModelProfile:
                 raise ProfileError("profile_config_denied")
         except (UnicodeError, ValueError, RecursionError):
             raise ProfileError("profile_config_denied") from None
-        with ApprovalStore(self._authority)._transaction() as db:
-            if db.execute("SELECT scope,binding FROM profile_scope").fetchall() != [
-                    (binding["scope"], binding["binding"])]:
-                raise ProfileError("profile_storage_denied")
-            if db.execute("SELECT 1 FROM approvals WHERE scope<>? LIMIT 1", (binding["scope"],)).fetchone():
-                raise ProfileError("profile_storage_denied")
-        return binding["scope"]
+        if db.execute("SELECT scope,binding FROM profile_scope").fetchall() != [
+                (binding["scope"], binding["binding"])]:
+            raise ProfileError("profile_storage_denied")
+        if db.execute("SELECT 1 FROM approvals WHERE scope<>? LIMIT 1", (binding["scope"],)).fetchone():
+            raise ProfileError("profile_storage_denied")
+        return binding["scope"], binding["binding"]
 
     def _path(self, scope, generation):
         if (type(scope) is not str or not _IDENTIFIER.fullmatch(scope)
@@ -301,25 +306,38 @@ class ModelProfile:
         except (OSError, ApprovalError):
             raise ProfileError("profile_storage_denied") from None
 
+    def _load_for_review(self, db, scope, generation, binding, *, require_sealed=False):
+        """Use the caller's checked authority transaction and one role-byte read.
+
+        Absent seal means unsealed observation only; a present but invalid seal
+        never falls back to legacy checking. No approval check is implied.
+        """
+        rows = (db.execute("SELECT version,binding,provider,commitment FROM profile_bundle_seals "
+                           "WHERE scope=? AND generation=?", (scope, generation)).fetchall()
+                if _seal_table(db) else [])
+        if not rows:
+            if require_sealed:
+                raise ProfileError("profile_seal_denied")
+            return self._load(scope, generation), False
+        if (len(rows) != 1 or rows[0][:3] != (_SEAL_VERSION, binding, self._seal_provider)
+                or type(rows[0][3]) is not str or not re.fullmatch(r"[0-9a-f]{64}", rows[0][3])):
+            raise ProfileError("profile_seal_denied")
+        material = {}
+        config = self._load(scope, generation, material=material)
+        if not hmac.compare_digest(rows[0][3], _seal_digest(
+                binding, self._seal_provider, scope, generation, material)):
+            raise ProfileError("profile_seal_denied")
+        return config, True
+
     def load_sealed(self, scope, generation) -> GatewayConfig:
         """Check exact bytes against a private committed seal; not approval or eligibility."""
+        _platform()
         try:
-            if self._check() != scope:
-                raise ProfileError("profile_config_denied")
             with ApprovalStore(self._authority)._transaction() as db:
-                binding = self._seal_binding(db, scope)
-                if not _seal_table(db):
-                    raise ProfileError("profile_seal_denied")
-                rows = db.execute("SELECT version,binding,provider,commitment FROM profile_bundle_seals "
-                                  "WHERE scope=? AND generation=?", (scope, generation)).fetchall()
-                if (len(rows) != 1 or rows[0][:3] != (_SEAL_VERSION, binding, self._seal_provider)
-                        or type(rows[0][3]) is not str or not re.fullmatch(r"[0-9a-f]{64}", rows[0][3])):
-                    raise ProfileError("profile_seal_denied")
-                material = {}
-                config = self._load(scope, generation, material=material)
-                if not hmac.compare_digest(rows[0][3], _seal_digest(
-                        binding, self._seal_provider, scope, generation, material)):
-                    raise ProfileError("profile_seal_denied")
+                checked_scope, binding = self._check_locked(db)
+                if checked_scope != scope:
+                    raise ProfileError("profile_config_denied")
+                config, _ = self._load_for_review(db, scope, generation, binding, require_sealed=True)
                 return config
         except (OSError, ApprovalError):
             raise ProfileError("profile_storage_denied") from None
