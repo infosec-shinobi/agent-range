@@ -98,3 +98,5 @@ H05c1a [ADR-097](ADR-097-owner-lifecycle-preview.md) requires strict canonical
 current approved seal and exact scoped inventory for a read-only lifecycle
 preview; coordinated credential-copy substitution still denies. No runtime
 network isolation, native revocation or execution permission is inferred.
+
+H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit v2 journal upgrade and exact fresh private reviewed witness. This is not confirmation or runtime authorization; H05c1b2b and H05c2 remain separate.

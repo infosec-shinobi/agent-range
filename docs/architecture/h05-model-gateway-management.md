@@ -233,7 +233,8 @@ revalidate before any effect, not trust a preview.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c1b1 | Implemented | [ADR-098](../adr/ADR-098-protected-model-operation-journal.md): fixed registry-bound private companion journal, explicit initialization, draft_not_reviewed/abandoned, host-generated operation ID, bounded retained history and scoped CAS. No applied claim or launch permit; no automatic migration/repair or pruning. |
-| H05c1b2 | Next | Join the exact private current preview to the record and explicit separate owner confirmation; bind canonical selection, registry/daemon/generation/lease, verified seal and exact resources, re-resolve on confirmation, deny stale/substituted/replayed/foreign plans and retain interrupted records. No effects. |
+| H05c1b2a | Implemented | [ADR-099](../adr/ADR-099-exact-private-operation-review.md): explicit v1-to-v2 migration, fresh exact private preview witness, reviewed_not_confirmed event under existing locks and scoped CAS; no effect, no confirmation. |
+| H05c1b2b | Next | Separate owner confirmation by opaque operation ID and scoped revision; freshly re-resolve canonical selection, registry/daemon/generation/lease, verified seal and exact resources and compare the retained witness; deny stale/substituted/replayed/foreign plans. No effects. |
 
 Use one registry/operation lock ordering and an independently protected
 companion ledger outside H04 mounted authority/role directories. Preserve
@@ -265,3 +266,16 @@ confirmed: require a fresh exact review (or explicit abandonment). Bind the
 private sealed authority and resource identity to the reviewed operation, then
 re-resolve and compare it at separate confirmation; public summaries and
 operation IDs alone are insufficient. Do not expose private commitments.
+
+
+### H05c1b2a exact operation review
+
+The terminal uses the explicit `upgrade` then `review` workflow in
+[ADR-099](../adr/ADR-099-exact-private-operation-review.md). Initialization
+still creates v1; upgrade atomically extends the validated journal to v2.
+Historical unreviewed drafts must be abandoned before a separate fresh
+review can be recorded. Exact role seal, registration, desired selection
+and resource witness stay private; the v2 reviewed_not_confirmed event
+and witness are atomic, retained after abandonment and non-authorizing.
+No operation ID or public summary can grant a launch permit. Confirmation
+is a separate H05c1b2b command; effect-boundary revalidation remains H05c2.

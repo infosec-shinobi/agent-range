@@ -5,6 +5,7 @@ first apply or explicit same-generation restart. No operation record or
 effects. Rollback requires future independently recorded applied history.
 """
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
 import json
 import math
@@ -40,6 +41,7 @@ class Preview:
     selection_identity: tuple
     canonical_record: bytes
     resources: tuple
+    seal_commitment: str
     captured_tick: float
 
     def summary(self):
@@ -67,9 +69,10 @@ def _token(store, db, history):
                            file["path"], file["device"], file["inode"], binding, revision)
 
 
-def preview(registry_root: Path, selection_root: Path, *, scope: str,
+@contextmanager
+def _reviewed_preview(registry_root: Path, selection_root: Path, *, scope: str,
             action: str, expected_revision: int, engine_factory=None,
-            monotonic=time.monotonic) -> Preview:
+            monotonic=time.monotonic):
     """Resolve a new preview; never accept a prior summary or arbitrary target.
 
     Hold the existing registry lock through fixed read-only inventory, then
@@ -81,6 +84,7 @@ def preview(registry_root: Path, selection_root: Path, *, scope: str,
             or type(expected_revision) is not int
             or not 0 <= expected_revision <= MAX_REVISION):
         _deny("invalid_plan_request")
+    yielded = False
     try:
         offline_selection(scope)
         d._posix()
@@ -149,8 +153,8 @@ def preview(registry_root: Path, selection_root: Path, *, scope: str,
                     _deny("selection_revision_conflict")
                 # Use strict H04 role/mount review, not the public joined
                 # management report. Legacy/unsealed and stale approval deny.
-                with d._profile_review(root, scope, identity.generation, identity.provider,
-                                       check_seal=True) as (verified_root, authority_binding, sealed):
+                with d._profile_review_details(root, scope, identity.generation, identity.provider,
+                                               check_seal=True) as (verified_root, authority_binding, sealed, seal):
                     if verified_root != root or authority_binding != identity.authority_binding:
                         _deny("canonical_binding_denied")
                     marker = _canonical_record(registry, store, root, scope, row,
@@ -162,10 +166,29 @@ def preview(registry_root: Path, selection_root: Path, *, scope: str,
                     elapsed = monotonic() - tick
                     if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
                         _deny("inventory_stale")
-                    return Preview(action, snap.revision, identity.provider,
+                    result = Preview(action, snap.revision, identity.provider,
                                    "start_registered_generation" if action == "apply"
                                    else "recreate_registered_generation",
-                                   identity, token, marker, resources, tick)
+                                   identity, token, marker, resources, seal, tick)
+                    yielded = True
+                    yield result, db
+    except PlanDenied:
+        raise
+    except observe._READ_FAILURES:
+        if yielded:
+            raise
+        _deny("plan_prerequisite_denied")
+
+
+def preview(registry_root: Path, selection_root: Path, *, scope: str,
+            action: str, expected_revision: int, engine_factory=None,
+            monotonic=time.monotonic) -> Preview:
+    """Read-only public summary source; no retained operation or permit."""
+    try:
+        with _reviewed_preview(registry_root, selection_root, scope=scope, action=action,
+                               expected_revision=expected_revision, engine_factory=engine_factory,
+                               monotonic=monotonic) as (result, _):
+            return result
     except PlanDenied:
         raise
     except observe._READ_FAILURES:

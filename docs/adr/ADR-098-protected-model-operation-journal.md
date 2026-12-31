@@ -91,3 +91,5 @@ Independent OS-process smoke with registered controlled fixture: initialize,
 create internal draft, reopen via CLI history, abandon at scoped revision 1,
 reopen both retained events at revision 2 and deny repeated abandonment at
 the current revision. All outputs report blocked execution.
+
+H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit v2 journal upgrade and exact fresh private reviewed witness. This is not confirmation or runtime authorization; H05c1b2b and H05c2 remain separate.

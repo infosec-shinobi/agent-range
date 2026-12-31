@@ -79,3 +79,5 @@ selection_disabled, rollback returned rollback_history_unavailable, all with
 exit status one and blocked execution; no operation file or Docker query.
 
 H05c1b1 [ADR-098](ADR-098-protected-model-operation-journal.md) adds protected unreviewed draft/abandonment history. No preview import, confirmation or effect. H05c1b2 joins a fresh exact preview to the operation record.
+
+H05c1b2a [ADR-099](ADR-099-exact-private-operation-review.md) adds the explicit v2 journal upgrade and exact fresh private reviewed witness. This is not confirmation or runtime authorization; H05c1b2b and H05c2 remain separate.

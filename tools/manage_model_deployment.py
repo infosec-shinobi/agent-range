@@ -149,7 +149,7 @@ def _profile_authority(root, scope, generation, provider="litellm"):
 
 
 @contextmanager
-def _profile_review(root, scope, generation, provider="litellm", *, check_seal=False):
+def _profile_review_details(root, scope, generation, provider="litellm", *, check_seal=False):
     """Keep exact role bytes, scope binding and current approval in one transaction.
 
     Legacy H04 calls deliberately retain consistency-only semantics. H05 always
@@ -180,7 +180,16 @@ def _profile_review(root, scope, generation, provider="litellm", *, check_seal=F
                     info=path.lstat()
                     if info.st_uid != os.getuid() or info.st_gid != os.getgid():
                         _fail("runtime_owner_denied")
-        yield root, binding, sealed
+        commitment = (db.execute("SELECT commitment FROM profile_bundle_seals "
+                                 "WHERE scope=? AND generation=?", (scope, generation)).fetchone()[0]
+                      if sealed else None)
+        yield root, binding, sealed, commitment
+
+
+@contextmanager
+def _profile_review(root, scope, generation, provider="litellm", *, check_seal=False):
+    with _profile_review_details(root, scope, generation, provider, check_seal=check_seal) as details:
+        yield details[:3]
 
 
 def _profile(root, scope, generation, provider="litellm"):
