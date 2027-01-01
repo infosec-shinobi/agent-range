@@ -37,6 +37,11 @@ manifest and independently inspected resource IDs. Complete stopped or unhealthy
 resources retain separate readiness labels; replacements and unresolved claims
 deny. This preview creates no operation record and enables no restart effect.
 
+[H05c3b2a exact restart review and confirmation](docs/adr/ADR-110-baseline-bound-restart-review-confirmation.md)
+add explicit local owner commands that bind the adopted baseline to fresh
+current state in the protected journal. Generic legacy reviews cannot be
+promoted into this contract. Confirmation still grants no restart execution.
+
 ## Two views of agent security
 
 1. **Lifecycle view:** Discover and register → assess and approve → provision identity → authorize and deploy → execute → observe and respond → review → retire.

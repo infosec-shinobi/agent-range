@@ -100,3 +100,5 @@ restart-effect denial. Existing adoption/recovery suites remain independent
 regression coverage; native acceptance is not inferred.
 
 Linux x86-64/Bash, Python 3.13.5, Node 24.24.0/npm 11.21.3, reused exact-pinned environment, working-tree candidate based on `1b18f70`: 1460/1469 regressions passed (623 tools, 761 backend, 85 frontend; nine skips, zero failures/errors). All eight automated non-Docker workspace gates passed, including packaged ASGI smoke. Existing Vite chunk-size and Starlette TestClient warnings remain; no clean-install or native runtime qualification is claimed.
+
+[ADR-110](ADR-110-baseline-bound-restart-review-confirmation.md) factors the private held context for separate explicit baseline-bound review/confirmation. The public eligibility response remains read-only and unchanged; restart claims and effects remain deferred.

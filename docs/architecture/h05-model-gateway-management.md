@@ -378,7 +378,7 @@ implicitly, and no claim release follows from preview alone.
 | Restart subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3b1 | Implemented | [ADR-109](../adr/ADR-109-exact-read-only-restart-eligibility.md): latest exact historical adoption, current canonical desired/approved seal/lease, pinned manifest, original review equality and double independent exact-resource inventory. Read-only, no effect or permission. |
-| H05c3b2 | Next | Explicit restart review, confirmation, held effect, independent reconciliation and retained history; subdivide further if necessary. |
+| H05c3b2 | In progress (1/3) | Baseline-bound review/confirmation implemented; held effect and independent reconciliation follow in the subdivisions below. |
 
 Use `python -m tools.preview_model_restart --registry /private/registry --selection /private/desired --scope lab-one --desired-revision 1 --expected-revision 4`
 with the actual current scoped revisions. Latest adoption must match current
@@ -388,3 +388,14 @@ inventory, changed authority or unresolved claims deny. No migration, operation
 record or lifecycle effect occurs. The generic ADR-097 preview and prior journal
 review are not restart permits; H05c3b2 must freshly join stronger eligibility
 checks at its effect boundary.
+
+| H05c3b2 subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3b2a | Implemented | [ADR-110](../adr/ADR-110-baseline-bound-restart-review-confirmation.md): separate explicit exact review and confirmation, domain-separated adopted-baseline/current-plan witness, held precommit revalidation and atomic journal record; no effect or schema migration. |
+| H05c3b2b | Next | Explicit retained restart claim and same-generation held effect with current strong review equality; preserve owned lease, authorization and budgets, no automatic retry. Subdivide claim and effect integration as needed. |
+| H05c3b2c | Planned | Independent post-restart reconciliation and durable historical disposition; no applied-state or causal inference from command return, no automatic cleanup. |
+
+`python -m tools.manage_model_restart` provides fixed local `review` and
+`confirm` commands. Each performs fresh ADR-109 checks; imported previews and
+generic legacy reviews cannot satisfy the stronger witness. Current restart
+execution remains blocked, and native qualification remains separate.

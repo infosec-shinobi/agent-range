@@ -4,6 +4,7 @@ Trusted local owner only. Resolve history and current state independently;
 accept no imported preview, resource IDs, generation, lease or Docker arguments.
 No journal migration/write, review, confirmation, restart, cleanup or retry.
 """
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 import hmac
 import json
@@ -16,7 +17,7 @@ from tools import manage_model_deployment as d
 from tools import observe_model_deployment as observe
 from tools.model_operation_journal import (
     MAX_EVENTS, JournalDenied, OperationEvent, OperationJournal, _JournalParser,
-    _adoption_inventory_digest, _commitment, _integer, _inventory_resources,
+    _adoption_inventory_digest, _commitment, _identifier, _integer, _inventory_resources,
 )
 from tools.plan_model_lifecycle import PlanDenied, _reviewed_preview
 
@@ -37,17 +38,40 @@ class _Baseline:
     event: OperationEvent
     record: tuple
     witness: str
+    pending_witness: str | None = None
 
 
-def _baseline(journal, db, row, events, active, snapshot, desired_revision, expected_revision):
+@dataclass(frozen=True, repr=False)
+class _HeldRestart:
+    plan: object
+    registry_db: object
+    baseline: _Baseline
+    revalidate: object
+
+
+def _baseline(journal, db, row, events, active, snapshot, desired_revision, expected_revision,
+              *, operation_id=None):
     if snapshot.version not in (5, 6, 7):
         _deny("restart_history_required")
     if snapshot.revision != expected_revision:
         _deny("journal_revision_conflict")
     if any(e.phase == "effect_claimed_uncertain" for e in active.values()):
         _deny("effect_reconciliation_required")
-    if row["scope"] in active:
-        _deny("operation_pending")
+    pending = active.get(row["scope"])
+    if operation_id is None:
+        if pending is not None:
+            _deny("operation_pending")
+    else:
+        if pending is None or pending.operation_id != operation_id:
+            _deny("operation_not_pending")
+        if pending.action != "restart":
+            _deny("operation_not_restart")
+        if pending.phase != "reviewed_not_confirmed":
+            _deny("operation_not_reviewed")
+        if pending.desired_revision != desired_revision:
+            _deny("selection_revision_conflict")
+        if pending.gateway != row["provider"]:
+            _deny("restart_review_changed")
     adopted = [e for e in snapshot.events if e.phase == "owner_adopted_observation"]
     if not adopted:
         _deny("restart_history_required")
@@ -62,14 +86,23 @@ def _baseline(journal, db, row, events, active, snapshot, desired_revision, expe
     review = next(e for e in events if e.operation_id == event.operation_id
                   and e.phase == "reviewed_not_confirmed")
     witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?", (review.seq,)).fetchone()[0]
+    pending_witness = (db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
+                                  (pending.seq,)).fetchone()[0] if operation_id is not None else None)
     binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
-    return _Baseline(binding, journal._marker_bytes(binding), tuple(events), event, record, witness)
+    return _Baseline(binding, journal._marker_bytes(binding), tuple(events), event, record, witness, pending_witness)
 
 
-def preview(registry_root, selection_root, *, scope, desired_revision, expected_revision,
-            engine_factory=None, monotonic=time.monotonic):
-    """Fresh point-in-time eligibility only, never an operation or reusable token."""
-    if (not _integer(desired_revision, MAX_REVISION) or not _integer(expected_revision, MAX_EVENTS)):
+@contextmanager
+def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision, expected_revision,
+                      engine_factory=None, monotonic=time.monotonic, operation_id=None):
+    """Private held eligibility; journal read transaction ends before handoff.
+
+    The callback freshly rechecks current inventory/storage/authority while
+    the original registry, desired and approval contexts remain held. Callers
+    must independently validate their exact journal transaction before writing.
+    """
+    if (not _integer(desired_revision, MAX_REVISION) or not _integer(expected_revision, MAX_EVENTS)
+            or (operation_id is not None and not _identifier(operation_id))):
         _deny("invalid_restart_request")
     try:
         offline_selection(scope)
@@ -81,7 +114,7 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
         # engine query. Reopen under the fresh preview's retained registry lock.
         with journal._transaction(scope) as (db, row, events, active, snapshot):
             before = _baseline(journal, db, row, events, active, snapshot,
-                               desired_revision, expected_revision)
+                               desired_revision, expected_revision, operation_id=operation_id)
         engines = []
 
         def engine():
@@ -94,7 +127,7 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
                                monotonic=monotonic) as (plan, reg, revalidate):
             with journal._locked_transaction(reg, scope) as (db, row, events, active, snapshot):
                 current = _baseline(journal, db, row, events, active, snapshot,
-                                    desired_revision, expected_revision)
+                                    desired_revision, expected_revision, operation_id=operation_id)
                 if current != before:
                     _deny("restart_history_changed")
                 manifest_path = journal.registry.path/f"compose-{plan.registration.lease}.json"
@@ -118,8 +151,15 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
                 if not hmac.compare_digest(before.record[3], _adoption_inventory_digest(
                         plan.registration, manifest, historical_resources)):
                     _deny("restart_resources_changed")
-                # A second complete independent capture must agree, including
-                # current state, while journal/desired/approved seal are held.
+            # Release only the journal read transaction, retaining registry,
+            # desired and approved seal. Never block our own later journal writer.
+            active_context = True
+
+            def check_current():
+                if not active_context:
+                    _deny("held_restart_required")
+                # Each caller rechecks exact current state, including a second
+                # independent capture before any handoff or journal commit.
                 if len(engines) != 1 or d._daemon(engines[0]) != plan.registration.daemon:
                     _deny("inventory_denied")
                 containers, networks = d._inventory(engines[0], row)
@@ -130,19 +170,11 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
                         or _read(manifest_path, 65536) != manifest):
                     _deny("restart_history_changed")
                 revalidate(row)
-                healthy = all(state == "running" and health == "healthy" for _, state, health in plan.resources[2])
-                return {
-                    "schema_version": 1, "state_kind": "model_gateway_restart_eligibility",
-                    "status": "reviewable_not_authorized", "action": "restart",
-                    "gateway": plan.provider, "desired_revision": desired_revision,
-                    "journal_revision": expected_revision,
-                    "historical_adopted_revision": before.event.desired_revision,
-                    "baseline_source": "owner_adopted_observation", "lease_attribution": "not_recorded",
-                    "transition": "recreate_registered_generation", "requires_downtime": True,
-                    "inventory": "complete", "readiness": "docker_healthy" if healthy else "not_established",
-                    "applied_revision": None, "operation_record": "not_recorded", "execution": "blocked",
-                    "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
-                }
+            try:
+                check_current()
+                yield _HeldRestart(plan, reg, before, check_current)
+            finally:
+                active_context = False
     except RestartDenied:
         raise
     except (JournalDenied, PlanDenied) as error:
@@ -153,6 +185,27 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
         _deny(str(error) if str(error) in allowed else "restart_prerequisite_denied")
     except Exception:
         _deny("restart_prerequisite_denied")
+
+
+def preview(registry_root, selection_root, *, scope, desired_revision, expected_revision,
+            engine_factory=None, monotonic=time.monotonic):
+    """Fresh point-in-time eligibility only, never an operation or reusable token."""
+    with _reviewed_restart(registry_root, selection_root, scope=scope, desired_revision=desired_revision,
+                           expected_revision=expected_revision, engine_factory=engine_factory,
+                           monotonic=monotonic) as held:
+        healthy = all(state == "running" and health == "healthy" for _, state, health in held.plan.resources[2])
+        return {
+            "schema_version": 1, "state_kind": "model_gateway_restart_eligibility",
+            "status": "reviewable_not_authorized", "action": "restart",
+            "gateway": held.plan.provider, "desired_revision": desired_revision,
+            "journal_revision": expected_revision,
+            "historical_adopted_revision": held.baseline.event.desired_revision,
+            "baseline_source": "owner_adopted_observation", "lease_attribution": "not_recorded",
+            "transition": "recreate_registered_generation", "requires_downtime": True,
+            "inventory": "complete", "readiness": "docker_healthy" if healthy else "not_established",
+            "applied_revision": None, "operation_record": "not_recorded", "execution": "blocked",
+            "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
+        }
 
 
 def main(argv=None):
