@@ -340,6 +340,22 @@ reconciliation_required, not an applied revision. A known or possible
 claim must be independently reconciled; no retry or cleanup is automatic.
 The default offline path and dashboard remain unchanged.
 
+For a matching ready observation, use the separate explicit owner adoption
+workflow in [ADR-106](../adr/ADR-106-explicit-owner-adoption-history.md).
+Its v5 storage and historical applied baseline remain supported on v6/v7.
+After adoption_commit_unknown or interruption (exit 130), reopen scoped
+history before deciding what happened:
+
+```sh
+python -m tools.model_operation_journal --registry /private/registry history lab-one
+```
+
+An owner_adopted_observation terminal event and matching applied_history
+entry record adoption; effect_claimed_uncertain retains the unresolved claim.
+Neither outcome authorizes replay or proves current deployment, causality or
+runtime qualification. Controlled interruption checks exercise both outcomes,
+including a separate process reading retained history after schema upgrades.
+
 
 ### H05c3 recovery and lifecycle ordering
 

@@ -44,7 +44,7 @@ the exact fixed Docker inventory and compare digest, revalidate storage,
 authority, manifest and monotonic freshness immediately before commit.
 Commit the event and adoption record atomically under the held contexts.
 No deployment, removal, lease clearance, provider request, desired edit,
-approval change or budget reset. Only this explicit terminal state removes
+approval change or budget reset. This explicit terminal state removes
 the uncertain-claim managed exclusion; ordinary replay/abandonment is denied.
 No restart or rollback effects are enabled.
 
@@ -62,13 +62,14 @@ history inspection, never implicit retry. The journal remains authoritative.
 ## Boundaries and next implementation
 
 Only matching observations can be adopted; a claim with no current ready
-matching deployment remains unresolved even when no lease/resources exist.
-H05c3 must design explicit no-current-deployment recovery separately before
-allowing retry, and use freshly joined historical adoption evidence for
-restart/rollback eligibility. No historical baseline is itself permission
-for effects. No automatic recovery, cleanup or release occurs on ambiguous
-observations. A changed desired revision, approval or generation may strand
-an uncertain claim; deliberate operator recovery policy remains future work.
+matching deployment remains unresolved by adoption even when no lease or
+resources exist. The separate ADR-107/108 decisions now provide narrow
+explicit no-current-deployment recovery with their own prerequisites.
+H05c3 restart/rollback must use freshly joined historical adoption evidence
+for eligibility. No historical baseline is itself permission for effects.
+No automatic recovery, cleanup or release occurs on ambiguous observations.
+A changed desired revision, approval or generation cannot be adopted through
+this command; separate recovery must satisfy its exact historical checks.
 
 ADR-088/105 limits remain: pinned render, sealed staged role bytes and
 repeated inventory equality cannot attest running images, prove historical
@@ -86,4 +87,20 @@ and noncandidate denial, atomic record rollback, inventory drift, lost
 commit acknowledgement, malformed history, replay denial and restart
 review without execution. Native acceptance remains in the validation backlog.
 
-[ADR-107](ADR-107-explicit-empty-state-claim-recovery.md) implements v6 explicit exact current-empty recovery; the adoption history is preserved and no historical absence/causality is inferred. Changed desired/approval recovery remains separate.
+[ADR-107](ADR-107-explicit-empty-state-claim-recovery.md) implements v6 explicit exact current-empty recovery; [ADR-108](ADR-108-changed-context-empty-claim-recovery.md) implements the separate v7 changed desired/approval recovery. Both preserve adoption history without inferring historical absence or causality.
+
+### Durability revalidation (2027-01-01)
+
+H05c2c2 was already implemented at `0f32fef`; revalidation starts from
+`df116a0`, retaining the later v6/v7 recovery workflows. Six additional
+controlled cases cover concurrent owners (one terminal record), replacement
+of a still-healthy container between independent captures, failed commit
+before durability, CLI interruption before and after the actual SQLite
+commit, and independent-process history reopening after both schema upgrades.
+The two interruption outcomes deliberately share exit 130 and the same
+sanitized diagnostic. Reopen history to distinguish a retained uncertain
+claim from committed adoption; neither the exit status nor an exception
+establishes rollback. The pre-durability commit failure likewise reports
+adoption_commit_unknown, with no automatic retry. Existing deployment,
+authorization and budget boundaries remain unchanged. These are controlled
+SQLite/process checks, not native Docker or physical power-loss qualification.

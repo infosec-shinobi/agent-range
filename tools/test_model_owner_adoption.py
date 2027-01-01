@@ -2,10 +2,14 @@
 import json
 import os
 import sqlite3
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 import unittest
 from unittest.mock import patch
 
@@ -279,3 +283,157 @@ class OwnerAdoptionTests(unittest.TestCase):
         self.assertEqual(self.preview(j, event)["candidate"], "matching_ready_observation")
         self.assertEqual(self.sql(j, "SELECT * FROM operation_adoptions"), [])
         self.assert_claim(j, leased=True)
+
+    def test_history_reopens_in_independent_process_after_schema_upgrades(self):
+        j, event, _, _ = self.applied("bifrost")
+        self.adopt(j, event)
+        prior = j.history("lab-one").summary()
+        records = self.sql(j, "SELECT * FROM operation_adoptions")
+        witnesses = self.sql(j, "SELECT * FROM operation_witnesses")
+        j.upgrade_recovery("lab-one")
+        j.upgrade_changed_recovery("lab-one")
+        result = subprocess.run(
+            [sys.executable, "-m", "tools.model_operation_journal", "--registry",
+             str(self.registry.path), "history", "lab-one"],
+            capture_output=True, text=True, timeout=15, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reopened = json.loads(result.stdout)
+        self.assertEqual(reopened["schema_version"], 7)
+        for field in ("applied_history", "last_adopted_revision", "events", "journal_revision"):
+            self.assertEqual(reopened[field], prior[field])
+        self.assertIsNone(reopened["applied_revision"])
+        self.assertEqual(reopened["runtime_qualification"], "not_assessed")
+        self.assertEqual(self.sql(j, "SELECT * FROM operation_adoptions"), records)
+        self.assertEqual(self.sql(j, "SELECT * FROM operation_witnesses"), witnesses)
+        for private in (*records[0][1:], str(self.root)):
+            self.assertNotIn(private, result.stdout + result.stderr)
+
+    def test_concurrent_adoption_retains_exactly_one_terminal_record(self):
+        j, event, _, _ = self.applied()
+        entered, release = Event(), Event()
+        inventory = journal.d._inventory
+
+        def held_inventory(*args, **kwargs):
+            entered.set()
+            if not release.wait(5):
+                raise AssertionError("adoption was not released")
+            return inventory(*args, **kwargs)
+
+        with patch.object(journal.d, "_inventory", side_effect=held_inventory):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(self.adopt, j, event)
+                try:
+                    self.assertTrue(entered.wait(5))
+                    with self.assertRaisesRegex(JournalDenied, "^reconciliation_unavailable$"):
+                        self.adopt(OperationJournal(self.registry.path), event,
+                                   engine_factory=lambda: self.fail("contender queried daemon"))
+                finally:
+                    release.set()
+                self.check_adopted(j, event, first.result(timeout=5))
+        self.assertEqual(len(self.sql(j, "SELECT * FROM operation_adoptions")), 1)
+        self.assertEqual(len(self.engine.mutations()), 1)
+
+    def test_healthy_container_replacement_between_captures_denied(self):
+        j, event, _, _ = self.applied()
+        inventory = journal.d._inventory
+        calls = 0
+
+        def moving(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                old = next(iter(self.engine.containers))
+                replacement = self.engine.containers.pop(old)
+                replacement["Id"] = "e"*64
+                self.engine.containers[replacement["Id"]] = replacement
+                for network in self.engine.networks.values():
+                    members = network["Containers"]
+                    if old in members:
+                        members[replacement["Id"]] = members.pop(old)
+            return inventory(*args, **kwargs)
+
+        before = j.path.read_bytes()
+        with patch.object(journal.d, "_inventory", side_effect=moving):
+            with self.assertRaisesRegex(JournalDenied, "^adoption_inventory_changed$"):
+                self.adopt(j, event)
+        self.assertEqual(calls, 2)
+        self.assertEqual(j.path.read_bytes(), before)
+        self.assertEqual(self.sql(j, "SELECT * FROM operation_adoptions"), [])
+        self.assert_claim(j, leased=True)
+        self.assertEqual(self.preview(j, event)["candidate"], "matching_ready_observation")
+
+    def test_commit_failure_before_durability_requires_history_inspection(self):
+        j, event, _, _ = self.applied()
+        connect = sqlite3.connect
+
+        class CommitFailed(sqlite3.Connection):
+            def commit(self):
+                raise OSError("private sentinel")
+
+        def failing_connect(path, *args, **kwargs):
+            if path == j.path.as_uri()+"?mode=rw":
+                kwargs["factory"] = CommitFailed
+            return connect(path, *args, **kwargs)
+
+        before = j.path.read_bytes()
+        with patch.object(sqlite3, "connect", side_effect=failing_connect):
+            with self.assertRaisesRegex(JournalDenied, "^adoption_commit_unknown$"):
+                self.adopt(j, event)
+        self.assertEqual(j.path.read_bytes(), before)
+        self.assertEqual(self.sql(j, "SELECT * FROM operation_adoptions"), [])
+        self.assert_claim(j, leased=True)
+
+    def test_cli_interrupt_before_commit_rolls_back_terminal_record(self):
+        j, event, _, _ = self.applied()
+        inventory = journal.d._inventory
+        calls = 0
+
+        def interrupted(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise KeyboardInterrupt("private sentinel")
+            return inventory(*args, **kwargs)
+
+        before = j.path.read_bytes()
+        out = StringIO()
+        with patch.object(journal.observe, "_engine", return_value=self.engine), \
+                patch.object(journal.d, "_inventory", side_effect=interrupted), redirect_stdout(out):
+            self.assertEqual(main(["--registry", str(self.registry.path), "adopt-observed", "lab-one",
+                                   event.operation_id, "--selection", str(self.selection._root),
+                                   "--desired-revision", "1", "--expected-revision", "3"]), 130)
+        self.assertEqual(json.loads(out.getvalue()), {
+            "status": "denied", "reason": "operation_interrupted", "execution": "blocked"})
+        self.assertEqual(j.path.read_bytes(), before)
+        self.assertEqual(self.sql(j, "SELECT * FROM operation_adoptions"), [])
+        self.assert_claim(j, leased=True)
+
+    def test_cli_interrupt_after_commit_retains_terminal_record(self):
+        j, event, _, _ = self.applied()
+        connect = sqlite3.connect
+
+        class InterruptedCommit(sqlite3.Connection):
+            def commit(self):
+                super().commit()
+                raise KeyboardInterrupt("private sentinel")
+
+        def interrupted_connect(path, *args, **kwargs):
+            if path == j.path.as_uri()+"?mode=rw":
+                kwargs["factory"] = InterruptedCommit
+            return connect(path, *args, **kwargs)
+
+        out = StringIO()
+        with patch.object(journal.observe, "_engine", return_value=self.engine), \
+                patch.object(sqlite3, "connect", side_effect=interrupted_connect), redirect_stdout(out):
+            self.assertEqual(main(["--registry", str(self.registry.path), "adopt-observed", "lab-one",
+                                   event.operation_id, "--selection", str(self.selection._root),
+                                   "--desired-revision", "1", "--expected-revision", "3"]), 130)
+        self.assertEqual(json.loads(out.getvalue()), {
+            "status": "denied", "reason": "operation_interrupted", "execution": "blocked"})
+        reopened = OperationJournal(self.registry.path).history("lab-one").summary()
+        self.assertEqual(reopened["journal_revision"], 4)
+        self.assertEqual(reopened["last_adopted_revision"], 1)
+        self.assertEqual(len(reopened["applied_history"]), 1)
+        self.assertEqual(len(self.sql(j, "SELECT * FROM operation_adoptions")), 1)
+        with self.assertRaisesRegex(JournalDenied, "^operation_not_pending$"):
+            self.adopt(j, event, expected=4, engine_factory=lambda: self.fail("replay queried daemon"))

@@ -33,6 +33,14 @@
 
 **H05 management milestones:** 2/5 parent increments delivered; H05a 3/3 (🟩 🟩 🟩), H05a3 3/3 (🟩 🟩 🟩); H05b 2/2 (🟩 🟩); H05c1 2/2 (🟩 🟩); H05c1b 2/2 (🟩 🟩); H05c1b2 2/2 (🟩 🟩); H05c2 3/3 (🟩 🟩 🟩); H05c2c 2/2 (🟩 🟩); H05c3 1/3 (🟩 🟦 ⬜); H05c3a 2/2 (🟩 🟩); H05c3b 0/2 (⬜ ⬜); H05c2b 2/2 (🟩 🟩); H05c2b1 2/2 (🟩 🟩); scoped intent, canonical join, sealed verification, joined independent inventory projection, read-only lifecycle preview, protected operation journal, exact private review and separate owner confirmation and private effect-entry claim, shared H04 start and held sealed claim-start join and explicit owner-managed first apply implemented; independent read-only claim preview implemented; explicit owner adoption/historical baseline implemented; exact and changed-context empty-state recovery implemented; restart/rollback, dashboard and live qualification pending.
 
+H05c2c2 durability revalidation (2027-01-01) retains the implemented owner
+adoption workflow and subsequent recovery work: six additional controlled
+cases cover concurrent adoption, healthy resource identity drift, commit
+ambiguity/interruption, and independent-process applied-history reopening
+through v7. See [ADR-106](docs/adr/ADR-106-explicit-owner-adoption-history.md#durability-revalidation-2027-01-01)
+and the latest session log for validation results. Milestone counts and
+H05c3b1 as the next build remain unchanged.
+
 The squares follow the work-package order in each track. Completion counts give each package equal weight.
 
 [Work packages](#work-packages) · [Validation to-do](docs/validation-todo.md) · [How to update](#how-we-work) · [Definition of done](#definition-of-done) · [Session log](docs/roadmap-session-log.md) · [Development handoff](docs/development-handoff.md)
