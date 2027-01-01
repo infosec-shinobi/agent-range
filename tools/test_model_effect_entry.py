@@ -109,6 +109,198 @@ class EffectEntryTests(unittest.TestCase):
         self.assertEqual(j.history("lab-one").summary()["execution"], "blocked")
         self.assertIsNone(j.history("lab-one").summary()["applied_revision"])
 
+    def assert_claim(self, j, *, leased):
+        self.assertEqual(j.history("lab-one").events[-1].phase, "effect_claimed_uncertain")
+        self.assertIsNone(j.history("lab-one").summary()["applied_revision"])
+        with self.registry.locked() as db:
+            self.assertEqual(bool(self.registry._row(db,"lab-one")["lease"]), leased)
+
+    def controlled_start(self, provider):
+        j, event, profile, _ = self.confirmed(provider=provider)
+        authority = profile._authority/"model-approvals.sqlite"
+        prior = authority.read_bytes()
+        desired = self.selection._path.read_bytes()
+        run = self.engine._run
+        with self.entry(j, event) as entry:
+            def checked_run(*args, **kwargs):
+                if args[0]=="compose":
+                    self.assertEqual(entry.registry_db.execute("PRAGMA query_only").fetchone()[0], 0)
+                    self.assertTrue(self.registry._row(entry.registry_db,"lab-one")["lease"])
+                    self.assertEqual(self.sql(j,"SELECT phase FROM operation_events ORDER BY seq")[-1],
+                                     ("effect_claimed_uncertain",))
+                    with self.assertRaisesRegex(d.DeploymentError,"deployment_busy"):
+                        with self.registry.locked():
+                            self.fail("registry unlocked")
+                    with closing(sqlite3.connect(authority,timeout=.01)) as other:
+                        with self.assertRaises(sqlite3.OperationalError):
+                            other.execute("BEGIN IMMEDIATE")
+                    with closing(sqlite3.connect(self.selection._path,timeout=.01)) as other:
+                        other.execute("BEGIN IMMEDIATE")
+                        other.execute("UPDATE owner_state SET revision=99")
+                        with self.assertRaises(sqlite3.OperationalError):
+                            other.commit()
+                return run(*args,**kwargs)
+            with patch.object(d,"_profile_authority",side_effect=AssertionError("approval reopened")), \
+                    patch.object(self.engine,"_run",side_effect=checked_run):
+                observation = entry._start()
+            self.assertEqual(observation["provider"],provider)
+            self.assertEqual(observation["control_effectiveness"],"not_assessed")
+            self.assertEqual(entry.registry_db.execute("PRAGMA query_only").fetchone()[0],1)
+            with self.assertRaisesRegex(JournalDenied,"effect_entry_consumed"):
+                entry._start()
+        with self.assertRaisesRegex(JournalDenied,"effect_entry_consumed"):
+            entry._start()
+        self.assertEqual(authority.read_bytes(),prior)
+        self.assertEqual(self.selection._path.read_bytes(),desired)
+        self.assertEqual(len(self.engine.mutations()),1)
+        self.assert_claim(j,leased=True)
+
+    def test_private_claimed_start_litellm(self):
+        self.controlled_start("litellm")
+
+    def test_private_claimed_start_bifrost(self):
+        self.controlled_start("bifrost")
+
+    def corrupt_bundle(self, profile):
+        bundle=profile._root/"bundles"/"lab-one"/GEN
+        for role in ("gateway","ingress"):
+            file=bundle/role/"gateway.key"
+            raw=file.read_bytes()
+            file.write_bytes(b"x"*len(raw))
+
+    def test_seal_drift_after_claim_denies_before_lease(self):
+        j, event, profile, _ = self.confirmed()
+        with self.entry(j,event) as entry:
+            self.corrupt_bundle(profile)
+            with self.assertRaisesRegex(JournalDenied,"effect_revalidation_denied"):
+                entry._start()
+            with self.assertRaisesRegex(JournalDenied,"effect_entry_consumed"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_seal_drift_during_config_retains_lease(self):
+        j, event, profile, _ = self.confirmed()
+        run=self.engine._run
+        def corrupt(*args,**kwargs):
+            result=run(*args,**kwargs)
+            if args[0]=="compose" and "config" in args:
+                self.corrupt_bundle(profile)
+            return result
+        with self.entry(j,event) as entry, patch.object(self.engine,"_run",side_effect=corrupt):
+            with self.assertRaisesRegex(JournalDenied,"effect_revalidation_denied"):
+                entry._start()
+        self.assert_claim(j,leased=True)
+        self.assertFalse(self.engine.mutations())
+
+    def test_witness_drift_after_claim_denies_before_lease(self):
+        j, event, _, _ = self.confirmed()
+        with self.entry(j,event) as entry:
+            self.sql(j,"UPDATE operation_witnesses SET commitment=?",("f"*64,))
+            with self.assertRaisesRegex(JournalDenied,"operation_review_changed"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_canonical_marker_drift_after_claim_denies_before_lease(self):
+        j, event, _, _ = self.confirmed()
+        with self.entry(j,event) as entry:
+            (self.registry.path/"management-lab-one.json").write_bytes(b"{}")
+            with self.assertRaisesRegex(JournalDenied,"canonical_binding_denied"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_selection_database_replacement_after_claim_denies(self):
+        j,event,_,_=self.confirmed()
+        path=self.selection._path
+        backup=path.with_name("original.sqlite")
+        try:
+            with self.entry(j,event) as entry:
+                raw=path.read_bytes()
+                path.rename(backup)
+                d._write(path,raw)
+                with self.assertRaisesRegex(JournalDenied,"selection_revision_conflict"):
+                    entry._start()
+        finally:
+            if backup.exists():
+                backup.replace(path)
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_registry_row_change_after_snapshot_release_denies(self):
+        j,event,_,_=self.confirmed()
+        require=j.registry._require_locked
+        changed=False
+        def drift(db):
+            nonlocal changed
+            if not changed:
+                changed=True
+                with closing(sqlite3.connect(self.registry.db)) as writer,writer:
+                    writer.execute("UPDATE deployments SET generation=?",("b"*32,))
+            require(db)
+        with self.entry(j,event) as entry, patch.object(j.registry,"_require_locked",side_effect=drift):
+            with self.assertRaisesRegex(JournalDenied,"registration_changed"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_query_only_transition_not_caller_controlled(self):
+        j, event, _, _ = self.confirmed()
+        with self.entry(j,event) as entry:
+            entry.registry_db.rollback()
+            entry.registry_db.execute("PRAGMA query_only=OFF")
+            with self.assertRaisesRegex(JournalDenied,"effect_write_context_denied"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_expired_entry_cannot_start(self):
+        j,event,_,_=self.confirmed()
+        tick=[0]
+        with self.entry(j,event,monotonic=lambda:tick[0]) as entry:
+            tick[0]=31
+            with self.assertRaisesRegex(JournalDenied,"inventory_stale"):
+                entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
+    def test_config_expiry_retains_lease_without_up(self):
+        j,event,_,_=self.confirmed()
+        tick=[0]
+        run=self.engine._run
+        def expire(*args,**kwargs):
+            result=run(*args,**kwargs)
+            if args[0]=="compose" and "config" in args:
+                tick[0]=31
+            return result
+        with self.entry(j,event,monotonic=lambda:tick[0]) as entry, \
+                patch.object(self.engine,"_run",side_effect=expire):
+            with self.assertRaisesRegex(JournalDenied,"inventory_stale"):
+                entry._start()
+        self.assert_claim(j,leased=True)
+        self.assertFalse(self.engine.mutations())
+
+    def test_compose_effect_failure_retains_uncertainty_and_lease(self):
+        j,event,_,_=self.confirmed()
+        self.engine.fail_up=True
+        with self.entry(j,event) as entry:
+            with self.assertRaises(OSError):
+                entry._start()
+            with self.assertRaisesRegex(JournalDenied,"effect_entry_consumed"):
+                entry._start()
+        self.assert_claim(j,leased=True)
+        self.assertEqual(len(self.engine.mutations()),1)
+
+    def test_unused_entry_expiration_denies_effect(self):
+        j,event,_,_=self.confirmed()
+        with self.entry(j,event) as entry:
+            pass
+        with self.assertRaisesRegex(JournalDenied,"effect_entry_consumed"):
+            entry._start()
+        self.assert_claim(j,leased=False)
+        self.assertFalse(self.engine.mutations())
+
     def test_interruption_retains_claim_and_denies_retry_abandon(self):
         j, event, _, _ = self.confirmed()
         with self.assertRaises(KeyboardInterrupt):

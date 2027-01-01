@@ -148,42 +148,45 @@ def _profile_authority(root, scope, generation, provider="litellm"):
         yield root, binding, profile, store, db, alias_pattern
 
 
+def _profile_check_held(authority, scope, generation, *, check_seal):
+    """Revalidate the exact role bytes using the caller's still-held authority."""
+    root, binding, profile, store, db, alias_pattern = authority
+    if not db.in_transaction or profile._check_locked(db) != (scope, binding):
+        _fail("profile_binding_denied")
+    if check_seal:
+        config, sealed = profile._load_for_review(db, scope, generation, binding)
+    else:
+        config, sealed = profile._load(scope, generation), False
+    if not alias_pattern.fullmatch(config.routes[0].model):
+        _fail("runtime_model_denied")
+    store._owned(db, config)
+    # Matching non-root host IDs are a precondition, not proof of daemon mapping.
+    for service in SERVICES:
+        for source,_ in _mounts(root,scope,generation,service).values():
+            directory=Path(source)
+            _directory(directory)
+            entries=list(directory.iterdir())
+            if directory==root/"authority" and not {p.name for p in entries} <= {
+                    "model-approvals.sqlite","model-approvals.sqlite-journal",
+                    "model-approvals.sqlite-wal","model-approvals.sqlite-shm"}:
+                _fail("runtime_authority_mount_denied")
+            for path in entries:
+                _file(path)
+            for path in (directory,*entries):
+                info=path.lstat()
+                if info.st_uid != os.getuid() or info.st_gid != os.getgid():
+                    _fail("runtime_owner_denied")
+    commitment = (db.execute("SELECT commitment FROM profile_bundle_seals "
+                             "WHERE scope=? AND generation=?", (scope, generation)).fetchone()[0]
+                  if sealed else None)
+    return root, binding, sealed, commitment
+
+
 @contextmanager
 def _profile_review_details(root, scope, generation, provider="litellm", *, check_seal=False):
-    """Keep exact role bytes, scope binding and current approval in one transaction.
-
-    Legacy H04 calls deliberately retain consistency-only semantics. H05 always
-    requests seal review and holds this context across the canonical record check.
-    """
-    with _profile_authority(root, scope, generation, provider) as (
-            root, binding, profile, store, db, alias_pattern):
-        if check_seal:
-            config, sealed = profile._load_for_review(db, scope, generation, binding)
-        else:
-            config, sealed = profile._load(scope, generation), False
-        if not alias_pattern.fullmatch(config.routes[0].model):
-            _fail("runtime_model_denied")
-        store._owned(db, config)
-        # Matching non-root host IDs are a precondition, not proof of daemon mapping.
-        for service in SERVICES:
-            for source,_ in _mounts(root,scope,generation,service).values():
-                directory=Path(source)
-                _directory(directory)
-                entries=list(directory.iterdir())
-                if directory==root/"authority" and not {p.name for p in entries} <= {
-                        "model-approvals.sqlite","model-approvals.sqlite-journal",
-                        "model-approvals.sqlite-wal","model-approvals.sqlite-shm"}:
-                    _fail("runtime_authority_mount_denied")
-                for path in entries:
-                    _file(path)
-                for path in (directory,*entries):
-                    info=path.lstat()
-                    if info.st_uid != os.getuid() or info.st_gid != os.getgid():
-                        _fail("runtime_owner_denied")
-        commitment = (db.execute("SELECT commitment FROM profile_bundle_seals "
-                                 "WHERE scope=? AND generation=?", (scope, generation)).fetchone()[0]
-                      if sealed else None)
-        yield root, binding, sealed, commitment
+    """Legacy H04 consistency or H05 sealed review, in one transaction."""
+    with _profile_authority(root, scope, generation, provider) as authority:
+        yield _profile_check_held(authority, scope, generation, check_seal=check_seal)
 
 
 @contextmanager
@@ -435,7 +438,7 @@ class Registry:
         return (self.path, *( (info.st_dev,info.st_ino) for info in
                 (self.path.lstat(),(self.path/"lock").lstat(),self.db.lstat()) ))
 
-    def _require_locked(self,db):
+    def _require_active(self,db):
         """Only the live connection from a held registry lock may enter effects."""
         active=self._active_locks.get(db)
         if active is None:
@@ -446,6 +449,9 @@ class Registry:
         info=os.fstat(lock.fileno())
         if (info.st_dev,info.st_ino)!=identity[2]:
             _fail("deployment_lock_changed")
+
+    def _require_locked(self,db):
+        self._require_active(db)
         if db.in_transaction or db.execute("PRAGMA query_only").fetchone()[0]!=0:
             _fail("deployment_write_context_required")
 
@@ -541,8 +547,12 @@ class Registry:
         with self.locked() as db:
             return self._start_locked(db,engine,scope,generation,provider=provider)
 
-    def _start_locked(self,db,engine,scope,generation,*,provider="litellm"):
-        """Shared internal H04 first-apply path; not a managed authorization entry."""
+    def _start_locked(self,db,engine,scope,generation,*,provider="litellm",_revalidate=None):
+        """Internal H04 first-apply path; not a managed authorization entry.
+
+        The private claim coordinator alone supplies a held-context revalidator.
+        Legacy direct start independently opens its normal approval checks.
+        """
         self._require_locked(db)
         _scope(scope,generation)
         _provider(provider)
@@ -556,13 +566,20 @@ class Registry:
             _fail("deployment_already_reserved")
         if previous["provider"] != provider and previous["generation"] == generation:
             _fail("deployment_provider_denied")
-        root,binding=_profile(previous["root"],scope,generation,provider)
+        def check(row):
+            if _revalidate is not None:
+                return _revalidate(row)
+            return _profile(row["root"],scope,generation,provider)
+
+        root,binding=check(previous)
         if binding!=previous["binding"]:
             _fail("profile_binding_denied")
         _inventory(engine,previous,preflight=True)
         row=dict(previous,generation=generation,lease=secrets.token_hex(16),provider=provider)
         encoded=_render(row)
         self._require_locked(db)
+        if _revalidate is not None and check(previous)!=(root,binding):
+            _fail("deployment_preflight_changed")
         try:
             db.execute("BEGIN IMMEDIATE")
             with db:
@@ -580,6 +597,8 @@ class Registry:
             _fail("deployment_slot_reserved")
         # Durable lease before any Docker mutation. Failures never clear it.
         self._require_locked(db)
+        if _revalidate is not None and check(row)!=(root,binding):
+            _fail("deployment_preflight_changed")
         manifest=self.path/f'compose-{row["lease"]}.json'
         _write(manifest,encoded)
         args=("compose","--project-name",row["project"],"--project-directory",str(self.path),
@@ -591,7 +610,7 @@ class Registry:
         self._require_locked(db)
         if (self._version(db)!=version or self._row(db,scope)!=row
                 or _render(row)!=_read(manifest,65536)
-                or _profile(root,scope,generation,provider)[1]!=binding):
+                or check(row)!=(root,binding)):
             _fail("deployment_preflight_changed")
         self._require_locked(db)
         engine.check_identity()

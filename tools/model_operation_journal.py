@@ -1,8 +1,9 @@
-"""H05c2a: protected lifecycle journal and private effect-entry claims.
+"""H05c2b1b: protected lifecycle journal and private claimed first start.
 
 The trusted local host chooses an existing H04 registry and registered scope.
 Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
-No preview import, standalone execution, approval, lease, desired or budget modification.
+No preview import, public execution, desired, approval or budget modification.
+Only the private claimed start may reserve the existing H04 deployment lease.
 """
 import argparse
 from contextlib import closing, contextmanager
@@ -128,6 +129,7 @@ class _EffectEntry:
     plan: Preview
     registry_db: sqlite3.Connection
     engine: object
+    _start: object
 
 
 class OperationJournal:
@@ -230,7 +232,7 @@ class OperationJournal:
 
     @contextmanager
     def _locked_transaction(self, reg, scope, *, write=False):
-        """Caller holds this exact registry lock and read transaction."""
+        """Caller holds this exact registry lock; no second acquisition."""
         self._check_registry_roots(reg)
         row = self.registry._row(reg, scope)
         binding = self._check_paths()
@@ -424,7 +426,7 @@ class OperationJournal:
             reviewed, binding, witness, _ = before
             with _reviewed_preview(self.registry.path, selection_root, scope=scope,
                                    action=reviewed.action, expected_revision=desired_revision,
-                                   engine_factory=engine_factory, monotonic=monotonic) as (plan, reg):
+                                   engine_factory=engine_factory, monotonic=monotonic) as (plan, reg, _):
                 with self._locked_transaction(reg, scope, write=True) as (db, _, events, active, snapshot):
                     current = self._confirmation_target(db, events, active, snapshot, scope, **request)
                     if current != before:
@@ -484,10 +486,10 @@ class OperationJournal:
     @contextmanager
     def _effect_entry(self, scope, selection_root, *, operation_id, desired_revision,
                       expected_revision, engine_factory=None, monotonic=time.monotonic):
-        """Private coordinator context; no caller-facing claim or effects in H05c2a.
+        """Private coordinator context; no caller-facing claim or execution command.
 
-        Future H04 integration must use the exact locked connection and engine
-        within this context, never re-enter Registry.start or reuse this object.
+        The private one-shot start uses the exact locked connection and engine
+        within this context, never re-enters Registry.start or reuses the claim.
         Once the claim commits, all exits retain uncertainty until reconciliation.
         """
         if (not _identifier(operation_id) or not _integer(desired_revision, MAX_REVISION)
@@ -509,7 +511,7 @@ class OperationJournal:
             confirmed, _, binding, witness, _ = before
             with _reviewed_preview(self.registry.path, selection_root, scope=scope,
                                    action=confirmed.action, expected_revision=desired_revision,
-                                   engine_factory=resolve_engine, monotonic=monotonic) as (plan, reg):
+                                   engine_factory=resolve_engine, monotonic=monotonic) as (plan, reg, revalidate):
                 with self._locked_transaction(reg, scope, write=True) as (db, _, events, active, snapshot):
                     current = self._effect_target(db, events, active, snapshot, scope, **request)
                     if (current != before or confirmed.gateway != plan.provider
@@ -526,8 +528,64 @@ class OperationJournal:
                 elapsed = monotonic() - plan.captured_tick
                 if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
                     _deny("inventory_stale")
+                # The closure is a one-shot private handoff, bound to the
+                # exact live preview and committed claim. No caller inputs.
+                active_entry, used = True, False
+
+                def checked(row):
+                    self.registry._require_active(reg)
+                    with self._locked_transaction(reg, scope) as (
+                            claim_db, _, current_events, current_active, current_snapshot):
+                        if (current_snapshot.version != 4 or current_active.get(scope) != event
+                                or current_events != (*events, event)
+                                or self._check_paths() != binding
+                                or self._marker_bytes(binding) != before[4]
+                                or claim_db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
+                                                     (before[1].seq,)).fetchall() != [(witness,)]):
+                            _deny("operation_review_changed")
+                    try:
+                        return revalidate(row)
+                    except PlanDenied as error:
+                        _deny(str(error))
+                    except _READ_FAILURES:
+                        _deny("effect_revalidation_denied")
+
+                def start_claimed():
+                    nonlocal used
+                    if not active_entry or used:
+                        _deny("effect_entry_consumed")
+                    used = True
+                    self.registry._require_active(reg)
+                    if not reg.in_transaction or reg.execute("PRAGMA query_only").fetchone()[0] != 1:
+                        _deny("effect_write_context_denied")
+                    original = self.registry._row(reg, scope)
+                    if original["lease"] is not None:
+                        _deny("registration_changed")
+                    checked(original)
+                    # End only the registry read snapshot. The actual flock,
+                    # desired and approval transactions remain held. Freshly
+                    # compare the original row after enabling writes.
+                    reg.rollback()
+                    try:
+                        reg.execute("PRAGMA query_only=OFF")
+                        reg.execute("PRAGMA synchronous=FULL")
+                        self.registry._require_locked(reg)
+                        if self.registry._row(reg, scope) != original:
+                            _deny("registration_changed")
+                        checked(original)
+                        return self.registry._start_locked(
+                            reg, engine, scope, plan.registration.generation,
+                            provider=plan.provider, _revalidate=checked)
+                    finally:
+                        reg.rollback()
+                        reg.execute("PRAGMA query_only=ON")
+                        reg.execute("BEGIN")
+
                 yielded = True
-                yield _EffectEntry(event, plan, reg, engine)
+                try:
+                    yield _EffectEntry(event, plan, reg, engine, start_claimed)
+                finally:
+                    active_entry = False
         except JournalDenied:
             raise
         except PlanDenied as error:
@@ -547,7 +605,7 @@ class OperationJournal:
         try:
             with _reviewed_preview(self.registry.path, selection_root, scope=scope, action=action,
                                    expected_revision=desired_revision, engine_factory=engine_factory,
-                                   monotonic=monotonic) as (plan, reg):
+                                   monotonic=monotonic) as (plan, reg, _):
                 with self._locked_transaction(reg, scope, write=True) as (db, row, events, active, snapshot):
                     if snapshot.version not in (2, 3, 4):
                         _deny("journal_upgrade_required")

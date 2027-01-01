@@ -65,3 +65,5 @@ bundle integrity limitations in ADR-088 remain; no atomicity with external
 Docker actions is implied. Actual Docker/Desktop, native process/power
 interruption, filesystem behavior and Windows ACL qualification remain
 open; protected mutation remains non-root POSIX only.
+
+H05c2b1b [ADR-103](ADR-103-held-sealed-claim-start.md) now joins the private claimed start to this primitive with same-connection transition and held sealed revalidation rather than reacquiring approval. The direct H04 wrapper remains separate and compatibility-only.

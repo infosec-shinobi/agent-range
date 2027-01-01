@@ -297,11 +297,11 @@ applied state or provider qualification.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c2a | Implemented | [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md): explicit v4 phase upgrade, private lock-held fresh witness/claim context, exact engine/registry connection, retained effect_claimed_uncertain with registry-wide managed effect exclusion, no standalone claim or mutation. |
-| H05c2b | In progress (0/2; subdivided below) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
+| H05c2b | In progress (1/2; subdivided below) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
 | H05c2c | Planned | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
 
-No effect is enabled before the coordinator, exact entry revalidation and
-interruption semantics are established. Runtime qualification remains separate.
+No public managed effect is enabled before the coordinator, exact entry revalidation and
+interruption semantics are established. The private controlled join is not runtime qualification.
 
 
 ### H05c2a private claim and H05c2b ordering
@@ -309,16 +309,17 @@ interruption semantics are established. Runtime qualification remains separate.
 The private coordinator in [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md)
 commits a one-shot uncertain claim before internal handoff, retaining the
 actual read-only registry connection, engine and desired/approval contexts.
-No public claim or execution command; no automatic retry, abandonment or
-cleanup of claimed operations. Registry-wide managed effect exclusion holds
+No public claim or execution command; the private one-shot start now joins
+those held contexts via ADR-103. No automatic retry, abandonment or cleanup
+of claimed operations. Registry-wide managed effect exclusion holds
 until reconciliation. Direct H04 operator commands remain separate.
 
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
-| H05c2b1 | In progress | Shared lock-held H04 first-apply path and sealed approval handling. |
+| H05c2b1 | Implemented (2/2) | Shared lock-held H04 first-apply path and sealed approval handling. |
 | H05c2b1a | Implemented | [ADR-102](../adr/ADR-102-shared-lock-held-h04-start.md): shared private H04 start, active registry connection and lock/DB identity, exact preflight row and lease CAS, retained manifest and inventory checks, legacy CLI compatibility; no H05 claim consumption. |
-| H05c2b1b | Next | Revalidate the exact sealed profile and desired/approval witness under the coordinator’s existing held contexts; explicitly authorize transition of that same registry connection from query-only preview to write without reacquiring approval writer lock. Controlled internal join; no public managed execute command yet. |
-| H05c2b2 | Planned | Join explicit managed apply to the durable claim and shared H04 effect path, freshly check exact ownership and approval at effect boundaries; capture conservative interruption, no automatic replay or inferred applied state. |
+| H05c2b1b | Implemented | [ADR-103](../adr/ADR-103-held-sealed-claim-start.md): one-shot private claim start, exact held seal/approval/desired/claim revalidation, same registry connection authorized write transition, durable lease before Compose, retained uncertainty. Controlled internal join only. |
+| H05c2b2 | Next | Join explicit managed apply to the durable claim and shared H04 effect path, freshly check exact ownership and approval at effect boundaries; capture conservative interruption, no automatic replay or inferred applied state. |
 
 H05c2c retains independent reconciliation and applied history. H05c3
 owns same-generation restart and rollback orchestration.

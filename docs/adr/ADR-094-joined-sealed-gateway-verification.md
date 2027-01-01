@@ -87,3 +87,5 @@ H05c1a [ADR-097](ADR-097-owner-lifecycle-preview.md) separately revalidates
 this strict profile/approval boundary and current immutable review inputs
 alongside the trusted daemon inventory before presenting a non-authorizing
 preview. Durable confirmation and effect-boundary revalidation remain open.
+
+H05c2b1b [ADR-103](ADR-103-held-sealed-claim-start.md) reuses the held profile/approval transaction for exact pre-effect verification inside a one-shot uncertain claim. No public apply or applied state is introduced.

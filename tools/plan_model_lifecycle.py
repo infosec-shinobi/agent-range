@@ -6,7 +6,7 @@ effects. Rollback requires future independently recorded applied history.
 """
 import argparse
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import math
 from pathlib import Path
@@ -153,8 +153,9 @@ def _reviewed_preview(registry_root: Path, selection_root: Path, *, scope: str,
                     _deny("selection_revision_conflict")
                 # Use strict H04 role/mount review, not the public joined
                 # management report. Legacy/unsealed and stale approval deny.
-                with d._profile_review_details(root, scope, identity.generation, identity.provider,
-                                               check_seal=True) as (verified_root, authority_binding, sealed, seal):
+                with d._profile_authority(root, scope, identity.generation, identity.provider) as authority:
+                    verified_root, authority_binding, sealed, seal = d._profile_check_held(
+                        authority, scope, identity.generation, check_seal=True)
                     if verified_root != root or authority_binding != identity.authority_binding:
                         _deny("canonical_binding_denied")
                     marker = _canonical_record(registry, store, root, scope, row,
@@ -170,8 +171,37 @@ def _reviewed_preview(registry_root: Path, selection_root: Path, *, scope: str,
                                    "start_registered_generation" if action == "apply"
                                    else "recreate_registered_generation",
                                    identity, token, marker, resources, seal, tick)
+                    # Only valid during this context. Reuse both transactions;
+                    # no second approval writer acquisition or imported witness.
+                    def revalidate(expected_row):
+                        registry._require_active(db)
+                        if not desired_db.in_transaction or not authority[4].in_transaction:
+                            _deny("held_preview_required")
+                        current = registry._row(db, scope)
+                        if current != expected_row or observe.RegisteredIdentity.from_row(
+                                registry, current) != replace(identity, lease=expected_row["lease"]):
+                            _deny("registration_changed")
+                        if store._check_paths()!=binding:
+                            _deny("selection_revision_conflict")
+                        fresh_history = store._history(desired_db, binding)
+                        fresh, _, fresh_token = _token(store, desired_db, fresh_history)
+                        if fresh_token != token or fresh_history != history or fresh != snap:
+                            _deny("selection_revision_conflict")
+                        current_marker = _canonical_record(registry, store, root, scope, current,
+                                                           binding, authority_binding)
+                        if (current_marker != marker or
+                                _read(registry.path/f"management-{scope}.json", _MAX_BINDING) != marker):
+                            _deny("canonical_binding_denied")
+                        if d._profile_check_held(authority, scope, identity.generation,
+                                                 check_seal=True) != (root, authority_binding, True, seal):
+                            _deny("bundle_seal_changed")
+                        elapsed = monotonic() - tick
+                        if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
+                            _deny("inventory_stale")
+                        return root, authority_binding
+
                     yielded = True
-                    yield result, db
+                    yield result, db, revalidate
     except PlanDenied:
         raise
     except observe._READ_FAILURES:
@@ -187,7 +217,7 @@ def preview(registry_root: Path, selection_root: Path, *, scope: str,
     try:
         with _reviewed_preview(registry_root, selection_root, scope=scope, action=action,
                                expected_revision=expected_revision, engine_factory=engine_factory,
-                               monotonic=monotonic) as (result, _):
+                               monotonic=monotonic) as (result, _, _):
             return result
     except PlanDenied:
         raise
