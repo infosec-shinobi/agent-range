@@ -100,3 +100,5 @@ Windows ACL support and real provider qualification remain open. Protected
 mutation remains non-root POSIX only. Default no-model offline operation,
 authorization and budget history, and explicit opt-in policies remain
 unchanged.
+
+H05c2c1 adds the independent read-only preview in [ADR-105](ADR-105-read-only-claim-reconciliation-preview.md). A matching ready observation does not establish claim-to-lease attribution or release the claim.

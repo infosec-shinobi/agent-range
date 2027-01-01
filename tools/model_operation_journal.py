@@ -1,9 +1,10 @@
-"""H05c2b2: protected lifecycle journal and explicit owner-managed first apply.
+"""H05c2c1: protected lifecycle journal, explicit first apply and read-only reconciliation.
 
 The trusted local host chooses an existing H04 registry and registered scope.
 Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
 No preview import, automatic execution, desired, approval or budget modification.
 Only the private claimed start may reserve the existing H04 deployment lease.
+Independent reconciliation preview never records applied state or releases a claim.
 """
 import argparse
 from contextlib import closing, contextmanager
@@ -21,13 +22,13 @@ import time
 
 from dashboard.backend.model_approval import _file
 from dashboard.backend.model_management_contract import MAX_REVISION, offline_selection
-from dashboard.backend.model_management_store import _owner
+from dashboard.backend.model_management_store import OwnerSelectionStore, _owner
 from dashboard.backend.model_profile import _directory, _mkdir, _read, _write
 from tools import manage_model_deployment as d
 from tools import observe_model_deployment as observe
-from tools.manage_model_binding import _disjoint, _identity
+from tools.manage_model_binding import _canonical_record, _disjoint, _identity, _MAX_BINDING
 from tools.observe_model_deployment import _READ_FAILURES
-from tools.plan_model_lifecycle import PlanDenied, Preview, _reviewed_preview
+from tools.plan_model_lifecycle import PlanDenied, Preview, _reviewed_preview, _token
 from dashboard.backend.service_observation import FRESH_SECONDS
 
 MAX_EVENTS = 4096
@@ -696,6 +697,137 @@ class OperationJournal:
                 outcome = "claim_commit_unknown"
         return ManagedApplyResult(progress.state, outcome, reason, progress.event)
 
+    def preview_reconciliation(self, scope, selection_root, *, operation_id, desired_revision,
+                               expected_revision, engine_factory=None, monotonic=time.monotonic):
+        """Read-only exact claim reconciliation; no result is an applied revision."""
+        if (not _identifier(operation_id) or not _integer(desired_revision, MAX_REVISION)
+                or not _integer(expected_revision, MAX_EVENTS)):
+            _deny("invalid_journal_request")
+        try:
+            offline_selection(scope)
+            _platform()
+            with self.registry.locked() as reg:
+                reg.execute("PRAGMA query_only=ON")
+                reg.execute("BEGIN")
+                with self._locked_transaction(reg, scope) as (db, row, events, active, snapshot):
+                    if snapshot.version != 4:
+                        _deny("journal_effect_upgrade_required")
+                    if snapshot.revision != expected_revision:
+                        _deny("journal_revision_conflict")
+                    claim = active.get(scope)
+                    if claim is None or claim.operation_id != operation_id:
+                        _deny("operation_not_pending")
+                    if claim.phase != "effect_claimed_uncertain" or claim.action != "apply":
+                        _deny("operation_not_claimed")
+                    if claim.desired_revision != desired_revision:
+                        _deny("selection_revision_conflict")
+                    review = next(e for e in events if e.operation_id == operation_id
+                                  and e.phase == "reviewed_not_confirmed")
+                    binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
+                    witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
+                                         (review.seq,)).fetchone()[0]
+                    journal_marker = self._marker_bytes(binding)
+                    identity = observe.RegisteredIdentity.from_row(self.registry, row)
+                    root = Path(row["root"])
+                    store = OwnerSelectionStore(selection_root, expected_scope=scope)
+                    _disjoint(self.registry.path, store._root, root)
+                    with store._transaction() as (desired_db, history):
+                        snap, store_binding, token = _token(store, desired_db, history)
+                        if snap.revision != desired_revision:
+                            _deny("selection_revision_conflict")
+                        if not snap.desired.opt_in or snap.desired.gateway != identity.provider:
+                            _deny("operation_review_changed")
+                        with d._profile_authority(root, scope, identity.generation, identity.provider) as authority:
+                            verified = d._profile_check_held(authority, scope, identity.generation,
+                                                           check_seal=True)
+                            if verified[:3] != (root, identity.authority_binding, True):
+                                _deny("operation_review_changed")
+                            marker = _canonical_record(self.registry, store, root, scope, row,
+                                                       store_binding, identity.authority_binding)
+                            marker_path = self.registry.path/f"management-{scope}.json"
+                            if _read(marker_path, _MAX_BINDING) != marker:
+                                _deny("operation_review_changed")
+                            tick = monotonic()
+                            original = Preview("apply", desired_revision, identity.provider,
+                                               "start_registered_generation", replace(identity, lease=None),
+                                               token, marker, ((), (), observe._services({})), verified[3], tick)
+                            if not hmac.compare_digest(witness, _commitment(binding, operation_id, original)):
+                                _deny("operation_review_changed")
+                            if reg.execute("SELECT 1 FROM deployments WHERE daemon=? AND scope<>? "
+                                           "AND lease IS NOT NULL LIMIT 1",
+                                           (identity.daemon, scope)).fetchone():
+                                _deny("daemon_slot_reserved")
+
+                            def manifest_state():
+                                if identity.lease is None:
+                                    return "not_applicable"
+                                path = self.registry.path/f"compose-{identity.lease}.json"
+                                try:
+                                    path.lstat()
+                                except FileNotFoundError:
+                                    return "missing"
+                                if _read(path, 65536) != d._render(row):
+                                    _deny("manifest_mismatch")
+                                return "verified"
+
+                            manifest = manifest_state()
+                            engine = (engine_factory or observe._engine)()
+                            if d._daemon(engine) != identity.daemon:
+                                _deny("inventory_denied")
+                            try:
+                                containers, networks = d._inventory(engine, row, preflight=identity.lease is None)
+                                services = observe._services(containers)
+                            except _READ_FAILURES:
+                                _deny("inventory_denied")
+                            if identity.lease is None and (containers or networks):
+                                _deny("inventory_denied")
+                            if (self.registry._row(reg, scope) != row
+                                    or observe.RegisteredIdentity.from_row(self.registry, row) != identity):
+                                _deny("registration_changed")
+                            self.registry._require_active(reg)
+                            if (store._check_paths() != store_binding
+                                    or store._history(desired_db, store_binding) != history
+                                    or _token(store, desired_db, history) != (snap, store_binding, token)
+                                    or _canonical_record(self.registry, store, root, scope, row,
+                                                         store_binding, identity.authority_binding) != marker
+                                    or _read(marker_path, _MAX_BINDING) != marker
+                                    or d._profile_check_held(authority, scope, identity.generation,
+                                                             check_seal=True) != verified
+                                    or self._check_paths() != binding
+                                    or self._marker_bytes(binding) != journal_marker
+                                    or manifest_state() != manifest):
+                                _deny("operation_review_changed")
+                            elapsed = monotonic() - tick
+                            if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
+                                _deny("inventory_stale")
+                            complete = set(containers) == set(d.SERVICES) and set(networks) == set(d.NETS)
+                            coverage = "complete" if complete else "partial" if containers or networks else "empty"
+                            ready = complete and all(state == "running" and health == "healthy"
+                                                     for _, state, health in services)
+                            return {
+                                "schema_version": 1, "state_kind": "model_claim_reconciliation_preview",
+                                "status": "reconciliation_review_only", "operation_id": operation_id,
+                                "gateway": identity.provider, "desired_revision": desired_revision,
+                                "journal_revision": expected_revision, "phase": claim.phase,
+                                "lease": "unreserved" if identity.lease is None else "reserved",
+                                "lease_attribution": "not_recorded", "manifest": manifest,
+                                "inventory": coverage,
+                                "readiness": "docker_healthy" if ready else "not_established",
+                                "candidate": "matching_ready_observation" if ready and manifest == "verified"
+                                             else "not_established",
+                                "applied_revision": None, "execution": "blocked",
+                                "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
+                            }
+        except JournalDenied as error:
+            # Never surface arbitrary errors from an injected dependency.
+            allowed = {"invalid_journal_request", "journal_effect_upgrade_required",
+                       "journal_revision_conflict", "operation_not_pending", "operation_not_claimed",
+                       "selection_revision_conflict", "operation_review_changed", "daemon_slot_reserved",
+                       "manifest_mismatch", "inventory_denied", "registration_changed", "inventory_stale"}
+            _deny(str(error) if str(error) in allowed else "reconciliation_unavailable")
+        except Exception:
+            _deny("reconciliation_unavailable")
+
     def review(self, scope, selection_root, *, action, desired_revision, expected_revision,
                engine_factory=None, monotonic=time.monotonic):
         """Fresh owner review; no caller-provided plan, authorization or effects."""
@@ -791,6 +923,12 @@ def main(argv=None):
     apply.add_argument("--selection", type=Path, required=True)
     apply.add_argument("--desired-revision", type=int, required=True)
     apply.add_argument("--expected-revision", type=int, required=True)
+    reconciliation = sub.add_parser("preview-reconciliation", allow_abbrev=False)
+    reconciliation.add_argument("scope")
+    reconciliation.add_argument("operation_id")
+    reconciliation.add_argument("--selection", type=Path, required=True)
+    reconciliation.add_argument("--desired-revision", type=int, required=True)
+    reconciliation.add_argument("--expected-revision", type=int, required=True)
     history = sub.add_parser("history")
     history.add_argument("scope")
     abandon = sub.add_parser("abandon")
@@ -821,6 +959,15 @@ def main(argv=None):
                 desired_revision=args.desired_revision, expected_revision=args.expected_revision)
             print(json.dumps(attempt.summary()))
             return attempt.exit_code
+        elif args.action == "preview-reconciliation":
+            try:
+                result = OperationJournal(args.registry).preview_reconciliation(
+                    args.scope, args.selection, operation_id=args.operation_id,
+                    desired_revision=args.desired_revision, expected_revision=args.expected_revision)
+            except KeyboardInterrupt:
+                print(json.dumps({"status": "denied", "reason": "operation_interrupted",
+                                  "execution": "blocked"}))
+                return 130
         elif args.action == "review":
             result = OperationJournal(args.registry).review(
                 args.scope, args.selection, action=args.lifecycle_action,
