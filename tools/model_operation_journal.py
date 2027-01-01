@@ -1,10 +1,11 @@
-"""H05c2c1: protected lifecycle journal, explicit first apply and read-only reconciliation.
+"""H05c2c2: protected lifecycle journal, explicit first apply and owner adoption.
 
 The trusted local host chooses an existing H04 registry and registered scope.
 Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
 No preview import, automatic execution, desired, approval or budget modification.
 Only the private claimed start may reserve the existing H04 deployment lease.
-Independent reconciliation preview never records applied state or releases a claim.
+Independent preview never releases a claim; explicit adoption records a historical
+baseline without claiming that the operation caused the observed deployment.
 """
 import argparse
 from contextlib import closing, contextmanager
@@ -47,6 +48,21 @@ _EVENTS = """CREATE TABLE operation_events (
 
 _WITNESSES = """CREATE TABLE operation_witnesses (
     review_seq INTEGER PRIMARY KEY, commitment TEXT NOT NULL)"""
+
+
+_ADOPTIONS = """CREATE TABLE operation_adoptions (
+    terminal_seq INTEGER PRIMARY KEY, generation TEXT NOT NULL, lease TEXT NOT NULL,
+    observation_digest TEXT NOT NULL, commitment TEXT NOT NULL)"""
+
+
+def _digest(value):
+    return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _adoption_commitment(binding, event, witness, generation, lease, observation_digest):
+    material = (binding, asdict(event), witness, generation, lease, observation_digest)
+    return hashlib.sha256(b"agent-range/h05/owner-adoption/v1\0" +
+                          json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
 def _commitment(binding, operation_id, preview):
@@ -116,11 +132,20 @@ class JournalSnapshot:
         return len(self.events)
 
     def summary(self):
-        return {"schema_version": self.version, "state_kind": "model_operation_journal",
-                "journal_revision": self.revision,
-                "events": [event.summary() for event in self.events],
-                "applied_revision": None, "execution": "blocked",
-                "runtime_qualification": "not_assessed"}
+        result = {"schema_version": self.version, "state_kind": "model_operation_journal",
+                  "journal_revision": self.revision,
+                  "events": [event.summary() for event in self.events],
+                  "applied_revision": None, "execution": "blocked",
+                  "runtime_qualification": "not_assessed"}
+        if self.version == 5:
+            adopted = [event for event in self.events if event.phase == "owner_adopted_observation"]
+            result["applied_history"] = [
+                {"operation_id": event.operation_id, "gateway": event.gateway,
+                 "desired_revision": event.desired_revision, "journal_revision": event.scope_revision,
+                 "source": "owner_adopted_observation", "lease_attribution": "not_recorded"}
+                for event in adopted]
+            result["last_adopted_revision"] = adopted[-1].desired_revision if adopted else None
+        return result
 
 
 @dataclass(frozen=True, repr=False)
@@ -310,9 +335,11 @@ class OperationJournal:
                 db.execute("BEGIN")
             version = db.execute("PRAGMA user_version").fetchone()[0]
             schema = [("table", "journal_state", _META), ("table", "operation_events", _EVENTS)]
-            if version in (2, 3, 4):
+            if version == 5:
+                schema.insert(1, ("table", "operation_adoptions", _ADOPTIONS))
+            if version in (2, 3, 4, 5):
                 schema.append(("table", "operation_witnesses", _WITNESSES))
-            if (version not in (1, 2, 3, 4) or
+            if (version not in (1, 2, 3, 4, 5) or
                     db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY name").fetchall() != schema):
                 _deny()
             events, active = self._history(db, binding, version)
@@ -348,12 +375,12 @@ class OperationJournal:
                     or not _integer(event.desired_revision, MAX_REVISION)
                     or type(event.recorded_ns) is not int or event.recorded_ns <= 0):
                 _deny()
-            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4) and event.phase == "reviewed_not_confirmed"):
+            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4, 5) and event.phase == "reviewed_not_confirmed"):
                 if event.operation_id in seen or event.scope in active:
                     _deny()
                 seen[event.operation_id] = event
                 active[event.scope] = event
-            elif version in (3, 4) and event.phase == "confirmed_not_executed":
+            elif version in (3, 4, 5) and event.phase == "confirmed_not_executed":
                 reviewed = active.get(event.scope)
                 if (reviewed is None or reviewed.phase != "reviewed_not_confirmed"
                         or event != replace(reviewed, seq=event.seq,
@@ -362,7 +389,7 @@ class OperationJournal:
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif version == 4 and event.phase == "effect_claimed_uncertain":
+            elif version in (4, 5) and event.phase == "effect_claimed_uncertain":
                 confirmed = active.get(event.scope)
                 if (confirmed is None or confirmed.phase != "confirmed_not_executed"
                         or confirmed.action != "apply"
@@ -373,6 +400,13 @@ class OperationJournal:
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
+            elif version == 5 and event.phase == "owner_adopted_observation":
+                claim = active.get(event.scope)
+                if (claim is None or claim.phase != "effect_claimed_uncertain"
+                        or event != replace(claim, seq=event.seq, scope_revision=event.scope_revision,
+                                            phase="owner_adopted_observation", recorded_ns=event.recorded_ns)):
+                    _deny()
+                del active[event.scope]
             elif event.phase == "abandoned":
                 draft = active.get(event.scope)
                 if draft is None or draft.phase == "effect_claimed_uncertain" or event != replace(draft, seq=event.seq,
@@ -383,7 +417,7 @@ class OperationJournal:
                 _deny()
             scopes[event.scope] = (event.scope_revision, event.authority_binding, event.authority_root)
             events.append(event)
-        if version in (2, 3, 4):
+        if version in (2, 3, 4, 5):
             witnesses = db.execute("SELECT review_seq,commitment FROM operation_witnesses "
                                    "ORDER BY review_seq LIMIT ?", (MAX_EVENTS+1,)).fetchall()
             expected = [event.seq for event in events if event.phase == "reviewed_not_confirmed"]
@@ -391,6 +425,22 @@ class OperationJournal:
                     any(type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value)
                         for _, value in witnesses)):
                 _deny()
+        if version == 5:
+            adopted = [event for event in events if event.phase == "owner_adopted_observation"]
+            records = db.execute("SELECT * FROM operation_adoptions ORDER BY terminal_seq LIMIT ?",
+                                 (MAX_EVENTS+1,)).fetchall()
+            if [r[0] for r in records] != [event.seq for event in adopted]:
+                _deny()
+            witness_map = dict(witnesses)
+            leases = set()
+            for event, (_, generation, lease, observation_digest, commitment) in zip(adopted, records, strict=True):
+                if (not _identifier(generation) or not _identifier(lease) or lease in leases
+                        or not _digest(observation_digest) or not _digest(commitment)
+                        or not hmac.compare_digest(commitment, _adoption_commitment(
+                            binding, event, witness_map[seen[event.operation_id].seq],
+                            generation, lease, observation_digest))):
+                    _deny()
+                leases.add(lease)
         # Every unresolved operation reserves room for abandonment or future reconciliation.
         if len(events)+len(active) > MAX_EVENTS:
             _deny()
@@ -451,7 +501,7 @@ class OperationJournal:
 
     def _confirmation_target(self, db, events, active, snapshot, scope, *,
                              operation_id, desired_revision, expected_revision):
-        if snapshot.version not in (3, 4):
+        if snapshot.version not in (3, 4, 5):
             _deny("journal_confirmation_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -516,9 +566,17 @@ class OperationJournal:
                 _deny("journal_effect_upgrade_denied")
             db.execute("PRAGMA user_version=4")
 
+    def upgrade_reconciliation(self, scope):
+        """Explicit atomic v4-to-v5 adoption history upgrade, no effect or release."""
+        with self._transaction(scope, write=True) as (db, _, _, _, snapshot):
+            if snapshot.version != 4:
+                _deny("journal_reconciliation_upgrade_denied")
+            db.execute(_ADOPTIONS)
+            db.execute("PRAGMA user_version=5")
+
     def _effect_target(self, db, events, active, snapshot, scope, *,
                        operation_id, desired_revision, expected_revision):
-        if snapshot.version != 4:
+        if snapshot.version not in (4, 5):
             _deny("journal_effect_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -603,7 +661,7 @@ class OperationJournal:
                     self.registry._require_active(reg)
                     with self._locked_transaction(reg, scope) as (
                             claim_db, _, current_events, current_active, current_snapshot):
-                        if (current_snapshot.version != 4 or current_active.get(scope) != event
+                        if (current_snapshot.version not in (4, 5) or current_active.get(scope) != event
                                 or current_events != (*events, event)
                                 or self._check_paths() != binding
                                 or self._marker_bytes(binding) != before[4]
@@ -700,6 +758,20 @@ class OperationJournal:
     def preview_reconciliation(self, scope, selection_root, *, operation_id, desired_revision,
                                expected_revision, engine_factory=None, monotonic=time.monotonic):
         """Read-only exact claim reconciliation; no result is an applied revision."""
+        return self._reconcile(scope, selection_root, operation_id=operation_id,
+                               desired_revision=desired_revision, expected_revision=expected_revision,
+                               engine_factory=engine_factory, monotonic=monotonic, adopt=False)
+
+    def adopt_observed(self, scope, selection_root, *, operation_id, desired_revision,
+                       expected_revision, engine_factory=None, monotonic=time.monotonic):
+        """Explicit owner adoption of a fresh matching deployment, not execution attribution."""
+        return self._reconcile(scope, selection_root, operation_id=operation_id,
+                               desired_revision=desired_revision, expected_revision=expected_revision,
+                               engine_factory=engine_factory, monotonic=monotonic, adopt=True)
+
+    def _reconcile(self, scope, selection_root, *, operation_id, desired_revision,
+                   expected_revision, engine_factory, monotonic, adopt):
+        commit_attempted = False
         if (not _identifier(operation_id) or not _integer(desired_revision, MAX_REVISION)
                 or not _integer(expected_revision, MAX_EVENTS)):
             _deny("invalid_journal_request")
@@ -709,9 +781,11 @@ class OperationJournal:
             with self.registry.locked() as reg:
                 reg.execute("PRAGMA query_only=ON")
                 reg.execute("BEGIN")
-                with self._locked_transaction(reg, scope) as (db, row, events, active, snapshot):
-                    if snapshot.version != 4:
+                with self._locked_transaction(reg, scope, write=adopt) as (db, row, events, active, snapshot):
+                    if snapshot.version not in (4, 5):
                         _deny("journal_effect_upgrade_required")
+                    if adopt and snapshot.version != 5:
+                        _deny("journal_reconciliation_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
                     claim = active.get(scope)
@@ -781,30 +855,33 @@ class OperationJournal:
                                 _deny("inventory_denied")
                             if identity.lease is None and (containers or networks):
                                 _deny("inventory_denied")
-                            if (self.registry._row(reg, scope) != row
-                                    or observe.RegisteredIdentity.from_row(self.registry, row) != identity):
-                                _deny("registration_changed")
-                            self.registry._require_active(reg)
-                            if (store._check_paths() != store_binding
-                                    or store._history(desired_db, store_binding) != history
-                                    or _token(store, desired_db, history) != (snap, store_binding, token)
-                                    or _canonical_record(self.registry, store, root, scope, row,
-                                                         store_binding, identity.authority_binding) != marker
-                                    or _read(marker_path, _MAX_BINDING) != marker
-                                    or d._profile_check_held(authority, scope, identity.generation,
-                                                             check_seal=True) != verified
-                                    or self._check_paths() != binding
-                                    or self._marker_bytes(binding) != journal_marker
-                                    or manifest_state() != manifest):
-                                _deny("operation_review_changed")
-                            elapsed = monotonic() - tick
-                            if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
-                                _deny("inventory_stale")
+
+                            def revalidate_held():
+                                if (self.registry._row(reg, scope) != row
+                                        or observe.RegisteredIdentity.from_row(self.registry, row) != identity):
+                                    _deny("registration_changed")
+                                self.registry._require_active(reg)
+                                if (store._check_paths() != store_binding
+                                        or store._history(desired_db, store_binding) != history
+                                        or _token(store, desired_db, history) != (snap, store_binding, token)
+                                        or _canonical_record(self.registry, store, root, scope, row,
+                                                             store_binding, identity.authority_binding) != marker
+                                        or _read(marker_path, _MAX_BINDING) != marker
+                                        or d._profile_check_held(authority, scope, identity.generation,
+                                                                 check_seal=True) != verified
+                                        or self._check_paths() != binding
+                                        or self._marker_bytes(binding) != journal_marker
+                                        or manifest_state() != manifest):
+                                    _deny("operation_review_changed")
+                                elapsed = monotonic() - tick
+                                if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
+                                    _deny("inventory_stale")
+                            revalidate_held()
                             complete = set(containers) == set(d.SERVICES) and set(networks) == set(d.NETS)
                             coverage = "complete" if complete else "partial" if containers or networks else "empty"
                             ready = complete and all(state == "running" and health == "healthy"
                                                      for _, state, health in services)
-                            return {
+                            result = {
                                 "schema_version": 1, "state_kind": "model_claim_reconciliation_preview",
                                 "status": "reconciliation_review_only", "operation_id": operation_id,
                                 "gateway": identity.provider, "desired_revision": desired_revision,
@@ -818,15 +895,68 @@ class OperationJournal:
                                 "applied_revision": None, "execution": "blocked",
                                 "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
                             }
+                            if not adopt:
+                                return result
+                            if result["candidate"] != "matching_ready_observation" or identity.lease is None:
+                                _deny("adoption_candidate_required")
+                            if db.execute("SELECT 1 FROM operation_adoptions WHERE lease=?",
+                                          (identity.lease,)).fetchone():
+                                _deny("adoption_lease_already_recorded")
+                            # The record is private, domain-separated retained equality
+                            # evidence. No IDs, manifest bytes or seal leave the owner store.
+                            def inventory_digest(containers, networks):
+                                material = (asdict(identity), hashlib.sha256(d._render(row)).hexdigest(),
+                                            sorted((role, item["Id"]) for role, item in containers.items()),
+                                            sorted((role, item["Id"]) for role, item in networks.items()),
+                                            observe._services(containers))
+                                return hashlib.sha256(
+                                    b"agent-range/h05/adopted-inventory/v1\0" +
+                                    json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")
+                                ).hexdigest()
+
+                            observation_digest = inventory_digest(containers, networks)
+                            terminal = replace(claim, seq=len(events)+1, scope_revision=snapshot.revision+1,
+                                               phase="owner_adopted_observation", recorded_ns=time.time_ns())
+                            self._append(db, terminal)
+                            db.execute("INSERT INTO operation_adoptions VALUES(?,?,?,?,?)",
+                                       (terminal.seq, identity.generation, identity.lease, observation_digest,
+                                        _adoption_commitment(binding, terminal, witness, identity.generation,
+                                                             identity.lease, observation_digest)))
+                            # Recheck complete journal contract before committing,
+                            # while registry, desired and sealed authority are held.
+                            self._history(db, binding, 5)
+                            # Fresh second inspection, not a caller-supplied token
+                            # or a cached success from the first apply.
+                            if d._daemon(engine) != identity.daemon:
+                                _deny("inventory_denied")
+                            try:
+                                current_containers, current_networks = d._inventory(engine, row)
+                                current_digest = inventory_digest(current_containers, current_networks)
+                            except _READ_FAILURES:
+                                _deny("inventory_denied")
+                            if not hmac.compare_digest(observation_digest, current_digest):
+                                _deny("adoption_inventory_changed")
+                            revalidate_held()
+                            commit_attempted = True
+                            db.commit()
+                            return {**result, "state_kind": "model_claim_owner_adoption",
+                                    "status": "owner_adoption_recorded", "phase": terminal.phase,
+                                    "journal_revision": terminal.scope_revision,
+                                    "recorded_applied_revision": desired_revision,
+                                    "applied_state_source": "owner_adopted_observation"}
         except JournalDenied as error:
+            if commit_attempted:
+                _deny("adoption_commit_unknown")
             # Never surface arbitrary errors from an injected dependency.
             allowed = {"invalid_journal_request", "journal_effect_upgrade_required",
                        "journal_revision_conflict", "operation_not_pending", "operation_not_claimed",
                        "selection_revision_conflict", "operation_review_changed", "daemon_slot_reserved",
-                       "manifest_mismatch", "inventory_denied", "registration_changed", "inventory_stale"}
+                       "manifest_mismatch", "inventory_denied", "registration_changed", "inventory_stale",
+                       "journal_reconciliation_upgrade_required", "adoption_candidate_required",
+                       "adoption_lease_already_recorded", "adoption_inventory_changed"}
             _deny(str(error) if str(error) in allowed else "reconciliation_unavailable")
         except Exception:
-            _deny("reconciliation_unavailable")
+            _deny("adoption_commit_unknown" if commit_attempted else "reconciliation_unavailable")
 
     def review(self, scope, selection_root, *, action, desired_revision, expected_revision,
                engine_factory=None, monotonic=time.monotonic):
@@ -840,7 +970,7 @@ class OperationJournal:
                                    expected_revision=desired_revision, engine_factory=engine_factory,
                                    monotonic=monotonic) as (plan, reg, _):
                 with self._locked_transaction(reg, scope, write=True) as (db, row, events, active, snapshot):
-                    if snapshot.version not in (2, 3, 4):
+                    if snapshot.version not in (2, 3, 4, 5):
                         _deny("journal_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
@@ -911,6 +1041,8 @@ def main(argv=None):
     upgrade_confirmation.add_argument("scope")
     upgrade_effect = sub.add_parser("upgrade-effect-entry")
     upgrade_effect.add_argument("scope")
+    upgrade_reconciliation = sub.add_parser("upgrade-reconciliation")
+    upgrade_reconciliation.add_argument("scope")
     confirm = sub.add_parser("confirm")
     confirm.add_argument("scope")
     confirm.add_argument("operation_id")
@@ -929,6 +1061,12 @@ def main(argv=None):
     reconciliation.add_argument("--selection", type=Path, required=True)
     reconciliation.add_argument("--desired-revision", type=int, required=True)
     reconciliation.add_argument("--expected-revision", type=int, required=True)
+    adoption = sub.add_parser("adopt-observed", allow_abbrev=False)
+    adoption.add_argument("scope")
+    adoption.add_argument("operation_id")
+    adoption.add_argument("--selection", type=Path, required=True)
+    adoption.add_argument("--desired-revision", type=int, required=True)
+    adoption.add_argument("--expected-revision", type=int, required=True)
     history = sub.add_parser("history")
     history.add_argument("scope")
     abandon = sub.add_parser("abandon")
@@ -949,6 +1087,9 @@ def main(argv=None):
         elif args.action == "upgrade-effect-entry":
             OperationJournal(args.registry).upgrade_effect_entry(args.scope)
             result = {"status": "upgraded", "schema_version": 4, "execution": "blocked"}
+        elif args.action == "upgrade-reconciliation":
+            OperationJournal(args.registry).upgrade_reconciliation(args.scope)
+            result = {"status": "upgraded", "schema_version": 5, "execution": "blocked"}
         elif args.action == "confirm":
             result = OperationJournal(args.registry).confirm(
                 args.scope, args.selection, operation_id=args.operation_id,
@@ -959,9 +1100,11 @@ def main(argv=None):
                 desired_revision=args.desired_revision, expected_revision=args.expected_revision)
             print(json.dumps(attempt.summary()))
             return attempt.exit_code
-        elif args.action == "preview-reconciliation":
+        elif args.action in ("preview-reconciliation", "adopt-observed"):
             try:
-                result = OperationJournal(args.registry).preview_reconciliation(
+                journal = OperationJournal(args.registry)
+                reconcile = journal.adopt_observed if args.action == "adopt-observed" else journal.preview_reconciliation
+                result = reconcile(
                     args.scope, args.selection, operation_id=args.operation_id,
                     desired_revision=args.desired_revision, expected_revision=args.expected_revision)
             except KeyboardInterrupt:

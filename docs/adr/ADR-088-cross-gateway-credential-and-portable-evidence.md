@@ -110,3 +110,5 @@ H05c2b1b [ADR-103](ADR-103-held-sealed-claim-start.md) adds the held sealed clai
 H05c2b2 [ADR-104](ADR-104-explicit-owner-managed-first-apply.md) exposes an explicit trusted local first apply bound to the sealed confirmed claim. Closed attempt outcomes never infer applied state, disclose raw observations, or qualify actual provider operation.
 
 H05 follow-up: [ADR-093](ADR-093-generation-bound-gateway-bundle-seals.md) and [ADR-094](ADR-094-joined-sealed-gateway-verification.md) introduce staged generation seals; [ADR-105](ADR-105-read-only-claim-reconciliation-preview.md) requires sealed review equality for claim reconciliation but does not attest running image contents or defeat trusted host/daemon drift. Actual native/runtime acceptance remains outstanding.
+
+[ADR-106](ADR-106-explicit-owner-adoption-history.md) adds explicit historical owner adoption after independent double matching inventory and pinned sealed staging checks. This is not proof of claim-to-lease causality, running image attestation or current control effectiveness; actual qualification remains open.

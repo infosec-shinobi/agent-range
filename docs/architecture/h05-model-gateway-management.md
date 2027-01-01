@@ -18,8 +18,8 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05b2 | Implemented | [ADR-096](../adr/ADR-096-joined-model-management-state.md): joined desired, canonical registration, approval/seal and independently observed state; private exact provenance and revision/generation drift, disabled intent vs running deployment, stale and neighbor isolation; applied history not yet recorded. |
 | H05c1a | Implemented | [ADR-097](../adr/ADR-097-owner-lifecycle-preview.md): fixed owner review, revision CAS and exact private registration/selection/inventory/approval/seal recheck; first apply or same-generation restart preview only. Disabled intent and unrecorded rollback deny. No execution permit. |
 | H05c1b | Implemented (2/2; subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
-| H05c2 | In progress (2/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
-| H05c3 | Planned | Explicit restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
+| H05c2 | Implemented (3/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
+| H05c3 | Next (0/3; subdivided below) | Explicit nonadoptable-claim recovery, restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
 | H05d1 | Planned | Scoped local read-only dashboard view with separate desired/applied/observed/qualification labels and capability gaps; local origin checks, closed responses and no private payloads. |
 | H05d2 | Planned | Typed selection/preview and explicit owner confirmation; dashboard cannot access Docker socket, native management endpoints, raw keys or agent routes; preserve C07 boundaries and existing application settings. |
 | H05e1 | Planned | Integrate per-service H02 observations and H04 candidate probes, independent deployment and readiness, explicit coverage and fresh/stale/error tests across scopes. |
@@ -298,7 +298,7 @@ applied state or provider qualification.
 | --- | --- | --- |
 | H05c2a | Implemented | [ADR-101](../adr/ADR-101-private-effect-entry-and-uncertain-claim.md): explicit v4 phase upgrade, private lock-held fresh witness/claim context, exact engine/registry connection, retained effect_claimed_uncertain with registry-wide managed effect exclusion, no standalone claim or mutation. |
 | H05c2b | Implemented (2/2; controlled terminal workflow) | Join the first apply path to the existing H04 pinned registry and lease coordinator; explicit execution only, conservative interrupted-state capture, no inferred applied state from invocation alone. Controlled failure injection and evidence. |
-| H05c2c | In progress (1/2) | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
+| H05c2c | Implemented (2/2) | Reconcile interrupted effects and independently verify exact observed results, retained applied history, no automatic retry/lease cleanup/authority or budget resets. Preserve isolation; H05c3 separately owns restart and rollback orchestration/acceptance. |
 
 The explicit trusted owner first-apply command now joins the coordinator, exact entry revalidation and
 interruption semantics. Controlled execution is not actual runtime qualification or applied state.
@@ -326,11 +326,11 @@ until reconciliation. Direct H04 operator commands remain separate.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c2c1 | Implemented | [ADR-105](../adr/ADR-105-read-only-claim-reconciliation-preview.md): exact uncertain claim, original review witness, independently inspected lease/manifest/inventory and sealed authority, fixed read-only result; no applied revision or attribution. |
-| H05c2c2 | Next | Explicit durable terminal reconciliation and retained applied history; distinguish matching observation from claim-bound execution or explicit owner adoption; retain uncertainty on ambiguity, no automatic cleanup or retry. |
+| H05c2c2 | Implemented | [ADR-106](../adr/ADR-106-explicit-owner-adoption-history.md): explicit v5 upgrade, atomic terminal owner adoption with exact double independent matching inventory, historical applied baseline and retained witness; no claim attribution, live-current inference, automatic cleanup or retry. |
 
-H05c3 owns same-generation restart and rollback orchestration. The v4 claim
+H05c3 owns explicit recovery of nonadoptable uncertainty and same-generation restart and rollback orchestration. The v4 claim
 does not bind the generated lease; even a matching healthy observation can
-follow an out-of-band H04 start. No preview grants permission or releases the claim.
+follow an out-of-band H04 start. No preview grants permission or releases the claim. Only explicit adoption of a verified matching ready observation records a historical baseline and closes that claim. Other cases remain unresolved; no restore or retry from history alone.
 
 ### Explicit first apply operator workflow
 
@@ -339,3 +339,12 @@ command and exit contract. A normal return is start_returned with
 reconciliation_required, not an applied revision. A known or possible
 claim must be independently reconciled; no retry or cleanup is automatic.
 The default offline path and dashboard remain unchanged.
+
+
+### H05c3 recovery and lifecycle ordering
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3a | Next | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
+| H05c3b | Planned | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; explicit review, confirmation, effect and reconciliation. |
+| H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |

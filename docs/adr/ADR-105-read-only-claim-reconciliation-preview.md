@@ -66,3 +66,5 @@ missing/corrupt manifest, conflicting ownership, wrong phase/revision,
 changed desired intent and witness, expired capture, sanitized failures,
 out-of-band start ambiguity and blocked replay. Live operator qualification
 remains in the validation backlog.
+
+[ADR-106](ADR-106-explicit-owner-adoption-history.md) implements explicit v5 owner adoption for matching ready observations only. Preview remains read-only and blocked; attribution and runtime qualification are not established.
