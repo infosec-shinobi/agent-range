@@ -69,7 +69,7 @@ trusted-owner rewrites are outside the integrity boundary.
 H05c3a2 must support a deliberately scoped recovery decision after desired
 revision changes or revocation, without relying on live execution approval
 or exposing historical credentials, and without weakening current scope
-and storage identity. Until then those claims remain blocked. Registered
+and storage identity. The separate [ADR-108](ADR-108-changed-context-empty-claim-recovery.md) workflow now implements this narrow changed-context decision; the v6 exact-current workflow remains unchanged. Registered
 leases must first be resolved by the separate exact H04 owner procedure;
 no automatic resource deletion or lease clearance. No historical recovery
 or adopted revision proves current applied state, historical execution

@@ -15,7 +15,7 @@ import subprocess
 
 import yaml
 
-from dashboard.backend.model_approval import ApprovalError, ApprovalStore, _file
+from dashboard.backend.model_approval import ApprovalError, ApprovalStore, _file, _binding, _schema_version
 from dashboard.backend.bifrost_model_http import BifrostApprovalStore
 from dashboard.backend.bifrost_model_profile import BifrostModelProfile
 from dashboard.backend.bifrost_model_route import _ALIAS
@@ -148,7 +148,7 @@ def _profile_authority(root, scope, generation, provider="litellm"):
         yield root, binding, profile, store, db, alias_pattern
 
 
-def _profile_check_held(authority, scope, generation, *, check_seal):
+def _profile_material_held(authority, scope, generation, *, check_seal):
     """Revalidate the exact role bytes using the caller's still-held authority."""
     root, binding, profile, store, db, alias_pattern = authority
     if not db.in_transaction or profile._check_locked(db) != (scope, binding):
@@ -159,7 +159,6 @@ def _profile_check_held(authority, scope, generation, *, check_seal):
         config, sealed = profile._load(scope, generation), False
     if not alias_pattern.fullmatch(config.routes[0].model):
         _fail("runtime_model_denied")
-    store._owned(db, config)
     # Matching non-root host IDs are a precondition, not proof of daemon mapping.
     for service in SERVICES:
         for source,_ in _mounts(root,scope,generation,service).values():
@@ -179,7 +178,32 @@ def _profile_check_held(authority, scope, generation, *, check_seal):
     commitment = (db.execute("SELECT commitment FROM profile_bundle_seals "
                              "WHERE scope=? AND generation=?", (scope, generation)).fetchone()[0]
                   if sealed else None)
-    return root, binding, sealed, commitment
+    return (root, binding, sealed, commitment), config
+
+
+def _profile_check_held(authority, scope, generation, *, check_seal):
+    details, config = _profile_material_held(authority, scope, generation, check_seal=check_seal)
+    authority[3]._owned(authority[4], config)
+    return details
+
+
+def _profile_history_held(authority, scope, generation):
+    """Historical equality only, never a deployment or ingress authorization."""
+    details, config = _profile_material_held(authority, scope, generation, check_seal=True)
+    _, _, _, store, db, _ = authority
+    if not details[2] or not store._accepts_config(config):
+        _fail("profile_binding_denied")
+    rows = db.execute("SELECT binding,active FROM approvals WHERE scope=? AND generation=?",
+                      (scope, generation)).fetchall()
+    if (len(rows) != 1 or rows[0][0] != _binding(config)
+            or type(rows[0][1]) is not int or rows[0][1] not in (0, 1)
+            or (_schema_version(db) >= 2 and db.execute(
+                "SELECT 1 FROM real_approvals WHERE scope=? AND generation=?",
+                (scope, generation)).fetchone())):
+        _fail("profile_binding_denied")
+    if rows[0][1] == 1:
+        store._owned(db, config)
+    return (*details, "active" if rows[0][1] else "revoked")
 
 
 @contextmanager
