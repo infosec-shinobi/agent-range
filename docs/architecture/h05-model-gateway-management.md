@@ -19,7 +19,7 @@ H05 is not a new inference or Free Lab authority; I08 remains separate.
 | H05c1a | Implemented | [ADR-097](../adr/ADR-097-owner-lifecycle-preview.md): fixed owner review, revision CAS and exact private registration/selection/inventory/approval/seal recheck; first apply or same-generation restart preview only. Disabled intent and unrecorded rollback deny. No execution permit. |
 | H05c1b | Implemented (2/2; subdivided below) | Protected durable operation record and explicit fresh exact confirmation, fixed action and one-shot operation identity, revision/plan/authority binding, retained audit, no effects. |
 | H05c2 | Implemented (3/3; subdivided below) | Explicit host orchestration with shared coordinator, existing H04 pinned registry and lease, validated sealed staging, exact inventory and conservative interrupted-operation reconciliation. No automatic retry, lease deletion or ledger reset. |
-| H05c3 | Next (0/3; subdivided below) | Explicit nonadoptable-claim recovery, restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
+| H05c3 | In progress (0/3; subdivided below) | Explicit nonadoptable-claim recovery, restart and rollback tests with retained authority, charges and revocation; rollback is a newly reviewed configuration/generation, never restoration of revoked state or old credentials. |
 | H05d1 | Planned | Scoped local read-only dashboard view with separate desired/applied/observed/qualification labels and capability gaps; local origin checks, closed responses and no private payloads. |
 | H05d2 | Planned | Typed selection/preview and explicit owner confirmation; dashboard cannot access Docker socket, native management endpoints, raw keys or agent routes; preserve C07 boundaries and existing application settings. |
 | H05e1 | Planned | Integrate per-service H02 observations and H04 candidate probes, independent deployment and readiness, explicit coverage and fresh/stale/error tests across scopes. |
@@ -345,6 +345,16 @@ The default offline path and dashboard remain unchanged.
 
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
-| H05c3a | Next | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
+| H05c3a | In progress (1/2) | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
 | H05c3b | Planned | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; explicit review, confirmation, effect and reconciliation. |
 | H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
+
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3a1 | Implemented | [ADR-107](../adr/ADR-107-explicit-empty-state-claim-recovery.md): v6 exact owner closure of unreserved/empty state through double preflight, original reviewed desired/approved seal and retained terminal commitment; no historical effect assertion or applied baseline; new review required. |
+| H05c3a2 | Next | Explicit non-effecting recovery under changed desired revision or revoked approval; maintain exact current canonical registration/storage and historical witness, never reauthorize or clean up by recovery. |
+
+Reserved claims still require separate exact native owner cleanup before any
+empty recovery; changed context is not treated as absence. No retry occurs
+implicitly, and no claim release follows from preview alone.

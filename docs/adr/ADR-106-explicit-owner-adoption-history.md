@@ -85,3 +85,5 @@ approval/usage retention, v5 read-only preview, stale/foreign/changed desired
 and noncandidate denial, atomic record rollback, inventory drift, lost
 commit acknowledgement, malformed history, replay denial and restart
 review without execution. Native acceptance remains in the validation backlog.
+
+[ADR-107](ADR-107-explicit-empty-state-claim-recovery.md) implements v6 explicit exact current-empty recovery; the adoption history is preserved and no historical absence/causality is inferred. Changed desired/approval recovery remains separate.
