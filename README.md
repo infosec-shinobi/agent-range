@@ -30,6 +30,13 @@ All labs follow the [cross-platform standard](docs/labs/cross-platform-standard.
 
 H04.5a provides a read-only [cross-provider security comparison contract](docs/adr/ADR-079-cross-provider-security-comparison-contract.md) for the disabled default, offline synthetic fixture, LiteLLM and Bifrost candidates, and separately reviewed Cohere and general DIY upstream paths. Run `python -m tools.model_security_comparison` for the static capability/gap catalog; it starts no services and qualifies no provider. Subsequent H04.5 increments independently validate the common outcomes and provider-specific controls.
 
+[H05c3b1 restart eligibility](docs/adr/ADR-109-exact-read-only-restart-eligibility.md)
+adds a trusted-owner read-only check joining the latest adopted baseline to
+the exact current desired revision, approved sealed generation, lease, pinned
+manifest and independently inspected resource IDs. Complete stopped or unhealthy
+resources retain separate readiness labels; replacements and unresolved claims
+deny. This preview creates no operation record and enables no restart effect.
+
 ## Two views of agent security
 
 1. **Lifecycle view:** Discover and register → assess and approve → provision identity → authorize and deploy → execute → observe and respond → review → retire.

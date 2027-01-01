@@ -104,3 +104,8 @@ establishes rollback. The pre-durability commit failure likewise reports
 adoption_commit_unknown, with no automatic retry. Existing deployment,
 authorization and budget boundaries remain unchanged. These are controlled
 SQLite/process checks, not native Docker or physical power-loss qualification.
+
+[ADR-109](ADR-109-exact-read-only-restart-eligibility.md) joins this historical
+baseline to exact current approved state for a separate read-only restart
+eligibility preview. It preserves the existing digest encoding and enables no
+restart or inference of current applied state.

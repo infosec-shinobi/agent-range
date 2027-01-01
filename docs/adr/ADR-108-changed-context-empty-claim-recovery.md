@@ -65,3 +65,8 @@ increments: b1 read-only exact restart eligibility with historical adopted
 baseline and current approval/seal/lease, b2 explicit reviewed and confirmed
 restart effect and independent post-effect reconciliation. No restart
 effects are enabled by this ADR.
+
+[ADR-109](ADR-109-exact-read-only-restart-eligibility.md) implements H05c3b1
+read-only exact adopted-baseline/current-state eligibility. H05c3b2 reviewed
+and confirmed restart effects remain next; no automatic lifecycle action
+follows from recovery history or an eligibility result.

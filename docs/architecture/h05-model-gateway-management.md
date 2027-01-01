@@ -362,7 +362,7 @@ including a separate process reading retained history after schema upgrades.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3a | Implemented (2/2) | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
-| H05c3b | Next (0/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; explicit review, confirmation, effect and reconciliation. |
+| H05c3b | In progress (1/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; read-only eligibility implemented, explicit review, confirmation, effect and reconciliation follow. |
 | H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
 
 
@@ -377,5 +377,14 @@ implicitly, and no claim release follows from preview alone.
 
 | Restart subdivision | Status | Boundary |
 | --- | --- | --- |
-| H05c3b1 | Next | Exact read-only same-generation restart eligibility using historical adoption and fresh current approval, canonical selection, lease, manifest and inventory. No effect. |
-| H05c3b2 | Planned | Explicit restart review, confirmation, held effect, independent reconciliation and retained history; subdivide further if necessary. |
+| H05c3b1 | Implemented | [ADR-109](../adr/ADR-109-exact-read-only-restart-eligibility.md): latest exact historical adoption, current canonical desired/approved seal/lease, pinned manifest, original review equality and double independent exact-resource inventory. Read-only, no effect or permission. |
+| H05c3b2 | Next | Explicit restart review, confirmation, held effect, independent reconciliation and retained history; subdivide further if necessary. |
+
+Use `python -m tools.preview_model_restart --registry /private/registry --selection /private/desired --scope lab-one --desired-revision 1 --expected-revision 4`
+with the actual current scoped revisions. Latest adoption must match current
+desired revision, generation and lease. Known stopped/unhealthy resources can
+be assessed with readiness separate; resource ID replacement, partial/foreign
+inventory, changed authority or unresolved claims deny. No migration, operation
+record or lifecycle effect occurs. The generic ADR-097 preview and prior journal
+review are not restart permits; H05c3b2 must freshly join stronger eligibility
+checks at its effect boundary.

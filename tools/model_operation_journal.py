@@ -89,6 +89,20 @@ def _adoption_commitment(binding, event, witness, generation, lease, observation
                           json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
+def _inventory_resources(containers, networks):
+    return (tuple(sorted((role, item["Id"]) for role, item in containers.items())),
+            tuple(sorted((role, item["Id"]) for role, item in networks.items())),
+            observe._services(containers))
+
+
+def _adoption_inventory_digest(identity, manifest, resources):
+    # Preserve ADR-106's v1 encoding across v5/v6/v7 journals. Private equality
+    # evidence only; never an authorization or a running-image attestation.
+    material = (asdict(identity), hashlib.sha256(manifest).hexdigest(), *resources)
+    return hashlib.sha256(b"agent-range/h05/adopted-inventory/v1\0" +
+                          json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
 def _commitment(binding, operation_id, preview):
     # Domain-separated, private equality witness; not a signature or permit.
     material = {
@@ -1082,14 +1096,8 @@ class OperationJournal:
                             # The record is private, domain-separated retained equality
                             # evidence. No IDs, manifest bytes or seal leave the owner store.
                             def inventory_digest(containers, networks):
-                                material = (asdict(identity), hashlib.sha256(d._render(row)).hexdigest(),
-                                            sorted((role, item["Id"]) for role, item in containers.items()),
-                                            sorted((role, item["Id"]) for role, item in networks.items()),
-                                            observe._services(containers))
-                                return hashlib.sha256(
-                                    b"agent-range/h05/adopted-inventory/v1\0" +
-                                    json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")
-                                ).hexdigest()
+                                return _adoption_inventory_digest(identity, d._render(row),
+                                                                  _inventory_resources(containers, networks))
 
                             observation_digest = inventory_digest(containers, networks)
                             terminal = replace(claim, seq=len(events)+1, scope_revision=snapshot.revision+1,
