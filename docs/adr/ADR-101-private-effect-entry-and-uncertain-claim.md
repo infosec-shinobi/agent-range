@@ -106,3 +106,5 @@ invalid phase history/downgrade and no CLI claim. Actual protected local
 SQLite and controlled inventory, not runtime qualification.
 
 H05c2b1b [ADR-103](ADR-103-held-sealed-claim-start.md) implements the private one-shot start closure after commit, exact held revalidation and same-connection write transition. H05c2b2 still owns the public explicit managed apply boundary, H05c2c independent reconciliation.
+
+H05c2b2 [ADR-104](ADR-104-explicit-owner-managed-first-apply.md) adds explicit owner first apply and a local attempt classifier for denial, ambiguous commit, known claimed uncertainty and normal start return. No standalone claim or terminal applied event.

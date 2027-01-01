@@ -1,8 +1,8 @@
-"""H05c2b1b: protected lifecycle journal and private claimed first start.
+"""H05c2b2: protected lifecycle journal and explicit owner-managed first apply.
 
 The trusted local host chooses an existing H04 registry and registered scope.
 Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
-No preview import, public execution, desired, approval or budget modification.
+No preview import, automatic execution, desired, approval or budget modification.
 Only the private claimed start may reserve the existing H04 deployment lease.
 """
 import argparse
@@ -130,6 +130,66 @@ class _EffectEntry:
     registry_db: sqlite3.Connection
     engine: object
     _start: object
+
+
+@dataclass(repr=False)
+class _ClaimProgress:
+    """Local attempt classification; never an authorization or recovery record."""
+    state: str = "not_attempted"
+    event: OperationEvent | None = None
+
+
+# The explicit command never publishes arbitrary exception text, even from an
+# ostensibly typed denial. Keep only known precondition/effect diagnostics.
+_APPLY_DENIALS = frozenset({
+    "invalid_journal_request", "operation_journal_unavailable",
+    "journal_effect_upgrade_required", "journal_revision_conflict",
+    "operation_not_pending", "operation_not_confirmed",
+    "effect_reconciliation_required", "operation_effect_not_supported",
+    "selection_revision_conflict", "operation_history_limit",
+    "operation_review_changed", "inventory_stale", "registration_changed",
+    "effect_revalidation_denied", "effect_write_context_denied",
+    "effect_entry_consumed", "invalid_plan_request", "selection_disabled",
+    "registration_required", "selection_provider_conflict",
+    "deployment_already_reserved", "daemon_slot_reserved", "inventory_denied",
+    "canonical_binding_denied", "bundle_unsealed", "bundle_seal_changed",
+    "held_preview_required", "plan_prerequisite_denied",
+})
+
+
+@dataclass(frozen=True, repr=False)
+class ManagedApplyResult:
+    """Closed attempt result, never evidence of an applied revision."""
+    claim_state: str
+    outcome: str
+    reason: str | None = None
+    event: OperationEvent | None = None
+
+    @property
+    def exit_code(self):
+        if self.outcome == "interrupted":
+            return 130
+        return 0 if self.outcome == "start_returned" else 1
+
+    def summary(self):
+        committed = self.claim_state == "committed"
+        event = self.event if committed else None
+        needs_review = self.claim_state != "not_attempted"
+        return {
+            "schema_version": 1, "state_kind": "model_gateway_managed_apply",
+            "status": "reconciliation_required" if needs_review else "denied",
+            "outcome": self.outcome, "reason": self.reason,
+            "claim_state": self.claim_state,
+            "operation_id": event.operation_id if event else None,
+            "gateway": event.gateway if event else None,
+            "desired_revision": event.desired_revision if event else None,
+            "journal_revision": event.scope_revision if event else None,
+            "phase": "effect_claimed_uncertain" if committed else None,
+            "applied_revision": None,
+            "execution": "reconciliation_required" if needs_review else "blocked",
+            "runtime_qualification": "not_assessed",
+            "control_effectiveness": "not_assessed",
+        }
 
 
 class OperationJournal:
@@ -485,7 +545,7 @@ class OperationJournal:
 
     @contextmanager
     def _effect_entry(self, scope, selection_root, *, operation_id, desired_revision,
-                      expected_revision, engine_factory=None, monotonic=time.monotonic):
+                      expected_revision, engine_factory=None, monotonic=time.monotonic, _progress=None):
         """Private coordinator context; no caller-facing claim or execution command.
 
         The private one-shot start uses the exact locked connection and engine
@@ -498,6 +558,7 @@ class OperationJournal:
         request = {"operation_id": operation_id, "desired_revision": desired_revision,
                    "expected_revision": expected_revision}
         engine = None
+        progress = _progress if _progress is not None else _ClaimProgress()
 
         def resolve_engine():
             nonlocal engine
@@ -523,6 +584,11 @@ class OperationJournal:
                     elapsed = monotonic() - plan.captured_tick
                     if not math.isfinite(elapsed) or not 0 <= elapsed < FRESH_SECONDS:
                         _deny("inventory_stale")
+                    # Once commit is attempted, an exception cannot prove
+                    # rollback. Only a normal context exit proves this commit.
+                    progress.event = event
+                    progress.state = "commit_unknown"
+                progress.state = "committed"
                 # A commit delay can consume the freshness window. Keep the
                 # durable claim but do not hand off when the capture has expired.
                 elapsed = monotonic() - plan.captured_tick
@@ -595,6 +661,41 @@ class OperationJournal:
                 raise
             _deny()
 
+    def apply(self, scope, selection_root, *, operation_id, desired_revision,
+              expected_revision, engine_factory=None, monotonic=time.monotonic):
+        """Explicit trusted-owner first apply; no caller-controlled target or replay.
+
+        The result classifies this invocation only. The protected journal is
+        authoritative for reconciliation, not the command's return or exit code.
+        """
+        progress = _ClaimProgress()
+        try:
+            with self._effect_entry(scope, selection_root, operation_id=operation_id,
+                                    desired_revision=desired_revision, expected_revision=expected_revision,
+                                    engine_factory=engine_factory, monotonic=monotonic,
+                                    _progress=progress) as entry:
+                if progress.state != "committed" or progress.event != entry.event:
+                    _deny("operation_review_changed")
+                # Deliberately discard the private H04 observation. A normal
+                # return cannot establish independent applied-state evidence.
+                entry._start()
+            return ManagedApplyResult(progress.state, "start_returned", event=progress.event)
+        except KeyboardInterrupt:
+            outcome, reason = "interrupted", "operation_interrupted"
+        except JournalDenied as error:
+            reason = str(error) if str(error) in _APPLY_DENIALS else "managed_apply_unavailable"
+            outcome = "denied"
+        except Exception:
+            # The operator boundary must not emit subprocess arguments,
+            # database diagnostics, credentials, or traceback content.
+            outcome, reason = "denied", "managed_apply_unavailable"
+        if outcome != "interrupted":
+            if progress.state == "committed":
+                outcome = "start_uncertain"
+            elif progress.state == "commit_unknown":
+                outcome = "claim_commit_unknown"
+        return ManagedApplyResult(progress.state, outcome, reason, progress.event)
+
     def review(self, scope, selection_root, *, action, desired_revision, expected_revision,
                engine_factory=None, monotonic=time.monotonic):
         """Fresh owner review; no caller-provided plan, authorization or effects."""
@@ -654,8 +755,15 @@ class OperationJournal:
             return event
 
 
+class _JournalParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse's default diagnostic repeats malformed caller values.
+        # Journal commands never need to echo arbitrary paths or arguments.
+        super().error("invalid command arguments")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _JournalParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--registry", type=Path, required=True)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("init")
@@ -677,6 +785,12 @@ def main(argv=None):
     confirm.add_argument("--selection", type=Path, required=True)
     confirm.add_argument("--desired-revision", type=int, required=True)
     confirm.add_argument("--expected-revision", type=int, required=True)
+    apply = sub.add_parser("apply", allow_abbrev=False)
+    apply.add_argument("scope")
+    apply.add_argument("operation_id")
+    apply.add_argument("--selection", type=Path, required=True)
+    apply.add_argument("--desired-revision", type=int, required=True)
+    apply.add_argument("--expected-revision", type=int, required=True)
     history = sub.add_parser("history")
     history.add_argument("scope")
     abandon = sub.add_parser("abandon")
@@ -701,6 +815,12 @@ def main(argv=None):
             result = OperationJournal(args.registry).confirm(
                 args.scope, args.selection, operation_id=args.operation_id,
                 desired_revision=args.desired_revision, expected_revision=args.expected_revision).summary()
+        elif args.action == "apply":
+            attempt = OperationJournal(args.registry).apply(
+                args.scope, args.selection, operation_id=args.operation_id,
+                desired_revision=args.desired_revision, expected_revision=args.expected_revision)
+            print(json.dumps(attempt.summary()))
+            return attempt.exit_code
         elif args.action == "review":
             result = OperationJournal(args.registry).review(
                 args.scope, args.selection, action=args.lifecycle_action,

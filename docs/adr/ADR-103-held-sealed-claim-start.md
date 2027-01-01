@@ -74,3 +74,5 @@ trusted-owner rewrites, transient replacement and backup restoration
 remain outside the guarantee. Native Docker/Desktop, filesystem/power-loss
 and Windows ACL qualification remain open, mutation remains non-root
 POSIX only. Default no-model operation remains unchanged.
+
+H05c2b2 [ADR-104](ADR-104-explicit-owner-managed-first-apply.md) exposes the held start only through the exact trusted owner apply command. The sanitized result is an attempt, never applied state; H05c2c owns reconciliation.
