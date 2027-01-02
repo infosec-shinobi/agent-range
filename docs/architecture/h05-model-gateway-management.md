@@ -362,7 +362,7 @@ including a separate process reading retained history after schema upgrades.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3a | Implemented (2/2) | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
-| H05c3b | In progress (1/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; read-only eligibility implemented, explicit review, confirmation, effect and reconciliation follow. |
+| H05c3b | In progress (1/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; eligibility, explicit review/confirmation, held effect and read-only reconciliation implemented; durable disposition remains next. |
 | H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
 
 
@@ -378,7 +378,7 @@ implicitly, and no claim release follows from preview alone.
 | Restart subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3b1 | Implemented | [ADR-109](../adr/ADR-109-exact-read-only-restart-eligibility.md): latest exact historical adoption, current canonical desired/approved seal/lease, pinned manifest, original review equality and double independent exact-resource inventory. Read-only, no effect or permission. |
-| H05c3b2 | In progress (2/3) | Baseline-bound review/confirmation and held effect implemented; independent reconciliation remains next. |
+| H05c3b2 | In progress (2/3) | Baseline-bound review/confirmation, held effect and independent read-only reconciliation implemented; durable disposition remains next. |
 
 Use `python -m tools.preview_model_restart --registry /private/registry --selection /private/desired --scope lab-one --desired-revision 1 --expected-revision 4`
 with the actual current scoped revisions. Latest adoption must match current
@@ -393,7 +393,7 @@ checks at its effect boundary.
 | --- | --- | --- |
 | H05c3b2a | Implemented | [ADR-110](../adr/ADR-110-baseline-bound-restart-review-confirmation.md): separate explicit exact review and confirmation, domain-separated adopted-baseline/current-plan witness, held precommit revalidation and atomic journal record; no effect or schema migration. |
 | H05c3b2b | Implemented (2/2) | Private v8 restart claim and explicit held same-generation effect, retaining owned lease, authorization and budgets; no automatic retry. |
-| H05c3b2c | Next | Independent post-restart reconciliation and durable historical disposition; no applied-state or causal inference from command return, no automatic cleanup. |
+| H05c3b2c | In progress (1/2) | Independent read-only preview implemented; durable retained-lease historical disposition remains next. No applied-state or causal inference from command return, no automatic cleanup. |
 
 `python -m tools.manage_model_restart` provides fixed local `review` and
 `confirm` commands. Each performs fresh ADR-109 checks; imported previews and
@@ -406,3 +406,39 @@ reconciliation; native qualification remains separate.
 | --- | --- | --- |
 | H05c3b2b1 | Implemented | [ADR-111](../adr/ADR-111-private-durable-restart-claim.md): explicit v8 metadata upgrade, strong confirmed-target revalidation, atomic restart_claimed_uncertain event/private binding, retained lease and query-only held handoff; no effect or public claim command. |
 | H05c3b2b2 | Implemented | [ADR-112](../adr/ADR-112-held-owner-restart-effect.md): one-shot held explicit owner recreation of only fixed services, no build/pull, retained lease/networks/manifest, fresh post-effect identity/authority/inventory checks; closed uncertain result, independent b2c reconciliation required. |
+
+
+### H05c3b2c independent restart reconciliation
+
+| H05c3b2c subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3b2c1 | Implemented | [ADR-113](../adr/ADR-113-independent-restart-reconciliation-preview.md): exact v8 claim/strong review/original adoption/current authority join, double read-only inventory, freshness and storage revalidation, closed current readiness and aggregate comparison; no writes or release. |
+| H05c3b2c2 | Next | Explicit versioned terminal observation policy and durable retained-lease history, preserving original review/adoption, charges and revocation. Define compatibility for v8 evidence limits; no silent continuity/causality inference, cleanup or replay. |
+
+```sh
+python -m tools.preview_restart_reconciliation --registry /private/registry \
+  --selection /private/desired --scope lab-one \
+  --desired-revision 1 --expected-revision 7 OPERATION_ID
+```
+
+Use the actual scoped claim and revisions. This separate local owner preview
+accepts no imported observation and requires no effect return. It verifies
+exact claim generation/lease and persisted strong review, reconstructs the
+original first-apply witness and joins current canonical desired, approved
+seal and pinned manifest under held read transactions. Inspect owned daemon
+resources twice, revalidating private storage, authority, inventory and freshness.
+Missing manifest, empty/partial and unhealthy observations never release a claim;
+corrupt, foreign, changed or revoked state denies. No Docker mutation/config,
+provider/model request, journal write, schema upgrade, repair or cleanup occurs.
+
+V8 retains aggregate plan/adoption commitments, not separate old container and
+network IDs. The preview cannot prove resource/network continuity or restart
+attribution. An optional aggregate comparison uses current IDs with the
+mandatory historical healthy service shape; current health remains separate.
+A changed digest does not identify what changed. Even a no-effect claim can
+match the original snapshot. Every result keeps continuity `not_recorded`,
+attribution `not_established`, applied revision null and execution blocked.
+`matching_ready_observation` describes current owned/approved ready resources,
+never confirmed recreation or an execution permit. Durable c2 disposition
+must handle these evidence limits explicitly and cannot reuse first-apply
+adoption unchanged because it forbids duplicate leases and pins original IDs.

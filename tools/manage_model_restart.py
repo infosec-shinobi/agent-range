@@ -17,9 +17,13 @@ def _deny(reason):
 
 
 def _restart_commitment(binding, operation_id, plan, baseline):
+    return _restart_commitment_value(binding, operation_id, journal._commitment(binding, operation_id, plan), baseline)
+
+
+def _restart_commitment_value(binding, operation_id, plan_commitment, baseline):
     # New domain, existing opaque witness slot. Generic legacy restart reviews
     # cannot be promoted to this stronger contract by confirmation or migration.
-    material = (binding, operation_id, journal._commitment(binding, operation_id, plan),
+    material = (binding, operation_id, plan_commitment,
                 asdict(baseline.event), baseline.record, baseline.witness)
     return hashlib.sha256(b"agent-range/h05/restart-review/v1\0" +
                           json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
