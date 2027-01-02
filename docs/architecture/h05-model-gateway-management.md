@@ -363,7 +363,7 @@ including a separate process reading retained history after schema upgrades.
 | --- | --- | --- |
 | H05c3a | Implemented (2/2) | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
 | H05c3b | Implemented (2/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; eligibility, explicit review/confirmation, held effect, read-only reconciliation and durable retained-lease adoption implemented; actual runtime qualification remains pending. |
-| H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
+| H05c3c | In progress | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
 
 
 | Subdivision | Status | Boundary |
@@ -477,3 +477,19 @@ requires a new strong review/confirmation/claim/effect. No replay or fallback
 to stale resources. H05c3b implementation is complete; native acceptance stays
 open. H05c3c rollback follows as a fresh approved configuration transition,
 never resurrection of revoked authority, old credentials or spent budgets.
+
+
+### H05c3c rollback ordering
+
+| Subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3c1a | Implemented | [ADR-115](../adr/ADR-115-read-only-rollback-source-assessment.md): latest adopted source, current desired/approved seal/lease/manifest and independent inventory; read-only, no target or permit. |
+| H05c3c1b | Next | Protected fresh target provenance, new approval and desired revision bound to source; define authority/enrollment/lease ordering. |
+| H05c3c2 | Planned | Separate strong review/confirmation and explicit uncertain effect entry; no automatic rollback or cleanup. |
+| H05c3c3 | Planned | Independent terminal disposition and controlled interrupted-transition acceptance; actual qualification separate. |
+
+`python -m tools.preview_model_rollback` accepts registry, canonical desired store,
+scope and current desired/journal revisions. Source reviewability requires a target;
+it never establishes full rollback eligibility. Current health remains separate.
+Unresolved claims and changed/missing source identity deny. No metadata, deployment,
+authority or usage changes. The generic rollback path remains blocked.

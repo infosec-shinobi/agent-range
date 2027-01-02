@@ -63,6 +63,10 @@ It preserves the claimed lease, original adoption, authorization and charges.
 Later restarts require new review and confirmation against the latest adopted
 resource snapshot. Current applied state and restart causality remain unproven.
 
+[Rollback source assessment](docs/adr/ADR-115-read-only-rollback-source-assessment.md)
+checks the latest adopted source without selecting a target or enabling rollback.
+A fresh target generation and new approval remain required.
+
 ## Two views of agent security
 
 1. **Lifecycle view:** Discover and register → assess and approve → provision identity → authorize and deploy → execute → observe and respond → review → retire.
