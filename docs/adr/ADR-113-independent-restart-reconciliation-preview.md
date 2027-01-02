@@ -94,3 +94,5 @@ redaction, peer-scope history and continued replay/release denial. These tests
 do not qualify actual Docker/Desktop, vendor/provider execution, native Windows
 ACLs or physical durability. Historical Windows intermittents remain open;
 macOS remains advisory until the January–February 2027 review.
+
+[ADR-114](ADR-114-durable-owner-restart-observation.md) implements the separate explicit v9 owner adoption and retained-lease historical baseline. This preview remains read-only on v8/v9; continuity and attribution limits persist.

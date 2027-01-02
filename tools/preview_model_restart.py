@@ -17,7 +17,7 @@ from tools import manage_model_deployment as d
 from tools import observe_model_deployment as observe
 from tools.model_operation_journal import (
     MAX_EVENTS, JournalDenied, OperationEvent, OperationJournal, _JournalParser,
-    _UNCERTAIN_PHASES, _adoption_inventory_digest, _commitment, _identifier, _integer, _inventory_resources,
+    _UNCERTAIN_PHASES, _BASELINE_PHASES, _baseline_record, _adoption_inventory_digest, _commitment, _identifier, _integer, _inventory_resources,
 )
 from tools.plan_model_lifecycle import PlanDenied, _reviewed_preview
 
@@ -39,6 +39,7 @@ class _Baseline:
     record: tuple
     witness: str
     pending_witness: str | None = None
+    origin: OperationEvent | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -53,7 +54,7 @@ class _HeldRestart:
 
 def _baseline(journal, db, row, events, active, snapshot, desired_revision, expected_revision,
               *, operation_id=None, pending_phase="reviewed_not_confirmed"):
-    if snapshot.version not in (5, 6, 7, 8):
+    if snapshot.version not in (5, 6, 7, 8, 9):
         _deny("restart_history_required")
     if snapshot.revision != expected_revision:
         _deny("journal_revision_conflict")
@@ -74,18 +75,18 @@ def _baseline(journal, db, row, events, active, snapshot, desired_revision, expe
             _deny("selection_revision_conflict")
         if pending.gateway != row["provider"]:
             _deny("restart_review_changed")
-    adopted = [e for e in snapshot.events if e.phase == "owner_adopted_observation"]
+    adopted = [e for e in snapshot.events if e.phase in _BASELINE_PHASES]
     if not adopted:
         _deny("restart_history_required")
     event = adopted[-1]
     if event.desired_revision != desired_revision or event.gateway != row["provider"]:
         _deny("restart_baseline_changed")
-    record = db.execute("SELECT * FROM operation_adoptions WHERE terminal_seq=?", (event.seq,)).fetchone()
+    record, origin = _baseline_record(db, events, event)
     # The full journal validator already verified the terminal commitment and
     # witness. Join the latest scoped baseline to this exact current lease.
     if (record[1], record[2]) != (row["generation"], row["lease"]):
         _deny("restart_baseline_changed")
-    review = next(e for e in events if e.operation_id == event.operation_id
+    review = next(e for e in events if e.operation_id == origin.operation_id
                   and e.phase == "reviewed_not_confirmed")
     witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?", (review.seq,)).fetchone()[0]
     pending_review = (next(e for e in events if e.operation_id == operation_id
@@ -93,7 +94,7 @@ def _baseline(journal, db, row, events, active, snapshot, desired_revision, expe
     pending_witness = (db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
                                   (pending_review.seq,)).fetchone()[0] if pending_review is not None else None)
     binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
-    return _Baseline(binding, journal._marker_bytes(binding), tuple(events), event, record, witness, pending_witness)
+    return _Baseline(binding, journal._marker_bytes(binding), tuple(events), event, record, witness, pending_witness, origin)
 
 
 @contextmanager
@@ -146,7 +147,7 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
                                    registration=replace(plan.registration, lease=None),
                                    resources=((), (), observe._services({})))
                 if not hmac.compare_digest(before.witness,
-                                           _commitment(before.binding, before.event.operation_id, original)):
+                                           _commitment(before.binding, before.origin.operation_id, original)):
                     _deny("restart_baseline_changed")
                 # Adoption always required all services running/healthy. Use
                 # that historical shape only to recover the old digest's exact
@@ -211,7 +212,7 @@ def preview(registry_root, selection_root, *, scope, desired_revision, expected_
             "gateway": held.plan.provider, "desired_revision": desired_revision,
             "journal_revision": expected_revision,
             "historical_adopted_revision": held.baseline.event.desired_revision,
-            "baseline_source": "owner_adopted_observation", "lease_attribution": "not_recorded",
+            "baseline_source": held.baseline.event.phase, "lease_attribution": "not_recorded",
             "transition": "recreate_registered_generation", "requires_downtime": True,
             "inventory": "complete", "readiness": "docker_healthy" if healthy else "not_established",
             "applied_revision": None, "operation_record": "not_recorded", "execution": "blocked",

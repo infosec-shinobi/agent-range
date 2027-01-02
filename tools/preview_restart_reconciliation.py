@@ -1,7 +1,8 @@
 """H05c3b2c1: independent read-only restart reconciliation, never claim release.
 
 Current observation and exact claim binding do not prove effect attribution
-or per-resource continuity. No imported observation, writes, cleanup or retry.
+or per-resource continuity. Public preview never writes; shared private capture
+also backs the separate explicit owner adoption command. No import or retry.
 """
 from dataclasses import dataclass, replace
 import hmac
@@ -35,7 +36,7 @@ class _Target:
 
 
 def _target(j, db, row, events, active, snap, scope, operation_id, desired_revision, expected_revision):
-    if snap.version != 8:
+    if snap.version not in (8, 9):
         _deny("restart_claim_history_required")
     if snap.revision != expected_revision:
         _deny("journal_revision_conflict")
@@ -50,15 +51,15 @@ def _target(j, db, row, events, active, snap, scope, operation_id, desired_revis
     if (record[2], record[3]) != (row["generation"], row["lease"]):
         _deny("restart_claim_identity_changed")
     adopted = next(e for e in events if e.seq == record[1])
-    adoption = db.execute("SELECT * FROM operation_adoptions WHERE terminal_seq=?", (adopted.seq,)).fetchone()
-    original_review = next(e for e in events if e.operation_id == adopted.operation_id
+    adoption, origin = journal._baseline_record(db, events, adopted)
+    original_review = next(e for e in events if e.operation_id == origin.operation_id
                            and e.phase == "reviewed_not_confirmed")
     reviewed = next(e for e in events if e.operation_id == operation_id and e.phase == "reviewed_not_confirmed")
     original_witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
                                   (original_review.seq,)).fetchone()[0]
     witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?", (reviewed.seq,)).fetchone()[0]
     binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
-    baseline = _Baseline(binding, j._marker_bytes(binding), tuple(events), adopted, adoption, original_witness, witness)
+    baseline = _Baseline(binding, j._marker_bytes(binding), tuple(events), adopted, adoption, original_witness, witness, origin)
     if not hmac.compare_digest(witness, _restart_commitment_value(binding, operation_id, record[4], baseline)):
         _deny("restart_review_changed")
     return _Target(event, record, baseline)
@@ -66,6 +67,15 @@ def _target(j, db, row, events, active, snap, scope, operation_id, desired_revis
 
 def preview(registry_root, selection_root, *, scope, operation_id, desired_revision, expected_revision,
             engine_factory=None, monotonic=time.monotonic):
+    return _reconcile(registry_root, selection_root, scope=scope, operation_id=operation_id,
+                      desired_revision=desired_revision, expected_revision=expected_revision,
+                      engine_factory=engine_factory, monotonic=monotonic, adopt=False)
+
+
+def _reconcile(registry_root, selection_root, *, scope, operation_id, desired_revision, expected_revision,
+               engine_factory, monotonic, adopt):
+    """Shared fresh capture; only the separate explicit owner command writes."""
+    commit_attempted = False
     if (not journal._identifier(operation_id) or not journal._integer(desired_revision, MAX_REVISION)
             or not journal._integer(expected_revision, journal.MAX_EVENTS)):
         _deny("invalid_restart_reconciliation_request")
@@ -75,9 +85,12 @@ def preview(registry_root, selection_root, *, scope, operation_id, desired_revis
         with j.registry.locked() as reg:
             reg.execute("PRAGMA query_only=ON")
             reg.execute("BEGIN")
-            with j._locked_transaction(reg, scope) as (db, row, events, active, snap):
+            with j._locked_transaction(reg, scope, write=adopt) as (db, row, events, active, snap):
+                if adopt and snap.version != 9:
+                    _deny("journal_restart_reconciliation_upgrade_required")
                 target = _target(j, db, row, events, active, snap, scope, operation_id,
                                  desired_revision, expected_revision)
+                expected_history = (events, active)
                 identity = observe.RegisteredIdentity.from_row(j.registry, row)
                 root = Path(row["root"])
                 store = OwnerSelectionStore(selection_root, expected_scope=scope)
@@ -102,7 +115,7 @@ def preview(registry_root, selection_root, *, scope, operation_id, desired_revis
                                            replace(identity, lease=None), token, marker,
                                            ((), (), observe._services({})), verified[3], tick)
                         if not hmac.compare_digest(target.baseline.witness, journal._commitment(
-                                target.baseline.binding, target.baseline.event.operation_id, original)):
+                                target.baseline.binding, target.baseline.origin.operation_id, original)):
                             _deny("restart_review_changed")
                         if reg.execute("SELECT 1 FROM deployments WHERE daemon=? AND scope<>? "
                                        "AND lease IS NOT NULL LIMIT 1", (identity.daemon, scope)).fetchone():
@@ -131,7 +144,9 @@ def preview(registry_root, selection_root, *, scope, operation_id, desired_revis
                             if (j.registry._row(reg, scope) != row
                                     or j._check_paths() != target.baseline.binding
                                     or j._marker_bytes(target.baseline.binding) != target.baseline.marker
-                                    or j._history(db, target.baseline.binding, snap.version) != (events, active)
+                                    or j._history(db, target.baseline.binding, snap.version) != expected_history
+                                    # Rejoin the immutable original claim/witness rows even
+                                    # after appending our own terminal event in this writer.
                                     or _target(j, db, row, events, active, snap, scope, operation_id,
                                                desired_revision, expected_revision) != target
                                     or store._check_paths() != store_binding
@@ -168,7 +183,7 @@ def preview(registry_root, selection_root, *, scope, operation_id, desired_revis
                             same = hmac.compare_digest(target.baseline.record[3], journal._adoption_inventory_digest(
                                 identity, rendered, historical_shape))
                             comparison = "matches_adopted_snapshot" if same else "differs_from_adopted_snapshot"
-                        return {
+                        result = {
                             "schema_version": 1, "state_kind": "model_restart_reconciliation_preview",
                             "status": "reconciliation_review_only", "operation_id": operation_id,
                             "gateway": identity.provider, "desired_revision": desired_revision,
@@ -182,13 +197,43 @@ def preview(registry_root, selection_root, *, scope, operation_id, desired_revis
                             "applied_revision": None, "execution": "blocked",
                             "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
                         }
+                        if not adopt:
+                            return result
+                        if not ready or manifest != "verified" or comparison not in journal._COMPARISONS:
+                            _deny("restart_adoption_candidate_required")
+                        terminal = replace(target.claim, seq=len(events)+1, scope_revision=snap.revision+1,
+                                           phase=journal._RESTART_TERMINAL, recorded_ns=time.time_ns())
+                        digest = journal._adoption_inventory_digest(identity, rendered, resources)
+                        j._append(db, terminal)
+                        db.execute("INSERT INTO operation_restart_observations VALUES(?,?,?,?,?,?,?)",
+                                   (terminal.seq, target.claim.seq, identity.generation, identity.lease, digest,
+                                    comparison, journal._restart_observation_commitment(
+                                        target.baseline.binding, terminal, target.record, digest, comparison)))
+                        expected_history = ((*events, terminal), {k: v for k, v in active.items() if k != scope})
+                        revalidate()
+                        if d._daemon(engine) != identity.daemon:
+                            _deny("inventory_denied")
+                        final_containers, final_networks = d._inventory(engine, row)
+                        if journal._inventory_resources(final_containers, final_networks) != resources:
+                            _deny("restart_reconciliation_inventory_changed")
+                        revalidate()
+                        commit_attempted = True
+                        db.commit()
+                        return {**result, "state_kind": "model_restart_owner_adoption",
+                                "status": "owner_restart_adoption_recorded", "phase": terminal.phase,
+                                "journal_revision": terminal.scope_revision,
+                                "recorded_applied_revision": desired_revision,
+                                "applied_state_source": terminal.phase, "retry": "new_review_required"}
     except Exception as error:
+        if commit_attempted:
+            _deny("restart_adoption_commit_unknown")
         allowed = {"invalid_restart_reconciliation_request", "restart_claim_history_required",
                    "journal_revision_conflict", "operation_not_pending", "operation_not_restart_claimed",
                    "selection_revision_conflict", "restart_claim_identity_changed", "restart_review_changed",
                    "selection_provider_conflict", "canonical_binding_denied", "daemon_slot_reserved",
                    "manifest_mismatch", "inventory_denied", "restart_reconciliation_state_changed",
-                   "inventory_stale", "restart_reconciliation_inventory_changed"}
+                   "inventory_stale", "restart_reconciliation_inventory_changed",
+                   "journal_restart_reconciliation_upgrade_required", "restart_adoption_candidate_required"}
         _deny(str(error) if isinstance(error, RestartDenied) and str(error) in allowed
               else "restart_reconciliation_unavailable")
 

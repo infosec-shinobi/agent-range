@@ -31,7 +31,7 @@ class _ClaimedRestart:
 
 
 def _target(j, db, row, events, active, snapshot, scope, operation_id, desired_revision, expected_revision):
-    if snapshot.version != 8:
+    if snapshot.version not in (8, 9):
         _deny("journal_restart_claim_upgrade_required")
     baseline = _baseline(j, db, row, events, active, snapshot, desired_revision, expected_revision,
                          operation_id=operation_id, pending_phase="confirmed_not_executed")
@@ -100,7 +100,7 @@ def _claim_entry(registry_root, selection_root, *, scope, operation_id, desired_
                 if not active_context:
                     _deny("held_restart_claim_required")
                 with j._locked_transaction(held.registry_db, scope) as (db, _, fresh_events, fresh_active, fresh):
-                    if (fresh.version != 8 or fresh_active.get(scope) != event
+                    if (fresh.version not in (8, 9) or fresh_active.get(scope) != event
                             or fresh_events != (*events, event)
                             or db.execute("SELECT * FROM operation_restart_claims WHERE claim_seq=?",
                                           (event.seq,)).fetchall() != [record]

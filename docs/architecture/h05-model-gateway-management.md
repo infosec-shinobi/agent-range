@@ -362,7 +362,7 @@ including a separate process reading retained history after schema upgrades.
 | Subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3a | Implemented (2/2) | Explicit recovery of nonadoptable uncertainty, including exact no-current-deployment evidence; never assert no prior effect from absence, auto-clean, retry or reset authority/usage. |
-| H05c3b | In progress (1/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; eligibility, explicit review/confirmation, held effect and read-only reconciliation implemented; durable disposition remains next. |
+| H05c3b | Implemented (2/2) | Same-generation restart with exact historical baseline and fresh independent registration/lease/seal/inventory; eligibility, explicit review/confirmation, held effect, read-only reconciliation and durable retained-lease adoption implemented; actual runtime qualification remains pending. |
 | H05c3c | Planned | Explicit rollback as a newly approved, reviewed configuration transition; do not resurrect revoked authorities, credentials, budgets or stale history. Controlled isolation and interrupted-effect acceptance. |
 
 
@@ -378,7 +378,7 @@ implicitly, and no claim release follows from preview alone.
 | Restart subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3b1 | Implemented | [ADR-109](../adr/ADR-109-exact-read-only-restart-eligibility.md): latest exact historical adoption, current canonical desired/approved seal/lease, pinned manifest, original review equality and double independent exact-resource inventory. Read-only, no effect or permission. |
-| H05c3b2 | In progress (2/3) | Baseline-bound review/confirmation, held effect and independent read-only reconciliation implemented; durable disposition remains next. |
+| H05c3b2 | Implemented (3/3) | Baseline-bound review/confirmation, held effect, independent preview and explicit durable adoption implemented; actual qualification remains pending. |
 
 Use `python -m tools.preview_model_restart --registry /private/registry --selection /private/desired --scope lab-one --desired-revision 1 --expected-revision 4`
 with the actual current scoped revisions. Latest adoption must match current
@@ -393,7 +393,7 @@ checks at its effect boundary.
 | --- | --- | --- |
 | H05c3b2a | Implemented | [ADR-110](../adr/ADR-110-baseline-bound-restart-review-confirmation.md): separate explicit exact review and confirmation, domain-separated adopted-baseline/current-plan witness, held precommit revalidation and atomic journal record; no effect or schema migration. |
 | H05c3b2b | Implemented (2/2) | Private v8 restart claim and explicit held same-generation effect, retaining owned lease, authorization and budgets; no automatic retry. |
-| H05c3b2c | In progress (1/2) | Independent read-only preview implemented; durable retained-lease historical disposition remains next. No applied-state or causal inference from command return, no automatic cleanup. |
+| H05c3b2c | Implemented (2/2) | Independent read-only preview and explicit durable retained-lease historical adoption implemented. No applied-state or causal inference from command return, no automatic cleanup. |
 
 `python -m tools.manage_model_restart` provides fixed local `review` and
 `confirm` commands. Each performs fresh ADR-109 checks; imported previews and
@@ -413,7 +413,7 @@ reconciliation; native qualification remains separate.
 | H05c3b2c subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3b2c1 | Implemented | [ADR-113](../adr/ADR-113-independent-restart-reconciliation-preview.md): exact v8 claim/strong review/original adoption/current authority join, double read-only inventory, freshness and storage revalidation, closed current readiness and aggregate comparison; no writes or release. |
-| H05c3b2c2 | Next | Explicit versioned terminal observation policy and durable retained-lease history, preserving original review/adoption, charges and revocation. Define compatibility for v8 evidence limits; no silent continuity/causality inference, cleanup or replay. |
+| H05c3b2c2 | Implemented | [ADR-114](../adr/ADR-114-durable-owner-restart-observation.md): explicit v9 upgrade and atomic owner adoption of fresh ready observation with retained-lease lineage, ordered historical projection and latest-baseline eligibility. Original review, charges and revocation retained; no causal inference or retry. |
 
 ```sh
 python -m tools.preview_restart_reconciliation --registry /private/registry \
@@ -439,6 +439,41 @@ A changed digest does not identify what changed. Even a no-effect claim can
 match the original snapshot. Every result keeps continuity `not_recorded`,
 attribution `not_established`, applied revision null and execution blocked.
 `matching_ready_observation` describes current owned/approved ready resources,
-never confirmed recreation or an execution permit. Durable c2 disposition
-must handle these evidence limits explicitly and cannot reuse first-apply
-adoption unchanged because it forbids duplicate leases and pins original IDs.
+never confirmed recreation or an execution permit. ADR-114 handles these evidence limits through explicit observational adoption,
+using a separate retained-lease table; first-apply adoption still forbids
+duplicate leases and retains its original IDs.
+
+
+The owner explicitly upgrades v8 history before adoption:
+
+```sh
+python -m tools.reconcile_model_restart --registry /private/registry upgrade lab-one
+python -m tools.reconcile_model_restart --registry /private/registry adopt-observed \
+  lab-one OPERATION_ID --selection /private/desired \
+  --desired-revision 1 --expected-revision 7
+```
+
+Use actual current scoped values. Upgrade alone neither queries Docker nor
+releases uncertainty; preview remains read-only on v8/v9. Adoption independently
+joins the claim, original review and current canonical approved seal/manifest;
+only complete, running, Docker-healthy owned resources qualify. Empty, partial,
+unhealthy, missing-manifest, changed-desired and revoked observations remain
+claimed; no restart empty/changed-context recovery is added by this increment.
+
+Append one `owner_adopted_restart_observation` plus a private current inventory
+commitment tied to the exact claim/retained lease. Validate the full history and
+recapture inventory after the append and before commit under the held registry,
+journal writer, desired and approval contexts. Metadata commits atomically;
+no Docker mutation, cleanup, credential/authorization change or usage reset.
+This policy explicitly adopts the current ready deployment even for a no-effect
+or differing aggregate snapshot, retaining unknown continuity and attribution.
+It does not certify that restart fulfilled its intent. Applied history records
+the new historical source; current applied revision and qualification remain
+unestablished. A commit error or interruption requires reopening history.
+
+Future restart eligibility joins the latest initial/restart-adopted snapshot,
+follows its ordered predecessors back to the original first-apply witness and
+requires a new strong review/confirmation/claim/effect. No replay or fallback
+to stale resources. H05c3b implementation is complete; native acceptance stays
+open. H05c3c rollback follows as a fresh approved configuration transition,
+never resurrection of revoked authority, old credentials or spent budgets.

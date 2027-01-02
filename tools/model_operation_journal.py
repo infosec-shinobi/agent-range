@@ -7,6 +7,7 @@ Only the private claimed start may reserve the existing H04 deployment lease.
 Independent preview never releases a claim; explicit adoption records a historical
 baseline without claiming that the operation caused the observed deployment.
 Empty-state recovery records only current absence, not historical effect.
+V9 restart adoption retains the claimed lease and original adoption lineage.
 """
 import argparse
 from contextlib import closing, contextmanager
@@ -74,6 +75,46 @@ _RESTART_CLAIMS = """CREATE TABLE operation_restart_claims (
     plan_commitment TEXT NOT NULL, commitment TEXT NOT NULL)"""
 
 
+_RESTART_OBSERVATIONS = """CREATE TABLE operation_restart_observations (
+    terminal_seq INTEGER PRIMARY KEY, claim_seq INTEGER NOT NULL,
+    generation TEXT NOT NULL, lease TEXT NOT NULL,
+    observation_digest TEXT NOT NULL, comparison TEXT NOT NULL, commitment TEXT NOT NULL)"""
+
+_RESTART_TERMINAL = "owner_adopted_restart_observation"
+_BASELINE_PHASES = frozenset({"owner_adopted_observation", _RESTART_TERMINAL})
+_COMPARISONS = frozenset({"matches_adopted_snapshot", "differs_from_adopted_snapshot"})
+
+
+def _restart_observation_commitment(binding, event, claim_record, observation_digest, comparison):
+    material = (binding, asdict(event), claim_record, observation_digest, comparison)
+    return hashlib.sha256(b"agent-range/h05/owner-restart-observation/v1\0" +
+                          json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
+def _baseline_record(db, events, event):
+    """Read a fully validated baseline and follow its retained original adoption.
+
+    Keep the five-field historical record shape used by the strong review
+    encoding. Every predecessor strictly precedes its claim in full history.
+    """
+    current, record = event, None
+    by_seq = {e.seq: e for e in events}
+    for _ in range(MAX_EVENTS):
+        if current.phase == "owner_adopted_observation":
+            original = db.execute("SELECT * FROM operation_adoptions WHERE terminal_seq=?", (current.seq,)).fetchone()
+            return record or original, current
+        if current.phase != _RESTART_TERMINAL:
+            _deny()
+        row = db.execute("SELECT * FROM operation_restart_observations WHERE terminal_seq=?", (current.seq,)).fetchone()
+        if record is None:
+            record = (row[0], row[2], row[3], row[4], row[6])
+        predecessor = db.execute("SELECT adoption_seq FROM operation_restart_claims WHERE claim_seq=?", (row[1],)).fetchone()[0]
+        if predecessor >= current.seq:
+            _deny()
+        current = by_seq[predecessor]
+    _deny()
+
+
 def _restart_claim_commitment(binding, event, adoption_seq, generation, lease, plan_commitment, witness):
     material = (binding, asdict(event), adoption_seq, generation, lease, plan_commitment, witness)
     return hashlib.sha256(b"agent-range/h05/restart-claim/v1\0" +
@@ -109,7 +150,7 @@ def _inventory_resources(containers, networks):
 
 
 def _adoption_inventory_digest(identity, manifest, resources):
-    # Preserve ADR-106's v1 encoding across v5/v6/v7 journals. Private equality
+    # Preserve ADR-106's v1 encoding across later journal versions. Private equality
     # evidence only; never an authorization or a running-image attestation.
     material = (asdict(identity), hashlib.sha256(manifest).hexdigest(), *resources)
     return hashlib.sha256(b"agent-range/h05/adopted-inventory/v1\0" +
@@ -178,6 +219,7 @@ class JournalSnapshot:
     events: tuple[OperationEvent, ...]
     version: int = 1
     changed_recoveries: tuple[tuple[int, int, str], ...] = ()
+    restart_observations: tuple[tuple[int, str], ...] = ()
 
     @property
     def revision(self):
@@ -189,21 +231,25 @@ class JournalSnapshot:
                   "events": [event.summary() for event in self.events],
                   "applied_revision": None, "execution": "blocked",
                   "runtime_qualification": "not_assessed"}
-        if self.version in (5, 6, 7, 8):
-            adopted = [event for event in self.events if event.phase == "owner_adopted_observation"]
+        if self.version in (5, 6, 7, 8, 9):
+            adopted = [event for event in self.events if event.phase in _BASELINE_PHASES]
             result["applied_history"] = [
                 {"operation_id": event.operation_id, "gateway": event.gateway,
                  "desired_revision": event.desired_revision, "journal_revision": event.scope_revision,
-                 "source": "owner_adopted_observation", "lease_attribution": "not_recorded"}
+                 "source": event.phase, "lease_attribution": "not_recorded",
+                 **({"lease_binding": "recorded_in_claim", "resource_continuity": "not_recorded",
+                     "network_continuity": "not_recorded", "effect_attribution": "not_established",
+                     "adopted_snapshot_comparison": dict(self.restart_observations)[event.seq]}
+                    if event.phase == _RESTART_TERMINAL else {})}
                 for event in adopted]
             result["last_adopted_revision"] = adopted[-1].desired_revision if adopted else None
-        if self.version in (6, 7, 8):
+        if self.version in (6, 7, 8, 9):
             result["recovery_history"] = [
                 {"operation_id": event.operation_id, "gateway": event.gateway,
                  "desired_revision": event.desired_revision, "journal_revision": event.scope_revision,
                  "disposition": "owner_acknowledged_no_current_deployment", "past_effect": "unknown"}
                 for event in self.events if event.phase == "owner_acknowledged_no_current_deployment"]
-        if self.version in (7, 8):
+        if self.version in (7, 8, 9):
             changed = {seq: (revision, state) for seq, revision, state in self.changed_recoveries}
             old = {r["journal_revision"]: r for r in result["recovery_history"]}
             result["recovery_history"] = [
@@ -403,17 +449,19 @@ class OperationJournal:
                 db.execute("BEGIN")
             version = db.execute("PRAGMA user_version").fetchone()[0]
             schema = [("table", "journal_state", _META), ("table", "operation_events", _EVENTS)]
-            if version in (5, 6, 7, 8):
+            if version in (5, 6, 7, 8, 9):
                 schema.insert(1, ("table", "operation_adoptions", _ADOPTIONS))
-            if version in (7, 8):
+            if version in (7, 8, 9):
                 schema.insert(2, ("table", "operation_changed_recoveries", _CHANGED_RECOVERIES))
-            if version in (6, 7, 8):
+            if version in (6, 7, 8, 9):
                 schema.append(("table", "operation_recoveries", _RECOVERIES))
-            if version == 8:
+            if version in (8, 9):
                 schema.append(("table", "operation_restart_claims", _RESTART_CLAIMS))
-            if version in (2, 3, 4, 5, 6, 7, 8):
+            if version == 9:
+                schema.append(("table", "operation_restart_observations", _RESTART_OBSERVATIONS))
+            if version in (2, 3, 4, 5, 6, 7, 8, 9):
                 schema.append(("table", "operation_witnesses", _WITNESSES))
-            if (version not in (1, 2, 3, 4, 5, 6, 7, 8) or
+            if (version not in (1, 2, 3, 4, 5, 6, 7, 8, 9) or
                     db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY name").fetchall() != schema):
                 _deny()
             events, active = self._history(db, binding, version)
@@ -422,12 +470,18 @@ class OperationJournal:
                    for event in scoped):
                 _deny()
             changed = ()
-            if version in (7, 8):
+            if version in (7, 8, 9):
                 seqs = {e.seq for e in scoped}
                 changed = tuple(r for r in db.execute(
                     "SELECT terminal_seq,current_desired_revision,approval_state FROM operation_changed_recoveries "
                     "ORDER BY terminal_seq") if r[0] in seqs)
-            yield db, row, events, active, JournalSnapshot(scoped, version, changed)
+            restart_observations = ()
+            if version == 9:
+                seqs = {e.seq for e in scoped}
+                restart_observations = tuple((seq, comparison) for seq, comparison in db.execute(
+                    "SELECT terminal_seq,comparison FROM operation_restart_observations ORDER BY terminal_seq")
+                    if seq in seqs)
+            yield db, row, events, active, JournalSnapshot(scoped, version, changed, restart_observations)
 
     def _history(self, db, binding, version):
         meta = db.execute("SELECT id,binding,head FROM journal_state LIMIT 2").fetchall()
@@ -455,12 +509,12 @@ class OperationJournal:
                     or not _integer(event.desired_revision, MAX_REVISION)
                     or type(event.recorded_ns) is not int or event.recorded_ns <= 0):
                 _deny()
-            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4, 5, 6, 7, 8) and event.phase == "reviewed_not_confirmed"):
+            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4, 5, 6, 7, 8, 9) and event.phase == "reviewed_not_confirmed"):
                 if event.operation_id in seen or event.scope in active:
                     _deny()
                 seen[event.operation_id] = event
                 active[event.scope] = event
-            elif version in (3, 4, 5, 6, 7, 8) and event.phase == "confirmed_not_executed":
+            elif version in (3, 4, 5, 6, 7, 8, 9) and event.phase == "confirmed_not_executed":
                 reviewed = active.get(event.scope)
                 if (reviewed is None or reviewed.phase != "reviewed_not_confirmed"
                         or event != replace(reviewed, seq=event.seq,
@@ -469,7 +523,7 @@ class OperationJournal:
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif version in (4, 5, 6, 7, 8) and event.phase == "effect_claimed_uncertain":
+            elif version in (4, 5, 6, 7, 8, 9) and event.phase == "effect_claimed_uncertain":
                 confirmed = active.get(event.scope)
                 if (confirmed is None or confirmed.phase != "confirmed_not_executed"
                         or confirmed.action != "apply"
@@ -480,7 +534,7 @@ class OperationJournal:
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif version == 8 and event.phase == "restart_claimed_uncertain":
+            elif version in (8, 9) and event.phase == "restart_claimed_uncertain":
                 confirmed = active.get(event.scope)
                 if (confirmed is None or confirmed.phase != "confirmed_not_executed"
                         or confirmed.action != "restart"
@@ -489,9 +543,16 @@ class OperationJournal:
                                             phase="restart_claimed_uncertain", recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif ((version in (5, 6, 7, 8) and event.phase == "owner_adopted_observation")
-                  or (version in (6, 7, 8) and event.phase == "owner_acknowledged_no_current_deployment")
-                  or (version in (7, 8) and event.phase == "owner_acknowledged_changed_context_empty")):
+            elif version == 9 and event.phase == _RESTART_TERMINAL:
+                claim = active.get(event.scope)
+                if (claim is None or claim.phase != "restart_claimed_uncertain" or claim.action != "restart"
+                        or event != replace(claim, seq=event.seq, scope_revision=event.scope_revision,
+                                            phase=_RESTART_TERMINAL, recorded_ns=event.recorded_ns)):
+                    _deny()
+                del active[event.scope]
+            elif ((version in (5, 6, 7, 8, 9) and event.phase == "owner_adopted_observation")
+                  or (version in (6, 7, 8, 9) and event.phase == "owner_acknowledged_no_current_deployment")
+                  or (version in (7, 8, 9) and event.phase == "owner_acknowledged_changed_context_empty")):
                 claim = active.get(event.scope)
                 if (claim is None or claim.phase != "effect_claimed_uncertain"
                         or event != replace(claim, seq=event.seq, scope_revision=event.scope_revision,
@@ -508,7 +569,7 @@ class OperationJournal:
                 _deny()
             scopes[event.scope] = (event.scope_revision, event.authority_binding, event.authority_root)
             events.append(event)
-        if version in (2, 3, 4, 5, 6, 7, 8):
+        if version in (2, 3, 4, 5, 6, 7, 8, 9):
             witnesses = db.execute("SELECT review_seq,commitment FROM operation_witnesses "
                                    "ORDER BY review_seq LIMIT ?", (MAX_EVENTS+1,)).fetchall()
             expected = [event.seq for event in events if event.phase == "reviewed_not_confirmed"]
@@ -516,7 +577,7 @@ class OperationJournal:
                     any(type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value)
                         for _, value in witnesses)):
                 _deny()
-        if version in (5, 6, 7, 8):
+        if version in (5, 6, 7, 8, 9):
             adopted = [event for event in events if event.phase == "owner_adopted_observation"]
             records = db.execute("SELECT * FROM operation_adoptions ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -532,7 +593,7 @@ class OperationJournal:
                             generation, lease, observation_digest))):
                     _deny()
                 leases.add(lease)
-        if version in (6, 7, 8):
+        if version in (6, 7, 8, 9):
             recovered = [event for event in events if event.phase == "owner_acknowledged_no_current_deployment"]
             records = db.execute("SELECT * FROM operation_recoveries ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -544,7 +605,7 @@ class OperationJournal:
                             binding, event, witness_map[seen[event.operation_id].seq],
                             generation, observation_digest))):
                     _deny()
-        if version in (7, 8):
+        if version in (7, 8, 9):
             recovered = [e for e in events if e.phase == "owner_acknowledged_changed_context_empty"]
             records = db.execute("SELECT * FROM operation_changed_recoveries ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -559,16 +620,19 @@ class OperationJournal:
                             binding, event, witness_map[seen[event.operation_id].seq],
                             generation, revision, state, digest))):
                     _deny()
-        if version == 8:
+        if version in (8, 9):
             claims = [e for e in events if e.phase == "restart_claimed_uncertain"]
             records = db.execute("SELECT * FROM operation_restart_claims ORDER BY claim_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
             if [r[0] for r in records] != [e.seq for e in claims]:
                 _deny()
             adoptions = {r[0]: r for r in db.execute("SELECT * FROM operation_adoptions")}
+            if version == 9:
+                adoptions.update({r[0]: (r[0], r[2], r[3], r[4], r[6])
+                                  for r in db.execute("SELECT * FROM operation_restart_observations")})
             for event, (_, adoption_seq, generation, lease, plan_commitment, commitment) in zip(claims, records, strict=True):
                 prior = [e for e in events if e.scope == event.scope and e.seq < event.seq
-                         and e.phase == "owner_adopted_observation"]
+                         and e.phase in _BASELINE_PHASES]
                 if (not prior or type(adoption_seq) is not int or adoption_seq != prior[-1].seq
                         or prior[-1].desired_revision != event.desired_revision
                         or prior[-1].gateway != event.gateway
@@ -578,6 +642,24 @@ class OperationJournal:
                         or not hmac.compare_digest(commitment, _restart_claim_commitment(
                             binding, event, adoption_seq, generation, lease, plan_commitment,
                             witness_map[seen[event.operation_id].seq]))):
+                    _deny()
+        if version == 9:
+            terminals = [e for e in events if e.phase == _RESTART_TERMINAL]
+            records = db.execute("SELECT * FROM operation_restart_observations ORDER BY terminal_seq LIMIT ?",
+                                 (MAX_EVENTS+1,)).fetchall()
+            claims_by_id = {e.operation_id: e for e in events if e.phase == "restart_claimed_uncertain"}
+            claim_records = {r[0]: r for r in db.execute("SELECT * FROM operation_restart_claims")}
+            if ([r[0] for r in records] != [e.seq for e in terminals]
+                    or len({r[1] for r in records}) != len(records)):
+                _deny()
+            for event, (_, claim_seq, generation, lease, digest, comparison, commitment) in zip(terminals, records, strict=True):
+                claim = claims_by_id[event.operation_id]
+                record = claim_records[claim.seq]
+                if (type(claim_seq) is not int or claim_seq != claim.seq
+                        or (generation, lease) != record[2:4]
+                        or not _digest(digest) or comparison not in _COMPARISONS or not _digest(commitment)
+                        or not hmac.compare_digest(commitment, _restart_observation_commitment(
+                            binding, event, record, digest, comparison))):
                     _deny()
         # Every unresolved operation reserves room for abandonment or future reconciliation.
         if len(events)+len(active) > MAX_EVENTS:
@@ -639,7 +721,7 @@ class OperationJournal:
 
     def _confirmation_target(self, db, events, active, snapshot, scope, *,
                              operation_id, desired_revision, expected_revision):
-        if snapshot.version not in (3, 4, 5, 6, 7, 8):
+        if snapshot.version not in (3, 4, 5, 6, 7, 8, 9):
             _deny("journal_confirmation_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -736,9 +818,18 @@ class OperationJournal:
             db.execute(_RESTART_CLAIMS)
             db.execute("PRAGMA user_version=8")
 
+    def upgrade_restart_reconciliation(self, scope):
+        """Explicit atomic v8-to-v9 observation history upgrade; no claim release."""
+        with self._transaction(scope, write=True) as (db, _, _, _, snapshot):
+            if snapshot.version != 8:
+                _deny("journal_restart_reconciliation_upgrade_denied")
+            db.execute(_RESTART_OBSERVATIONS)
+            db.execute("PRAGMA user_version=9")
+            self._history(db, self._check_paths(), 9)
+
     def _effect_target(self, db, events, active, snapshot, scope, *,
                        operation_id, desired_revision, expected_revision):
-        if snapshot.version not in (4, 5, 6, 7, 8):
+        if snapshot.version not in (4, 5, 6, 7, 8, 9):
             _deny("journal_effect_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -823,7 +914,7 @@ class OperationJournal:
                     self.registry._require_active(reg)
                     with self._locked_transaction(reg, scope) as (
                             claim_db, _, current_events, current_active, current_snapshot):
-                        if (current_snapshot.version not in (4, 5, 6, 7, 8) or current_active.get(scope) != event
+                        if (current_snapshot.version not in (4, 5, 6, 7, 8, 9) or current_active.get(scope) != event
                                 or current_events != (*events, event)
                                 or self._check_paths() != binding
                                 or self._marker_bytes(binding) != before[4]
@@ -966,13 +1057,13 @@ class OperationJournal:
                 reg.execute("PRAGMA query_only=ON")
                 reg.execute("BEGIN")
                 with self._locked_transaction(reg, scope, write=decision != "preview") as (db, row, events, active, snapshot):
-                    if snapshot.version not in (4, 5, 6, 7, 8):
+                    if snapshot.version not in (4, 5, 6, 7, 8, 9):
                         _deny("journal_effect_upgrade_required")
-                    if decision == "adopt" and snapshot.version not in (5, 6, 7, 8):
+                    if decision == "adopt" and snapshot.version not in (5, 6, 7, 8, 9):
                         _deny("journal_reconciliation_upgrade_required")
-                    if changed and snapshot.version not in (7, 8):
+                    if changed and snapshot.version not in (7, 8, 9):
                         _deny("journal_changed_recovery_upgrade_required")
-                    if decision == "recover" and snapshot.version not in (6, 7, 8):
+                    if decision == "recover" and snapshot.version not in (6, 7, 8, 9):
                         _deny("journal_recovery_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
@@ -1091,7 +1182,7 @@ class OperationJournal:
                                 "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
                             }
                             empty_candidate = identity.lease is None and coverage == "empty"
-                            if snapshot.version in (6, 7, 8):
+                            if snapshot.version in (6, 7, 8, 9):
                                 result["recovery_candidate"] = ("verified_unreserved_empty" if empty_candidate
                                                                 else "not_established")
                             if decision == "preview":
@@ -1212,7 +1303,7 @@ class OperationJournal:
                                    expected_revision=desired_revision, engine_factory=engine_factory,
                                    monotonic=monotonic) as (plan, reg, _):
                 with self._locked_transaction(reg, scope, write=True) as (db, row, events, active, snapshot):
-                    if snapshot.version not in (2, 3, 4, 5, 6, 7, 8):
+                    if snapshot.version not in (2, 3, 4, 5, 6, 7, 8, 9):
                         _deny("journal_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")

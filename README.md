@@ -57,6 +57,12 @@ It records no history and releases no claim. Current readiness, aggregate
 historical comparison and effect attribution remain separate; v8 did not
 retain separate pre-restart container/network IDs, so continuity stays unknown.
 
+[Explicit owner restart adoption](docs/adr/ADR-114-durable-owner-restart-observation.md)
+adds a separate v9 history record for the exact current ready deployment.
+It preserves the claimed lease, original adoption, authorization and charges.
+Later restarts require new review and confirmation against the latest adopted
+resource snapshot. Current applied state and restart causality remain unproven.
+
 ## Two views of agent security
 
 1. **Lifecycle view:** Discover and register → assess and approve → provision identity → authorize and deploy → execute → observe and respond → review → retire.
