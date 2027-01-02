@@ -105,3 +105,5 @@ explicit synthetic-only owner boundary and retained charges/authorization are
 unchanged. macOS remains advisory until January–February 2027 review.
 
 Linux x86-64/Bash, Python 3.13.5, Node 24.24.0/npm 11.21.3, reused exact-pinned environment, working-tree candidate based on `ab7a065`: 1513/1522 regressions passed (676 tools, 761 backend, 85 frontend; nine skips, zero failures/errors). All eight automated non-Docker workspace gates passed, including packaged ASGI smoke. Existing Vite chunk-size and Starlette TestClient warnings remain; no clean-install or native runtime qualification is claimed.
+
+[ADR-112](ADR-112-held-owner-restart-effect.md) adds the one-shot held effect closure and separate explicit owner restart command. The metadata-only CLI remains unchanged; no standalone claim, lease reset or inferred applied state.

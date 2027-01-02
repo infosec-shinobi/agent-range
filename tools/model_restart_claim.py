@@ -1,7 +1,7 @@
-"""H05c3b2b1: private durable restart claim; public explicit schema upgrade only.
+"""Private durable restart claim and one-shot effect; this CLI only upgrades schema.
 
-No standalone claim command, Docker mutation, lease transition or runtime
-qualification. The future held effect must consume this exact private context.
+No standalone claim command, lease transition or runtime qualification. Only
+the explicit owner restart coordinator consumes this exact private context.
 """
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -27,6 +27,7 @@ class _ClaimedRestart:
     registry_db: object
     engine: object
     revalidate: object
+    _restart: object
 
 
 def _target(j, db, row, events, active, snapshot, scope, operation_id, desired_revision, expected_revision):
@@ -44,9 +45,11 @@ def _claim_entry(registry_root, selection_root, *, scope, operation_id, desired_
                  engine_factory=None, monotonic=time.monotonic, _progress=None):
     """Commit exact uncertainty before private handoff, retaining existing lease.
 
-    No public result, reusable token, mutation closure or caller-supplied plan.
+    No public claim result, reusable token or caller-supplied plan.
     The held callback is for pre-effect revalidation only; it rejects drift and
-    expires when this context closes. Every exit retains the committed claim.
+    expires when this context closes. The fixed restart closure is one-shot;
+    post-effect authority checks do not reuse original resource IDs. Every
+    exit retains the committed claim until independent reconciliation.
     """
     if (not journal._identifier(operation_id) or not journal._integer(desired_revision, MAX_REVISION)
             or not journal._integer(expected_revision, journal.MAX_EVENTS)):
@@ -91,9 +94,9 @@ def _claim_entry(registry_root, selection_root, *, scope, operation_id, desired_
                 db.commit()
             committed = True
             progress.state = "committed"
-            active_context = True
+            active_context, used = True, False
 
-            def checked():
+            def check_claim():
                 if not active_context:
                     _deny("held_restart_claim_required")
                 with j._locked_transaction(held.registry_db, scope) as (db, _, fresh_events, fresh_active, fresh):
@@ -104,14 +107,39 @@ def _claim_entry(registry_root, selection_root, *, scope, operation_id, desired_
                             or j._check_paths() != baseline.binding
                             or j._marker_bytes(baseline.binding) != baseline.marker):
                         _deny("restart_history_changed")
+
+            def checked():
+                check_claim()
                 held.revalidate()
+
+            def authority():
+                check_claim()
+                held.revalidate_authority()
+
+            def restart_claimed():
+                nonlocal used
+                if not active_context:
+                    _deny("held_restart_claim_required")
+                if used:
+                    _deny("effect_entry_consumed")
+                used = True
+                checked()
+                try:
+                    return j.registry._restart_locked(
+                        held.registry_db, held.engine, scope, held.plan.registration.generation,
+                        provider=held.plan.provider, _expected_row=j.registry._row(held.registry_db, scope),
+                        _resources=held.plan.resources, _revalidate=checked, _authority=authority)
+                except journal.d.DeploymentError as error:
+                    allowed = {"deployment_restart_context_required", "deployment_restart_identity_changed",
+                               "deployment_restart_incomplete", "deployment_restart_resources_changed"}
+                    _deny(str(error) if str(error) in allowed else "restart_effect_unavailable")
 
             try:
                 # A commit delay/drift must not hand off an expired context.
                 # Its already durable uncertainty remains authoritative.
                 checked()
                 yielded = True
-                yield _ClaimedRestart(event, held.plan, held.registry_db, held.engine, checked)
+                yield _ClaimedRestart(event, held.plan, held.registry_db, held.engine, checked, restart_claimed)
             finally:
                 active_context = False
     except Exception as error:

@@ -108,3 +108,5 @@ runtime or physical durability qualification.
 Linux x86-64/Bash, Python 3.13.5, Node 24.24.0/npm 11.21.3, reused exact-pinned environment, working-tree candidate based on `3d7bb58`: 1486/1495 regressions passed (649 tools, 761 backend, 85 frontend; nine skips, zero failures/errors). All eight automated non-Docker workspace gates passed, including packaged ASGI smoke. Existing Vite chunk-size and Starlette TestClient warnings remain; no clean-install or native runtime qualification is claimed.
 
 [ADR-111](ADR-111-private-durable-restart-claim.md) adds explicit v8 storage and the private confirmed restart-claim boundary with retained lease. Existing strong review/confirmation also work on v8 without implicit upgrade; actual effects remain deferred to H05c3b2b2.
+
+[ADR-112](ADR-112-held-owner-restart-effect.md) consumes strong confirmation only through a separate explicit owner attempt and committed v8 claim. Confirmation itself does not execute; independent restart reconciliation remains pending.

@@ -44,8 +44,12 @@ promoted into this contract. Confirmation still grants no restart execution.
 
 [H05c3b2b1 private restart claim](docs/adr/ADR-111-private-durable-restart-claim.md)
 adds an explicit journal upgrade and an internal durable uncertainty boundary
-that retains the adopted lease. Upgrade alone starts nothing. Restart execution
-remains blocked pending the held effect integration and reconciliation work.
+that retains the adopted lease. Upgrade alone starts nothing. The separate
+[explicit owner restart](docs/adr/ADR-112-held-owner-restart-effect.md) recreates
+only the fixed synthetic services from the exact confirmed operation while
+retaining lease, networks, manifest and authorization. A normal return still
+requires independent reconciliation; no current applied revision or runtime
+qualification is inferred.
 
 ## Two views of agent security
 

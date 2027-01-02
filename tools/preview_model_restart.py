@@ -48,6 +48,7 @@ class _HeldRestart:
     engine: object
     baseline: _Baseline
     revalidate: object
+    revalidate_authority: object
 
 
 def _baseline(journal, db, row, events, active, snapshot, desired_revision, expected_revision,
@@ -160,24 +161,29 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
             # desired and approved seal. Never block our own later journal writer.
             active_context = True
 
-            def check_current():
+            def check_authority():
                 if not active_context:
                     _deny("held_restart_required")
-                # Each caller rechecks exact current state, including a second
-                # independent capture before any handoff or journal commit.
                 if len(engines) != 1 or d._daemon(engines[0]) != plan.registration.daemon:
                     _deny("inventory_denied")
-                containers, networks = d._inventory(engines[0], row)
-                if _inventory_resources(containers, networks) != plan.resources:
-                    _deny("restart_inventory_changed")
                 if (journal._check_paths() != before.binding
                         or journal._marker_bytes(before.binding) != before.marker
                         or _read(manifest_path, 65536) != manifest):
                     _deny("restart_history_changed")
                 revalidate(row)
+
+            def check_current():
+                if not active_context:
+                    _deny("held_restart_required")
+                if len(engines) != 1 or d._daemon(engines[0]) != plan.registration.daemon:
+                    _deny("inventory_denied")
+                containers, networks = d._inventory(engines[0], row)
+                if _inventory_resources(containers, networks) != plan.resources:
+                    _deny("restart_inventory_changed")
+                check_authority()
             try:
                 check_current()
-                yield _HeldRestart(plan, reg, engines[0], before, check_current)
+                yield _HeldRestart(plan, reg, engines[0], before, check_current, check_authority)
             finally:
                 active_context = False
     except RestartDenied:

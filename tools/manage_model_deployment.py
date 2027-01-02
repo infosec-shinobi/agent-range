@@ -648,6 +648,59 @@ class Registry:
             _fail("deployment_incomplete")
         return _observation(row,containers,observed_at)
 
+    def _restart_locked(self, db, engine, scope, generation, *, provider, _expected_row,
+                        _resources, _revalidate, _authority):
+        """Private claimed restart only; no lease write, start fallback or cleanup.
+
+        The caller retains the exact live claim and current sealed authority.
+        Recreating containers invalidates the old inventory witness, so post-
+        effect checks use held authority plus fresh owned inventory separately.
+        """
+        self._require_active(db)
+        if (not db.in_transaction or db.execute("PRAGMA query_only").fetchone()[0] != 1
+                or not callable(_revalidate) or not callable(_authority)):
+            _fail("deployment_restart_context_required")
+        _scope(scope, generation)
+        _provider(provider)
+        row = self._row(db, scope)
+        if (row != _expected_row or row["generation"] != generation or row["provider"] != provider
+                or not row["lease"] or row["daemon"] != _daemon(engine)):
+            _fail("deployment_restart_identity_changed")
+        manifest = self.path/f'compose-{row["lease"]}.json'
+
+        def identity():
+            self._require_active(db)
+            if (not db.in_transaction or db.execute("PRAGMA query_only").fetchone()[0] != 1
+                    or self._row(db, scope) != row or _read(manifest, 65536) != _render(row)
+                    or _daemon(engine) != row["daemon"]):
+                _fail("deployment_restart_identity_changed")
+
+        identity()
+        _revalidate()
+        args = ("compose", "--project-name", row["project"], "--project-directory", str(self.path),
+                "--file", str(manifest), "--profile", _candidate(provider)[2])
+        engine._run(*args, "config", "--quiet", capture=False, timeout=30)
+        # Config is not permission to mutate. Recheck exact original inventory,
+        # durable claim, current authority and freshness after that process.
+        identity()
+        _revalidate()
+        engine.check_identity()
+        engine._run(*args, "up", "--detach", "--no-build", "--pull", "never", "--force-recreate",
+                    "--no-deps", *sorted(SERVICES), capture=False, timeout=600)
+        identity()
+        _authority()
+        containers, networks = _inventory(engine, row)
+        if set(containers) != set(SERVICES) or set(networks) != set(NETS):
+            _fail("deployment_restart_incomplete")
+        current_networks = tuple(sorted((role, item["Id"]) for role, item in networks.items()))
+        old_ids = {item_id for _, item_id in _resources[0]}
+        if (current_networks != _resources[1]
+                or old_ids.intersection(item["Id"] for item in containers.values())):
+            _fail("deployment_restart_resources_changed")
+        identity()
+        _authority()
+        return _observation(row, containers, datetime.now(timezone.utc))
+
     def status(self,engine,scope,generation,*,provider="litellm"):
         _scope(scope,generation)
         _provider(provider)
