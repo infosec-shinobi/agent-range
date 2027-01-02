@@ -17,7 +17,7 @@ from tools import manage_model_deployment as d
 from tools import observe_model_deployment as observe
 from tools.model_operation_journal import (
     MAX_EVENTS, JournalDenied, OperationEvent, OperationJournal, _JournalParser,
-    _adoption_inventory_digest, _commitment, _identifier, _integer, _inventory_resources,
+    _UNCERTAIN_PHASES, _adoption_inventory_digest, _commitment, _identifier, _integer, _inventory_resources,
 )
 from tools.plan_model_lifecycle import PlanDenied, _reviewed_preview
 
@@ -45,17 +45,18 @@ class _Baseline:
 class _HeldRestart:
     plan: object
     registry_db: object
+    engine: object
     baseline: _Baseline
     revalidate: object
 
 
 def _baseline(journal, db, row, events, active, snapshot, desired_revision, expected_revision,
-              *, operation_id=None):
-    if snapshot.version not in (5, 6, 7):
+              *, operation_id=None, pending_phase="reviewed_not_confirmed"):
+    if snapshot.version not in (5, 6, 7, 8):
         _deny("restart_history_required")
     if snapshot.revision != expected_revision:
         _deny("journal_revision_conflict")
-    if any(e.phase == "effect_claimed_uncertain" for e in active.values()):
+    if any(e.phase in _UNCERTAIN_PHASES for e in active.values()):
         _deny("effect_reconciliation_required")
     pending = active.get(row["scope"])
     if operation_id is None:
@@ -66,8 +67,8 @@ def _baseline(journal, db, row, events, active, snapshot, desired_revision, expe
             _deny("operation_not_pending")
         if pending.action != "restart":
             _deny("operation_not_restart")
-        if pending.phase != "reviewed_not_confirmed":
-            _deny("operation_not_reviewed")
+        if pending.phase != pending_phase:
+            _deny("operation_not_confirmed" if pending_phase == "confirmed_not_executed" else "operation_not_reviewed")
         if pending.desired_revision != desired_revision:
             _deny("selection_revision_conflict")
         if pending.gateway != row["provider"]:
@@ -86,15 +87,18 @@ def _baseline(journal, db, row, events, active, snapshot, desired_revision, expe
     review = next(e for e in events if e.operation_id == event.operation_id
                   and e.phase == "reviewed_not_confirmed")
     witness = db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?", (review.seq,)).fetchone()[0]
+    pending_review = (next(e for e in events if e.operation_id == operation_id
+                          and e.phase == "reviewed_not_confirmed") if operation_id is not None else None)
     pending_witness = (db.execute("SELECT commitment FROM operation_witnesses WHERE review_seq=?",
-                                  (pending.seq,)).fetchone()[0] if operation_id is not None else None)
+                                  (pending_review.seq,)).fetchone()[0] if pending_review is not None else None)
     binding = db.execute("SELECT binding FROM journal_state WHERE id=1").fetchone()[0]
     return _Baseline(binding, journal._marker_bytes(binding), tuple(events), event, record, witness, pending_witness)
 
 
 @contextmanager
 def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision, expected_revision,
-                      engine_factory=None, monotonic=time.monotonic, operation_id=None):
+                      engine_factory=None, monotonic=time.monotonic, operation_id=None,
+                      pending_phase="reviewed_not_confirmed"):
     """Private held eligibility; journal read transaction ends before handoff.
 
     The callback freshly rechecks current inventory/storage/authority while
@@ -102,7 +106,8 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
     must independently validate their exact journal transaction before writing.
     """
     if (not _integer(desired_revision, MAX_REVISION) or not _integer(expected_revision, MAX_EVENTS)
-            or (operation_id is not None and not _identifier(operation_id))):
+            or (operation_id is not None and not _identifier(operation_id))
+            or pending_phase not in ("reviewed_not_confirmed", "confirmed_not_executed")):
         _deny("invalid_restart_request")
     try:
         offline_selection(scope)
@@ -114,7 +119,7 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
         # engine query. Reopen under the fresh preview's retained registry lock.
         with journal._transaction(scope) as (db, row, events, active, snapshot):
             before = _baseline(journal, db, row, events, active, snapshot,
-                               desired_revision, expected_revision, operation_id=operation_id)
+                               desired_revision, expected_revision, operation_id=operation_id, pending_phase=pending_phase)
         engines = []
 
         def engine():
@@ -127,7 +132,7 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
                                monotonic=monotonic) as (plan, reg, revalidate):
             with journal._locked_transaction(reg, scope) as (db, row, events, active, snapshot):
                 current = _baseline(journal, db, row, events, active, snapshot,
-                                    desired_revision, expected_revision, operation_id=operation_id)
+                                    desired_revision, expected_revision, operation_id=operation_id, pending_phase=pending_phase)
                 if current != before:
                     _deny("restart_history_changed")
                 manifest_path = journal.registry.path/f"compose-{plan.registration.lease}.json"
@@ -172,7 +177,7 @@ def _reviewed_restart(registry_root, selection_root, *, scope, desired_revision,
                 revalidate(row)
             try:
                 check_current()
-                yield _HeldRestart(plan, reg, before, check_current)
+                yield _HeldRestart(plan, reg, engines[0], before, check_current)
             finally:
                 active_context = False
     except RestartDenied:

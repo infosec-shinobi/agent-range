@@ -392,10 +392,15 @@ checks at its effect boundary.
 | H05c3b2 subdivision | Status | Boundary |
 | --- | --- | --- |
 | H05c3b2a | Implemented | [ADR-110](../adr/ADR-110-baseline-bound-restart-review-confirmation.md): separate explicit exact review and confirmation, domain-separated adopted-baseline/current-plan witness, held precommit revalidation and atomic journal record; no effect or schema migration. |
-| H05c3b2b | Next | Explicit retained restart claim and same-generation held effect with current strong review equality; preserve owned lease, authorization and budgets, no automatic retry. Subdivide claim and effect integration as needed. |
+| H05c3b2b | In progress (1/2) | Private v8 restart claim/handoff implemented; held same-generation effect integration follows. Preserve owned lease, authorization and budgets, no automatic retry. |
 | H05c3b2c | Planned | Independent post-restart reconciliation and durable historical disposition; no applied-state or causal inference from command return, no automatic cleanup. |
 
 `python -m tools.manage_model_restart` provides fixed local `review` and
 `confirm` commands. Each performs fresh ADR-109 checks; imported previews and
 generic legacy reviews cannot satisfy the stronger witness. Current restart
 execution remains blocked, and native qualification remains separate.
+
+| H05c3b2b subdivision | Status | Boundary |
+| --- | --- | --- |
+| H05c3b2b1 | Implemented | [ADR-111](../adr/ADR-111-private-durable-restart-claim.md): explicit v8 metadata upgrade, strong confirmed-target revalidation, atomic restart_claimed_uncertain event/private binding, retained lease and query-only held handoff; no effect or public claim command. |
+| H05c3b2b2 | Next | Consume the exact live claimed context for bounded same-generation restart while retaining the owned lease and current sealed authorization. No fresh-start/cleanup shortcut; preserve uncertainty until independent b2c reconciliation. |

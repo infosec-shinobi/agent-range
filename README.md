@@ -42,6 +42,11 @@ add explicit local owner commands that bind the adopted baseline to fresh
 current state in the protected journal. Generic legacy reviews cannot be
 promoted into this contract. Confirmation still grants no restart execution.
 
+[H05c3b2b1 private restart claim](docs/adr/ADR-111-private-durable-restart-claim.md)
+adds an explicit journal upgrade and an internal durable uncertainty boundary
+that retains the adopted lease. Upgrade alone starts nothing. Restart execution
+remains blocked pending the held effect integration and reconciliation work.
+
 ## Two views of agent security
 
 1. **Lifecycle view:** Discover and register → assess and approve → provision identity → authorize and deploy → execute → observe and respond → review → retire.

@@ -1,4 +1,4 @@
-"""H05c3a2: protected lifecycle journal, owner adoption and explicit empty-state recovery.
+"""Protected lifecycle journal, owner adoption/recovery and private restart claims.
 
 The trusted local host chooses an existing H04 registry and registered scope.
 Drafts are unreviewed bookkeeping; confirmed records are not execution permits.
@@ -37,6 +37,7 @@ MAX_EVENTS = 4096
 MAX_DB_BYTES = 32 * 1024 * 1024
 MAX_ROOT_BYTES = 2048
 MAX_MARKER = 32768
+_UNCERTAIN_PHASES = frozenset({"effect_claimed_uncertain", "restart_claimed_uncertain"})
 _META = """CREATE TABLE journal_state (
     id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT NOT NULL,
     head INTEGER NOT NULL CHECK(head>=0))"""
@@ -65,6 +66,18 @@ _CHANGED_RECOVERIES = """CREATE TABLE operation_changed_recoveries (
     terminal_seq INTEGER PRIMARY KEY, generation TEXT NOT NULL,
     current_desired_revision INTEGER NOT NULL, approval_state TEXT NOT NULL,
     observation_digest TEXT NOT NULL, commitment TEXT NOT NULL)"""
+
+
+_RESTART_CLAIMS = """CREATE TABLE operation_restart_claims (
+    claim_seq INTEGER PRIMARY KEY, adoption_seq INTEGER NOT NULL,
+    generation TEXT NOT NULL, lease TEXT NOT NULL,
+    plan_commitment TEXT NOT NULL, commitment TEXT NOT NULL)"""
+
+
+def _restart_claim_commitment(binding, event, adoption_seq, generation, lease, plan_commitment, witness):
+    material = (binding, asdict(event), adoption_seq, generation, lease, plan_commitment, witness)
+    return hashlib.sha256(b"agent-range/h05/restart-claim/v1\0" +
+                          json.dumps(material, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
 def _changed_recovery_commitment(binding, event, witness, generation, revision, state, observation_digest):
@@ -176,7 +189,7 @@ class JournalSnapshot:
                   "events": [event.summary() for event in self.events],
                   "applied_revision": None, "execution": "blocked",
                   "runtime_qualification": "not_assessed"}
-        if self.version in (5, 6, 7):
+        if self.version in (5, 6, 7, 8):
             adopted = [event for event in self.events if event.phase == "owner_adopted_observation"]
             result["applied_history"] = [
                 {"operation_id": event.operation_id, "gateway": event.gateway,
@@ -184,13 +197,13 @@ class JournalSnapshot:
                  "source": "owner_adopted_observation", "lease_attribution": "not_recorded"}
                 for event in adopted]
             result["last_adopted_revision"] = adopted[-1].desired_revision if adopted else None
-        if self.version in (6, 7):
+        if self.version in (6, 7, 8):
             result["recovery_history"] = [
                 {"operation_id": event.operation_id, "gateway": event.gateway,
                  "desired_revision": event.desired_revision, "journal_revision": event.scope_revision,
                  "disposition": "owner_acknowledged_no_current_deployment", "past_effect": "unknown"}
                 for event in self.events if event.phase == "owner_acknowledged_no_current_deployment"]
-        if self.version == 7:
+        if self.version in (7, 8):
             changed = {seq: (revision, state) for seq, revision, state in self.changed_recoveries}
             old = {r["journal_revision"]: r for r in result["recovery_history"]}
             result["recovery_history"] = [
@@ -390,15 +403,17 @@ class OperationJournal:
                 db.execute("BEGIN")
             version = db.execute("PRAGMA user_version").fetchone()[0]
             schema = [("table", "journal_state", _META), ("table", "operation_events", _EVENTS)]
-            if version in (5, 6, 7):
+            if version in (5, 6, 7, 8):
                 schema.insert(1, ("table", "operation_adoptions", _ADOPTIONS))
-            if version == 7:
+            if version in (7, 8):
                 schema.insert(2, ("table", "operation_changed_recoveries", _CHANGED_RECOVERIES))
-            if version in (6, 7):
+            if version in (6, 7, 8):
                 schema.append(("table", "operation_recoveries", _RECOVERIES))
-            if version in (2, 3, 4, 5, 6, 7):
+            if version == 8:
+                schema.append(("table", "operation_restart_claims", _RESTART_CLAIMS))
+            if version in (2, 3, 4, 5, 6, 7, 8):
                 schema.append(("table", "operation_witnesses", _WITNESSES))
-            if (version not in (1, 2, 3, 4, 5, 6, 7) or
+            if (version not in (1, 2, 3, 4, 5, 6, 7, 8) or
                     db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY name").fetchall() != schema):
                 _deny()
             events, active = self._history(db, binding, version)
@@ -407,7 +422,7 @@ class OperationJournal:
                    for event in scoped):
                 _deny()
             changed = ()
-            if version == 7:
+            if version in (7, 8):
                 seqs = {e.seq for e in scoped}
                 changed = tuple(r for r in db.execute(
                     "SELECT terminal_seq,current_desired_revision,approval_state FROM operation_changed_recoveries "
@@ -440,12 +455,12 @@ class OperationJournal:
                     or not _integer(event.desired_revision, MAX_REVISION)
                     or type(event.recorded_ns) is not int or event.recorded_ns <= 0):
                 _deny()
-            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4, 5, 6, 7) and event.phase == "reviewed_not_confirmed"):
+            if event.phase == "draft_not_reviewed" or (version in (2, 3, 4, 5, 6, 7, 8) and event.phase == "reviewed_not_confirmed"):
                 if event.operation_id in seen or event.scope in active:
                     _deny()
                 seen[event.operation_id] = event
                 active[event.scope] = event
-            elif version in (3, 4, 5, 6, 7) and event.phase == "confirmed_not_executed":
+            elif version in (3, 4, 5, 6, 7, 8) and event.phase == "confirmed_not_executed":
                 reviewed = active.get(event.scope)
                 if (reviewed is None or reviewed.phase != "reviewed_not_confirmed"
                         or event != replace(reviewed, seq=event.seq,
@@ -454,20 +469,29 @@ class OperationJournal:
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif version in (4, 5, 6, 7) and event.phase == "effect_claimed_uncertain":
+            elif version in (4, 5, 6, 7, 8) and event.phase == "effect_claimed_uncertain":
                 confirmed = active.get(event.scope)
                 if (confirmed is None or confirmed.phase != "confirmed_not_executed"
                         or confirmed.action != "apply"
-                        or any(e.phase == "effect_claimed_uncertain" for e in active.values())
+                        or any(e.phase in _UNCERTAIN_PHASES for e in active.values())
                         or event != replace(confirmed, seq=event.seq,
                                             scope_revision=event.scope_revision,
                                             phase="effect_claimed_uncertain",
                                             recorded_ns=event.recorded_ns)):
                     _deny()
                 active[event.scope] = event
-            elif ((version in (5, 6, 7) and event.phase == "owner_adopted_observation")
-                  or (version in (6, 7) and event.phase == "owner_acknowledged_no_current_deployment")
-                  or (version == 7 and event.phase == "owner_acknowledged_changed_context_empty")):
+            elif version == 8 and event.phase == "restart_claimed_uncertain":
+                confirmed = active.get(event.scope)
+                if (confirmed is None or confirmed.phase != "confirmed_not_executed"
+                        or confirmed.action != "restart"
+                        or any(e.phase in _UNCERTAIN_PHASES for e in active.values())
+                        or event != replace(confirmed, seq=event.seq, scope_revision=event.scope_revision,
+                                            phase="restart_claimed_uncertain", recorded_ns=event.recorded_ns)):
+                    _deny()
+                active[event.scope] = event
+            elif ((version in (5, 6, 7, 8) and event.phase == "owner_adopted_observation")
+                  or (version in (6, 7, 8) and event.phase == "owner_acknowledged_no_current_deployment")
+                  or (version in (7, 8) and event.phase == "owner_acknowledged_changed_context_empty")):
                 claim = active.get(event.scope)
                 if (claim is None or claim.phase != "effect_claimed_uncertain"
                         or event != replace(claim, seq=event.seq, scope_revision=event.scope_revision,
@@ -476,7 +500,7 @@ class OperationJournal:
                 del active[event.scope]
             elif event.phase == "abandoned":
                 draft = active.get(event.scope)
-                if draft is None or draft.phase == "effect_claimed_uncertain" or event != replace(draft, seq=event.seq,
+                if draft is None or draft.phase in _UNCERTAIN_PHASES or event != replace(draft, seq=event.seq,
                         scope_revision=event.scope_revision, phase="abandoned", recorded_ns=event.recorded_ns):
                     _deny()
                 del active[event.scope]
@@ -484,7 +508,7 @@ class OperationJournal:
                 _deny()
             scopes[event.scope] = (event.scope_revision, event.authority_binding, event.authority_root)
             events.append(event)
-        if version in (2, 3, 4, 5, 6, 7):
+        if version in (2, 3, 4, 5, 6, 7, 8):
             witnesses = db.execute("SELECT review_seq,commitment FROM operation_witnesses "
                                    "ORDER BY review_seq LIMIT ?", (MAX_EVENTS+1,)).fetchall()
             expected = [event.seq for event in events if event.phase == "reviewed_not_confirmed"]
@@ -492,7 +516,7 @@ class OperationJournal:
                     any(type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value)
                         for _, value in witnesses)):
                 _deny()
-        if version in (5, 6, 7):
+        if version in (5, 6, 7, 8):
             adopted = [event for event in events if event.phase == "owner_adopted_observation"]
             records = db.execute("SELECT * FROM operation_adoptions ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -508,7 +532,7 @@ class OperationJournal:
                             generation, lease, observation_digest))):
                     _deny()
                 leases.add(lease)
-        if version in (6, 7):
+        if version in (6, 7, 8):
             recovered = [event for event in events if event.phase == "owner_acknowledged_no_current_deployment"]
             records = db.execute("SELECT * FROM operation_recoveries ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -520,7 +544,7 @@ class OperationJournal:
                             binding, event, witness_map[seen[event.operation_id].seq],
                             generation, observation_digest))):
                     _deny()
-        if version == 7:
+        if version in (7, 8):
             recovered = [e for e in events if e.phase == "owner_acknowledged_changed_context_empty"]
             records = db.execute("SELECT * FROM operation_changed_recoveries ORDER BY terminal_seq LIMIT ?",
                                  (MAX_EVENTS+1,)).fetchall()
@@ -534,6 +558,26 @@ class OperationJournal:
                         or not hmac.compare_digest(commitment, _changed_recovery_commitment(
                             binding, event, witness_map[seen[event.operation_id].seq],
                             generation, revision, state, digest))):
+                    _deny()
+        if version == 8:
+            claims = [e for e in events if e.phase == "restart_claimed_uncertain"]
+            records = db.execute("SELECT * FROM operation_restart_claims ORDER BY claim_seq LIMIT ?",
+                                 (MAX_EVENTS+1,)).fetchall()
+            if [r[0] for r in records] != [e.seq for e in claims]:
+                _deny()
+            adoptions = {r[0]: r for r in db.execute("SELECT * FROM operation_adoptions")}
+            for event, (_, adoption_seq, generation, lease, plan_commitment, commitment) in zip(claims, records, strict=True):
+                prior = [e for e in events if e.scope == event.scope and e.seq < event.seq
+                         and e.phase == "owner_adopted_observation"]
+                if (not prior or type(adoption_seq) is not int or adoption_seq != prior[-1].seq
+                        or prior[-1].desired_revision != event.desired_revision
+                        or prior[-1].gateway != event.gateway
+                        or not _identifier(generation) or not _identifier(lease)
+                        or (generation, lease) != adoptions[adoption_seq][1:3]
+                        or not _digest(plan_commitment) or not _digest(commitment)
+                        or not hmac.compare_digest(commitment, _restart_claim_commitment(
+                            binding, event, adoption_seq, generation, lease, plan_commitment,
+                            witness_map[seen[event.operation_id].seq]))):
                     _deny()
         # Every unresolved operation reserves room for abandonment or future reconciliation.
         if len(events)+len(active) > MAX_EVENTS:
@@ -595,7 +639,7 @@ class OperationJournal:
 
     def _confirmation_target(self, db, events, active, snapshot, scope, *,
                              operation_id, desired_revision, expected_revision):
-        if snapshot.version not in (3, 4, 5, 6, 7):
+        if snapshot.version not in (3, 4, 5, 6, 7, 8):
             _deny("journal_confirmation_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -684,9 +728,17 @@ class OperationJournal:
             db.execute(_CHANGED_RECOVERIES)
             db.execute("PRAGMA user_version=7")
 
+    def upgrade_restart_claim(self, scope):
+        """Explicit atomic v7-to-v8 upgrade; no claim, lease or effect."""
+        with self._transaction(scope, write=True) as (db, _, _, _, snapshot):
+            if snapshot.version != 7:
+                _deny("journal_restart_claim_upgrade_denied")
+            db.execute(_RESTART_CLAIMS)
+            db.execute("PRAGMA user_version=8")
+
     def _effect_target(self, db, events, active, snapshot, scope, *,
                        operation_id, desired_revision, expected_revision):
-        if snapshot.version not in (4, 5, 6, 7):
+        if snapshot.version not in (4, 5, 6, 7, 8):
             _deny("journal_effect_upgrade_required")
         if snapshot.revision != expected_revision:
             _deny("journal_revision_conflict")
@@ -695,7 +747,7 @@ class OperationJournal:
             _deny("operation_not_pending")
         # The first claim is uncertain until separately reconciled. Block
         # all managed effects in this registry, even if no lease exists yet.
-        if any(event.phase == "effect_claimed_uncertain" for event in active.values()):
+        if any(event.phase in _UNCERTAIN_PHASES for event in active.values()):
             _deny("effect_reconciliation_required")
         if confirmed.phase != "confirmed_not_executed":
             _deny("operation_not_confirmed")
@@ -771,7 +823,7 @@ class OperationJournal:
                     self.registry._require_active(reg)
                     with self._locked_transaction(reg, scope) as (
                             claim_db, _, current_events, current_active, current_snapshot):
-                        if (current_snapshot.version not in (4, 5, 6, 7) or current_active.get(scope) != event
+                        if (current_snapshot.version not in (4, 5, 6, 7, 8) or current_active.get(scope) != event
                                 or current_events != (*events, event)
                                 or self._check_paths() != binding
                                 or self._marker_bytes(binding) != before[4]
@@ -914,13 +966,13 @@ class OperationJournal:
                 reg.execute("PRAGMA query_only=ON")
                 reg.execute("BEGIN")
                 with self._locked_transaction(reg, scope, write=decision != "preview") as (db, row, events, active, snapshot):
-                    if snapshot.version not in (4, 5, 6, 7):
+                    if snapshot.version not in (4, 5, 6, 7, 8):
                         _deny("journal_effect_upgrade_required")
-                    if decision == "adopt" and snapshot.version not in (5, 6, 7):
+                    if decision == "adopt" and snapshot.version not in (5, 6, 7, 8):
                         _deny("journal_reconciliation_upgrade_required")
-                    if changed and snapshot.version != 7:
+                    if changed and snapshot.version not in (7, 8):
                         _deny("journal_changed_recovery_upgrade_required")
-                    if decision == "recover" and snapshot.version not in (6, 7):
+                    if decision == "recover" and snapshot.version not in (6, 7, 8):
                         _deny("journal_recovery_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
@@ -1039,7 +1091,7 @@ class OperationJournal:
                                 "runtime_qualification": "not_assessed", "control_effectiveness": "not_assessed",
                             }
                             empty_candidate = identity.lease is None and coverage == "empty"
-                            if snapshot.version in (6, 7):
+                            if snapshot.version in (6, 7, 8):
                                 result["recovery_candidate"] = ("verified_unreserved_empty" if empty_candidate
                                                                 else "not_established")
                             if decision == "preview":
@@ -1160,7 +1212,7 @@ class OperationJournal:
                                    expected_revision=desired_revision, engine_factory=engine_factory,
                                    monotonic=monotonic) as (plan, reg, _):
                 with self._locked_transaction(reg, scope, write=True) as (db, row, events, active, snapshot):
-                    if snapshot.version not in (2, 3, 4, 5, 6, 7):
+                    if snapshot.version not in (2, 3, 4, 5, 6, 7, 8):
                         _deny("journal_upgrade_required")
                     if snapshot.revision != expected_revision:
                         _deny("journal_revision_conflict")
@@ -1199,7 +1251,7 @@ class OperationJournal:
             draft = active.get(scope)
             if draft is None or draft.operation_id != operation_id:
                 _deny("operation_not_pending")
-            if draft.phase == "effect_claimed_uncertain":
+            if draft.phase in _UNCERTAIN_PHASES:
                 _deny("effect_reconciliation_required")
             event = replace(draft, seq=len(events)+1, scope_revision=snapshot.revision+1,
                             phase="abandoned", recorded_ns=time.time_ns())
